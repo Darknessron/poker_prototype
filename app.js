@@ -1,0 +1,1200 @@
+(() => {
+  const { clubs, events, pastEvents, cashTables, news } = window.RIVER_RECORDED;
+  const uiTranslations = window.RIVER_UI_TRANSLATIONS;
+  const contentTranslations = window.RIVER_RECORDED_TRANSLATIONS;
+  const eventPanels = window.RIVER_EVENT_PANELS;
+  const languages = { 'zh-Hant-TW': '繁體中文', 'zh-Hans': '简体中文', en: 'English' };
+  const clubTabs = [
+    ['news', '新聞'],
+    ['cash', '現金桌'],
+    ['events', '活動'],
+    ['history', '歷史'],
+    ['info', '俱樂部資訊'],
+  ];
+  const eventTabs = [
+    ['overview', '主要資訊'],
+    ['players', '玩家'],
+    ['participation', '買入'],
+    ['standings', '獎項'],
+    ['format', '盲注結構'],
+  ];
+  const eventById = new Map([...events, ...pastEvents, ...cashTables].map((event) => [event.id, event]));
+  const pastEventIds = new Set(pastEvents.map(({ id }) => id));
+  const storageKey = 'river-room-prototype-red-room';
+  const main = document.getElementById('app-main');
+  const views = [...main.querySelectorAll('[data-view]')];
+  const lobbyView = main.querySelector('[data-view="lobby"]');
+  const clubView = document.getElementById('club');
+  const eventView = document.getElementById('event');
+  const clubList = document.getElementById('club-list');
+  const clubDetail = document.getElementById('club-detail');
+  const regionSelect = document.getElementById('region-select');
+  const headerBack = document.querySelector('.header-back');
+  const headerBrand = document.querySelector('.app-header .brand');
+  const headerClubTitle = document.querySelector('.header-club-title');
+  const shareButton = document.querySelector('.site-share');
+  const shortcuts = document.querySelector('.club-shortcuts');
+  const shortcutMenu = shortcuts.querySelector('.shortcut-menu');
+  const shortcutToggle = shortcuts.querySelector('.shortcut-toggle');
+  const navLinks = [...document.querySelectorAll('[data-nav]')];
+  const organizerList = document.getElementById('organizer-list');
+  const timezoneInput = document.querySelector('[data-timezone-setting]');
+  const dialog = document.getElementById('detail-dialog');
+  const dialogContent = document.getElementById('dialog-content');
+  const registrationDialog = document.getElementById('registration-dialog');
+  const registrationContent = document.getElementById('registration-content');
+  const languageChoices = [...document.querySelectorAll('input[name="app-language"]')];
+  const languageCurrent = document.querySelector('[data-language-current]');
+  const pageTitle = document.title;
+  const staticText = [...document.querySelectorAll('[data-i18n]')].map((element) => [element, element.textContent.trim()]);
+  const staticAttrs = [...document.querySelectorAll('[data-i18n-attrs]')].flatMap((element) =>
+    element.dataset.i18nAttrs.split(',').map((name) => [element, name.trim(), element.getAttribute(name.trim())]));
+  const scrollPositions = new Map();
+  const scheduleQueries = new Map();
+  const eventParents = new Map();
+  const participantSorts = new Map();
+  const confirmedRegistrations = new Set();
+
+  function loadState() {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey)) ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  const savedState = loadState();
+  const follows = new Set(Array.isArray(savedState.follows) ? savedState.follows : []);
+  const cashFollows = new Set(Array.isArray(savedState.cashFollows) ? savedState.cashFollows : []);
+  const dismissedOrganizers = new Set();
+  let useLocalTimezone = savedState.useLocalTimezone === true;
+  let language = Object.hasOwn(languages, savedState.language) ? savedState.language : 'zh-Hant-TW';
+  let activeView;
+  let activeRoute;
+  let detailTrigger;
+  let registrationTrigger;
+  let updateSchedulePosition;
+
+  function saveState() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({
+        follows: [...follows],
+        cashFollows: [...cashFollows],
+        useLocalTimezone,
+        language,
+      }));
+    } catch {
+      // Preferences stay usable for the current visit.
+    }
+  }
+
+  function translate(source, locale) {
+    return uiTranslations[locale]?.[source] ?? contentTranslations[locale]?.[source] ?? String(source);
+  }
+
+  function t(source, values) {
+    const message = translate(source, language);
+    return values ? message.replace(/\{(\w+)\}/g, (placeholder, name) => values[name] ?? placeholder) : message;
+  }
+
+  function localized(source, values) {
+    return escapeHtml(t(source, values));
+  }
+
+  function formatDate(date, options) {
+    const day = new Date(`${date.replaceAll('.', '-')}T00:00:00Z`);
+    return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(day);
+  }
+
+  function eventStartInstant(item) {
+    const start = item.time?.match(/^\d{1,2}:\d{2}/)?.[0];
+    if (!start) return null;
+    const instant = new Date(`${item.date}T${start.padStart(5, '0')}:00+08:00`);
+    return Number.isNaN(instant.valueOf()) ? null : instant;
+  }
+
+  function eventTime(item) {
+    const instant = useLocalTimezone && eventStartInstant(item);
+    return instant ? new Intl.DateTimeFormat(language, { timeStyle: 'short' }).format(instant) : item.time ?? '';
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (character) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    })[character]);
+  }
+
+  function moneyText(value) {
+    const display = t(value).replace(/\bGTD\b/g, t('GTD'));
+    return display.split(/(A?\$\s*\d[\d,.]*[KMB]?|\d[\d,.]*[KMB]?\s+AUD\b)/gi)
+      .map((part, index) => index % 2 ? `<span class="money-value">${escapeHtml(part)}</span>` : escapeHtml(part))
+      .join('');
+  }
+
+  function icon(name, className = 'icon') {
+    return `<svg class="${className}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  }
+
+  function themeIcon(name) {
+    return `<span class="theme-icon theme-icon--${name}" aria-hidden="true"></span>`;
+  }
+
+  function finishedElapsed(status) {
+    const elapsed = status?.match(/^Event finished (\d+) (day|week)s? ago$/i);
+    return elapsed ? new Intl.RelativeTimeFormat(language).format(-Number(elapsed[1]), elapsed[2].toLowerCase()) : '';
+  }
+
+  function eventCard(event, past = false) {
+    const source = event.source ?? {};
+    const cash = event.kind === 'cash';
+    const amount = cash ? source.blinds : past ? source.pool : source.guarantee ?? source.pool;
+    const elapsed = finishedElapsed(source.status);
+    const status = elapsed ? `${t('活動已結束')} ${elapsed}` : t(source.status ?? '');
+    return `
+      <a class="schedule-entry${past ? '' : ' schedule-entry--upcoming'}" data-route href="#event/${escapeHtml(event.id)}">
+        <span class="schedule-entry-top">
+          ${icon('clock')}
+          <strong>${escapeHtml(eventTime(event))}</strong>
+          ${status ? `<small>${escapeHtml(status)}</small>` : ''}
+        </span>
+        <strong class="schedule-entry-title">${localized(event.title)}</strong>
+        ${amount ? `<strong class="schedule-entry-pool">${cash ? `<small>${localized('盲注')}</small> ` : ''}${moneyText(amount)}</strong>` : ''}
+        ${(source.players || source.level) ? `<span class="schedule-entry-facts">
+          ${source.players ? `<span><small>${localized(cash ? '座位' : '玩家')}</small><strong>${escapeHtml(source.players)}</strong></span>` : ''}
+          ${source.level ? `<span><small>${localized('級別')}</small><strong>${localized(source.level)}</strong></span>` : ''}
+        </span>` : ''}
+        ${source.note ? `<span class="schedule-entry-note">${localized(source.note)}</span>` : ''}
+        ${(source.buyin || source.chips || source.bigBlinds) ? `<span class="schedule-entry-link">
+          ${cash ? `<span>${localized('買入範圍')}</span>` : ''}
+          ${source.buyin ? `<strong>${moneyText(source.buyin)}</strong>` : ''}
+          ${source.chips ? `<span>${escapeHtml(source.chips)}</span>` : ''}
+          ${source.bigBlinds ? `<span>${localized(source.bigBlinds)}</span>` : ''}
+        </span>` : ''}
+        ${!past && event.preRegistration ? `<span class="schedule-entry-reg">${localized('預先登記開放')}</span>` : ''}
+        ${source.lateEntry ? `<span class="schedule-entry-cutoff"><small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong></span>` : ''}
+      </a>`;
+  }
+
+  function clubCover(club, event) {
+    const coverClass = `club-cover club-cover--${escapeHtml(club.id)}${event ? ' event-detail-cover' : ''}`;
+    return `<div class="${coverClass}">
+      <span class="club-cover-copy">
+        <strong class="club-cover-title">${localized(club.coverTitle)}</strong>
+        ${club.coverMeta ? `<span class="club-cover-meta">${localized(club.coverMeta)}</span>` : ''}
+      </span>
+    </div>`;
+  }
+
+  function clubPreview(club) {
+    const href = `#club/${club.id}/news`;
+    const article = news.find(({ id }) => id === club.featuredNewsId);
+    const event = events.find(({ id }) => id === club.featuredEventId);
+    return `<article class="club-preview">
+      <a class="club-preview-link" href="${href}" data-route aria-labelledby="${club.id}-preview-name">
+        ${clubCover(club)}
+        <div class="club-preview-heading">
+          <div>
+            <h2 class="club-name" id="${club.id}-preview-name">${localized(club.name)}</h2>
+            <p class="club-location">${icon('location')}${localized(club.location)}</p>
+          </div>
+          <span class="club-open" aria-hidden="true">${icon('chevron')}</span>
+        </div>
+      </a>
+      <div class="club-preview-body">
+        ${article ? `<a class="club-preview-update" href="#club/${club.id}/news" data-route data-featured-article="${escapeHtml(article.id)}">
+          ${themeIcon('feed')}
+          <span class="club-row-copy"><strong>${localized(article.title)}</strong></span>
+          ${icon('chevron', 'icon club-row-chevron')}
+        </a>` : ''}
+        <div class="club-quick-links">
+          ${event ? `<a class="club-preview-event" href="#event/${escapeHtml(event.id)}" data-route>
+            ${themeIcon('trophy')}
+            <span class="club-row-copy">
+              ${event.source?.guarantee ? `<small>${moneyText(event.source.guarantee)}</small>` : ''}
+              <strong>${localized(event.title)}</strong>
+              <small>${escapeHtml(eventTime(event))}</small>
+            </span>
+          </a>` : ''}
+          <a class="club-preview-practice" href="#club/${club.id}/cash" data-route>
+            ${themeIcon('spade')}
+            <span class="club-row-copy"><strong>${localized('現金桌場次')}</strong></span>
+          </a>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function renderClubList() {
+    const region = regionSelect.value;
+    clubList.innerHTML = clubs
+      .filter((club) => !region || club.city === region)
+      .map(clubPreview)
+      .join('');
+  }
+
+  function renderOrganizers() {
+    organizerList.innerHTML = clubs.filter((club) => !dismissedOrganizers.has(club.id)).map((club) => `
+      <article class="organizer-card organizer-card--${escapeHtml(club.id)}">
+        <div class="organizer-heading"><strong>${localized(club.name)}</strong><small>${localized(club.location)}</small></div>
+        <button type="button" class="organizer-dismiss" data-dismiss-organizer="${escapeHtml(club.id)}" aria-label="${localized('關閉')}">${icon('close')}</button>
+        <div class="organizer-actions">
+          <label class="organizer-option"><span>${localized('活動')}</span><input type="checkbox" data-organizer-events="${escapeHtml(club.id)}"${follows.has(club.id) ? ' checked' : ''}></label>
+          <label class="organizer-option"><span>${localized('現金桌')}</span><input type="checkbox" data-organizer-cash="${escapeHtml(club.id)}"${cashFollows.has(club.id) ? ' checked' : ''}></label>
+        </div>
+      </article>`).join('');
+    organizerList.closest('.organizer-suggestions').hidden = !organizerList.children.length;
+  }
+
+  function setupSchedule(toolbar, list, items, panel) {
+    const route = activeRoute;
+    const past = panel === 'history';
+    const cash = panel === 'cash';
+    const orderedItems = [...items].sort((a, b) =>
+      (past ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (a.time ?? '').localeCompare(b.time ?? ''));
+    const deck = toolbar.closest('.club-control-deck');
+    const dateLabel = (item) => formatDate(item.date, { month: language === 'en' ? 'short' : 'numeric', day: 'numeric' });
+    const weekday = (item) => formatDate(item.date, { weekday: 'short' });
+    const searchLabel = cash ? '搜尋現金桌' : '搜尋活動';
+    toolbar.innerHTML = `<label class="schedule-search">
+      ${icon('search')}
+      <span class="sr-only">${localized(searchLabel)}</span>
+      <input type="search" placeholder="${localized(searchLabel)}" autocomplete="off">
+    </label>
+    <div class="schedule-dates" role="group" aria-label="${localized(cash ? '跳至現金桌日期' : '跳至活動日期')}"></div>`;
+
+    const search = toolbar.querySelector('input');
+    search.value = scheduleQueries.get(route) ?? '';
+    const rail = toolbar.querySelector('.schedule-dates');
+    const normalize = (value) => value.normalize('NFKC').trim().toLocaleLowerCase(language);
+    const searchText = new Map(orderedItems.map((item) => {
+      const location = clubs.find(({ id }) => id === item.clubId)?.location ?? '';
+      const translations = Object.keys(languages).flatMap((locale) => [translate(item.title, locale), translate(location, locale)]);
+      const terms = [dateLabel(item), `${Number(item.month)}/${Number(item.day)}`, ...translations];
+      if (cash) {
+        const { blinds = '', note = '' } = item.source ?? {};
+        terms.push(blinds, blinds.replace(/A\$|\s/g, ''), ...Object.keys(languages).map((locale) => translate(note, locale)));
+      }
+      return [item.id, normalize(terms.join(' '))];
+    }));
+    let groups = [];
+    let selectedDate;
+    let dateJump;
+
+    function updateActiveDate() {
+      if (!groups.length) return;
+      const threshold = main.getBoundingClientRect().top + deck.offsetHeight + 14;
+      let current = groups[0];
+      for (const group of groups) {
+        if (group.getBoundingClientRect().top > threshold) break;
+        current = group;
+      }
+
+      if (dateJump && Math.abs(main.scrollTop - dateJump.scrollTop) > 1) dateJump = undefined;
+      const date = dateJump?.date ?? current.dataset.scheduleDay;
+      if (date === selectedDate) return;
+      selectedDate = date;
+
+      const buttons = [...rail.querySelectorAll('[data-date]')];
+      const selected = buttons.find((button) => button.dataset.date === date);
+      setPressed(buttons, selected);
+      const bounds = rail.getBoundingClientRect();
+      const buttonBounds = selected.getBoundingClientRect();
+      if (buttonBounds.left < bounds.left) rail.scrollLeft += buttonBounds.left - bounds.left;
+      else if (buttonBounds.right > bounds.right) rail.scrollLeft += buttonBounds.right - bounds.right;
+    }
+
+    const render = () => {
+      const query = normalize(search.value);
+      const dates = new Map();
+      orderedItems.filter((item) => searchText.get(item.id).includes(query)).forEach((item) => {
+        if (!dates.has(item.date)) dates.set(item.date, []);
+        dates.get(item.date).push(item);
+      });
+
+      dateJump = undefined;
+      selectedDate = undefined;
+      rail.hidden = !dates.size;
+      rail.innerHTML = [...dates].map(([date, [item]]) => {
+        const amount = cash ? item.source?.blinds : past ? item.source?.pool : item.source?.guarantee;
+        return `<button type="button" class="schedule-date" data-date="${escapeHtml(date)}" aria-pressed="false">
+          <strong>${dateLabel(item)} <span>${weekday(item)}</span></strong>
+          ${amount ? `<small>${moneyText(amount)}</small>` : ''}
+        </button>`;
+      }).join('');
+      rail.scrollLeft = 0;
+      list.innerHTML = dates.size ? [...dates].map(([date, dayItems]) => {
+        const [item] = dayItems;
+        const today = !past && dayItems.some(({ source }) => source?.today);
+        return `<section class="schedule-day" data-schedule-day="${escapeHtml(date)}">
+          <h3 class="schedule-day-title${today ? ' schedule-day-title--today' : ''}">${today ? localized('今天')
+            : `<time datetime="${escapeHtml(date)}">${formatDate(date, { month: 'long', day: 'numeric' })}</time><span>${weekday(item)}</span>`}</h3>
+          ${dayItems.map((entry) => eventCard(entry, past)).join('')}
+        </section>`;
+      }).join('') : `<p class="empty-state" role="status">${localized(cash ? '沒有符合條件的現金桌。' : '沒有符合條件的活動。')}</p>`;
+      groups = [...list.querySelectorAll('[data-schedule-day]')];
+      if (!clubView.hidden) updateActiveDate();
+    };
+
+    rail.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-date]');
+      if (!button) return;
+      const date = button.dataset.date;
+      const group = groups.find((item) => item.dataset.scheduleDay === date);
+      const distance = group.getBoundingClientRect().top - main.getBoundingClientRect().top - deck.offsetHeight - 10;
+      main.scrollTop += distance;
+      dateJump = { date, scrollTop: main.scrollTop };
+      updateActiveDate();
+    });
+    search.addEventListener('input', () => {
+      scheduleQueries.set(route, search.value);
+      const wasPinned = isClubHeaderPinned();
+      render();
+      sizeClubContent();
+      if (wasPinned) pinClubHeader();
+      syncClubScroll();
+    });
+    updateSchedulePosition = updateActiveDate;
+    render();
+  }
+
+  function followLabel(club) {
+    return t(follows.has(club.id) ? '已追蹤' : '追蹤');
+  }
+
+  function followAriaLabel(club) {
+    return t(follows.has(club.id) ? '已追蹤{club}' : '追蹤{club}', { club: t(club.name) });
+  }
+
+  function isClubHeaderPinned() {
+    return activeView === clubView
+      && clubDetail.querySelector('.club-detail-heading').getBoundingClientRect().bottom
+        <= main.getBoundingClientRect().top + 1;
+  }
+
+  function syncClubScroll() {
+    const pinned = isClubHeaderPinned();
+    const showTitle = pinned || activeView === eventView || ['news', 'settings'].includes(activeRoute);
+    headerBrand.hidden = showTitle;
+    headerClubTitle.hidden = !showTitle;
+    if (activeView === clubView) updateSchedulePosition?.();
+  }
+
+  function pinClubHeader() {
+    const headingBottom = clubDetail.querySelector('.club-detail-heading').getBoundingClientRect().bottom;
+    main.scrollTop += headingBottom - main.getBoundingClientRect().top + 1;
+  }
+
+  function sizeClubContent() {
+    if (activeView === eventView) {
+      const tabsHeight = eventView.querySelector('.event-detail-deck')?.offsetHeight ?? 0;
+      eventView.style.setProperty('--event-content-height', `${Math.max(0, main.clientHeight - tabsHeight)}px`);
+      return;
+    }
+    if (activeView !== clubView) return;
+    const deckHeight = clubDetail.querySelector('.club-control-deck').offsetHeight;
+    clubView.style.setProperty('--club-deck-height', `${deckHeight}px`);
+    clubView.style.setProperty('--club-content-height', `${Math.max(0, main.clientHeight - deckHeight)}px`);
+  }
+
+  function renderClub(club, panel) {
+    const collection = { cash: cashTables, events, history: pastEvents }[panel];
+    const clubNews = news.filter(({ clubId }) => clubId === club.id);
+    const announcement = panel === 'cash'
+      ? clubNews.find(({ category }) => category === 'Cash')
+      : panel === 'events' && clubNews.find(({ id }) => id === club.featuredNewsId);
+    updateSchedulePosition = undefined;
+    clubDetail.innerHTML = `
+      ${clubCover(club)}
+      <div class="club-detail-heading">
+        <div>
+          <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
+          <p class="club-location">${icon('location')}${localized(club.location)}</p>
+        </div>
+        <button class="club-follow" type="button" data-follow-club="${escapeHtml(club.id)}" aria-label="${escapeHtml(followAriaLabel(club))}"
+          aria-pressed="${follows.has(club.id)}">${escapeHtml(followLabel(club))}</button>
+      </div>
+      <div class="club-control-deck">
+        <nav class="club-tabs" aria-label="${localized('俱樂部導覽')}">
+          ${clubTabs.map(([id, label]) => `<a href="#club/${club.id}/${id}" data-route
+            ${id === panel ? 'aria-current="page"' : ''}>${localized(label)}</a>`).join('')}
+        </nav>
+        ${collection ? '<div id="club-schedule" class="schedule-toolbar"></div>' : ''}
+        ${panel === 'news' && club.newsFilters ? `<div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
+          ${[['', '全部'], ['General', '一般'], ['Cash', '現金桌']].map(([value, label], index) => `<button type="button"
+            data-club-news-filter="${value}" aria-controls="club-panel"
+            aria-pressed="${index === 0}">${localized(label)}</button>`).join('')}
+        </div>` : ''}
+      </div>
+      <div class="club-content">
+        ${announcement ? `<a class="club-announcement" href="#club/${escapeHtml(club.id)}/news" data-route data-featured-article="${escapeHtml(announcement.id)}">
+          ${themeIcon('feed')}
+          <span class="club-row-copy"><strong>${localized(announcement.title)}</strong><small>${localized('閱讀更多')}</small></span>
+          ${icon('chevron', 'icon club-row-chevron')}
+        </a>` : ''}
+        <section class="schedule-summary">
+          <div id="club-panel" class="${panel === 'news' ? 'club-articles' : 'schedule-rows'}"></div>
+        </section>
+      </div>`;
+    const list = document.getElementById('club-panel');
+    if (collection) {
+      const clubEvents = collection.filter(({ clubId }) => clubId === club.id);
+      setupSchedule(document.getElementById('club-schedule'), list, clubEvents, panel);
+    } else if (panel === 'news') {
+      populateList('club-panel', clubNews, clubArticle);
+      bindCategoryFilters('club-news', 'club-panel', 'clubNewsFilter', () => {
+        main.scrollTop = 0;
+        syncClubScroll();
+      });
+    } else if (club.address?.length) {
+      list.innerHTML = `<section class="recorded-address event-detail-section"><h2>${localized('地址')}</h2>
+        ${club.address.map((line) => `<p>${localized(line)}</p>`).join('')}
+        <button type="button" class="event-detail-drill" data-event-directions><strong>${localized('路線')}</strong>${icon('chevron')}</button>
+      </section>`;
+    }
+  }
+
+  function clubArticle(article) {
+    const categoryLabels = { Cash: '現金桌', General: '一般', Tournaments: '錦標賽' };
+    return `<article class="club-article" tabindex="-1" id="story-${escapeHtml(article.id)}" data-category="${escapeHtml(article.category)}">
+      ${article.category ? `<p class="club-article-meta">${localized(categoryLabels[article.category] ?? article.category)}</p>` : ''}
+      <h3>${localized(article.title)}</h3>
+      ${article.date ? `<time class="club-article-meta" datetime="${escapeHtml(article.date)}">${formatDate(article.date, { dateStyle: 'long' })}</time>` : ''}
+      ${article.image ? `<img class="club-article-image" src="assets/${escapeHtml(article.image)}" alt="" loading="lazy">` : ''}
+      <div class="club-article-copy">
+        ${article.bodyHeading ? `<strong>${localized(article.bodyHeading)}</strong>` : ''}
+        ${(article.body ?? []).map((paragraph) => `<p>${localized(paragraph)}</p>`).join('')}
+        ${article.details?.length ? eventFactList(article.details) : ''}
+      </div>
+    </article>`;
+  }
+
+  function eventFactList(facts) {
+    return `<dl>
+      ${facts.map(([label, value]) => `<div class="event-detail-row"><dt>${localized(label)}</dt><dd>${moneyText(value)}</dd></div>`).join('')}
+    </dl>`;
+  }
+
+  function eventFacts(title, facts) {
+    return `<section class="event-detail-section"><h2>${localized(title)}</h2>${eventFactList(facts)}</section>`;
+  }
+
+  function buyinsFacts(className, facts) {
+    return `<dl class="${className}">${facts.map(([label, value, symbol, note]) => `
+      <div class="buyins-row">
+        <dt class="buyins-label">${symbol ? icon(symbol) : ''}<span>${localized(label)}${note ? `<small>${localized(note)}</small>` : ''}</span></dt>
+        <dd class="buyins-value">${moneyText(value)}</dd>
+      </div>`).join('')}</dl>`;
+  }
+
+  function demoBuyins(item, past) {
+    const source = item.source ?? {};
+    const template = events.find((event) => event.clubId === item.clubId && event.buyins)?.buyins;
+    const recordedCost = source.buyin?.match(/\d[\d,]*(?:\.\d+)?/);
+    const cost = Number(recordedCost?.[0].replaceAll(',', '') ?? 150);
+    const fee = Math.round(cost * 20) / 100;
+    const total = past ? source.players?.split('/').at(-1)?.trim() : undefined;
+    const numbers = new Intl.NumberFormat('en-AU');
+    const amount = (value) => `${numbers.format(value)} AUD`;
+    return {
+      paymentMethods: template?.paymentMethods ?? 'CASH, Transfer',
+      reentries: template?.reentries ?? 1,
+      chips: source.chips ?? template?.chips ?? '30K',
+      cost: amount(cost),
+      prizePool: amount(cost - fee),
+      fee: amount(fee),
+      total,
+      ...eventPanels.entryWindow(item),
+    };
+  }
+
+  function renderBuyins(buyins, expanded) {
+    return `<section class="buyins-card" aria-labelledby="event-buyins-title">
+      <h2 id="event-buyins-title">${localized('買入')}</h2>
+      ${buyinsFacts('buyins-meta', [
+        ['付款方式', buyins.paymentMethods, 'buyin-payment'],
+        ['重新入場上限', buyins.reentries, 'buyin-reentry'],
+      ])}
+      <section class="buyins-entry" aria-labelledby="event-buyins-entry">
+        <h3 id="event-buyins-entry">${localized(buyins.reentries ? '入場與重新入場' : '入場')}</h3>
+        ${buyinsFacts('buyins-stack', [['籌碼', buyins.chips, 'buyin-chip']])}
+        ${buyins.prizePool && buyins.fee ? `<details class="buyins-cost"${expanded ? ' open' : ''}>
+          <summary>
+            <span class="buyins-label">${icon('buyin-payment')}${localized('費用')}</span>
+            <span class="buyins-value">${moneyText(buyins.cost)}${icon('chevron')}</span>
+          </summary>
+          ${buyinsFacts('buyins-breakdown', [
+            ['計入獎池', buyins.prizePool],
+            ['手續費', buyins.fee, null, '包含工作人員支出'],
+          ])}
+        </details>` : buyinsFacts('buyins-stack', [['費用', buyins.cost, 'buyin-payment']])}
+        ${buyins.total != null ? buyinsFacts('buyins-count', [['總買入次數', buyins.total, 'buyin-payment']]) : ''}
+        ${buyinsFacts('buyins-window', [
+          ['開放時間', t('開賽前（{blinds}）', { blinds: buyins.openingBlinds })],
+          ['截止時間', t(buyins.closingAfterBreak ? '第 {level} 級後休息（{blinds}）' : '第 {level} 級（{blinds}）', {
+            level: buyins.closingLevel, blinds: buyins.closingBlinds,
+          })],
+        ])}
+      </section>
+    </section>`;
+  }
+
+  function bindParticipantControls(eventId) {
+    const search = eventView.querySelector('.participant-search input');
+    if (!search) return;
+    const list = eventView.querySelector('.participant-list');
+    const empty = eventView.querySelector('[data-participant-empty]');
+    const deck = eventView.querySelector('.event-detail-deck');
+    const content = eventView.querySelector('.event-detail-content');
+    const buttons = [...content.querySelectorAll('[data-player-sort]')];
+    const normalize = (value) => value.normalize('NFKC').toLocaleLowerCase(language).replace(/\s+/g, '');
+    const participants = [...list.querySelectorAll('[data-participant-row]')].map((row) => ({
+      row,
+      text: normalize(row.textContent),
+      chips: row.dataset.chips ? Number(row.dataset.chips) : null,
+      rank: Number(row.dataset.rank),
+      table: row.dataset.table ? Number(row.dataset.table) : Infinity,
+      seat: row.dataset.seat ? Number(row.dataset.seat) : Infinity,
+      country: row.dataset.country,
+    }));
+    const countryOrder = new Intl.Collator(language);
+    const byTable = (a, b) => a.table - b.table || a.seat - b.seat || a.rank - b.rank;
+    const byChips = (a, b) => (a.chips !== null && b.chips !== null ? b.chips - a.chips : 0) || a.rank - b.rank;
+    const compare = {
+      chips: byChips,
+      table: byTable,
+      country: (a, b) => countryOrder.compare(a.country, b.country) || byTable(a, b),
+    };
+
+    function sortPlayers(order) {
+      setPressed(buttons, buttons.find((button) => button.dataset.playerSort === order));
+      list.append(...participants.sort(compare[order]).map(({ row }) => row));
+    }
+
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      const order = button.dataset.playerSort;
+      participantSorts.set(eventId, order);
+      sortPlayers(order);
+      const concealed = deck.getBoundingClientRect().bottom - content.getBoundingClientRect().top;
+      if (concealed > 0) main.scrollTop -= concealed;
+    }));
+    sortPlayers(participantSorts.get(eventId) ?? 'chips');
+
+    search.addEventListener('input', () => {
+      const query = normalize(search.value);
+      let matches = 0;
+      for (const { row, text } of participants) {
+        row.hidden = !text.includes(query);
+        if (!row.hidden) matches += 1;
+      }
+      empty.hidden = matches !== 0;
+    });
+  }
+
+  function eventMainFacts(facts) {
+    const rows = facts.filter(([, value]) => value);
+    if (!rows.length) return '';
+    return `<dl class="event-main-stats">${rows.map(([label, value, symbol]) => `
+      <div class="event-main-row">
+        <dt class="event-main-label">${icon(symbol)}<span>${localized(label)}</span></dt>
+        <dd class="event-main-value">${moneyText(value)}</dd>
+      </div>`).join('')}</dl>`;
+  }
+
+  function eventMainCopySection(section, label, paragraphs) {
+    if (!paragraphs?.length) return '';
+    const lines = Array.isArray(paragraphs) ? paragraphs : [paragraphs];
+    return `<section class="event-main-section ${section}" aria-labelledby="${section}-title">
+      <h2 class="event-main-heading" id="${section}-title">${localized(label)}</h2>
+      <div class="event-main-copy">${lines.map((paragraph) => `<p>${localized(paragraph)}</p>`).join('')}</div>
+    </section>`;
+  }
+
+  function eventMainStatus(item, past) {
+    const source = item.source ?? {};
+    if (past) {
+      const relativeTime = finishedElapsed(source.status);
+      return `<p>${localized('活動已結束')}${relativeTime ? ` <strong>${escapeHtml(relativeTime)}</strong>` : ''}</p>`;
+    }
+
+    const instant = (source.startLabel || item.kind === 'cash') && eventStartInstant(item);
+    const start = instant ? new Intl.DateTimeFormat(language, {
+      dateStyle: 'full',
+      timeStyle: 'short',
+      timeZone: useLocalTimezone ? undefined : 'Australia/Perth',
+    }).format(instant) : t(source.startLabel ?? '');
+    if (!start && !source.status) return '';
+    return `<div>
+      ${start ? `<p>${escapeHtml(start)}</p>` : ''}
+      ${source.status ? `<strong>${localized(source.status)}</strong>` : ''}
+    </div>`;
+  }
+
+  function renderEventMain(item, path, past) {
+    const source = item.source ?? {};
+    const cash = item.kind === 'cash';
+    const registered = confirmedRegistrations.has(item.id);
+    const status = eventMainStatus(item, past);
+    const players = past && source.players
+      ? `<a class="event-main-row event-main-players" href="${path}/players" data-route>
+        <span class="event-main-label">${icon('event-enter')}<span>${localized('參賽玩家')}</span></span>
+        <span class="event-main-value">${escapeHtml(source.players)}${icon('chevron')}</span>
+      </a>` : '';
+    const stats = eventMainFacts(cash ? [
+      ['盲注', source.blinds, 'buyin-chip'],
+      ['買入範圍', source.buyin, 'buyin-payment'],
+      ['座位', source.players, 'event-enter'],
+    ] : [
+      ['獎池', source.pool, 'buyin-payment'],
+      ['平均籌碼', source.averageStack, 'event-stack'],
+      ['籌碼總量', source.totalChips, 'buyin-chip'],
+    ]);
+    const [street = item.location, ...addressArea] = item.address ?? [];
+    const area = addressArea.length ? addressArea : [source.city, source.country].filter(Boolean);
+
+    return `<div class="event-main${cash ? ' event-main--cash' : ''}">
+      ${!past && item.preRegistration ? `
+        <section class="event-main-section event-reservation" aria-labelledby="event-reservation-title">
+          <div class="event-main-heading event-reservation-heading">
+            <h2 id="event-reservation-title">${icon('registration')}<span>${localized('預先登記開放')}</span></h2>
+            <button type="button" class="site-share" data-event-share aria-label="${localized('分享活動')}">${icon('share')}</button>
+          </div>
+          <div class="event-main-copy event-reservation-copy">
+            <p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : '尚未登記此活動。')}</p>
+            <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${registered ? ' hidden' : ''}>${localized('連結帳號並預先登記，顯示你的頭像與暱稱')}</button>
+          </div>
+        </section>` : ''}
+      ${status || source.lateEntry || players || stats ? `<section class="event-main-section event-main-summary">
+        ${status ? `<div class="event-main-status">${icon('clock')}${status}</div>` : ''}
+        ${source.lateEntry ? `<div class="event-main-late">${icon('hourglass')}<div>
+          <small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong>
+        </div></div>` : ''}
+        ${players}${stats}
+      </section>` : ''}
+      ${source.prizeGuarantee ? `<section class="event-main-section" aria-labelledby="event-guarantees-title">
+        <h2 class="event-main-heading" id="event-guarantees-title">${localized('保證資訊')}</h2>
+        ${eventMainFacts([
+          ['保證獎池', source.prizeGuarantee, 'buyin-payment'],
+          ['保證差額', !past && source.overlay, 'buyin-payment'],
+        ])}
+      </section>` : ''}
+      ${item.location ? `<section class="event-main-section" aria-labelledby="event-location-title">
+        <h2 class="event-main-heading" id="event-location-title">${localized('活動地點')}</h2>
+        ${eventMainFacts([['名稱', item.location, 'location']])}
+        ${street ? `<div class="event-main-address">
+          <p class="event-main-address-row">${icon('event-pin')}<span>${localized(street)}</span></p>
+          ${area.length ? `<p class="event-main-address-row">${icon('event-globe')}<span>${area.map((line) => localized(line)).join('<br>')}</span></p>` : ''}
+        </div>` : ''}
+        <button type="button" class="event-main-row event-main-directions" data-event-directions>
+          <span class="event-main-label">${icon('event-directions')}<span>${localized('路線')}</span></span>
+          ${icon('chevron')}
+        </button>
+      </section>` : ''}
+      ${eventMainCopySection('event-information', '活動資訊', source.information)}
+      ${eventMainCopySection('event-rules', '活動規則', item.rules)}
+    </div>`;
+  }
+
+  function renderEvent(item, club, panel) {
+    const past = pastEventIds.has(item.id);
+    const path = `#event/${escapeHtml(item.id)}`;
+    const panelOptions = { item, past, t, localized, icon, themeIcon, moneyText, language };
+    let content;
+
+    switch (panel) {
+      case 'players':
+      case 'standings':
+      case 'format':
+        content = eventPanels[panel](panelOptions);
+        break;
+      case 'participation':
+        content = renderBuyins(item.buyins ?? demoBuyins(item, past), item.refKey === 'adriatic');
+        break;
+      default:
+        content = renderEventMain(item, path, past);
+    }
+
+    eventView.innerHTML = `${clubCover(club, item)}
+      <div class="detail-context">
+        <p class="club-location">${localized(club.name)}</p>
+        <h1 class="event-detail-title" id="event-title" tabindex="-1">${localized(item.title)}</h1>
+        ${item.source?.note ? `<p>${localized(item.source.note)}</p>` : ''}
+      </div>
+      ${item.kind === 'cash' ? '' : `<div class="club-control-deck event-detail-deck">
+        <nav class="event-detail-tabs club-tabs${past ? '' : ' event-detail-tabs--upcoming'}" aria-label="${localized('活動詳情導覽')}">
+          ${eventTabs.filter(([id]) => past || id !== 'players').map(([id, label]) => `<a data-route href="${path}${id === 'overview' ? '' : `/${id}`}"
+            ${id === panel ? 'aria-current="page"' : ''}>${localized(label)}</a>`).join('')}
+        </nav>
+        ${panel === 'players' ? eventPanels.playerSearch(panelOptions) : ''}
+      </div>`}
+      <div class="event-detail-content">${content}</div>`;
+    if (panel === 'players') bindParticipantControls(item.id);
+  }
+
+  function populateList(id, items, card) {
+    document.getElementById(id).innerHTML = items.map((item) => card(item)).join('');
+  }
+
+  function setPressed(buttons, activeButton) {
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === activeButton)));
+  }
+
+  function bindCategoryFilters(kind, listId, dataKey, afterFilter) {
+    const buttons = [...document.querySelectorAll(`[data-${kind}-filter]`)];
+    buttons.forEach((button) => button.addEventListener('click', () => {
+      setPressed(buttons, button);
+      filterCategory(listId, button.dataset[dataKey]);
+      afterFilter?.();
+    }));
+  }
+
+  function filterCategory(listId, category) {
+    for (const card of document.getElementById(listId).children) {
+      card.hidden = Boolean(category) && card.dataset.category !== category;
+    }
+  }
+
+  function resolveRoute(hash) {
+    const route = hash.slice(1);
+    const segments = route.split('/');
+    const [viewName, clubId, requestedClubPanel = 'events'] = segments;
+    if (viewName === 'club' && segments.length <= 3) {
+      const panel = requestedClubPanel === 'practice' ? 'cash' : requestedClubPanel;
+      const club = clubs.find(({ id }) => id === clubId);
+      if (club && clubTabs.some(([id]) => id === panel)) {
+        return { view: clubView, route: `club/${clubId}/${panel}`, club, panel };
+      }
+    }
+    if (viewName === 'event' && segments.length <= 3) {
+      const item = eventById.get(clubId);
+      const requestedPanel = segments[2] ?? 'overview';
+      const eventPanel = item?.kind === 'cash' || requestedPanel === 'program' || (requestedPanel === 'players' && !pastEventIds.has(clubId)) ? 'overview' : requestedPanel;
+      if (item && eventTabs.some(([id]) => id === eventPanel)) {
+        const organizer = clubs.find(({ id }) => id === item.clubId);
+        const path = `event/${item.id}${eventPanel === 'overview' ? '' : `/${eventPanel}`}`;
+        return { view: eventView, route: path, item, organizer, panel: eventPanel };
+      }
+    }
+    const view = views.find((view) => view !== clubView && view !== eventView && view.dataset.view === route);
+    return view ? { view, route } : null;
+  }
+
+  function setShortcutOpen(open) {
+    shortcutMenu.hidden = !open;
+    shortcutToggle.setAttribute('aria-expanded', String(open));
+    shortcutToggle.setAttribute('aria-label', t(open ? '關閉俱樂部快捷選單' : '開啟俱樂部快捷選單'));
+    shortcutToggle.innerHTML = icon(open ? 'close' : 'shortcuts');
+  }
+
+  function renderShortcuts(club) {
+    setShortcutOpen(false);
+    shortcuts.hidden = !club;
+    if (club) shortcutMenu.innerHTML = [['news', '公告', 'feed'], ['cash', '現金桌遊戲', 'spade'], ['events', '錦標賽', 'trophy']].map(
+      ([id, label, symbol]) => `<a data-route href="#club/${club.id}/${id}">${themeIcon(symbol)}<span>${localized(label)}</span></a>`).join('');
+  }
+
+  function updateView() {
+    const next = resolveRoute(location.hash) ?? { view: lobbyView, route: 'lobby' };
+    if (next.route === activeRoute) return;
+    const nextView = next.view;
+    const moveFocus = Boolean(activeView);
+    const switchingClubTabs = next.club && activeRoute?.startsWith(`club/${next.club.id}/`);
+    const keepClubHeaderPinned = switchingClubTabs && isClubHeaderPinned();
+    const cash = next.item?.kind === 'cash';
+    const switchingEventTabs = next.item && !cash && activeRoute?.split('/')[1] === next.item.id && activeView === eventView;
+    const eventTabsPinned = switchingEventTabs && eventView.querySelector('.detail-context').getBoundingClientRect().bottom
+      <= main.getBoundingClientRect().top + 1;
+    const previousScroll = main.scrollTop;
+    if (activeRoute) scrollPositions.set(activeRoute, previousScroll);
+    if (next.item && (activeView === clubView || activeView === lobbyView)) {
+      eventParents.set(next.item.id, activeRoute);
+    }
+    activeView = nextView;
+    activeRoute = next.route;
+
+    if (dialog.open) {
+      detailTrigger = undefined;
+      dialog.close();
+    }
+    if (registrationDialog.open) {
+      registrationTrigger = undefined;
+      registrationDialog.close();
+    }
+
+    if (next.route === 'news') renderOrganizers();
+    if (next.club) renderClub(next.club, next.panel);
+    if (next.item) renderEvent(next.item, next.organizer, next.panel);
+    views.forEach((view) => {
+      view.hidden = view !== nextView;
+    });
+    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', settings: '設定' }[next.route] ?? ''));
+    shareButton.hidden = !next.item;
+    renderShortcuts(next.club ?? next.organizer);
+
+    const parent = cash ? `club/${next.item.clubId}/cash` : next.item
+      ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${pastEventIds.has(next.item.id) ? 'history' : 'events'}`
+      : next.club ? 'lobby' : 'settings';
+    headerBack.hidden = !next.club && !next.item && next.route !== 'language';
+    headerBack.href = `#${parent}`;
+    const backLabels = { lobby: '探索', settings: '設定', news: '動態' };
+    const backLabel = cash ? '現金桌' : backLabels[parent] ?? (parent.endsWith('/history') ? '歷史' : '活動');
+    headerBack.querySelector('span').textContent = t(backLabel);
+
+    const navView = next.item ? 'lobby' : headerBack.hidden ? next.route : parent;
+    navLinks.forEach((link) => {
+      if (link.hash === `#${navView}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+
+    sizeClubContent();
+    if (keepClubHeaderPinned) {
+      pinClubHeader();
+    } else if (eventTabsPinned) {
+      main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
+        - main.getBoundingClientRect().top + 1;
+    } else if (switchingEventTabs) {
+      main.scrollTop = previousScroll;
+    } else {
+      main.scrollTop = switchingClubTabs ? previousScroll : scrollPositions.get(next.route) ?? 0;
+    }
+    syncClubScroll();
+    if (moveFocus) {
+      const heading = nextView.querySelector('h1');
+      const focusTarget = switchingClubTabs
+        ? clubDetail.querySelector('.club-tabs [aria-current="page"]')
+        : switchingEventTabs ? eventView.querySelector('.event-detail-tabs [aria-current="page"]')
+        : main.scrollTop > 0 ? main : heading ?? main;
+      focusTarget.focus({ preventScroll: true });
+    }
+  }
+
+  function shareEvent(trigger = shareButton) {
+    const current = resolveRoute(location.hash);
+    if (!current?.item) return;
+    const url = new URL(location.href);
+    url.hash = `event/${current.item.id}`;
+    const actions = [['copy', '複製連結', 'copy-link'], ['share', '分享連結', 'share'], ['calendar', '加入行事曆', 'calendar']];
+    const apps = [['Messenger', 'message'], ['Telegram', 'paper-plane'], ['Instagram', 'camera']];
+    detailTrigger = trigger;
+    dialog.classList.add('event-share-dialog');
+    dialogContent.innerHTML = `
+      <h2 class="sr-only" id="dialog-title" tabindex="-1">${localized('分享活動')}</h2>
+      <div class="share-actions">
+        ${actions.map(([action, label, symbol]) => `<button class="share-action" type="button" data-share-action="${action}"
+          ${action === 'calendar' && !eventStartInstant(current.item) ? 'disabled' : ''}>${icon(symbol)}<span>${localized(label)}</span></button>`).join('')}
+      </div>
+      <div class="share-shortcuts">
+        ${apps.map(([name, symbol]) => `<button class="share-shortcut" type="button" data-share-action="share">${icon(symbol)}<span>${name}</span></button>`).join('')}
+      </div>
+      <p class="share-feedback" role="status" hidden></p>
+      <input class="share-link" type="url" aria-label="${localized('活動連結')}" value="${escapeHtml(url.href)}" readonly hidden>`;
+    dialog.showModal();
+    document.getElementById('dialog-title').focus({ preventScroll: true });
+  }
+
+  function shareFeedback(message) {
+    const feedback = dialogContent.querySelector('.share-feedback');
+    if (!feedback || !dialog.open) return;
+    feedback.hidden = false;
+    feedback.textContent = t(message);
+  }
+
+  function selectShareLink(input) {
+    input.hidden = false;
+    input.focus({ preventScroll: true });
+    input.select();
+  }
+
+  function downloadEventCalendar(item) {
+    const start = eventStartInstant(item);
+    if (!start) return;
+    const stamp = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const calendarText = (value) => value.replaceAll('\\', '\\\\').replace(/\r\n|[\r\n]/g, '\\n')
+      .replaceAll(',', '\\,').replaceAll(';', '\\;');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//River Room//Event Calendar//EN',
+      'BEGIN:VEVENT', `UID:${item.id}@river-room.local`, `DTSTAMP:${stamp(new Date())}`, `DTSTART:${stamp(start)}`,
+      `SUMMARY:${calendarText(t(item.title))}`];
+    if (item.location) lines.push(`LOCATION:${calendarText(t(item.location))}`);
+    lines.push('END:VEVENT', 'END:VCALENDAR', '');
+    const url = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+    const file = document.createElement('a');
+    file.href = url;
+    file.download = `${item.id}.ics`;
+    file.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    shareFeedback('行事曆檔案已下載。');
+  }
+
+  async function runShareAction(action, trigger) {
+    const current = resolveRoute(location.hash);
+    const input = dialogContent.querySelector('.share-link');
+    if (!current?.item || !input) return;
+    if (action === 'calendar') {
+      downloadEventCalendar(current.item);
+      return;
+    }
+    if (action === 'share' && navigator.share) {
+      try {
+        await navigator.share({ title: t(current.item.title), url: input.value });
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    if (action === 'copy' && navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(input.value);
+        if (input.isConnected) shareFeedback('連結已複製。');
+        return;
+      } catch {
+        // Fall back to selection for previews served on the local network.
+      }
+    }
+    if (!input.isConnected || !dialog.open) return;
+    selectShareLink(input);
+    let copied = false;
+    if (action === 'copy') {
+      try {
+        copied = document.execCommand?.('copy');
+      } catch {
+        // The link stays selected for manual copying.
+      }
+    }
+    if (copied) {
+      input.hidden = true;
+      trigger.focus({ preventScroll: true });
+      shareFeedback('連結已複製。');
+    } else {
+      shareFeedback('選取並複製此連結。');
+    }
+  }
+
+  function showRegistration(item, club, trigger) {
+    registrationTrigger = trigger;
+    const address = item.address ?? [item.location].filter(Boolean);
+    registrationContent.innerHTML = `<div class="registration-panel">
+      <h2 class="sr-only" id="registration-title" tabindex="-1">${localized('預先登記')}</h2>
+      <span class="registration-mark">${icon('playing-cards')}</span>
+      <p>${localized('請確認你會前往 {club} 參加現場撲克活動。', { club: t(club.name) })}</p>
+      ${address.length ? `<div class="registration-venue">
+        <p>${address.map((line) => localized(line)).join('<br>')}</p>
+        <button class="dialog-button dialog-button--primary" type="button" data-event-directions>${icon('event-directions')}${localized('在地圖開啟')}</button>
+      </div>` : ''}
+      <p>${localized('請在現場確認你的座位。')}</p>
+      <label class="registration-confirmation">
+        <input type="checkbox" data-registration-check><span>${localized('我已了解，並要繼續預先登記。')}</span>
+      </label>
+      <div class="registration-actions">
+        <button class="section-link" type="button" data-close-registration>${localized('取消')}</button>
+        <button class="dialog-button dialog-button--primary" type="button" data-confirm-registration disabled>${localized('繼續')}</button>
+      </div>
+    </div>`;
+    registrationDialog.showModal();
+    document.getElementById('registration-title').focus({ preventScroll: true });
+  }
+
+  const directionsProviders = ['Apple Maps', 'Google Maps', 'Uber'];
+
+  function showEventDirections(venue, trigger) {
+    detailTrigger = trigger;
+    dialog.classList.add('event-directions-dialog');
+    dialogContent.innerHTML = `
+      <h2 class="dialog-heading" id="dialog-title" tabindex="-1">${localized('前往 {venue} 的路線', { venue: t(venue) })}</h2>
+      <p class="dialog-meta">${localized('要使用哪個應用程式？')}</p>
+      <div class="directions-options" role="group" aria-label="${localized('路線')}">
+        ${directionsProviders.map((provider) => `<button type="button" class="direction-option" disabled>${icon('location')}<span>${provider}</span></button>`).join('')}
+      </div>
+      <button class="section-link" type="button" data-close-dialog>${localized('取消')}</button>`;
+    dialog.showModal();
+    document.getElementById('dialog-title').focus({ preventScroll: true });
+  }
+
+  shareButton.addEventListener('click', () => shareEvent());
+  shortcutToggle.addEventListener('click', () => setShortcutOpen(shortcutMenu.hidden));
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !shortcutMenu.hidden) {
+      setShortcutOpen(false);
+      shortcutToggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!shortcutMenu.hidden && !event.composedPath().includes(shortcuts)) setShortcutOpen(false);
+    const link = event.target.closest('a[data-route], a[data-nav]');
+    if (link && !event.defaultPrevented && !(event.button > 0)
+      && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      const next = resolveRoute(link.hash);
+      if (next) {
+        event.preventDefault();
+        if (next.route === activeRoute) {
+          if (link.hasAttribute('data-nav')) main.scrollTop = 0;
+          if (shortcutMenu.contains(link)) {
+            setShortcutOpen(false);
+            shortcutToggle.focus();
+          }
+        } else {
+          history.pushState(null, '', link.hash);
+          updateView();
+        }
+        if (link.dataset.featuredArticle) {
+          const article = document.getElementById(`story-${link.dataset.featuredArticle}`);
+          if (article) {
+            article.hidden = false;
+            const offset = clubDetail.querySelector('.club-control-deck').offsetHeight;
+            main.scrollTop += article.getBoundingClientRect().top - main.getBoundingClientRect().top - offset - 8;
+            article.focus({ preventScroll: true });
+          }
+        }
+        return;
+      }
+    }
+
+    const trigger = event.target.closest('button');
+    if (!trigger) return;
+
+    if (trigger.hasAttribute('data-close-dialog')) {
+      dialog.close();
+      return;
+    }
+
+    if (trigger.hasAttribute('data-event-directions')) {
+      const current = resolveRoute(location.hash);
+      const venue = current?.item?.location ?? current?.club?.address?.[0];
+      if (venue) showEventDirections(venue, trigger);
+      return;
+    }
+
+    if (trigger.hasAttribute('data-event-share')) {
+      shareEvent(trigger);
+      return;
+    }
+
+    if (trigger.dataset.shareAction) {
+      runShareAction(trigger.dataset.shareAction, trigger);
+      return;
+    }
+
+    if (trigger.hasAttribute('data-pre-registration')) {
+      const current = resolveRoute(location.hash);
+      if (current?.item?.preRegistration) showRegistration(current.item, current.organizer, trigger);
+      return;
+    }
+
+    if (trigger.hasAttribute('data-close-registration')) {
+      registrationDialog.close();
+      return;
+    }
+
+    if (trigger.hasAttribute('data-confirm-registration')) {
+      const current = resolveRoute(location.hash);
+      if (!current?.item?.preRegistration || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
+      confirmedRegistrations.add(current.item.id);
+      eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
+      eventView.querySelector('[data-pre-registration]').hidden = true;
+      registrationDialog.close();
+      return;
+    }
+
+    if (trigger.dataset.followClub) {
+      const club = clubs.find(({ id }) => id === trigger.dataset.followClub);
+      if (!club) return;
+      if (!follows.delete(club.id)) follows.add(club.id);
+      saveState();
+      trigger.setAttribute('aria-pressed', String(follows.has(club.id)));
+      trigger.setAttribute('aria-label', followAriaLabel(club));
+      trigger.textContent = followLabel(club);
+      return;
+    }
+
+    if (trigger.dataset.dismissOrganizer) {
+      dismissedOrganizers.add(trigger.dataset.dismissOrganizer);
+      renderOrganizers();
+    }
+  });
+
+  organizerList.addEventListener('change', (event) => {
+    const eventsClub = event.target.dataset.organizerEvents;
+    const cashClub = event.target.dataset.organizerCash;
+    const id = eventsClub ?? cashClub;
+    if (!id) return;
+    const subscriptions = eventsClub ? follows : cashFollows;
+    if (event.target.checked) subscriptions.add(id);
+    else subscriptions.delete(id);
+    saveState();
+  });
+
+  timezoneInput.addEventListener('change', () => {
+    useLocalTimezone = timezoneInput.checked;
+    saveState();
+    renderClubList();
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  dialog.addEventListener('close', () => {
+    dialog.classList.remove('event-directions-dialog', 'event-share-dialog');
+    detailTrigger?.focus({ preventScroll: true });
+    detailTrigger = undefined;
+  });
+
+  registrationDialog.addEventListener('change', (event) => {
+    if (event.target.hasAttribute('data-registration-check')) {
+      registrationContent.querySelector('[data-confirm-registration]').disabled = !event.target.checked;
+    }
+  });
+
+  registrationDialog.addEventListener('click', (event) => {
+    if (event.target === registrationDialog) registrationDialog.close();
+  });
+
+  registrationDialog.addEventListener('close', () => {
+    const target = registrationTrigger?.hidden ? eventView.querySelector('.event-reservation-status') : registrationTrigger;
+    target?.focus({ preventScroll: true });
+    registrationTrigger = undefined;
+  });
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  main.addEventListener('scroll', syncClubScroll, { passive: true });
+  new ResizeObserver(() => {
+    sizeClubContent();
+    syncClubScroll();
+  }).observe(main);
+  window.addEventListener('popstate', updateView);
+  window.addEventListener('hashchange', updateView);
+
+  function renderLanguage() {
+    document.documentElement.lang = language;
+    document.title = t(pageTitle);
+    staticText.forEach(([element, source]) => { element.textContent = t(source); });
+    staticAttrs.forEach(([element, name, source]) => { element.setAttribute(name, t(source)); });
+    languageChoices.forEach((choice) => { choice.checked = choice.value === language; });
+    languageCurrent.textContent = languages[language];
+    languageCurrent.lang = language;
+    if (activeRoute === 'language') headerBack.querySelector('span').textContent = t('設定');
+    for (const option of regionSelect.options) {
+      const count = clubs.filter(({ city }) => city === option.value).length;
+      option.textContent = `${t(option.value)} (${count})`;
+    }
+
+    renderClubList();
+    renderOrganizers();
+  }
+
+  languageChoices.forEach((choice) => choice.addEventListener('change', () => {
+    language = choice.value;
+    saveState();
+    renderLanguage();
+  }));
+
+  regionSelect.replaceChildren(...[...new Set(clubs.map(({ city }) => city))].map((city) => new Option(city, city)));
+  timezoneInput.checked = useLocalTimezone;
+  regionSelect.addEventListener('change', renderClubList);
+  renderLanguage();
+  updateView();
+})();
