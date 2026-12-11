@@ -12,12 +12,14 @@ def asset_url(name, mime_type):
     return f"data:{mime_type};base64," + encoded
 
 asset_types = {"webp": "image/webp", "woff2": "font/woff2"}
+css_images = re.findall(r"assets/[\w-]+\.webp", css)
 css = re.sub(
     r"assets/([\w-]+\.(webp|woff2))",
     lambda match: asset_url(match.group(1), asset_types[match.group(2)]),
     css,
 )
 images = set(re.findall(r"image: '([\w-]+\.webp)'", scripts[0]))
+image_count = len(css_images) + len(images)
 lookups = ',\n'.join(f'  "{name}": "{asset_url(name, "image/webp")}"' for name in sorted(images))
 scripts[-1] = scripts[-1].replace('assets/${escapeHtml(article.image)}', '${embeddedImageUrls[article.image]}')
 scripts[-1] = f"const embeddedImageUrls = {{\n{lookups}\n}};\n" + scripts[-1]
@@ -31,9 +33,9 @@ for name, source in zip(names, scripts):
     page = page.replace(f'<script defer src="{name}"></script>', '')
     page = page.replace('</body>', '<script>\n' + source + '\n</script>\n</body>')
 assert 'src="assets/' not in page and 'url("assets/' not in page and 'href="styles.css"' not in page
-assert page.count('data:image/webp;base64,') == 9 + len(images)
+assert page.count('data:image/webp;base64,') == image_count
 assert page.count('data:font/woff2;base64,') == 4
 output = Path("prototype.html.new")
 output.write_text(page)
 output.replace('prototype.html')
-print(f'prototype.html · {len(page.encode())} bytes · {9 + len(images)} embedded WebP · 4 embedded WOFF2')
+print(f'prototype.html · {len(page.encode())} bytes · {image_count} embedded WebP · 4 embedded WOFF2')

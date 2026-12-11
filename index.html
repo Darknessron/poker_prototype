@@ -126,11 +126,11 @@
           <span class="brand-text"><strong>RIVER ROOM</strong><span data-i18n>河牌俱樂部</span></span>
         </a>
         <span class="header-club-title" aria-hidden="true" hidden></span>
-        <span class="section-masthead feed-masthead" aria-hidden="true" data-i18n>新聞推送</span>
         <span class="section-masthead settings-masthead" aria-hidden="true" data-i18n>設定</span>
-        <a class="feed-settings" href="#settings" data-route aria-label="設定" data-i18n-attrs="aria-label">
+        <button type="button" class="feed-settings" data-open-feed-preferences aria-haspopup="dialog"
+          aria-label="追蹤設定" data-i18n-attrs="aria-label">
           <span class="theme-icon theme-icon--settings" aria-hidden="true"></span>
-        </a>
+        </button>
         <button type="button" class="site-share" aria-label="分享活動" data-i18n-attrs="aria-label" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
         </button>
@@ -158,10 +158,8 @@
 
       <section id="news" class="app-view" data-view="news" aria-labelledby="news-title" hidden>
         <h1 class="sr-only" id="news-title" tabindex="-1" data-i18n>新聞推送</h1>
-        <section class="organizer-suggestions" aria-labelledby="organizer-heading">
-          <h2 id="organizer-heading" data-i18n>要追蹤這些主辦方嗎？</h2>
-          <div id="organizer-list"></div>
-        </section>
+        <p class="feed-refresh" role="status" hidden><span class="sr-only" data-i18n>正在更新新聞推送</span></p>
+        <div id="feed-content"></div>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
@@ -182,8 +180,9 @@
             <input type="checkbox" class="sr-only" data-timezone-setting aria-describedby="timezone-description">
             <span class="reference-switch" aria-hidden="true"></span>
           </label>
-          <button type="button" class="settings-item" disabled>
+          <button type="button" class="settings-item settings-item--profile" data-open-profile aria-haspopup="dialog">
             <strong data-i18n>個人資料</strong>
+            <span id="profile-setting-name" class="setting-value">Jamie Chan</span>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </button>
           <button type="button" class="settings-item" disabled>
@@ -265,6 +264,83 @@
   </dialog>
   <dialog class="detail-dialog registration-dialog" id="registration-dialog" aria-labelledby="registration-title">
     <div class="dialog-inner" id="registration-content"></div>
+  </dialog>
+  <dialog class="detail-dialog profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" class="profile-form" autocomplete="off">
+      <header class="profile-dialog-header">
+        <button type="button" data-close-profile aria-label="關閉" data-i18n-attrs="aria-label">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <h2 id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
+        <button type="submit" class="profile-save" data-i18n>儲存</button>
+      </header>
+
+      <div class="profile-content">
+        <div class="profile-identity">
+          <label class="profile-avatar-control">
+            <span class="profile-avatar">
+              <svg id="profile-avatar-placeholder" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+                <circle cx="32" cy="23" r="12"/>
+                <path d="M10 59v-3a22 22 0 0 1 44 0v3z"/>
+              </svg>
+              <img id="profile-avatar-preview" alt="" hidden>
+            </span>
+            <span data-i18n>更改頭像</span>
+            <input type="file" id="profile-avatar-file" class="sr-only" accept="image/jpeg,image/png,image/webp">
+          </label>
+          <div class="profile-name-fields">
+            <label class="profile-field">
+              <span data-i18n>名字</span>
+              <input name="firstName" type="text" value="Jamie" maxlength="40" required>
+            </label>
+            <label class="profile-field">
+              <span data-i18n>姓氏</span>
+              <input name="lastName" type="text" value="Chan" maxlength="40">
+            </label>
+          </div>
+        </div>
+        <p id="profile-error" class="profile-error" role="status" hidden></p>
+
+        <label class="profile-field profile-visibility">
+          <span data-i18n>玩家列表中的姓名與頭像</span>
+          <select name="visibility">
+            <option value="public" data-i18n>公開</option>
+            <option value="private" data-i18n>隱藏</option>
+          </select>
+        </label>
+        <label class="profile-field">
+          <span id="profile-display-name-label" data-i18n>顯示名稱</span>
+          <input name="displayName" type="text" value="Jamie Chan" maxlength="60" aria-labelledby="profile-display-name-label" aria-describedby="profile-display-name-help">
+          <small id="profile-display-name-help" data-i18n>其他玩家會看到這個名稱。你可以使用名字或暱稱。</small>
+        </label>
+        <label class="profile-field">
+          <span data-i18n>國家／地區</span>
+          <select name="country">
+            <option value="HK" data-i18n>香港</option>
+            <option value="TW" data-i18n>台灣</option>
+            <option value="SG" data-i18n>新加坡</option>
+            <option value="JP" data-i18n>日本</option>
+          </select>
+        </label>
+        <label class="profile-field">
+          <span data-i18n>電子郵件</span>
+          <input type="email" value="jamie.chan@example.com" readonly>
+        </label>
+        <label class="profile-field">
+          <span data-i18n>電話號碼</span>
+          <input type="tel" value="+852 •••• 0000" readonly>
+        </label>
+
+        <button type="button" class="profile-delete" data-profile-delete data-i18n>刪除我的帳號</button>
+        <section class="profile-delete-confirm" id="profile-delete-confirm" aria-labelledby="profile-delete-question" hidden>
+          <p id="profile-delete-question" data-i18n>要清除這個瀏覽器中的個人資料嗎？</p>
+          <div class="profile-delete-actions">
+            <button type="button" data-profile-delete-cancel data-i18n>取消</button>
+            <button type="button" data-profile-delete-confirm data-i18n>清除資料</button>
+          </div>
+        </section>
+      </div>
+    </form>
   </dialog>
 </body>
 </html>

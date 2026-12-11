@@ -1,7 +1,7 @@
 (() => {
   const sorting = [['chips', '籌碼'], ['table', '桌次'], ['country', '國家']];
   const upcomingExchange = { lateEntryLevel: 9, levelMinutes: 15, breakAfter: 7, breakMinutes: 30 };
-  const demoCountries = [['澳洲', '🇦🇺'], ['日本', '🇯🇵'], ['新加坡', '🇸🇬']];
+  const demoCountries = [['香港', '🇭🇰'], ['日本', '🇯🇵'], ['新加坡', '🇸🇬']];
   const deepFreezeNames = ['Milo V.', 'Tessa H.', 'Rowan C.'];
   const blindPair = /([\d.,]+K?)\s*\/\s*([\d.,]+K?)/i;
 
@@ -11,12 +11,12 @@
   }
 
   function formatPrize(amount) {
-    return `A$${amount.toLocaleString('en-AU')}`;
+    return `HK$${amount.toLocaleString('en-HK')}`;
   }
 
   function prizeData(item, past) {
     const source = item.source ?? {};
-    const pool = source.pool ?? source.guarantee ?? 'A$3,000';
+    const pool = source.pool ?? source.guarantee ?? 'HK$3,000';
     const guarantee = source.prizeGuarantee ?? source.guarantee
       ?? (/GTD/i.test(pool) || !past ? pool : undefined);
     let payouts = past ? source.payouts : undefined;
@@ -30,22 +30,31 @@
     return { guarantee, overlay: source.overlay, pool, payouts: payouts?.filter((amount) => amount > 0).map(formatPrize) };
   }
 
+  function playerCounts(item) {
+    const match = String(item.source?.players ?? '').match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
+    if (!match) return null;
+    const active = Number(match[1]);
+    const total = Number(match[2]);
+    return Number.isSafeInteger(total) && active <= total ? { active, total } : null;
+  }
+
   function demoPlayers(item) {
     const payouts = prizeData(item, true).payouts ?? [];
-    const total = Number(item.source?.players?.match(/\/\s*(\d+)/)?.[1]) || 8;
+    const { active, total } = playerCounts(item) ?? { active: 1, total: 8 };
     const stack = numericAmount(item.source?.chips ?? item.buyins?.chips) || 30000;
     const seed = [...item.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
     const names = item.id === 'deep-freeze-history' ? deepFreezeNames : [];
-    const active = Number(item.source?.players?.match(/^(\d+)/)?.[1]) || 1;
-    const count = Math.min(total, Math.max(8, payouts.length));
-    const endHour = 20 + seed % 3;
-    return Array.from({ length: count }, (_, index) => ({
+    const [hour, minute] = (item.time ?? '18:00').split(':').map(Number);
+    const start = hour * 60 + minute;
+    const end = Math.max(start + 60, (20 + seed % 3) * 60);
+    const eliminationInterval = Math.min(13, (end - start) / Math.max(total - 1, 1));
+    return Array.from({ length: total }, (_, index) => ({
       id: 510 + seed % 100 + index * 13,
       name: names[index],
       table: index < active ? Math.floor(index / 8) + 1 : null,
       seat: index < active ? (seed + index) % 8 + 1 : null,
-      eliminatedAt: endHour * 60 - index * 13,
-      chips: Math.round(stack * (count + 1 - index) / 500) * 100,
+      eliminatedAt: end - Math.round(index * eliminationInterval),
+      chips: Math.round(stack * (total + 1 - index) / 500) * 100,
       country: demoCountries[index % demoCountries.length],
       prize: payouts[index],
     }));
@@ -76,7 +85,7 @@
         const start = numericAmount(value);
         const end = numericAmount(last[position]);
         const amount = start * (end / start) ** (index / cutoffIndex);
-        return (Math.round(amount / 25) * 25).toLocaleString('en-AU');
+        return (Math.round(amount / 25) * 25).toLocaleString('en-HK');
       });
       return [...blinds, isKenwick && index >= 12 && index < 15 ? 12 : duration];
     });
@@ -119,7 +128,7 @@
           ${prize ? `<strong class="participant-chips">${moneyText(prize)}</strong>` : ''}
         </li>`).join('')}
       </ul>
-      <p class="empty-state" data-participant-empty role="status" hidden>${localized('目前沒有符合條件的參與者')}</p>
+      <p class="empty-state" data-participant-empty role="status"${roster.length ? ' hidden' : ''}>${localized('目前沒有符合條件的參與者')}</p>
     </section>`;
   }
 
@@ -178,5 +187,5 @@
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerSearch, players, standings, format, upcomingExchange };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange };
 })();
