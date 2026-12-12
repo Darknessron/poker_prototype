@@ -19,9 +19,10 @@ css = re.sub(
     css,
 )
 images = set(re.findall(r"image: '([\w-]+\.webp)'", scripts[0]))
+images.update({name.replace('.webp', '-thumb.webp') for name in images if name.startswith('news-')})
 image_count = len(css_images) + len(images)
 lookups = ',\n'.join(f'  "{name}": "{asset_url(name, "image/webp")}"' for name in sorted(images))
-scripts[-1] = scripts[-1].replace('assets/${escapeHtml(article.image)}', '${embeddedImageUrls[article.image]}')
+scripts[-1] = scripts[-1].replace('return `assets/${escapeHtml(filename)}`;', 'return embeddedImageUrls[filename];')
 scripts[-1] = f"const embeddedImageUrls = {{\n{lookups}\n}};\n" + scripts[-1]
 font_notices = []
 for name in ("barlow-ofl.txt", "noto-sans-ofl.txt"):
@@ -33,6 +34,7 @@ for name, source in zip(names, scripts):
     page = page.replace(f'<script defer src="{name}"></script>', '')
     page = page.replace('</body>', '<script>\n' + source + '\n</script>\n</body>')
 assert 'src="assets/' not in page and 'url("assets/' not in page and 'href="styles.css"' not in page
+assert 'return embeddedImageUrls[filename];' in page
 assert page.count('data:image/webp;base64,') == image_count
 assert page.count('data:font/woff2;base64,') == 4
 output = Path("prototype.html.new")

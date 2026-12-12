@@ -1,13 +1,15 @@
 (() => {
-  const { clubs, events, pastEvents, cashTables, news } = window.RIVER_RECORDED;
+  const { clubs, cashTables, news } = window.RIVER_RECORDED;
+  // The prototype schedule uses the venue's calendar date, independent of the device clock.
+  const todayDate = '2026-12-11';
+  const tournaments = [...window.RIVER_RECORDED.events, ...window.RIVER_RECORDED.pastEvents];
+  const events = tournaments.filter(event => event.date >= todayDate);
+  const pastEvents = tournaments.filter(event => event.date < todayDate);
   const uiTranslations = window.RIVER_UI_TRANSLATIONS;
   const contentTranslations = window.RIVER_RECORDED_TRANSLATIONS;
   const eventPanels = window.RIVER_EVENT_PANELS;
   const languages = { 'zh-Hant-TW': '繁體中文', 'zh-Hans': '简体中文', en: 'English' };
   const venueTimeZone = 'Asia/Hong_Kong';
-  const venueDateFormat = new Intl.DateTimeFormat('en-HK', {
-    timeZone: venueTimeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  });
   const clubTabs = [
     ['news', '新聞'],
     ['cash', '現金桌'],
@@ -22,7 +24,7 @@
     ['standings', '獎項'],
     ['format', '盲注結構'],
   ];
-  const eventById = new Map([...events, ...pastEvents, ...cashTables].map((event) => [event.id, event]));
+  const eventById = new Map([...tournaments, ...cashTables].map((event) => [event.id, event]));
   const pastEventIds = new Set(pastEvents.map(({ id }) => id));
   const storageKey = 'river-room-prototype-red-room';
   const main = document.getElementById('app-main');
@@ -137,11 +139,6 @@
     return new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(day);
   }
 
-  function venueDateKey(date = new Date()) {
-    const { year, month, day } = Object.fromEntries(venueDateFormat.formatToParts(date).map(({ type, value }) => [type, value]));
-    return `${year}-${month}-${day}`;
-  }
-
   function eventStartInstant(item) {
     const start = item.time?.match(/^\d{1,2}:\d{2}/)?.[0];
     if (!start) return null;
@@ -199,9 +196,9 @@
     return `
       <a class="schedule-entry${past ? '' : ' schedule-entry--upcoming'}" data-route href="#event/${escapeHtml(event.id)}">
         <span class="schedule-entry-top">
-          ${icon('clock')}
-          <strong>${escapeHtml(eventTime(event))}</strong>
-          ${status ? `<small class="${eventStatusClass(source.status)}">${escapeHtml(status)}</small>` : ''}
+          <span class="schedule-start">${icon('clock')}<strong>${escapeHtml(eventTime(event))}</strong></span>
+          ${!cash && source.buyin ? `<span class="schedule-buyin"><small>${localized('Buy-in')}</small><strong>${moneyText(source.buyin)}</strong></span>` : ''}
+          ${status ? `<small class="schedule-status ${eventStatusClass(source.status)}">${escapeHtml(status)}</small>` : ''}
         </span>
         <strong class="schedule-entry-title">${localized(event.title)}</strong>
         ${amount ? `<strong class="schedule-entry-pool">${cash ? `<small>${localized('盲注')}</small> ` : ''}${moneyText(amount)}</strong>` : ''}
@@ -210,9 +207,9 @@
           ${source.level ? `<span><small>${localized('級別')}</small><strong>${localized(source.level)}</strong></span>` : ''}
         </span>` : ''}
         ${source.note ? `<span class="schedule-entry-note">${localized(source.note)}</span>` : ''}
-        ${(source.buyin || source.chips || source.bigBlinds) ? `<span class="schedule-entry-link">
+        ${((cash && source.buyin) || source.chips || source.bigBlinds) ? `<span class="schedule-entry-link">
           ${cash ? `<span>${localized('買入範圍')}</span>` : ''}
-          ${source.buyin ? `<strong>${moneyText(source.buyin)}</strong>` : ''}
+          ${cash && source.buyin ? `<strong>${moneyText(source.buyin)}</strong>` : ''}
           ${source.chips ? `<span>${escapeHtml(source.chips)}</span>` : ''}
           ${source.bigBlinds ? `<span>${localized(source.bigBlinds)}</span>` : ''}
         </span>` : ''}
@@ -221,19 +218,33 @@
       </a>`;
   }
 
+  function imageUrl(filename) {
+    return `assets/${escapeHtml(filename)}`;
+  }
+
   function clubCover(club, event) {
     const coverClass = `club-cover club-cover--${escapeHtml(club.id)}${event ? ' event-detail-cover' : ''}`;
+    const featured = eventById.get(club.featuredEventId);
+    const guarantee = (!event || event.id === club.featuredEventId) ? featured?.source?.guarantee : '';
+    const title = t(club.coverTitle);
+    const district = t(club.location.split(',')[0]);
+    const headline = title.startsWith(district)
+      ? `<span>${escapeHtml(district)}</span>${escapeHtml(title.slice(district.length))}`
+      : escapeHtml(title);
     return `<div class="${coverClass}">
+      <img class="club-cover-art" src="${imageUrl(club.image)}" width="1200" height="488" alt="${localized(club.imageAlt)}">
       <span class="club-cover-copy">
-        <strong class="club-cover-title">${localized(club.coverTitle)}</strong>
+        <strong class="club-cover-title">${headline}</strong>
+        ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
         ${club.coverMeta ? `<span class="club-cover-meta">${localized(club.coverMeta)}</span>` : ''}
       </span>
     </div>`;
   }
 
   function clubNewsLink(club, article, label = '新聞') {
+    const thumbnail = article.image?.replace('.webp', '-thumb.webp');
     return `<a class="club-news-link" href="#club/${escapeHtml(club.id)}/news" data-route data-featured-article="${escapeHtml(article.id)}">
-      ${themeIcon('feed')}
+      ${thumbnail ? `<img class="club-news-thumbnail" width="240" height="180" loading="lazy" src="${imageUrl(thumbnail)}" alt="${localized(article.imageAlt)}">` : themeIcon('feed')}
       <span class="club-row-copy">
         <small class="club-news-label">${localized(label)}</small>
         <strong>${localized(article.title)}</strong>
@@ -242,27 +253,26 @@
     </a>`;
   }
 
-  function previewSchedule(item, today) {
+  function previewSchedule(item) {
     if (!item) return '';
-    const date = item.date && item.date !== today ? formatDate(item.date, { month: 'short', day: 'numeric' }) : '';
+    const date = item.date && item.date !== todayDate ? formatDate(item.date, { month: 'short', day: 'numeric' }) : '';
     return [date, eventTime(item)].filter(Boolean).join(' · ');
   }
 
-  function nextCashTable(clubId, now) {
-    return cashTables.filter((table) => table.clubId === clubId)
+  function nextCashTable(clubId) {
+    return cashTables.filter((table) => table.clubId === clubId && table.date >= todayDate)
       .map((table) => ({ table, start: eventStartInstant(table) }))
-      .filter(({ start }) => start && start >= now)
+      .filter(({ start }) => start)
       .sort((a, b) => a.start - b.start)[0]?.table;
   }
 
-  function clubPreview(club, now) {
+  function clubPreview(club) {
     const href = `#club/${club.id}/news`;
     const article = news.find(({ id }) => id === club.featuredNewsId);
     const event = events.find(({ id }) => id === club.featuredEventId);
-    const cashTable = nextCashTable(club.id, now);
-    const today = venueDateKey(now);
-    const eventSchedule = previewSchedule(event, today);
-    const cashSchedule = previewSchedule(cashTable, today);
+    const cashTable = nextCashTable(club.id);
+    const eventSchedule = previewSchedule(event);
+    const cashSchedule = previewSchedule(cashTable);
     return `<article class="club-preview" aria-labelledby="${escapeHtml(club.id)}-preview-name">
       <a class="club-preview-link" href="${href}" data-route aria-labelledby="${club.id}-preview-name">
         ${clubCover(club)}
@@ -301,10 +311,9 @@
 
   function renderClubList() {
     const region = regionSelect.value;
-    const now = new Date();
     clubList.innerHTML = clubs
       .filter((club) => !region || club.city === region)
-      .map((club) => clubPreview(club, now))
+      .map(clubPreview)
       .join('');
   }
 
@@ -337,9 +346,10 @@
     const matches = clubs.filter((club) => !term || Object.keys(languages).some((locale) =>
       [club.name, club.location].some((value) => normalizeSearch(translate(value, locale)).includes(term))));
     dialogContent.querySelector('.feed-clubs').innerHTML = matches.length ? matches.map((club) => `
-      <article class="feed-club feed-club--${escapeHtml(club.id)}">
+      <article class="feed-club">
         <div class="feed-club-heading"><h3>${localized(club.name)}</h3><p>${localized(club.location)}</p></div>
         <div class="feed-club-options">
+          <img src="${imageUrl(club.image)}" class="feed-club-art" alt="" width="1200" height="488" loading="lazy">
           ${selectedPreferences.map(([key, preference]) => `<label class="feed-subscription">
             <span>${localized(preference.label)}</span>
             <input type="checkbox" role="switch" data-feed-follow-kind="${key}" data-feed-follow-club="${escapeHtml(club.id)}"
@@ -453,7 +463,6 @@
 
     const render = () => {
       const query = normalizeSearch(search.value);
-      const todayDate = venueDateKey();
       const todayLabel = t('今天');
       const matchesToday = normalizeSearch(todayLabel).includes(query);
       const dates = new Map();
@@ -611,7 +620,14 @@
       ${article.category ? `<p class="club-article-meta">${localized(categoryLabels[article.category] ?? article.category)}</p>` : ''}
       <h3>${localized(article.title)}</h3>
       ${article.date ? `<time class="club-article-meta" datetime="${escapeHtml(article.date)}">${formatDate(article.date, { dateStyle: 'long' })}</time>` : ''}
-      ${article.image ? `<img class="club-article-image" src="assets/${escapeHtml(article.image)}" alt="" loading="lazy">` : ''}
+      ${article.image ? `<div class="news-poster news-poster--${escapeHtml(article.clubId)}">
+        <img class="club-article-image" src="${imageUrl(article.image)}" alt="${localized(article.imageAlt)}" width="960" height="640" loading="lazy">
+        ${article.poster ? `<div class="news-poster-copy" aria-hidden="true">
+          <span>${localized(article.poster[0])}</span>
+          <strong>${localized(article.poster[1])}</strong>
+          <span>${localized(article.poster[2])}</span>
+        </div>` : ''}
+      </div>` : ''}
       <div class="club-article-copy">
         ${article.bodyHeading ? `<strong>${localized(article.bodyHeading)}</strong>` : ''}
         ${(article.body ?? []).map((paragraph) => `<p>${localized(paragraph)}</p>`).join('')}

@@ -6,6 +6,8 @@ window.RIVER_RECORDED = {
       city: 'Hong Kong',
       location: 'Cheung Sha Wan, Hong Kong',
       coverTitle: 'Cheung Sha Wan Sunday Poker',
+      image: 'studio-sunday-banner.webp',
+      imageAlt: 'Golden trophy and poker tables under blue stadium lights',
       coverMeta: '13th December 2026',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       featuredEventId: 'doubleview-single-reentry',
@@ -17,6 +19,8 @@ window.RIVER_RECORDED = {
       city: 'Hong Kong',
       location: 'Tsim Sha Tsui, Hong Kong',
       coverTitle: 'Tsim Sha Tsui Friday Poker',
+      image: 'river-winter-banner.webp',
+      imageAlt: 'Friday mystery bounty host with a golden ribboned prize box',
       coverMeta: 'Tsim Sha Tsui, Hong Kong',
       address: ['Block B, Flat B4, 4/F, Burlington House, 90–94C Nathan Road, Tsim Sha Tsui, Hong Kong'],
       featuredEventId: 'winter-cup',
@@ -1143,6 +1147,8 @@ window.RIVER_RECORDED = {
       date: '2026-10-17',
       title: 'Sunday Mystery Bounty · 18 October · Tsim Sha Tsui · HK$7,800 GTD',
       image: 'news-showdown.webp',
+      imageAlt: 'Two players celebrating beside a golden trophy',
+      poster: ['Mystery Bounty', 'HK$7,800 GTD', '18 Oct · 14:00'],
       body: [
         'MYSTERY BOUNTY SUNDAY POKER — HK$7,800 GTD',
         'The Sunday mystery bounty session takes place in Tsim Sha Tsui.',
@@ -1158,6 +1164,8 @@ window.RIVER_RECORDED = {
       date: '2026-12-05',
       title: 'Cheung Sha Wan Sunday Freezeout',
       image: 'news-table.webp',
+      imageAlt: 'A crown on a blue chip tower above ice crystals',
+      poster: ['Starting stack', '100,000', '20-minute levels'],
       body: [
         'The Sunday freezeout starts with 100,000 chips and 20-minute levels.',
         'Late entry ends after the Level 6 break. The field resumes at 2K/4K.',
@@ -1184,6 +1192,8 @@ window.RIVER_RECORDED = {
       date: '2026-09-20',
       title: 'Updated cash-table blinds',
       image: 'news-cash-blinds.webp',
+      imageAlt: 'Red and blue chips on a turquoise felt table',
+      poster: ['Blinds', 'HK$10 / HK$20', 'Cash tables'],
       body: [
         'The opening cash table uses blinds of HK$10 / HK$20.',
       ],
@@ -1194,6 +1204,9 @@ window.RIVER_RECORDED = {
       category: 'Cash',
       date: '2026-08-01',
       title: 'Cheung Sha Wan cash-table check-in',
+      image: 'news-check-in.webp',
+      imageAlt: 'A club attendant at the check-in desk with a brass bell',
+      poster: ['From 8 August', 'Check in', 'Welcome desk'],
       bodyHeading: 'Cash-table changes from August 8',
       body: [
         'From August 8, visit the welcome desk at the Cheung Sha Wan venue before taking a seat.',
@@ -1205,7 +1218,9 @@ window.RIVER_RECORDED = {
       clubId: 'studio',
       category: 'General',
       date: '2026-12-11',
-      image: 'news-table.webp',
+      image: 'news-saturday-stack.webp',
+      imageAlt: 'Player in an orange jacket concentrating at the deep stack tournament',
+      poster: ['Saturday', '15:00', '55,000 chips'],
       title: 'Saturday Deep Stack schedule',
       body: [
         'The Saturday Deep Stack starts at 3:00 PM. Players start with 55,000 chips, and blinds increase every twenty minutes.'
@@ -1217,7 +1232,9 @@ window.RIVER_RECORDED = {
       category: 'Cash',
       feedKind: 'cash',
       date: '2026-12-10',
-      image: 'news-cash-blinds.webp',
+      image: 'news-weekday-cash.webp',
+      imageAlt: 'A gold and blue clock on a cash table at night',
+      poster: ['Cash tables', 'Tue · 19:00', 'Thu · 18:30'],
       title: 'Tuesday and Thursday cash table schedule',
       body: [
         'Tuesday’s cash table starts at 7:00 PM with HK$10 / HK$20 blinds. Thursday’s table starts at 6:30 PM with HK$20 / HK$40 blinds.'
@@ -1229,7 +1246,9 @@ window.RIVER_RECORDED = {
       category: 'Cash',
       date: '2026-12-10',
       title: 'Tsim Sha Tsui Cash Table Schedule Update',
-      image: 'news-cash-blinds.webp',
+      image: 'news-rose-schedule.webp',
+      imageAlt: 'Club Rosé table and velvet chairs under a chandelier',
+      poster: ['15 December', '19:00', 'HK$10 / HK$20'],
       body: [
         'The 15 December session opens at 7:00 PM with HK$10 / HK$20 blinds. The Friday evening session follows on 18 December.'
       ]
@@ -1240,7 +1259,9 @@ window.RIVER_RECORDED = {
       category: 'Tournaments',
       date: '2026-12-09',
       title: 'Tsim Sha Tsui Saturday Freezeout Preview',
-      image: 'news-table.webp',
+      image: 'news-rose-freezeout.webp',
+      imageAlt: 'A silver-haired player in pink at the freezeout tournament',
+      poster: ['19 December', '15:00', '50,000 chips'],
       body: [
         'The 19 December freezeout starts at 3:00 PM. Each player begins with 50,000 chips and may enter once.'
       ]
