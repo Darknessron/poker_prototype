@@ -1440,55 +1440,177 @@ dd.event-main-value { display: block; }
   justify-items: end;
   gap: 1rem;
 }
-.shortcut-toggle {
+.shortcut-toggle, .chat-form button {
   display: grid;
   width: var(--tap);
   height: var(--tap);
-  grid-row: 2;
   place-items: center;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--outline-radius);
-  background: var(--surface);
-  color: var(--on-blue-soft);
+  border: 1px solid #79bcf4a6;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #3478ce, #1e4b8a);
+  color: var(--on-blue);
+  box-shadow: inset 0 1px 0 #b8dfff4d, 0 3px 9px #030a184d;
 }
-.shortcut-toggle:hover { background: var(--surface-hover); }
-.shortcut-toggle:is(:active, [aria-expanded="true"]) { background: var(--surface-pressed); }
-.shortcut-toggle[aria-expanded="true"] { border-color: var(--active); }
+.shortcut-toggle { grid-row: 2; }
+.shortcut-toggle .icon, .chat-form .icon { width: 1.4rem; height: 1.4rem; }
+.shortcut-toggle:is(:hover, :active), .chat-form button:enabled:is(:hover, :active) { background: var(--blue-hover); }
+.shortcut-toggle[aria-expanded="true"] {
+  border-color: var(--casino-brass);
+  color: var(--gold-title);
+}
 .shortcut-menu {
   display: grid;
-  min-width: 9.2rem;
+  justify-items: end;
   grid-row: 1;
-  gap: .25rem;
-  padding: .35rem;
-  background: var(--casino-sheen);
-  border: 1px solid var(--casino-edge);
-  border-radius: var(--outline-radius);
+  gap: .75rem;
+  max-height: calc(100dvh - var(--tab-height) - 1.5rem - env(safe-area-inset-bottom, 0px));
+  overflow: auto;
 }
 .shortcut-menu > :is(a, button) {
   display: flex;
   min-height: var(--tap);
   align-items: center;
-  gap: .58rem;
-  padding: .45rem .63rem;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: .88rem;
-  font-weight: 670;
-  text-align: left;
+  gap: .85rem;
+  padding: 0 .25rem;
+  font-size: .94rem;
+  font-weight: 600;
 }
-.shortcut-menu > :is(a, button):hover { background: var(--surface-hover); }
-.shortcut-menu > :is(a, button):active { background: var(--surface-pressed); }
-.shortcut-menu .theme-icon { --icon-size: 1.65rem; }
-.app-frame:has(.club-shortcuts:not([hidden]) .shortcut-menu:not([hidden]))::after {
+.shortcut-menu span, .shortcut-menu .icon {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.shortcut-menu span {
+  padding: .25rem .72rem;
+  border-radius: .35rem;
+  line-height: 1.45;
+}
+.shortcut-menu .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: .4rem;
+  border-radius: 50%;
+  color: var(--casino-brass);
+}
+.shortcut-menu > :is(a, button):is(:hover, :active, :focus-visible) > * {
+  border-color: var(--active);
+  background: var(--surface-pressed);
+}
+.shortcut-menu > :focus-visible { outline-offset: -2px; }
+.shortcut-backdrop {
   position: absolute;
   z-index: 3;
   inset: 0;
-  background: #03091480;
-  content: "";
-  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  background: #020813c9;
+  touch-action: none;
 }
+
+.service-chat {
+  position: fixed;
+  inset: var(--chat-top, 0px) 0 auto;
+  width: min(100%, var(--frame));
+  height: calc(var(--chat-height, 100dvh) - 2 * var(--inset));
+  max-width: none;
+  max-height: none;
+  margin: var(--inset) auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--casino-recess);
+  color: var(--text);
+}
+.service-chat[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-chat[open] { animation: chat-in .2s var(--ease); }
+}
+.service-chat::backdrop { background: #0408108c; }
+@keyframes chat-in { from { transform: translateX(12%); opacity: .65; } }
+.chat-header {
+  display: flex;
+  align-items: center;
+  min-height: calc(4.75rem + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) var(--pad) 0 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--header-gradient);
+}
+.chat-header:focus { outline: none; }
+.chat-back:focus-visible { outline-offset: -3px; }
+.chat-back {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0;
+}
+.chat-back .icon { width: 1.6rem; height: 1.6rem; }
+.chat-avatar {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-right: .72rem;
+  border: 1px solid var(--casino-brass);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 93% center;
+}
+#chat-service { color: var(--gold-title); font-size: .86rem; }
+#chat-club { font-size: 1rem; line-height: 1.4; margin-top: .12rem; }
+.chat-log {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.4rem;
+  outline-offset: -3px;
+  background: radial-gradient(ellipse at top, #182b464f, transparent 65%);
+}
+.chat-empty {
+  border-radius: var(--outline-radius);
+  padding: .55rem;
+  text-align: center;
+  background: var(--bar);
+  color: var(--on-blue-soft);
+  font-size: var(--body-size);
+}
+.chat-bubble {
+  width: fit-content;
+  max-width: 82%;
+  margin-left: auto;
+  padding: .5rem .85rem;
+  border-radius: 1rem 1rem .2rem 1rem;
+  background: var(--blue);
+  color: var(--on-blue);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-bubble + .chat-bubble { margin-top: .5rem; }
+.chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .4rem .65rem calc(.4rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--nav-gradient);
+}
+.chat-form input {
+  width: 100%;
+  min-width: 0;
+  padding: .45rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--surface-hover);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+}
+.chat-form input:focus-visible { outline-offset: 0; }
+.chat-form input::placeholder { color: var(--muted); }
+.chat-form button:disabled { opacity: .65; cursor: default; }
 .practice-row {
   display: flex;
   min-height: 3.9rem;

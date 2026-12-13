@@ -40,8 +40,18 @@
   const headerClubTitle = document.querySelector('.header-club-title');
   const shareButton = document.querySelector('.site-share');
   const shortcuts = document.querySelector('.club-shortcuts');
+  const shortcutBackdrop = document.querySelector('.shortcut-backdrop');
   const shortcutMenu = shortcuts.querySelector('.shortcut-menu');
   const shortcutToggle = shortcuts.querySelector('.shortcut-toggle');
+  const shortcutPhone = shortcutMenu.querySelector('.shortcut-phone');
+  const serviceButtons = [...shortcutMenu.querySelectorAll('[data-service]')];
+  const chat = document.getElementById('service-chat');
+  const chatLog = chat.querySelector('.chat-log');
+  const chatEmpty = chat.querySelector('.chat-empty');
+  const chatForm = chat.querySelector('.chat-form');
+  const chatInput = chatForm.querySelector('input');
+  const chatSend = chatForm.querySelector('button');
+  const conversations = new Map();
   const navLinks = [...document.querySelectorAll('[data-nav]')];
   const feedContent = document.getElementById('feed-content');
   const feedRefresh = document.querySelector('#news .feed-refresh');
@@ -954,21 +964,82 @@
 
   function setShortcutOpen(open) {
     shortcutMenu.hidden = !open;
+    shortcutBackdrop.hidden = !open;
     shortcutToggle.setAttribute('aria-expanded', String(open));
-    shortcutToggle.setAttribute('aria-label', t(open ? '關閉俱樂部快捷選單' : '開啟俱樂部快捷選單'));
-    shortcutToggle.innerHTML = icon(open ? 'close' : 'shortcuts');
+    shortcutToggle.setAttribute('aria-label', t(open ? '關閉俱樂部客服選單' : '開啟俱樂部客服選單'));
+    for (const element of document.querySelectorAll('.app-header, .app-main, .tab-bar')) {
+      element.inert = open;
+    }
+    if (open && shortcutToggle.matches(':focus-visible')) serviceButtons[0].focus({ preventScroll: true });
+  }
+
+  function closeShortcutMenu() {
+    setShortcutOpen(false);
+    shortcutToggle.focus({ preventScroll: true });
   }
 
   function renderShortcuts(club) {
     setShortcutOpen(false);
     shortcuts.hidden = !club;
-    if (club) shortcutMenu.innerHTML = [['news', '公告', 'feed'], ['cash', '現金桌遊戲', 'spade'], ['events', '錦標賽', 'trophy']].map(
-      ([id, label, symbol]) => `<a data-route href="#club/${club.id}/${id}">${themeIcon(symbol)}<span>${localized(label)}</span></a>`).join('');
+    if (!club) return;
+    shortcutPhone.hidden = !club.phone;
+    if (club.phone) {
+      shortcutPhone.href = `tel:${club.phone.replaceAll(' ', '')}`;
+      shortcutPhone.querySelector('span').textContent = club.phone;
+    }
+  }
+
+  function appendChatMessage(message) {
+    const bubble = document.createElement('p');
+    bubble.className = 'chat-bubble';
+    bubble.textContent = message;
+    chatLog.append(bubble);
+    chatEmpty.hidden = true;
+  }
+
+  // Keep the composer above the mobile keyboard when the layout viewport stays full height.
+  function sizeChat() {
+    if (!chat.open) return;
+    const viewport = window.visualViewport;
+    if (viewport) {
+      chat.style.setProperty('--chat-height', `${viewport.height}px`);
+      chat.style.setProperty('--chat-top', `${viewport.offsetTop}px`);
+    }
+    chatLog.scrollTop = chatLog.scrollHeight;
+  }
+
+  function syncServiceChat(club) {
+    const service = serviceButtons.find(button => button.dataset.service === history.state?.clubService);
+    if (!club || !service) {
+      if (chat.open) chat.close();
+      return;
+    }
+    const key = `${storageKey}-chat-${club.id}-${service.dataset.service}`;
+    if (chat.open && chat.dataset.thread === key) return;
+    if (!conversations.has(key)) {
+      const saved = loadState(key);
+      conversations.set(key, Array.isArray(saved) ? saved.filter(message => typeof message === 'string') : []);
+    }
+    chat.dataset.thread = key;
+    chat.querySelector('.chat-avatar').src = imageUrl(club.image);
+    chat.querySelector('#chat-club').textContent = t(club.name);
+    chat.querySelector('#chat-service').textContent = service.textContent.trim();
+    chatInput.value = '';
+    chatSend.disabled = true;
+    chatEmpty.hidden = false;
+    chatLog.replaceChildren(chatEmpty);
+    conversations.get(key).forEach(appendChatMessage);
+    if (!chat.open) chat.showModal();
+    sizeChat();
   }
 
   function updateView() {
     const next = resolveRoute(location.hash) ?? { view: lobbyView, route: 'lobby' };
-    if (next.route === activeRoute) return;
+    const contactClub = next.club ?? next.organizer;
+    if (next.route === activeRoute) {
+      syncServiceChat(contactClub);
+      return;
+    }
     const nextView = next.view;
     const moveFocus = Boolean(activeView);
     const switchingClubTabs = next.club && activeRoute?.startsWith(`club/${next.club.id}/`);
@@ -1004,7 +1075,8 @@
     });
     headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', settings: '設定' }[next.route] ?? ''));
     shareButton.hidden = !next.item;
-    renderShortcuts(next.club ?? next.organizer);
+    renderShortcuts(contactClub);
+    syncServiceChat(contactClub);
 
     const parent = cash ? `club/${next.item.clubId}/cash` : next.item
       ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${pastEventIds.has(next.item.id) ? 'history' : 'events'}`
@@ -1186,16 +1258,50 @@
 
   shareButton.addEventListener('click', () => shareEvent());
   shortcutToggle.addEventListener('click', () => setShortcutOpen(shortcutMenu.hidden));
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !shortcutMenu.hidden) {
-      setShortcutOpen(false);
-      shortcutToggle.focus();
+  shortcutBackdrop.addEventListener('click', closeShortcutMenu);
+  shortcutMenu.addEventListener('click', (event) => {
+    const choice = event.target.closest('button, a');
+    if (!choice) return;
+    closeShortcutMenu();
+    if (choice.dataset.service) {
+      // Back dismisses the conversation without changing the club tab, filters or scroll position.
+      history.pushState({ clubService: choice.dataset.service }, '');
+      updateView();
     }
   });
 
+  chat.querySelector('.chat-back').addEventListener('click', () => history.back());
+  chat.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    history.back();
+  });
+  window.visualViewport?.addEventListener('resize', sizeChat);
+  window.visualViewport?.addEventListener('scroll', sizeChat);
+  chatInput.addEventListener('input', () => { chatSend.disabled = !chatInput.value.trim(); });
+  chatForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const message = chatInput.value.trim();
+    if (!message || !chat.open) return;
+    const key = chat.dataset.thread;
+    const messages = conversations.get(key);
+    messages.push(message);
+    try {
+      localStorage.setItem(key, JSON.stringify(messages));
+    } catch {
+      // The prototype can still keep this conversation in memory for the current visit.
+    }
+    appendChatMessage(message);
+    chatLog.scrollTop = chatLog.scrollHeight;
+    chatInput.value = '';
+    chatSend.disabled = true;
+    chatInput.focus({ preventScroll: true });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !shortcutMenu.hidden) closeShortcutMenu();
+  });
+
   document.addEventListener('click', (event) => {
-    if (!shortcutMenu.hidden && !event.composedPath().includes(shortcuts)) setShortcutOpen(false);
     const link = event.target.closest('a[data-route], a[data-nav]');
     if (link && !event.defaultPrevented && !(event.button > 0)
       && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
@@ -1204,10 +1310,6 @@
         event.preventDefault();
         if (next.route === activeRoute) {
           if (link.hasAttribute('data-nav')) main.scrollTop = 0;
-          if (shortcutMenu.contains(link)) {
-            setShortcutOpen(false);
-            shortcutToggle.focus();
-          }
         } else {
           history.pushState(null, '', link.hash);
           updateView();

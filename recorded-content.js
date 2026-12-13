@@ -3,6 +3,7 @@ window.RIVER_RECORDED = {
     {
       id: 'studio',
       name: 'Hong Kong Poker Studio',
+      phone: '+852 0000 0101',
       city: 'Hong Kong',
       location: 'Cheung Sha Wan, Hong Kong',
       coverTitle: 'Cheung Sha Wan Sunday Poker',
@@ -16,6 +17,7 @@ window.RIVER_RECORDED = {
     {
       id: 'river',
       name: 'Club Rosé',
+      phone: '+852 0000 0102',
       city: 'Hong Kong',
       location: 'Tsim Sha Tsui, Hong Kong',
       coverTitle: 'Tsim Sha Tsui Friday Poker',

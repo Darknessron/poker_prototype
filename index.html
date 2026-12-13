@@ -33,6 +33,9 @@
     <symbol id="i-shortcuts" viewBox="0 0 24 24">
       <path d="M20 4H4v14h4l-4 4v-4m16-14v14H8M8 9h8m-8 4h6"/>
     </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M7.7 3H4a1.2 1.2 0 0 0-1.2 1.3 18 18 0 0 0 16.9 16.9A1.2 1.2 0 0 0 21 20v-3.7l-4.9-1.8-2.3 2a15 15 0 0 1-6.3-6.3l2-2.3Z"/>
+    </symbol>
     <symbol id="i-share" viewBox="0 0 24 24">
       <path d="M12 16V3m-4 4 4-4 4 4m2 3h2v11H4V10h2"/>
     </symbol>
@@ -227,9 +230,23 @@
       <noscript><p data-i18n>請啟用 JavaScript 以瀏覽活動與新聞。</p></noscript>
     </main>
 
+    <button class="shortcut-backdrop" type="button" tabindex="-1" aria-label="關閉俱樂部客服選單" data-i18n-attrs="aria-label" hidden></button>
     <div class="club-shortcuts" hidden>
-      <nav id="club-shortcut-menu" class="shortcut-menu" aria-label="俱樂部快捷選單" data-i18n-attrs="aria-label" hidden></nav>
-      <button type="button" class="shortcut-toggle" aria-expanded="false" aria-controls="club-shortcut-menu" aria-label="開啟俱樂部快捷選單" data-i18n-attrs="aria-label">
+      <div id="club-shortcut-menu" class="shortcut-menu" role="group" aria-label="俱樂部客服" data-i18n-attrs="aria-label" hidden>
+        <button type="button" data-service="cash" aria-haspopup="dialog">
+          <span data-i18n>現金桌遊戲</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-buyin-payment"/></svg>
+        </button>
+        <button type="button" data-service="tournaments" aria-haspopup="dialog">
+          <span data-i18n>錦標賽</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-buyin-chip"/></svg>
+        </button>
+        <a class="shortcut-phone">
+          <span></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        </a>
+      </div>
+      <button type="button" class="shortcut-toggle" aria-expanded="false" aria-controls="club-shortcut-menu" aria-label="開啟俱樂部客服選單" data-i18n-attrs="aria-label">
         <svg class="icon" aria-hidden="true"><use href="#i-shortcuts"/></svg>
       </button>
     </div>
@@ -252,6 +269,28 @@
     </nav>
     <p class="sr-only" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
+
+  <dialog id="service-chat" class="service-chat" aria-labelledby="chat-service chat-club">
+    <header class="chat-header" tabindex="-1" autofocus>
+      <button type="button" class="chat-back" aria-label="返回" data-i18n-attrs="aria-label">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>
+      <img class="chat-avatar" alt="" width="54" height="54">
+      <div>
+        <p id="chat-service"></p>
+        <h2 id="chat-club"></h2>
+      </div>
+    </header>
+    <div class="chat-log" role="log" aria-labelledby="chat-service chat-club" tabindex="0">
+      <p class="chat-empty" data-i18n>暫無訊息</p>
+    </div>
+    <form class="chat-form">
+      <input type="text" placeholder="在此輸入訊息…" aria-label="輸入訊息" data-i18n-attrs="placeholder,aria-label" autocomplete="off" enterkeyhint="send">
+      <button type="submit" aria-label="傳送訊息" data-i18n-attrs="aria-label" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-paper-plane"/></svg>
+      </button>
+    </form>
+  </dialog>
 
   <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="dialog-title">
     <div class="dialog-inner">
