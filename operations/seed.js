@@ -41,6 +41,21 @@
   const recordedTranslations = window.RIVER_RECORDED_TRANSLATIONS;
   const translated = (locale, text) => recordedTranslations[locale]?.[text] ?? text;
   const localized = (text = '') => copy(translated('zh-Hant-TW', text), translated('zh-Hans', text), text);
+  const newsCategories = Object.fromEntries(Object.entries(recorded.newsCategories).map(([key, name]) =>
+    [key.toLowerCase(), [translated('zh-Hant-TW', name), translated('zh-Hans', name), name]]
+  ));
+
+  function migrateContentCategories(contents) {
+    for (const item of contents) {
+      if (!Object.hasOwn(newsCategories, item.category)) {
+        // Older snapshots grouped tournament and cash articles under General or Update.
+        const original = recorded.news.find(article => article.id === item.id);
+        item.category = original?.category.toLowerCase() ?? (item.feedKind === 'cash' ? 'cash' : 'announcement');
+      }
+      delete item.feedKind;
+    }
+  }
+
   function paragraphs(lines = []) {
     return copy(
       lines.map((line) => translated('zh-Hant-TW', line)).join('\n\n'),
@@ -243,7 +258,6 @@
       cover: readImage(article.image), imageAlt: localized(article.imageAlt),
       poster: (article.poster ?? []).map(localized),
       details: (article.details ?? []).map(([label, value]) => ({ label: localized(label), value: localized(value) })),
-      feedKind: article.feedKind,
       publication: 'published', audience: 'club', eventId: '',
     };
   }
@@ -305,7 +319,7 @@
         ),
       },
       {
-        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'general', date: recordingDate,
+        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
         publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
         title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
         body: copy(
@@ -328,5 +342,5 @@
     return data;
   }
 
-  window.RiverData = {seed, addLunchEvent, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContentCategories, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();

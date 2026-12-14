@@ -19,7 +19,7 @@ const embeddedImageUrls = {
   "studio-sunday-banner.webp": "assets/studio-sunday-banner.webp"
 };
 (() => {
-  const { clubs, cashTables, news } = window.RIVER_RECORDED;
+  const { clubs, cashTables, news, newsCategories } = window.RIVER_RECORDED;
   // The prototype schedule uses the venue's calendar date, independent of the device clock.
   const todayDate = '2026-12-11';
   const tournaments = [...window.RIVER_RECORDED.events, ...window.RIVER_RECORDED.pastEvents];
@@ -34,7 +34,7 @@ const embeddedImageUrls = {
   const clubTabs = [
     ['news', '新聞'],
     ['cash', '現金桌'],
-    ['events', '活動'],
+    ['events', '賽事'],
     ['history', '歷史'],
     ['info', '俱樂部資訊'],
   ];
@@ -117,12 +117,15 @@ const embeddedImageUrls = {
   const demoProfile = { firstName: 'Jamie', lastName: 'Chan', displayName: 'Jamie Chan', country: 'HK', visibility: 'public', avatar: '' };
   let profile = { ...demoProfile, ...loadState(profileStorageKey) };
   let profileAvatarDraft = '';
-  const follows = new Set(Array.isArray(savedState.follows) ? savedState.follows : []);
-  const cashFollows = new Set(Array.isArray(savedState.cashFollows) ? savedState.cashFollows : []);
+  // Keep the original tournament and cash subscriptions under their existing storage keys.
+  const followedClubs = (ids) => new Set(Array.isArray(ids) ? ids : []);
   const feedPreferences = {
-    events: { title: '賽事偏好', label: '活動', following: follows },
-    cash: { title: '現金桌偏好', label: '現金桌', following: cashFollows },
+    Announcement: { title: '新聞偏好', following: followedClubs(savedState.newsFollows) },
+    Cash: { title: '現金桌偏好', following: followedClubs(savedState.cashFollows) },
+    Tournaments: { title: '賽事偏好', following: followedClubs(savedState.follows) },
+    Event: { title: '活動偏好', following: followedClubs(savedState.eventFollows) },
   };
+  let feedFilter = '';
   let useLocalTimezone = savedState.useLocalTimezone === true;
   let language = Object.hasOwn(languages, savedState.language) ? savedState.language : 'zh-Hant-TW';
   let activeView;
@@ -136,8 +139,10 @@ const embeddedImageUrls = {
   function saveState() {
     try {
       localStorage.setItem(storageKey, JSON.stringify({
-        follows: [...follows],
-        cashFollows: [...cashFollows],
+        newsFollows: [...feedPreferences.Announcement.following],
+        cashFollows: [...feedPreferences.Cash.following],
+        follows: [...feedPreferences.Tournaments.following],
+        eventFollows: [...feedPreferences.Event.following],
         useLocalTimezone,
         language,
       }));
@@ -270,12 +275,16 @@ const embeddedImageUrls = {
     </div>`;
   }
 
-  function clubNewsLink(club, article, label = '新聞') {
+  function clubNewsLink(club, article, inFeed = false) {
     const thumbnail = article.image?.replace('.webp', '-thumb.webp');
+    const category = localized(newsCategories[article.category]);
+    const label = inFeed
+      ? `<span class="feed-category">${category}</span> · ${localized(club.name)}`
+      : article.category === 'Announcement' ? category : `${localized('新聞')} · ${category}`;
     return `<a class="club-news-link" href="#club/${escapeHtml(club.id)}/news" data-route data-featured-article="${escapeHtml(article.id)}">
       ${thumbnail ? `<img class="club-news-thumbnail" width="240" height="180" loading="lazy" src="${imageUrl(thumbnail)}" alt="${localized(article.imageAlt)}">` : themeIcon('feed')}
       <span class="club-row-copy">
-        <small class="club-news-label">${localized(label)}</small>
+        <small class="club-news-label">${label}</small>
         <strong>${localized(article.title)}</strong>
       </span>
       ${icon('chevron', 'icon club-row-chevron')}
@@ -319,7 +328,7 @@ const embeddedImageUrls = {
             ${event ? `<a class="club-preview-event" href="#event/${escapeHtml(event.id)}" data-route>
               ${themeIcon('trophy')}
               <span class="club-row-copy">
-                <small class="club-preview-category">${localized('活動')}</small>
+                <small class="club-preview-category">${localized('賽事')}</small>
                 <strong>${localized(event.title)}</strong>
                 ${eventSchedule ? `<small class="club-preview-time">${escapeHtml(eventSchedule)}</small>` : ''}
                 ${event.source?.guarantee ? `<small class="club-preview-guarantee">${moneyText(event.source.guarantee)}</small>` : ''}
@@ -347,25 +356,34 @@ const embeddedImageUrls = {
   }
 
   function renderNewsFeed() {
-    const articles = news.filter((article) => {
-      const kind = article.feedKind ?? (article.category === 'Cash' ? 'cash' : 'events');
-      return feedPreferences[kind].following.has(article.clubId);
-    }).sort((a, b) => b.date.localeCompare(a.date));
+    feedContent.innerHTML = `<div class="club-tabs club-news-filters feed-filters" role="group" aria-label="${localized('推送分類')}">
+      ${[['', '全部'], ...Object.entries(newsCategories)].map(([key, label]) =>
+        `<button type="button" data-feed-filter="${key}" aria-pressed="${feedFilter === key}" aria-controls="feed-results">${localized(label)}</button>`
+      ).join('')}
+    </div><div id="feed-results"></div>`;
+    renderFeedResults();
+  }
+
+  function renderFeedResults() {
+    const results = document.getElementById('feed-results');
+    const articles = news.filter(({ category, clubId }) =>
+      (!feedFilter || category === feedFilter) && feedPreferences[category]?.following.has(clubId)
+    ).sort((a, b) => b.date.localeCompare(a.date));
     if (articles.length) {
-      feedContent.innerHTML = `<div class="feed-news-list">${articles.map((article) => {
+      results.innerHTML = `<div class="feed-news-list">${articles.map((article) => {
         const club = clubs.find(({ id }) => id === article.clubId);
-        return clubNewsLink(club, article, club.name);
+        return clubNewsLink(club, article, true);
       }).join('')}</div>`;
       return;
     }
 
-    const isFollowing = clubs.some(({ id }) => follows.has(id) || cashFollows.has(id));
-    feedContent.innerHTML = `<div class="feed-empty">
+    const isFollowing = clubs.some(({ id }) => feedFilter ? feedPreferences[feedFilter].following.has(id) : followsClub(id));
+    results.innerHTML = `<div class="feed-empty">
       ${isFollowing ? `<p>${localized('目前沒有新的推送')}</p>` : `
-        <button type="button" class="feed-empty-action" data-open-feed-preferences>
-          ${themeIcon('feed')}<strong>${localized('開始追蹤俱樂部')}</strong>
+        <button type="button" class="feed-empty-action" data-open-feed-preferences="${feedFilter}" aria-haspopup="dialog">
+          ${themeIcon('feed')}<strong>${feedFilter ? localized('追蹤{category}', { category: t(newsCategories[feedFilter]) }) : localized('開始追蹤俱樂部')}</strong>
         </button>
-        <p>${localized('追蹤俱樂部後，可接收賽事與現金桌消息。')}</p>`}
+        ${feedFilter ? '' : `<p>${localized('選擇俱樂部，分別追蹤新聞、現金桌、賽事或活動。')}</p>`}`}
     </div>`;
   }
 
@@ -380,9 +398,9 @@ const embeddedImageUrls = {
         <div class="feed-club-options">
           <img src="${imageUrl(club.image)}" class="feed-club-art" alt="" width="1200" height="488" loading="lazy">
           ${selectedPreferences.map(([key, preference]) => `<label class="feed-subscription">
-            <span>${localized(preference.label)}</span>
+            <span>${localized(newsCategories[key])}</span>
             <input type="checkbox" role="switch" data-feed-follow-kind="${key}" data-feed-follow-club="${escapeHtml(club.id)}"
-              aria-label="${localized('{club}的{category}通知', { club: t(club.name), category: t(preference.label) })}"
+              aria-label="${localized('{club}的{category}通知', { club: t(club.name), category: t(newsCategories[key]) })}"
               ${preference.following.has(club.id) ? 'checked' : ''}>
           </label>`).join('')}
         </div>
@@ -426,7 +444,7 @@ const embeddedImageUrls = {
     detailTrigger = trigger;
     feedFollowQuery = '';
     dialog.classList.add('feed-follow-dialog');
-    renderFeedFollow();
+    renderFeedFollow(trigger.dataset.openFeedPreferences);
     dialog.showModal();
     document.getElementById('dialog-title').focus({ preventScroll: true });
   }
@@ -550,12 +568,16 @@ const embeddedImageUrls = {
     render();
   }
 
+  function followsClub(clubId) {
+    return Object.values(feedPreferences).some(({ following }) => following.has(clubId));
+  }
+
   function followLabel(club) {
-    return t(follows.has(club.id) ? '已追蹤' : '追蹤');
+    return t(followsClub(club.id) ? '已追蹤' : '追蹤');
   }
 
   function followAriaLabel(club) {
-    return t(follows.has(club.id) ? '已追蹤{club}' : '追蹤{club}', { club: t(club.name) });
+    return t(followsClub(club.id) ? '已追蹤{club}' : '追蹤{club}', { club: t(club.name) });
   }
 
   function isClubHeaderPinned() {
@@ -594,7 +616,7 @@ const embeddedImageUrls = {
     const clubNews = news.filter(({ clubId }) => clubId === club.id).sort((a, b) => b.date.localeCompare(a.date));
     const announcement = panel === 'cash'
       ? clubNews.find(({ category }) => category === 'Cash')
-      : panel === 'events' && clubNews.find(({ id }) => id === club.featuredNewsId);
+      : panel === 'events' && clubNews.find(({ id, category }) => category === 'Tournaments' && id === club.featuredNewsId);
     updateSchedulePosition = undefined;
     clubDetail.innerHTML = `
       ${clubCover(club)}
@@ -604,7 +626,7 @@ const embeddedImageUrls = {
           <p class="club-location">${icon('location')}${localized(club.location)}</p>
         </div>
         <button class="club-follow" type="button" data-follow-club="${escapeHtml(club.id)}" aria-label="${escapeHtml(followAriaLabel(club))}"
-          aria-pressed="${follows.has(club.id)}">${escapeHtml(followLabel(club))}</button>
+          aria-pressed="${followsClub(club.id)}">${escapeHtml(followLabel(club))}</button>
       </div>
       <div class="club-control-deck">
         <nav class="club-tabs" aria-label="${localized('俱樂部導覽')}">
@@ -613,7 +635,7 @@ const embeddedImageUrls = {
         </nav>
         ${collection ? '<div id="club-schedule" class="schedule-toolbar"></div>' : ''}
         ${panel === 'news' ? `<div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
-          ${[['', '全部'], ['General', '一般'], ['Cash', '現金桌']].map(([value, label], index) => `<button type="button"
+          ${[['', '全部'], ...Object.entries(newsCategories)].map(([value, label], index) => `<button type="button"
             data-club-news-filter="${value}" aria-controls="club-panel"
             aria-pressed="${index === 0}">${localized(label)}</button>`).join('')}
         </div>` : ''}
@@ -629,11 +651,7 @@ const embeddedImageUrls = {
       const clubEvents = collection.filter(({ clubId }) => clubId === club.id);
       setupSchedule(document.getElementById('club-schedule'), list, clubEvents, panel);
     } else if (panel === 'news') {
-      populateList('club-panel', clubNews, clubArticle);
-      bindCategoryFilters('club-news', 'club-panel', 'clubNewsFilter', () => {
-        main.scrollTop = 0;
-        syncClubScroll();
-      });
+      setupClubNews(list, clubNews);
     } else if (club.address?.length) {
       list.innerHTML = `<section class="recorded-address event-detail-section"><h2>${localized('地址')}</h2>
         ${club.address.map((line) => `<p>${localized(line)}</p>`).join('')}
@@ -643,10 +661,8 @@ const embeddedImageUrls = {
   }
 
   function clubArticle(article) {
-    const categoryLabels = { Cash: '現金桌', General: '一般', Tournaments: '錦標賽' };
-    const filterCategory = article.category === 'Cash' ? 'Cash' : 'General';
-    return `<article class="club-article" tabindex="-1" id="story-${escapeHtml(article.id)}" data-category="${filterCategory}">
-      ${article.category ? `<p class="club-article-meta">${localized(categoryLabels[article.category] ?? article.category)}</p>` : ''}
+    return `<article class="club-article" tabindex="-1" id="story-${escapeHtml(article.id)}" data-category="${escapeHtml(article.category)}">
+      <p class="club-article-meta">${localized(newsCategories[article.category])}</p>
       <h3>${localized(article.title)}</h3>
       ${article.date ? `<time class="club-article-meta" datetime="${escapeHtml(article.date)}">${formatDate(article.date, { dateStyle: 'long' })}</time>` : ''}
       ${article.image ? `<div class="news-poster news-poster--${escapeHtml(article.clubId)}">
@@ -933,27 +949,24 @@ const embeddedImageUrls = {
     if (panel === 'players') bindParticipantControls(item.id);
   }
 
-  function populateList(id, items, card) {
-    document.getElementById(id).innerHTML = items.map((item) => card(item)).join('');
-  }
-
   function setPressed(buttons, activeButton) {
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button === activeButton)));
   }
 
-  function bindCategoryFilters(kind, listId, dataKey, afterFilter) {
-    const buttons = [...document.querySelectorAll(`[data-${kind}-filter]`)];
+  function setupClubNews(list, articles) {
+    list.innerHTML = articles.map(clubArticle).join('') +
+      `<p class="empty-state" role="status"${articles.length ? ' hidden' : ''}>${localized(articles.length ? 'No news in this category yet.' : 'No news yet.')}</p>`;
+    const cards = [...list.querySelectorAll('[data-category]')];
+    const empty = list.querySelector('.empty-state');
+    const buttons = [...document.querySelectorAll('[data-club-news-filter]')];
     buttons.forEach((button) => button.addEventListener('click', () => {
       setPressed(buttons, button);
-      filterCategory(listId, button.dataset[dataKey]);
-      afterFilter?.();
+      const category = button.dataset.clubNewsFilter;
+      for (const card of cards) card.hidden = Boolean(category) && card.dataset.category !== category;
+      empty.hidden = cards.some(card => !card.hidden);
+      main.scrollTop = 0;
+      syncClubScroll();
     }));
-  }
-
-  function filterCategory(listId, category) {
-    for (const card of document.getElementById(listId).children) {
-      card.hidden = Boolean(category) && card.dataset.category !== category;
-    }
   }
 
   function resolveRoute(hash) {
@@ -1335,6 +1348,14 @@ const embeddedImageUrls = {
       return;
     }
 
+    if (trigger.hasAttribute('data-feed-filter')) {
+      feedFilter = trigger.dataset.feedFilter;
+      setPressed(feedContent.querySelectorAll('[data-feed-filter]'), trigger);
+      main.scrollTop = 0;
+      renderFeedResults();
+      return;
+    }
+
     if (trigger.hasAttribute('data-open-feed-preferences')) {
       showFeedFollow(trigger);
       return;
@@ -1386,9 +1407,13 @@ const embeddedImageUrls = {
     if (trigger.dataset.followClub) {
       const club = clubs.find(({ id }) => id === trigger.dataset.followClub);
       if (!club) return;
-      if (!follows.delete(club.id)) follows.add(club.id);
+      const subscribe = !followsClub(club.id);
+      for (const { following } of Object.values(feedPreferences)) {
+        if (subscribe) following.add(club.id);
+        else following.delete(club.id);
+      }
       saveState();
-      trigger.setAttribute('aria-pressed', String(follows.has(club.id)));
+      trigger.setAttribute('aria-pressed', String(subscribe));
       trigger.setAttribute('aria-label', followAriaLabel(club));
       trigger.textContent = followLabel(club);
       return;

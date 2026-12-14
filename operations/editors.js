@@ -130,18 +130,6 @@
     };
   }
 
-  function categoryOptions(app) {
-    const t = (...args) => app.t(...args);
-    return [
-      ['general', t('一般', '一般', 'General')],
-      ['cash', t('現金桌', '现金桌', 'Cash')],
-      ['tournaments', t('賽事', '赛事', 'Tournaments')],
-      ['update', t('更新', '更新', 'Update')],
-      ['announcement', t('公告', '公告', 'Announcement')],
-      ['event', t('活動', '活动', 'Event')],
-    ];
-  }
-
   function lastClub(app) {
     return app.data.clubs.find((club) => club.id === app.clubFilter) ?? app.data.clubs[0];
   }
@@ -215,7 +203,7 @@
     if (type === 'content') {
       const notification = mode === 'notification';
       return {...common, kind: notification ? 'notification' : 'news', title: emptyText(),
-        category: notification ? 'announcement' : 'general', body: emptyText(), cover: '', publication: 'draft', audience: 'club', eventId: ''};
+        category: 'announcement', body: emptyText(), cover: '', publication: 'draft', audience: 'club', eventId: ''};
     }
     return null;
   }
@@ -545,19 +533,13 @@
 
     function contentFields(initial) {
       const isNotification = initial.kind === 'notification';
-      let details = club(initial.clubId) + select('category', l.category, initial.category, categoryOptions(app), {required: true}) + dateField('date',l.date,initial.date);
+      let details = club(initial.clubId) + select('category', l.category, initial.category, app.categoryOptions(), {required: true}) + dateField('date',l.date,initial.date);
       if (isNotification) {
         details += select('audience', l.audience, initial.audience, [
           ['club', t('俱樂部玩家', '俱乐部玩家', 'Players at this club')],
           ['event', l.session],
         ], {required: true, wide: true});
         details += select('eventId', l.session, initial.eventId, sessionOptions(initial.clubId), {wide: true, required: true});
-      } else {
-        details += select('feedKind', t('玩家端追蹤動態', '玩家端关注动态', 'Player following feed'), initial.feedKind ?? '', [
-          ['', t('依新聞分類', '按新闻分类', 'Follow the news category')],
-          ['cash', t('現金桌動態', '现金桌动态', 'Cash table feed')],
-          ['events', t('賽事動態', '赛事动态', 'Event feed')],
-        ], {wide: true, help: t('選擇這則新聞出現在現金桌或賽事的追蹤動態。', '选择这则新闻出现在现金桌或赛事的关注动态。', 'Choose where this story appears for players following cash tables or events.')});
       }
       const meta = section(l.general, grid(details));
       const mainCopy = [
@@ -895,8 +877,7 @@
             return hasLabel || hasValue ? [{label: copy(labelName, initial.details?.[index]?.label),
               value: copy(valueName, initial.details?.[index]?.value)}] : [];
           });
-          updated = {...updated, bodyHeading: copy('bodyHeading'), poster, details,
-            feedKind: value('feedKind') || undefined};
+          updated = {...updated, bodyHeading: copy('bodyHeading'), poster, details};
         }
       } else if (type === 'tournament' && (liveTermsLocked(initial) ||
           (app.eventStatus(initial) === 'live' && !capability('manage', {clubId: value('clubId')})))) {

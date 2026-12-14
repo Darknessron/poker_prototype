@@ -1141,7 +1141,45 @@ window.RIVER_RECORDED = {
       rules: [ 'Keep chips and cards visible, and complete each action in turn.' ]
     },
   ],
+  newsCategories: {
+    Announcement: 'News',
+    Cash: 'Cash',
+    Tournaments: 'Tournaments',
+    Event: 'Events',
+  },
   news: [
+    {
+      id: 'studio-weekend-hours',
+      clubId: 'studio',
+      category: 'Announcement',
+      date: '2026-12-11',
+      title: 'Weekend opening hours in Cheung Sha Wan',
+      body: ['On 12 and 13 December, the front desk opens at noon. You can check in and collect your seat number there.'],
+    },
+    {
+      id: 'rose-holiday-social',
+      clubId: 'river',
+      category: 'Event',
+      date: '2026-12-11',
+      title: 'Club Rosé holiday social',
+      body: ['Join us in the Tsim Sha Tsui lounge at 6 PM on 20 December for a gift exchange. Bring a wrapped gift if you would like to take part.'],
+    },
+    {
+      id: 'studio-beginners-workshop',
+      clubId: 'studio',
+      category: 'Event',
+      date: '2026-12-10',
+      title: 'First time at the table? Join our workshop',
+      body: ['On 13 December at noon, our hosts will walk you through table etiquette and a practice hand in Cheung Sha Wan. No registration is needed.'],
+    },
+    {
+      id: 'rose-check-in-desk',
+      clubId: 'river',
+      category: 'Announcement',
+      date: '2026-12-09',
+      title: 'New check-in desk in Tsim Sha Tsui',
+      body: ['From 11 December, turn left as you leave the lift on the fourth floor. Our team will be at the new desk to check you in.'],
+    },
     {
       id: 'ace-high-announcement',
       clubId: 'river',
@@ -1162,7 +1200,7 @@ window.RIVER_RECORDED = {
     {
       id: 'deep-freeze-update',
       clubId: 'studio',
-      category: 'General',
+      category: 'Tournaments',
       date: '2026-12-05',
       title: 'Cheung Sha Wan Sunday Freezeout',
       image: 'news-table.webp',
@@ -1189,8 +1227,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-game-stake',
       clubId: 'studio',
-      category: 'General',
-      feedKind: 'cash',
+      category: 'Cash',
       date: '2026-09-20',
       title: 'Updated cash-table blinds',
       image: 'news-cash-blinds.webp',
@@ -1218,7 +1255,7 @@ window.RIVER_RECORDED = {
     {
       id: 'hk-studio-saturday-stack-preview',
       clubId: 'studio',
-      category: 'General',
+      category: 'Tournaments',
       date: '2026-12-11',
       image: 'news-saturday-stack.webp',
       imageAlt: 'Player in an orange jacket concentrating at the deep stack tournament',
@@ -1232,7 +1269,6 @@ window.RIVER_RECORDED = {
       id: 'hk-studio-weekday-cash-update',
       clubId: 'studio',
       category: 'Cash',
-      feedKind: 'cash',
       date: '2026-12-10',
       image: 'news-weekday-cash.webp',
       imageAlt: 'A gold and blue clock on a cash table at night',

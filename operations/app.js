@@ -76,10 +76,8 @@
     deleteTournament:['刪除賽事','删除赛事','Delete tournament'],updateStatus:['更新賽事狀態','更新赛事状态','Update tournament status'],
     confirmDelete:['確認刪除','确认删除','Confirm deletion'],deletedClubs:['已刪除的俱樂部','已删除的俱乐部','Deleted clubs'],
     statusMenu:['賽事營運狀態','赛事运营状态','Tournament status'],login:['登入','登录','Sign in'],
-    general:['一般','一般','General'],
     news:['新聞','新闻','News'], notification:['通知','通知','Notification'],
-    update:['一般','一般','General'], announcement:['公告','公告','Announcement'], event:['活動','活动','Events'],
-    cashCategory:['現金桌','现金桌','Cash'], tournamentsCategory:['錦標賽','锦标赛','Tournaments'],
+    cashCategory:RiverData.newsCategories.cash, tournamentsCategory:RiverData.newsCategories.tournaments,
     publish:['發布','发布','Publish'], cancel:['取消賽事','取消赛事','Cancel tournament'],
     checkIn:['完成報到','完成签到','Check in'], seat:['更新座位','更新座位','Update seats'],
     unpublish:['下架','下架','Unpublish'], send:['送出','发送','Send'],
@@ -163,6 +161,7 @@
         // Cash sessions created before publication controls were already public.
         for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
           for (const session of group.cash || []) session.publication ??= 'published';
+          RiverData.migrateContentCategories(group.contents || []);
         }
         RiverChipData.prepare(stored.data);
         return stored;
@@ -268,7 +267,7 @@
     get clubFilter() { return state.club || state.access.club; },
     get today() { return RiverTiming.today(); },
     t, l, esc:e, icon, status:s, imageURL, isHistory, playerReadOnly, eventStatus, operator, badge, money,
-    can, canAccess, canEdit, canManageClubList,
+    can, canAccess, canEdit, canManageClubList, categoryOptions,
     get actor() { return {actor:state.role,actorId:state.user.id,actorName:state.user.name}; },
     createOrder(input) {
       if (!canAccess('orders')) return null;
@@ -388,8 +387,11 @@
   }
   function newestLogFirst(first, second) { return Date.parse(second.at) - Date.parse(first.at); }
   function badge(key) { return '<span class="badge '+e(key)+'">'+e(s(key))+'</span>'; }
+  function categoryOptions() {
+    return Object.entries(RiverData.newsCategories).map(([key,labels]) => [key,t(...labels)]);
+  }
   function category(key) {
-    return '<span class="badge category">'+e(s(key === 'cash' || key === 'tournaments' ? key+'Category' : key))+'</span>';
+    return '<span class="badge category">'+e(t(...RiverData.newsCategories[key]))+'</span>';
   }
   function money(value) { return '<span class="money">'+e(value || '—')+'</span>'; }
   function deletedClubs() { return state.data.deletedClubs || []; }
@@ -911,11 +913,7 @@
       filterBar(toolbar,results.length)+panel('','',rows.length ? table([s('orderNumber'),s('player'),s('eventName'),s('chipCount'),s('orderAmount'),s('state'),s('action')],rows,'responsive-table order-table') : empty());
   }
 
-  function distribution(item) {
-    if (item.kind === 'news') {
-      const kind = item.feedKind || (item.category === 'cash' ? 'cash' : 'events');
-      return kind === 'cash' ? t('現金桌消息','现金桌消息','Cash table feed') : t('賽事消息','赛事消息','Event feed');
-    }
+  function notificationAudience(item) {
     if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
     if (state.data.cash.some(session => session.id === item.eventId && session.publication !== 'published')) {
@@ -927,9 +925,8 @@
   }
   function contentPage() {
     const tab = state.tab || 'all';
-    const groups = [...new Set(scoped(state.data.contents).filter(item => tab === 'all' || tab === item.kind).map(item => item.category))];
     const categoryPick = picker(t('分類','分类','Category'),'category',[
-      ['',t('所有分類','所有分类','All categories')], ...groups.map(key => [key,s(['tournaments','cash'].includes(key) ? key+'Category' : key)])
+      ['',t('所有分類','所有分类','All categories')], ...categoryOptions()
     ],state.category);
     const results = scoped(state.data.contents).filter(item => (tab === 'all' || item.kind === tab) &&
       (!state.category || item.category === state.category) && (!state.publication || item.publication === state.publication) &&
@@ -945,7 +942,7 @@
         : (item.publication === 'sent' ? '' : 'send');
       return [
         '<div class="news-cell">'+img+'<div>'+cellTitle(l(item.title),clubName(item.clubId),'edit',{type:'content',id:item.id})+'</div></div>',
-        cellTitle(s(item.kind),distribution(item)),category(item.category),e(item.date),badge(item.publication),
+        cellTitle(s(item.kind),item.kind === 'notification' ? notificationAudience(item) : ''),category(item.category),e(item.date),badge(item.publication),
         rowActions(previewButton('content',item.id),editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
       ];
     });

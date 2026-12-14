@@ -13,13 +13,12 @@
     chooseClub:['選擇俱樂部','选择俱乐部','Choose club'], previewLanguage:['預覽語言','预览语言','Preview language'],
     private:['此內容尚未公開。','此内容尚未公开。','This content is not yet public.'],
     notification:['通知','通知','Notification'],
-    news:['新聞','新闻','News'], cash:['現金桌','现金桌','Cash'], activities:['活動','活动','Events'],
+    news:['新聞','新闻','News'], activities:RiverData.newsCategories.tournaments,
     history:['歷史','历史','History'], info:['俱樂部資訊','俱乐部信息','Club Info'],
     navLabel:['俱樂部導覽','俱乐部导航','Club navigation'], detailNav:['活動詳情導覽','活动详情导航','Event details navigation'],
     main:['主要資訊','主要信息','Main'], players:['玩家','玩家','Players'], buyins:['買入','买入','Buyins'],
     prizes:['獎項','奖项','Prizes'], blinds:['盲注結構','盲注结构','Blind Structure'],
-    tournaments:['錦標賽','锦标赛','Tournaments'], general:['一般','一般','General'], update:['一般','一般','General'],
-    event:['活動','活动','Events'], announcement:['公告','公告','Announcements'], all:['全部','全部','All'],
+    ...RiverData.newsCategories, all:['全部','全部','All'],
     address:['地址','地址','Address'], phone:['電話','电话','Phone'],
     directions:['路線','路线','Directions'], copyAddress:['複製地址','复制地址','Copy address'],
     directionsNote:['複製地址後，可貼到地圖應用程式查詢路線。','复制地址后，可粘贴到地图应用中查询路线。','Paste the address into a maps app to get directions.'],
@@ -55,6 +54,7 @@
     emptyCash:['沒有符合條件的現金桌。','没有符合条件的现金桌。','No matching cash tables.'],
     emptyEvents:['沒有符合條件的活動。','没有符合条件的活动。','No matching events.'],
     emptyNews:['目前沒有新聞。','目前没有新闻。','No news yet.'],
+    emptyCategory:['此分類目前沒有新聞。','此分类目前没有新闻。','No news in this category yet.'],
     emptyClubs:['目前沒有可以預覽的俱樂部。','目前没有可以预览的俱乐部。','No clubs to preview.'],
     emptyPrizes:['尚未公布獎金分配。','尚未公布奖金分配。','Payouts are pending.'],
     emptyBlinds:['尚未公布盲注結構。','尚未公布盲注结构。','Blind structure is pending.'],
@@ -389,13 +389,12 @@
     function feature(club) {
       if (!app.canAccess('contents')) return '';
       const stories = publicStories(club);
-      const group = (item) => item.feedKind ?? (item.category === 'cash' ? 'cash' : 'events');
-      const story = clubTab === 'cash' ? stories.find((item) => group(item) === 'cash')
-        : clubTab === 'activities' && stories.find((item) => item.id === club.featuredNewsId && group(item) === 'events');
+      const story = clubTab === 'cash' ? stories.find((item) => item.category === 'cash')
+        : clubTab === 'activities' && stories.find((item) => item.id === club.featuredNewsId && item.category === 'tournaments');
       if (!story) return '';
       const image = picture(story.thumbnail || story.cover, 'pv-feature-image');
       return `<button class="pv-feature" type="button" data-pv-feature="${esc(story.id)}">
-        ${image || icon('newspaper')}<span><small>${label('news')}</small><strong>${money(story.title)}</strong></span>${icon('chevron')}
+        ${image || icon('newspaper')}<span><small>${label('news')} · ${label(story.category)}</small><strong>${money(story.title)}</strong></span>${icon('chevron')}
       </button>`;
     }
 
@@ -414,7 +413,7 @@
     function article(item, openable = false) {
       const title = money(item.title);
       return `<article class="pv-article" data-pv-story="${esc(item.id)}" tabindex="-1">
-        <p class="pv-story-meta">${label(item.kind === 'notification' ? 'notification' : item.category || 'general')}</p>
+        <p class="pv-story-meta">${label(item.kind === 'notification' ? 'notification' : item.category)}</p>
         ${item.date ? `<time class="pv-story-meta" datetime="${esc(item.date)}">${esc(dateLabel(item.date))}</time>` : ''}
         <h2>${openable ? `<button type="button" data-pv-item="content" data-id="${esc(item.id)}">${title}</button>` : title}</h2>
         ${poster(item)}
@@ -427,8 +426,8 @@
     }
 
     function newsList(club) {
-      const stories = publicStories(club).filter((item) => category === 'all' || (item.category === 'cash' ? 'cash' : 'general') === category);
-      return stories.length ? stories.map((item) => article(item, true)).join('') : empty('emptyNews');
+      const stories = publicStories(club).filter(item => category === 'all' || item.category === category);
+      return stories.length ? stories.map((item) => article(item, true)).join('') : empty(category === 'all' ? 'emptyNews' : 'emptyCategory');
     }
 
     function clubPage(club) {
@@ -440,7 +439,7 @@
           ${facts([['phone', club.phone, '', 'phone']])}${directionsButton()}
         </section>`;
       } else if (clubTab === 'news') {
-        controls = tabStrip(['all', 'general', 'cash'], category, 'category', text('news'), 'pv-categories');
+        controls = tabStrip(['all', ...Object.keys(RiverData.newsCategories)], category, 'category', text('news'), 'pv-categories');
         content = newsList(club);
       } else {
         const groups = scheduleGroups(club);
@@ -455,7 +454,7 @@
           <p>${icon('map-pin')}${esc(localized(club.region))}</p></div>
           ${app.canAccess('clubs') ? `<button class="pv-follow" type="button" data-pv-action="follow" aria-pressed="${following}">${label(following ? 'following' : 'follow')}</button>` : ''}
         </header>
-        <div class="pv-deck">${tabStrip(allowedTabs, clubTab, 'club-tab', text('navLabel'))}${controls}</div>
+        <div class="pv-deck">${tabStrip(allowedTabs, clubTab, 'club-tab', text('navLabel'), 'pv-club-tabs')}${controls}</div>
         <div class="pv-content pv-club-${clubTab}">${content}</div>`;
     }
 

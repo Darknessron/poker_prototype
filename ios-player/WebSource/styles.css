@@ -774,12 +774,12 @@ a, button { transition: background-color var(--quick) var(--ease), border-color 
 .club-content > .club-news-link:is(:hover, :active) { background: var(--surface-pressed); }
 .club-content > .club-news-link + .schedule-summary { margin-top: 1.1rem; }
 .club-news-filters {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .42rem;
-  padding: .35rem var(--pad);
+  padding-block: .35rem;
   border-block-start: 1px solid var(--line);
   background: var(--casino-recess, var(--bg));
 }
+.club-tabs:lang(en):not(.event-detail-tabs) { display: flex; overflow-x: auto; }
+.club-tabs:lang(en):not(.event-detail-tabs) > :is(a, button) { flex: 1 0 auto; min-width: var(--tap); }
 .club-news-filters > :is(a, button) {
   min-height: var(--tap);
   border-block-end: 2px solid transparent;
@@ -1657,6 +1657,18 @@ dd.event-main-value { display: block; }
 }
 #club .recorded-address .event-detail-drill:is(:hover, :active) { background: var(--surface-pressed); }
 #news { padding-top: 0; }
+.feed-filters {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+}
+.feed-news-list .feed-category { color: var(--casino-brass); font-weight: 750; }
+.feed-news-list > .club-news-link {
+  scroll-margin-block-start: calc(var(--tap) + 1rem);
+  grid-template-columns: clamp(4.25rem, 21vw, 6rem) minmax(0, 1fr) 1rem;
+}
+.feed-news-list .club-news-link > .theme-icon { --icon-size: 2rem; }
 .feed-empty {
   display: grid;
   justify-items: center;
@@ -2329,7 +2341,13 @@ dd.event-main-value { display: block; }
   font: inherit;
 }
 .feed-follow-search > input::placeholder { color: var(--muted); opacity: 1; }
-.feed-preference-options { padding-block: .3rem; border-block-end: 1px solid var(--line); }
+.feed-preference-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border-bottom: 1px solid var(--line);
+  background: var(--line);
+}
 .feed-preference-options > button {
   display: flex;
   width: 100%;
@@ -2338,12 +2356,14 @@ dd.event-main-value { display: block; }
   justify-content: space-between;
   gap: .55rem;
   padding: .46rem var(--pad);
+  background: var(--casino-recess);
   color: var(--on-blue-soft);
   font-weight: 650;
   text-align: start;
   overflow-wrap: anywhere;
 }
-.feed-preference-options > button > .icon { width: .95rem; height: .95rem; color: var(--accent); }
+.feed-preference-options > button > .icon { flex: none; width: .95rem; height: .95rem; color: var(--accent); }
+.feed-preference-options:lang(en) > button { font-size: .85rem; }
 .feed-preference-options > button:focus-visible { outline-offset: -2px; }
 .feed-clubs { display: grid; gap: .75rem; padding-block: .75rem; }
 .feed-club {
@@ -2386,6 +2406,14 @@ dd.event-main-value { display: block; }
   overflow-wrap: anywhere;
 }
 .feed-subscription + .feed-subscription { border-top: 1px solid var(--line); }
+.feed-club-options:has(.feed-subscription + .feed-subscription) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.feed-subscription:nth-of-type(2) { border-top: 0; }
+.feed-subscription:nth-of-type(even) { border-inline-start: 1px solid var(--line); }
+@media (max-width: 23rem) {
+  .feed-subscription:lang(en) { gap: .25rem; padding-inline: .5rem; font-size: .8rem; }
+}
 .feed-subscription:is(:hover, :active) { background: #263a5666; }
 .feed-subscription:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: -2px; }
 
@@ -2647,6 +2675,7 @@ dd.event-main-value { display: block; }
   html[lang="en"] .header-back { font-size: .77rem; }
   html[lang="en"] .header-club-title { max-width: 45vw; }
   html[lang="en"] .club-tabs > :is(a, button) { padding-inline: .16rem; font-size: .74rem; }
+  html[lang="en"] .club-news-filters { padding-inline: 0; }
 }
 @media (min-width: 34rem) and (min-height: 36rem) and (pointer: fine) {
   :root { --frame: 29.5rem; --inset: .85rem; }

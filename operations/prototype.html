@@ -1011,10 +1011,12 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 .pv .pv-tabs button:hover, .pv .pv-dates button:hover { background: var(--pv-raised); }
 .pv .pv-categories {
   gap: 3px;
-  padding: 5px var(--pv-pad);
+  padding: 5px 4px;
   border-top: 1px solid var(--pv-border);
   background: var(--pv-bg);
 }
+.pv :is(.pv-club-tabs, .pv-categories):lang(en) { gap: 0; overflow-x: auto; }
+.pv :is(.pv-club-tabs, .pv-categories):lang(en) button { flex: 1 0 auto; min-width: 44px; padding-inline: 3px; }
 .pv .pv-categories button[aria-pressed="true"]::after,
 .pv .pv-dates button[aria-pressed="true"]::after { inset-inline: 0; }
 
@@ -2549,7 +2551,45 @@ window.RIVER_RECORDED = {
       rules: [ 'Keep chips and cards visible, and complete each action in turn.' ]
     },
   ],
+  newsCategories: {
+    Announcement: 'News',
+    Cash: 'Cash',
+    Tournaments: 'Tournaments',
+    Event: 'Events',
+  },
   news: [
+    {
+      id: 'studio-weekend-hours',
+      clubId: 'studio',
+      category: 'Announcement',
+      date: '2026-12-11',
+      title: 'Weekend opening hours in Cheung Sha Wan',
+      body: ['On 12 and 13 December, the front desk opens at noon. You can check in and collect your seat number there.'],
+    },
+    {
+      id: 'rose-holiday-social',
+      clubId: 'river',
+      category: 'Event',
+      date: '2026-12-11',
+      title: 'Club Rosé holiday social',
+      body: ['Join us in the Tsim Sha Tsui lounge at 6 PM on 20 December for a gift exchange. Bring a wrapped gift if you would like to take part.'],
+    },
+    {
+      id: 'studio-beginners-workshop',
+      clubId: 'studio',
+      category: 'Event',
+      date: '2026-12-10',
+      title: 'First time at the table? Join our workshop',
+      body: ['On 13 December at noon, our hosts will walk you through table etiquette and a practice hand in Cheung Sha Wan. No registration is needed.'],
+    },
+    {
+      id: 'rose-check-in-desk',
+      clubId: 'river',
+      category: 'Announcement',
+      date: '2026-12-09',
+      title: 'New check-in desk in Tsim Sha Tsui',
+      body: ['From 11 December, turn left as you leave the lift on the fourth floor. Our team will be at the new desk to check you in.'],
+    },
     {
       id: 'ace-high-announcement',
       clubId: 'river',
@@ -2570,7 +2610,7 @@ window.RIVER_RECORDED = {
     {
       id: 'deep-freeze-update',
       clubId: 'studio',
-      category: 'General',
+      category: 'Tournaments',
       date: '2026-12-05',
       title: 'Cheung Sha Wan Sunday Freezeout',
       image: 'news-table.webp',
@@ -2597,8 +2637,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-game-stake',
       clubId: 'studio',
-      category: 'General',
-      feedKind: 'cash',
+      category: 'Cash',
       date: '2026-09-20',
       title: 'Updated cash-table blinds',
       image: 'news-cash-blinds.webp',
@@ -2626,7 +2665,7 @@ window.RIVER_RECORDED = {
     {
       id: 'hk-studio-saturday-stack-preview',
       clubId: 'studio',
-      category: 'General',
+      category: 'Tournaments',
       date: '2026-12-11',
       image: 'news-saturday-stack.webp',
       imageAlt: 'Player in an orange jacket concentrating at the deep stack tournament',
@@ -2640,7 +2679,6 @@ window.RIVER_RECORDED = {
       id: 'hk-studio-weekday-cash-update',
       clubId: 'studio',
       category: 'Cash',
-      feedKind: 'cash',
       date: '2026-12-10',
       image: 'news-weekday-cash.webp',
       imageAlt: 'A gold and blue clock on a cash table at night',
@@ -2685,6 +2723,20 @@ window.RIVER_RECORDED = {
 (() => {
   const entries = [
     // Clubs and club news
+    ["News", "新聞", "新闻"],
+    ["Tournaments", "賽事", "赛事"],
+    ["Cash", "現金桌", "现金桌"],
+    ["Events", "活動", "活动"],
+    ["No news in this category yet.", "此分類目前沒有新聞。", "此分类目前没有新闻。"],
+    ["Weekend opening hours in Cheung Sha Wan", "長沙灣館週末開放時間", "长沙湾馆周末开放时间"],
+    ["On 12 and 13 December, the front desk opens at noon. You can check in and collect your seat number there.", "12 月 12 日及 13 日，接待處中午 12 點開放。到場後請先到櫃檯報到並領取座位號碼。", "12 月 12 日及 13 日，接待处中午 12 点开放。到场后请先到柜台报到并领取座位号码。"],
+    ["Club Rosé holiday social", "Club Rosé 聖誕交流夜", "Club Rosé 圣诞交流夜"],
+    ["Join us in the Tsim Sha Tsui lounge at 6 PM on 20 December for a gift exchange. Bring a wrapped gift if you would like to take part.", "12 月 20 日晚上 6 點，我們在尖沙咀館休息區舉辦交換禮物活動。想參加的朋友記得帶一份包好的禮物。", "12 月 20 日晚上 6 点，我们在尖沙咀馆休息区举办交换礼物活动。想参加的朋友记得带一份包好的礼物。"],
+    ["First time at the table? Join our workshop", "長沙灣新手體驗日", "长沙湾新手体验日"],
+    ["On 13 December at noon, our hosts will walk you through table etiquette and a practice hand in Cheung Sha Wan. No registration is needed.", "12 月 13 日中午 12 點，長沙灣館的工作人員會介紹牌桌禮儀，並帶大家試玩一手牌。歡迎直接到場，無需預約。", "12 月 13 日中午 12 点，长沙湾馆的工作人员会介绍牌桌礼仪，并带大家试玩一手牌。欢迎直接到场，无需预约。"],
+    ["New check-in desk in Tsim Sha Tsui", "尖沙咀館報到處搬遷通知", "尖沙咀馆报到处搬迁通知"],
+    ["From 11 December, turn left as you leave the lift on the fourth floor. Our team will be at the new desk to check you in.", "12 月 11 日起，請在四樓出電梯後左轉，工作人員會在新櫃檯為你辦理報到。", "12 月 11 日起，请在四楼出电梯后左转，工作人员会在新柜台为你办理报到。"],
+    ["No news yet.", "目前沒有新聞。", "目前没有新闻。"],
     ["Golden trophy and poker tables under blue stadium lights", "聚光燈照亮藍色賽場裡的金盃與牌桌", "聚光灯照亮蓝色赛场里的金杯与牌桌"],
     ["Friday mystery bounty host with a golden ribboned prize box", "週五神秘賞金賽主持人與繫上金色緞帶的禮盒", "周五神秘赏金赛主持人与系上金色缎带的礼盒"],
     ["Two players celebrating beside a golden trophy", "兩位選手在金盃旁開心慶祝", "两位选手在金杯旁开心庆祝"],
@@ -3071,6 +3123,21 @@ window.RIVER_RECORDED = {
   const recordedTranslations = window.RIVER_RECORDED_TRANSLATIONS;
   const translated = (locale, text) => recordedTranslations[locale]?.[text] ?? text;
   const localized = (text = '') => copy(translated('zh-Hant-TW', text), translated('zh-Hans', text), text);
+  const newsCategories = Object.fromEntries(Object.entries(recorded.newsCategories).map(([key, name]) =>
+    [key.toLowerCase(), [translated('zh-Hant-TW', name), translated('zh-Hans', name), name]]
+  ));
+
+  function migrateContentCategories(contents) {
+    for (const item of contents) {
+      if (!Object.hasOwn(newsCategories, item.category)) {
+        // Older snapshots grouped tournament and cash articles under General or Update.
+        const original = recorded.news.find(article => article.id === item.id);
+        item.category = original?.category.toLowerCase() ?? (item.feedKind === 'cash' ? 'cash' : 'announcement');
+      }
+      delete item.feedKind;
+    }
+  }
+
   function paragraphs(lines = []) {
     return copy(
       lines.map((line) => translated('zh-Hant-TW', line)).join('\n\n'),
@@ -3273,7 +3340,6 @@ window.RIVER_RECORDED = {
       cover: readImage(article.image), imageAlt: localized(article.imageAlt),
       poster: (article.poster ?? []).map(localized),
       details: (article.details ?? []).map(([label, value]) => ({ label: localized(label), value: localized(value) })),
-      feedKind: article.feedKind,
       publication: 'published', audience: 'club', eventId: '',
     };
   }
@@ -3335,7 +3401,7 @@ window.RIVER_RECORDED = {
         ),
       },
       {
-        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'general', date: recordingDate,
+        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
         publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
         title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
         body: copy(
@@ -3358,7 +3424,7 @@ window.RIVER_RECORDED = {
     return data;
   }
 
-  window.RiverData = {seed, addLunchEvent, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContentCategories, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();
 
 </script>
@@ -4424,18 +4490,6 @@ window.RIVER_RECORDED = {
     };
   }
 
-  function categoryOptions(app) {
-    const t = (...args) => app.t(...args);
-    return [
-      ['general', t('一般', '一般', 'General')],
-      ['cash', t('現金桌', '现金桌', 'Cash')],
-      ['tournaments', t('賽事', '赛事', 'Tournaments')],
-      ['update', t('更新', '更新', 'Update')],
-      ['announcement', t('公告', '公告', 'Announcement')],
-      ['event', t('活動', '活动', 'Event')],
-    ];
-  }
-
   function lastClub(app) {
     return app.data.clubs.find((club) => club.id === app.clubFilter) ?? app.data.clubs[0];
   }
@@ -4509,7 +4563,7 @@ window.RIVER_RECORDED = {
     if (type === 'content') {
       const notification = mode === 'notification';
       return {...common, kind: notification ? 'notification' : 'news', title: emptyText(),
-        category: notification ? 'announcement' : 'general', body: emptyText(), cover: '', publication: 'draft', audience: 'club', eventId: ''};
+        category: 'announcement', body: emptyText(), cover: '', publication: 'draft', audience: 'club', eventId: ''};
     }
     return null;
   }
@@ -4839,19 +4893,13 @@ window.RIVER_RECORDED = {
 
     function contentFields(initial) {
       const isNotification = initial.kind === 'notification';
-      let details = club(initial.clubId) + select('category', l.category, initial.category, categoryOptions(app), {required: true}) + dateField('date',l.date,initial.date);
+      let details = club(initial.clubId) + select('category', l.category, initial.category, app.categoryOptions(), {required: true}) + dateField('date',l.date,initial.date);
       if (isNotification) {
         details += select('audience', l.audience, initial.audience, [
           ['club', t('俱樂部玩家', '俱乐部玩家', 'Players at this club')],
           ['event', l.session],
         ], {required: true, wide: true});
         details += select('eventId', l.session, initial.eventId, sessionOptions(initial.clubId), {wide: true, required: true});
-      } else {
-        details += select('feedKind', t('玩家端追蹤動態', '玩家端关注动态', 'Player following feed'), initial.feedKind ?? '', [
-          ['', t('依新聞分類', '按新闻分类', 'Follow the news category')],
-          ['cash', t('現金桌動態', '现金桌动态', 'Cash table feed')],
-          ['events', t('賽事動態', '赛事动态', 'Event feed')],
-        ], {wide: true, help: t('選擇這則新聞出現在現金桌或賽事的追蹤動態。', '选择这则新闻出现在现金桌或赛事的关注动态。', 'Choose where this story appears for players following cash tables or events.')});
       }
       const meta = section(l.general, grid(details));
       const mainCopy = [
@@ -5189,8 +5237,7 @@ window.RIVER_RECORDED = {
             return hasLabel || hasValue ? [{label: copy(labelName, initial.details?.[index]?.label),
               value: copy(valueName, initial.details?.[index]?.value)}] : [];
           });
-          updated = {...updated, bodyHeading: copy('bodyHeading'), poster, details,
-            feedKind: value('feedKind') || undefined};
+          updated = {...updated, bodyHeading: copy('bodyHeading'), poster, details};
         }
       } else if (type === 'tournament' && (liveTermsLocked(initial) ||
           (app.eventStatus(initial) === 'live' && !capability('manage', {clubId: value('clubId')})))) {
@@ -5721,13 +5768,12 @@ window.RIVER_RECORDED = {
     chooseClub:['選擇俱樂部','选择俱乐部','Choose club'], previewLanguage:['預覽語言','预览语言','Preview language'],
     private:['此內容尚未公開。','此内容尚未公开。','This content is not yet public.'],
     notification:['通知','通知','Notification'],
-    news:['新聞','新闻','News'], cash:['現金桌','现金桌','Cash'], activities:['活動','活动','Events'],
+    news:['新聞','新闻','News'], activities:RiverData.newsCategories.tournaments,
     history:['歷史','历史','History'], info:['俱樂部資訊','俱乐部信息','Club Info'],
     navLabel:['俱樂部導覽','俱乐部导航','Club navigation'], detailNav:['活動詳情導覽','活动详情导航','Event details navigation'],
     main:['主要資訊','主要信息','Main'], players:['玩家','玩家','Players'], buyins:['買入','买入','Buyins'],
     prizes:['獎項','奖项','Prizes'], blinds:['盲注結構','盲注结构','Blind Structure'],
-    tournaments:['錦標賽','锦标赛','Tournaments'], general:['一般','一般','General'], update:['一般','一般','General'],
-    event:['活動','活动','Events'], announcement:['公告','公告','Announcements'], all:['全部','全部','All'],
+    ...RiverData.newsCategories, all:['全部','全部','All'],
     address:['地址','地址','Address'], phone:['電話','电话','Phone'],
     directions:['路線','路线','Directions'], copyAddress:['複製地址','复制地址','Copy address'],
     directionsNote:['複製地址後，可貼到地圖應用程式查詢路線。','复制地址后，可粘贴到地图应用中查询路线。','Paste the address into a maps app to get directions.'],
@@ -5763,6 +5809,7 @@ window.RIVER_RECORDED = {
     emptyCash:['沒有符合條件的現金桌。','没有符合条件的现金桌。','No matching cash tables.'],
     emptyEvents:['沒有符合條件的活動。','没有符合条件的活动。','No matching events.'],
     emptyNews:['目前沒有新聞。','目前没有新闻。','No news yet.'],
+    emptyCategory:['此分類目前沒有新聞。','此分类目前没有新闻。','No news in this category yet.'],
     emptyClubs:['目前沒有可以預覽的俱樂部。','目前没有可以预览的俱乐部。','No clubs to preview.'],
     emptyPrizes:['尚未公布獎金分配。','尚未公布奖金分配。','Payouts are pending.'],
     emptyBlinds:['尚未公布盲注結構。','尚未公布盲注结构。','Blind structure is pending.'],
@@ -6097,13 +6144,12 @@ window.RIVER_RECORDED = {
     function feature(club) {
       if (!app.canAccess('contents')) return '';
       const stories = publicStories(club);
-      const group = (item) => item.feedKind ?? (item.category === 'cash' ? 'cash' : 'events');
-      const story = clubTab === 'cash' ? stories.find((item) => group(item) === 'cash')
-        : clubTab === 'activities' && stories.find((item) => item.id === club.featuredNewsId && group(item) === 'events');
+      const story = clubTab === 'cash' ? stories.find((item) => item.category === 'cash')
+        : clubTab === 'activities' && stories.find((item) => item.id === club.featuredNewsId && item.category === 'tournaments');
       if (!story) return '';
       const image = picture(story.thumbnail || story.cover, 'pv-feature-image');
       return `<button class="pv-feature" type="button" data-pv-feature="${esc(story.id)}">
-        ${image || icon('newspaper')}<span><small>${label('news')}</small><strong>${money(story.title)}</strong></span>${icon('chevron')}
+        ${image || icon('newspaper')}<span><small>${label('news')} · ${label(story.category)}</small><strong>${money(story.title)}</strong></span>${icon('chevron')}
       </button>`;
     }
 
@@ -6122,7 +6168,7 @@ window.RIVER_RECORDED = {
     function article(item, openable = false) {
       const title = money(item.title);
       return `<article class="pv-article" data-pv-story="${esc(item.id)}" tabindex="-1">
-        <p class="pv-story-meta">${label(item.kind === 'notification' ? 'notification' : item.category || 'general')}</p>
+        <p class="pv-story-meta">${label(item.kind === 'notification' ? 'notification' : item.category)}</p>
         ${item.date ? `<time class="pv-story-meta" datetime="${esc(item.date)}">${esc(dateLabel(item.date))}</time>` : ''}
         <h2>${openable ? `<button type="button" data-pv-item="content" data-id="${esc(item.id)}">${title}</button>` : title}</h2>
         ${poster(item)}
@@ -6135,8 +6181,8 @@ window.RIVER_RECORDED = {
     }
 
     function newsList(club) {
-      const stories = publicStories(club).filter((item) => category === 'all' || (item.category === 'cash' ? 'cash' : 'general') === category);
-      return stories.length ? stories.map((item) => article(item, true)).join('') : empty('emptyNews');
+      const stories = publicStories(club).filter(item => category === 'all' || item.category === category);
+      return stories.length ? stories.map((item) => article(item, true)).join('') : empty(category === 'all' ? 'emptyNews' : 'emptyCategory');
     }
 
     function clubPage(club) {
@@ -6148,7 +6194,7 @@ window.RIVER_RECORDED = {
           ${facts([['phone', club.phone, '', 'phone']])}${directionsButton()}
         </section>`;
       } else if (clubTab === 'news') {
-        controls = tabStrip(['all', 'general', 'cash'], category, 'category', text('news'), 'pv-categories');
+        controls = tabStrip(['all', ...Object.keys(RiverData.newsCategories)], category, 'category', text('news'), 'pv-categories');
         content = newsList(club);
       } else {
         const groups = scheduleGroups(club);
@@ -6163,7 +6209,7 @@ window.RIVER_RECORDED = {
           <p>${icon('map-pin')}${esc(localized(club.region))}</p></div>
           ${app.canAccess('clubs') ? `<button class="pv-follow" type="button" data-pv-action="follow" aria-pressed="${following}">${label(following ? 'following' : 'follow')}</button>` : ''}
         </header>
-        <div class="pv-deck">${tabStrip(allowedTabs, clubTab, 'club-tab', text('navLabel'))}${controls}</div>
+        <div class="pv-deck">${tabStrip(allowedTabs, clubTab, 'club-tab', text('navLabel'), 'pv-club-tabs')}${controls}</div>
         <div class="pv-content pv-club-${clubTab}">${content}</div>`;
     }
 
@@ -6659,10 +6705,8 @@ window.RIVER_RECORDED = {
     deleteTournament:['刪除賽事','删除赛事','Delete tournament'],updateStatus:['更新賽事狀態','更新赛事状态','Update tournament status'],
     confirmDelete:['確認刪除','确认删除','Confirm deletion'],deletedClubs:['已刪除的俱樂部','已删除的俱乐部','Deleted clubs'],
     statusMenu:['賽事營運狀態','赛事运营状态','Tournament status'],login:['登入','登录','Sign in'],
-    general:['一般','一般','General'],
     news:['新聞','新闻','News'], notification:['通知','通知','Notification'],
-    update:['一般','一般','General'], announcement:['公告','公告','Announcement'], event:['活動','活动','Events'],
-    cashCategory:['現金桌','现金桌','Cash'], tournamentsCategory:['錦標賽','锦标赛','Tournaments'],
+    cashCategory:RiverData.newsCategories.cash, tournamentsCategory:RiverData.newsCategories.tournaments,
     publish:['發布','发布','Publish'], cancel:['取消賽事','取消赛事','Cancel tournament'],
     checkIn:['完成報到','完成签到','Check in'], seat:['更新座位','更新座位','Update seats'],
     unpublish:['下架','下架','Unpublish'], send:['送出','发送','Send'],
@@ -6746,6 +6790,7 @@ window.RIVER_RECORDED = {
         // Cash sessions created before publication controls were already public.
         for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
           for (const session of group.cash || []) session.publication ??= 'published';
+          RiverData.migrateContentCategories(group.contents || []);
         }
         RiverChipData.prepare(stored.data);
         return stored;
@@ -6851,7 +6896,7 @@ window.RIVER_RECORDED = {
     get clubFilter() { return state.club || state.access.club; },
     get today() { return RiverTiming.today(); },
     t, l, esc:e, icon, status:s, imageURL, isHistory, playerReadOnly, eventStatus, operator, badge, money,
-    can, canAccess, canEdit, canManageClubList,
+    can, canAccess, canEdit, canManageClubList, categoryOptions,
     get actor() { return {actor:state.role,actorId:state.user.id,actorName:state.user.name}; },
     createOrder(input) {
       if (!canAccess('orders')) return null;
@@ -6971,8 +7016,11 @@ window.RIVER_RECORDED = {
   }
   function newestLogFirst(first, second) { return Date.parse(second.at) - Date.parse(first.at); }
   function badge(key) { return '<span class="badge '+e(key)+'">'+e(s(key))+'</span>'; }
+  function categoryOptions() {
+    return Object.entries(RiverData.newsCategories).map(([key,labels]) => [key,t(...labels)]);
+  }
   function category(key) {
-    return '<span class="badge category">'+e(s(key === 'cash' || key === 'tournaments' ? key+'Category' : key))+'</span>';
+    return '<span class="badge category">'+e(t(...RiverData.newsCategories[key]))+'</span>';
   }
   function money(value) { return '<span class="money">'+e(value || '—')+'</span>'; }
   function deletedClubs() { return state.data.deletedClubs || []; }
@@ -7494,11 +7542,7 @@ window.RIVER_RECORDED = {
       filterBar(toolbar,results.length)+panel('','',rows.length ? table([s('orderNumber'),s('player'),s('eventName'),s('chipCount'),s('orderAmount'),s('state'),s('action')],rows,'responsive-table order-table') : empty());
   }
 
-  function distribution(item) {
-    if (item.kind === 'news') {
-      const kind = item.feedKind || (item.category === 'cash' ? 'cash' : 'events');
-      return kind === 'cash' ? t('現金桌消息','现金桌消息','Cash table feed') : t('賽事消息','赛事消息','Event feed');
-    }
+  function notificationAudience(item) {
     if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
     if (state.data.cash.some(session => session.id === item.eventId && session.publication !== 'published')) {
@@ -7510,9 +7554,8 @@ window.RIVER_RECORDED = {
   }
   function contentPage() {
     const tab = state.tab || 'all';
-    const groups = [...new Set(scoped(state.data.contents).filter(item => tab === 'all' || tab === item.kind).map(item => item.category))];
     const categoryPick = picker(t('分類','分类','Category'),'category',[
-      ['',t('所有分類','所有分类','All categories')], ...groups.map(key => [key,s(['tournaments','cash'].includes(key) ? key+'Category' : key)])
+      ['',t('所有分類','所有分类','All categories')], ...categoryOptions()
     ],state.category);
     const results = scoped(state.data.contents).filter(item => (tab === 'all' || item.kind === tab) &&
       (!state.category || item.category === state.category) && (!state.publication || item.publication === state.publication) &&
@@ -7528,7 +7571,7 @@ window.RIVER_RECORDED = {
         : (item.publication === 'sent' ? '' : 'send');
       return [
         '<div class="news-cell">'+img+'<div>'+cellTitle(l(item.title),clubName(item.clubId),'edit',{type:'content',id:item.id})+'</div></div>',
-        cellTitle(s(item.kind),distribution(item)),category(item.category),e(item.date),badge(item.publication),
+        cellTitle(s(item.kind),item.kind === 'notification' ? notificationAudience(item) : ''),category(item.category),e(item.date),badge(item.publication),
         rowActions(previewButton('content',item.id),editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
       ];
     });

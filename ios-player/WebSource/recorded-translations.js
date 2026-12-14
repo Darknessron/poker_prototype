@@ -1,6 +1,20 @@
 (() => {
   const entries = [
     // Clubs and club news
+    ["News", "新聞", "新闻"],
+    ["Tournaments", "賽事", "赛事"],
+    ["Cash", "現金桌", "现金桌"],
+    ["Events", "活動", "活动"],
+    ["No news in this category yet.", "此分類目前沒有新聞。", "此分类目前没有新闻。"],
+    ["Weekend opening hours in Cheung Sha Wan", "長沙灣館週末開放時間", "长沙湾馆周末开放时间"],
+    ["On 12 and 13 December, the front desk opens at noon. You can check in and collect your seat number there.", "12 月 12 日及 13 日，接待處中午 12 點開放。到場後請先到櫃檯報到並領取座位號碼。", "12 月 12 日及 13 日，接待处中午 12 点开放。到场后请先到柜台报到并领取座位号码。"],
+    ["Club Rosé holiday social", "Club Rosé 聖誕交流夜", "Club Rosé 圣诞交流夜"],
+    ["Join us in the Tsim Sha Tsui lounge at 6 PM on 20 December for a gift exchange. Bring a wrapped gift if you would like to take part.", "12 月 20 日晚上 6 點，我們在尖沙咀館休息區舉辦交換禮物活動。想參加的朋友記得帶一份包好的禮物。", "12 月 20 日晚上 6 点，我们在尖沙咀馆休息区举办交换礼物活动。想参加的朋友记得带一份包好的礼物。"],
+    ["First time at the table? Join our workshop", "長沙灣新手體驗日", "长沙湾新手体验日"],
+    ["On 13 December at noon, our hosts will walk you through table etiquette and a practice hand in Cheung Sha Wan. No registration is needed.", "12 月 13 日中午 12 點，長沙灣館的工作人員會介紹牌桌禮儀，並帶大家試玩一手牌。歡迎直接到場，無需預約。", "12 月 13 日中午 12 点，长沙湾馆的工作人员会介绍牌桌礼仪，并带大家试玩一手牌。欢迎直接到场，无需预约。"],
+    ["New check-in desk in Tsim Sha Tsui", "尖沙咀館報到處搬遷通知", "尖沙咀馆报到处搬迁通知"],
+    ["From 11 December, turn left as you leave the lift on the fourth floor. Our team will be at the new desk to check you in.", "12 月 11 日起，請在四樓出電梯後左轉，工作人員會在新櫃檯為你辦理報到。", "12 月 11 日起，请在四楼出电梯后左转，工作人员会在新柜台为你办理报到。"],
+    ["No news yet.", "目前沒有新聞。", "目前没有新闻。"],
     ["Golden trophy and poker tables under blue stadium lights", "聚光燈照亮藍色賽場裡的金盃與牌桌", "聚光灯照亮蓝色赛场里的金杯与牌桌"],
     ["Friday mystery bounty host with a golden ribboned prize box", "週五神秘賞金賽主持人與繫上金色緞帶的禮盒", "周五神秘赏金赛主持人与系上金色缎带的礼盒"],
     ["Two players celebrating beside a golden trophy", "兩位選手在金盃旁開心慶祝", "两位选手在金杯旁开心庆祝"],

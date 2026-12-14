@@ -235,10 +235,12 @@
 .pv .pv-tabs button:hover, .pv .pv-dates button:hover { background: var(--pv-raised); }
 .pv .pv-categories {
   gap: 3px;
-  padding: 5px var(--pv-pad);
+  padding: 5px 4px;
   border-top: 1px solid var(--pv-border);
   background: var(--pv-bg);
 }
+.pv :is(.pv-club-tabs, .pv-categories):lang(en) { gap: 0; overflow-x: auto; }
+.pv :is(.pv-club-tabs, .pv-categories):lang(en) button { flex: 1 0 auto; min-width: 44px; padding-inline: 3px; }
 .pv .pv-categories button[aria-pressed="true"]::after,
 .pv .pv-dates button[aria-pressed="true"]::after { inset-inline: 0; }
 
