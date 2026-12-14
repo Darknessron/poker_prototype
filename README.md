@@ -1,4 +1,16 @@
-# River Room 河牌俱樂部｜手機版 Prototype
+# River Room 河牌俱樂部｜玩家端與營運後台 Prototype
+
+## 俱樂部營運後台
+
+下載後在瀏覽器開啟 [operations/prototype.html](operations/prototype.html)，即可使用獨立後台。也可以在專案根目錄執行以下指令，重新打包並開啟本機服務。
+
+```sh
+python3 -B operations/serve.py
+```
+
+前往 [http://localhost:8888/](http://localhost:8888/)。首次開啟會以全館主管登入，登出後可查看其他示意帳號。資料保存在目前瀏覽器，直接開啟檔案與使用本機服務各自儲存。請只使用測試資料。
+
+後台原始碼位於 [operations](operations/)，與玩家端共用根目錄的資料、翻譯和素材。若只需重新產生獨立 HTML，可執行 `python3 -B operations/build_preview.py`。
 
 ## Android 離線版
 
