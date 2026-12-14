@@ -1,5 +1,9 @@
 # River Room 河牌俱樂部｜手機版 Prototype
 
+## iPhone 離線版
+
+用 Xcode 開啟 [ios-player/RiverRoom.xcodeproj](ios-player/RiverRoom.xcodeproj)，選擇 iPhone 模擬器，按 `⌘R` 即可執行。真機簽署與離線素材更新步驟請見 [iOS 專案說明](ios-player/README.md)。
+
 ## 用區網 IP 啟動預覽（macOS）
 
 手機和 Mac 連上同一個 Wi-Fi 後，兩台裝置都用同一個網址，例如 [http://192.168.0.141:8000/](http://192.168.0.141:8000/)。IP 可能隨網路變動，請以終端機當次印出的網址為準。

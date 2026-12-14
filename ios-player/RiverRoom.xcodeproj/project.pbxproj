@@ -1,0 +1,63 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objectVersion = 56;
+    objects = {
+        AAAAAAAAAAAAAAAAAAAAAA10 /* Player.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Player.swift; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA11 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA12 /* prototype.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = prototype.html; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA13 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA20 /* Player.swift */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA10; };
+        AAAAAAAAAAAAAAAAAAAAAA21 /* Assets.xcassets */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA11; };
+        AAAAAAAAAAAAAAAAAAAAAA22 /* prototype.html */ = {isa = PBXBuildFile; fileRef = AAAAAAAAAAAAAAAAAAAAAA12; };
+        AAAAAAAAAAAAAAAAAAAAAA14 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RiverRoom.app; sourceTree = BUILT_PRODUCTS_DIR; };
+        AAAAAAAAAAAAAAAAAAAAAA15 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA16 /* WebSource */ = {isa = PBXFileReference; lastKnownFileType = folder; path = WebSource; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA30 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAA15, AAAAAAAAAAAAAAAAAAAAAA16, AAAAAAAAAAAAAAAAAAAAAA10, AAAAAAAAAAAAAAAAAAAAAA11, AAAAAAAAAAAAAAAAAAAAAA12, AAAAAAAAAAAAAAAAAAAAAA13, AAAAAAAAAAAAAAAAAAAAAA31,); sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA31 = {isa = PBXGroup; children = (AAAAAAAAAAAAAAAAAAAAAA14,); name = Products; sourceTree = "<group>"; };
+        AAAAAAAAAAAAAAAAAAAAAA40 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAA20,); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAA41 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAA42 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AAAAAAAAAAAAAAAAAAAAAA21, AAAAAAAAAAAAAAAAAAAAAA22,); runOnlyForDeploymentPostprocessing = 0; };
+        AAAAAAAAAAAAAAAAAAAAAA50 = {
+            isa = PBXNativeTarget; buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA61; buildPhases = (AAAAAAAAAAAAAAAAAAAAAA40, AAAAAAAAAAAAAAAAAAAAAA41, AAAAAAAAAAAAAAAAAAAAAA42,);
+            buildRules = (); dependencies = (); name = RiverRoom; productName = RiverRoom;
+            productReference = AAAAAAAAAAAAAAAAAAAAAA14; productType = "com.apple.product-type.application";
+        };
+        AAAAAAAAAAAAAAAAAAAAAA60 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAA70, AAAAAAAAAAAAAAAAAAAAAA71,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        AAAAAAAAAAAAAAAAAAAAAA61 = {isa = XCConfigurationList; buildConfigurations = (AAAAAAAAAAAAAAAAAAAAAA72, AAAAAAAAAAAAAAAAAAAAAA73,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+        AAAAAAAAAAAAAAAAAAAAAA70 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; DEBUG_INFORMATION_FORMAT = dwarf; }; };
+        AAAAAAAAAAAAAAAAAAAAAA71 = {isa = XCBuildConfiguration; name = Release; buildSettings = {CLANG_ENABLE_MODULES = YES; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-O"; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; }; };
+        AAAAAAAAAAAAAAAAAAAAAA72 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 2;
+        GENERATE_INFOPLIST_FILE = NO;
+        INFOPLIST_FILE = Info.plist;
+        LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+        MARKETING_VERSION = 1.0.1;
+        PRODUCT_BUNDLE_IDENTIFIER = com.riverroom.player.preview;
+        PRODUCT_NAME = RiverRoom;
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        SUPPORTS_MACCATALYST = NO;
+        TARGETED_DEVICE_FAMILY = 1; }; };
+        AAAAAAAAAAAAAAAAAAAAAA73 = {isa = XCBuildConfiguration; name = Release; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+        CODE_SIGN_STYLE = Automatic;
+        CURRENT_PROJECT_VERSION = 2;
+        GENERATE_INFOPLIST_FILE = NO;
+        INFOPLIST_FILE = Info.plist;
+        LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+        MARKETING_VERSION = 1.0.1;
+        PRODUCT_BUNDLE_IDENTIFIER = com.riverroom.player.preview;
+        PRODUCT_NAME = RiverRoom;
+        SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+        SUPPORTS_MACCATALYST = NO;
+        TARGETED_DEVICE_FAMILY = 1; }; };
+        AAAAAAAAAAAAAAAAAAAAAA80 = {
+            isa = PBXProject; attributes = { BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; };
+            buildConfigurationList = AAAAAAAAAAAAAAAAAAAAAA60; compatibilityVersion = "Xcode 14.0"; developmentRegion = en;
+            hasScannedForEncodings = 0; knownRegions = (en, Base, "zh-Hant", "zh-Hans",);
+            mainGroup = AAAAAAAAAAAAAAAAAAAAAA30; productRefGroup = AAAAAAAAAAAAAAAAAAAAAA31; projectDirPath = ""; projectRoot = ""; targets = (AAAAAAAAAAAAAAAAAAAAAA50,);
+        };
+    };
+    rootObject = AAAAAAAAAAAAAAAAAAAAAA80;
+}

@@ -1,0 +1,15 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.xcarchive/
+*.ipa
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.key
+*.pem
+__pycache__/
+prototype.html.new
