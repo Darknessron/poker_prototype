@@ -10,7 +10,7 @@
     .join(app.lang === 'en' ? ', ' : '、') || app.t('未指定','未指定','Unspecified');
   const eligible = (app,item) => item.buyins
     ? item.publication === 'published' && !app.isHistory(item) && ['scheduled','live'].includes(app.eventStatus(item))
-    : ['scheduled','open'].includes(item.status);
+    : item.publication === 'published' && ['scheduled','open'].includes(item.status);
   const session = (app,id) => [...app.data.tournaments,...app.data.cash].find(item => item.id === id && eligible(app,item));
   const timestamp = iso => {
     const {date,time} = RiverTiming.venueFields(Date.parse(iso));

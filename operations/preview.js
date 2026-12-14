@@ -272,7 +272,7 @@
       const history = clubTab === 'history';
       const query = normalize(scheduleState().query);
       return app.data[cash ? 'cash' : 'tournaments'].filter((item) => {
-        if (item.clubId !== club.id || (!cash && (item.publication !== 'published' || isPast(item) !== history))) return false;
+        if (item.clubId !== club.id || item.publication !== 'published' || (!cash && isPast(item) !== history)) return false;
         const descriptions = LANGUAGES.flatMap(([key]) => [item.title?.[key], item.venue?.[key], item.note?.[key], club.region?.[key]]);
         const shortDate = dateLabel(item.date, {month:'numeric', day:'numeric'});
         const cashBlinds = typeof item.blinds === 'string' ? item.blinds : '';
@@ -614,7 +614,7 @@
       const back = locale(`返回${text(backTab)}`, `返回${text(backTab)}`, `Back to ${text(backTab)}`);
       const status = type === 'tournament' ? tournamentStatus(item) : item.status;
       const cancelled = status === 'cancelled';
-      const privateContent = (type === 'tournament' || type === 'content') && !['published','sent'].includes(item.publication);
+      const privateContent = !['published','sent'].includes(item.publication);
       const context = `<div class="pv-context">
         <button type="button" data-pv-back="${backTab}">${icon('arrow-left')}<span>${esc(back)}</span></button>
         <strong>${label(type === 'cash' ? 'cashDetails' : type === 'tournament' ? 'eventDetails' : item.kind === 'notification' ? 'notification' : 'news')}</strong>

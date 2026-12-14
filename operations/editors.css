@@ -78,6 +78,11 @@
 .editor-history-notice { color: #d0edff; font-size: 13px; }
 .editor-form :is(input, select, textarea):disabled { color: var(--muted); opacity: 1; }
 .editor-locked-field .required-mark { display: none; }
+@media (min-width: 621px) {
+  /* Keep the initial inset on the form so the sticky bar reaches the drawer header. */
+  .drawer-scroll:has(> .editor-form > .editor-section-links) { padding-block-start: 0; }
+  .editor-form:has(> .editor-section-links) { padding-block-start: 18px; }
+}
 @media (max-width: 620px) {
   .money-control { grid-template-columns:48px minmax(0,1fr); }
   .editor-form { gap: 12px; }

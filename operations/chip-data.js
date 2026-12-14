@@ -104,7 +104,8 @@
   function findEvent(data, clubId, id) {
     if (!id) return undefined;
     return [...data.tournaments, ...data.cash].find(event =>
-      event.id === id && event.clubId === clubId && !['ended','cancelled','closed'].includes(event.status));
+      event.id === id && event.clubId === clubId && event.publication !== 'draft' &&
+      !['ended','cancelled','closed'].includes(event.status));
   }
 
   const actorFields = actor => typeof actor === 'string' ? {actor} : actor;

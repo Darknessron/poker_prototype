@@ -160,6 +160,10 @@
         }
         stored.data.tournaments.forEach(RiverTiming.fillEndTime);
         for (const removed of stored.data.deletedClubs || []) removed.tournaments.forEach(RiverTiming.fillEndTime);
+        // Cash sessions created before publication controls were already public.
+        for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
+          for (const session of group.cash || []) session.publication ??= 'published';
+        }
         RiverChipData.prepare(stored.data);
         return stored;
       }
@@ -510,7 +514,7 @@
     const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('state'),t('報到 / 入座','签到 / 入座','Attendance / seats'),s('action')],schedule.map(([item,type]) => [
       '<time class="time-cell num">'+e(item.time)+'</time>',
       cellTitle(l(item.title),clubName(item.clubId),'edit',{type,id:item.id}),
-      badge(type === 'cash' ? item.status : eventStatus(item)),
+      badge(type === 'cash' ? item.status : eventStatus(item))+(item.publication === 'draft' ? ' '+badge('draft') : ''),
       type === 'cash' ? seats(item) : rosterButton(item),
       rowActions(type === 'cash' ? editButton(type,item.id,s('seat'),'seats','seat') :
         item.status === 'cancelled' ? previewButton(type,item.id) :
@@ -822,21 +826,25 @@
     const configure = can('configure');
     const operate = can('operate');
     const sessions = scoped(state.data.cash).filter(item => (!state.status || state.status === item.status) &&
+      (!state.publication || item.publication === state.publication) &&
       matches(item.title,item.venue,item.blinds,clubName(item.clubId))).sort(chronological);
     const results = sessions.filter(item => !state.date || state.date === item.date);
     const rows = results.map(item => [
       cellTitle(l(item.title),[...new Set([clubName(item.clubId),l(item.venue)].filter(Boolean))].join(' · '),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'}),
       cellTitle(item.date,item.time), e(item.blinds), money(item.buyin),seats(item),
-      badge(item.status),
+      badge(item.status),badge(item.publication),
       rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
+        configure ? iconButton(s('copy'),'copy','edit',{type:'cash',id:item.id,mode:'duplicate'}) : '',
         configure ? iconButton(s('edit'),'edit','edit',{type:'cash',id:item.id}) : '',
         !operate ? '' : configure ? editButton('cash',item.id,s('seat'),'seats','seat') :
           editButton('cash',item.id,t('管理桌況','管理桌况','Manage table'),'operate','seat'))
     ]);
     return pageHead(s('cash'),'',configure ? addButton('cash',t('新增場次','新增场次','New session')) : '')+
-      filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+datePicker()+statusPicker(['scheduled','open','closed']),results.length)+
+      filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+datePicker()+
+        statusPicker(['scheduled','open','closed'],'status',t('所有開桌狀態','所有开桌状态','All table statuses'))+
+        statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','All publication statuses')),results.length)+
       scheduleDates(sessions)+panel('','',results.length ? table([s('eventName'),t('開桌時間','开桌时间','Opening time'),t('盲注','盲注','Blinds'),t('買入範圍','买入范围','Buy-in range'),
-        t('座位','座位','Seats'),s('state'),s('action')],rows,'responsive-table cash-table') : empty());
+        t('座位','座位','Seats'),t('開桌狀態','开桌状态','Table status'),s('publication'),s('action')],rows,'responsive-table cash-table') : empty());
   }
 
   function playersPage() {
@@ -910,6 +918,9 @@
     }
     if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
+    if (state.data.cash.some(session => session.id === item.eventId && session.publication !== 'published')) {
+      return t('場次尚未發布，請重新選擇','场次尚未发布，请重新选择','Unpublished session · choose another');
+    }
     const target = state.data.tournaments.find(event => event.id === item.eventId);
     return target?.status === 'cancelled' ? t('場次已取消，請重新選擇','场次已取消，请重新选择','Cancelled · choose another session') :
       eventTitle(item.eventId) || t('請重新選擇場次','请重新选择场次','Choose another session');

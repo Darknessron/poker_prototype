@@ -353,6 +353,30 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 .players-table .row-actions .btn:has(.ico){min-height:34px}
 .players-table tr:has(.registered) .row-actions .btn,.cash-table .row-actions .btn{color:#b0e3ff;background:#1e354b;border-color:#355672}
 .players-table tr:has(.registered) .row-actions .btn:hover,.cash-table .row-actions .btn:hover{background:#254967}
+/* Keep both status columns and the session actions visible on smaller desktops. */
+@media(min-width:1220px) and (max-width:1439px){
+  .table-wrap table.cash-table tbody td,.table-wrap table.cash-table thead th{padding-inline:8px}
+  .cash-table .seat-indicator progress{display:none}
+  .cash-table .row-actions:has([data-mode=seats]){display:grid;grid-template-columns:repeat(4,33px);gap:3px}
+  .cash-table .row-actions [data-mode=seats]{grid-column:1/-1}
+  .cash-table td:first-child{min-width:142px}
+}
+@media(min-width:571px) and (max-width:1219px){
+  .cash-table,.cash-table tbody{display:block}
+  .cash-table thead{display:none}
+  .cash-table tbody tr{display:flex;flex-wrap:wrap;align-items:center;padding:12px 14px;column-gap:12px;border-bottom:1px solid var(--line)}
+  .cash-table tbody tr:last-child{border:0}
+  .cash-table tbody tr::before{content:"";flex-basis:100%;height:10px}
+  .table-wrap table.cash-table tbody td{border:0;padding:0;min-width:0}
+  .cash-table td:first-child{order:-4;flex:1 1 130px}
+  .cash-table td:nth-child(6){order:-3}
+  .cash-table td:nth-child(7){order:-2}
+  .cash-table td:last-child{order:-1;margin-left:auto}
+  .cash-table td:nth-child(n+2):nth-child(-n+5){flex:1 1 auto;align-self:flex-start}
+  .cash-table td:nth-child(n+2):nth-child(-n+7) .mobile-label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+  .cash-table td:nth-child(2) :is(.cell-title,.cell-sub){display:inline;font-size:13px}
+  .cash-table td:nth-child(2) .cell-sub{margin-left:5px}
+}
 @media(min-width:1200px){
   .club-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(470px,1fr);grid-template-rows:1fr auto}
   .club-card .club-artwork{grid-row:1/3;width:100%;height:100%;min-height:280px;aspect-ratio:auto}
@@ -523,6 +547,11 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 .editor-history-notice { color: #d0edff; font-size: 13px; }
 .editor-form :is(input, select, textarea):disabled { color: var(--muted); opacity: 1; }
 .editor-locked-field .required-mark { display: none; }
+@media (min-width: 621px) {
+  /* Keep the initial inset on the form so the sticky bar reaches the drawer header. */
+  .drawer-scroll:has(> .editor-form > .editor-section-links) { padding-block-start: 0; }
+  .editor-form:has(> .editor-section-links) { padding-block-start: 18px; }
+}
 @media (max-width: 620px) {
   .money-control { grid-template-columns:48px minmax(0,1fr); }
   .editor-form { gap: 12px; }
@@ -3230,7 +3259,7 @@ window.RIVER_RECORDED = {
     return {
       id: item.id, clubId: item.clubId, date: item.date, time: item.time,
       title: localized(item.title), venue: localized(item.location), address: paragraphs(item.address),
-      note: localized(source.note), status: 'scheduled', sourceStatus: localized(source.status),
+      note: localized(source.note), status: 'scheduled', publication: 'published', sourceStatus: localized(source.status),
       blinds: source.blinds, buyin: source.buyin, seated, total,
     };
   }
@@ -3494,7 +3523,8 @@ window.RIVER_RECORDED = {
   function findEvent(data, clubId, id) {
     if (!id) return undefined;
     return [...data.tournaments, ...data.cash].find(event =>
-      event.id === id && event.clubId === clubId && !['ended','cancelled','closed'].includes(event.status));
+      event.id === id && event.clubId === clubId && event.publication !== 'draft' &&
+      !['ended','cancelled','closed'].includes(event.status));
   }
 
   const actorFields = actor => typeof actor === 'string' ? {actor} : actor;
@@ -3607,7 +3637,7 @@ window.RIVER_RECORDED = {
     .join(app.lang === 'en' ? ', ' : '、') || app.t('未指定','未指定','Unspecified');
   const eligible = (app,item) => item.buyins
     ? item.publication === 'published' && !app.isHistory(item) && ['scheduled','live'].includes(app.eventStatus(item))
-    : ['scheduled','open'].includes(item.status);
+    : item.publication === 'published' && ['scheduled','open'].includes(item.status);
   const session = (app,id) => [...app.data.tournaments,...app.data.cash].find(item => item.id === id && eligible(app,item));
   const timestamp = iso => {
     const {date,time} = RiverTiming.venueFields(Date.parse(iso));
@@ -4410,11 +4440,26 @@ window.RIVER_RECORDED = {
     return app.data.clubs.find((club) => club.id === app.clubFilter) ?? app.data.clubs[0];
   }
 
-  function duplicateTournament(app, source) {
+  function duplicateBasics(app, source) {
     const title = tri(editorText(source.title) + '（副本）',
       (source.title?.['zh-Hans'] ?? editorText(source.title)) + '（副本）',
       (source.title?.en ?? editorText(source.title)) + ' (copy)');
     const date = source.date < app.today ? app.today : source.date;
+    return {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+  }
+
+  function duplicateCash(app, source) {
+    // Occupancy, operating state and publication always start with the new-session defaults.
+    return {
+      ...template(app,'cash'), ...duplicateBasics(app,source),
+      blinds:source.blinds, buyin:source.buyin, total:source.total,
+      venue:source.venue, address:source.address, note:source.note
+    };
+  }
+
+  function duplicateTournament(app, source) {
+    const basics = duplicateBasics(app,source);
+    const {date} = basics;
     const cutoff = cutoffFields(source);
     const cutoffDate = shiftDate(cutoff.date,source.date,date);
     const lateEntry = cutoff.time && (cutoffDate === date ? cutoff.time : cutoffDate+' '+cutoff.time);
@@ -4423,7 +4468,7 @@ window.RIVER_RECORDED = {
     const buyins = source.buyins || blankBuyins;
     return {
       ...template(app, 'tournament'),
-      id: '', clubId: source.clubId, currency:source.currency, title, date, time: source.time, lateEntry,
+      ...basics, lateEntry,
       lateEntryLabel: date === source.date ? source.lateEntryLabel : undefined,
       endDate: shiftDate(end.date, source.date, date), endTime: end.time,
       venue: source.venue, address: source.address, info: source.info, rules: source.rules, note: source.note,
@@ -4459,7 +4504,7 @@ window.RIVER_RECORDED = {
     }
     if (type === 'cash') {
       return {...common, title: emptyText(), time: '', blinds: '', buyin: '', seated: 0, total: 9,
-        venue: emptyText(), note: emptyText(), status: 'scheduled'};
+        venue: emptyText(), note: emptyText(), status: 'scheduled', publication: 'draft'};
     }
     if (type === 'content') {
       const notification = mode === 'notification';
@@ -4651,9 +4696,11 @@ window.RIVER_RECORDED = {
       return type === 'tournament' && previous &&
         (previous.publication === 'published' || app.eventStatus(previous) === 'live') && changedTerms(previous, next);
     }
+    const canNotify = (item, clubId) => Boolean(item && item.clubId === clubId && item.status !== 'cancelled' &&
+      (item.buyins || item.publication === 'published'));
     const sessionOptions = (clubId) => [
       ['', l.select],
-      ...[...app.data.tournaments, ...app.data.cash].filter((item) => item.clubId === clubId && item.status !== 'cancelled')
+      ...[...app.data.tournaments, ...app.data.cash].filter(item => canNotify(item,clubId))
         .sort((first, second) => `${first.date} ${first.time}`.localeCompare(`${second.date} ${second.time}`))
         .map((item) => [item.id, `${app.l(item.title)} · ${item.date} ${item.time}`]),
     ];
@@ -5126,7 +5173,7 @@ window.RIVER_RECORDED = {
       } else if (type === 'content') {
         const audience = value('audience') || 'club';
         const eventId = audience === 'event' ? value('eventId') : '';
-        if (audience === 'event' && eventFor(eventId)?.clubId !== value('clubId')) fail('eventId', l.required);
+        if (audience === 'event' && !canNotify(eventFor(eventId),value('clubId'))) fail('eventId', l.required);
         updated = {...updated, clubId: value('clubId'), title: copy('title'), body: copy('body'),
           date: value('date'), category: value('category'), cover: cover(), audience, eventId};
         if (initial.kind === 'news') {
@@ -5272,6 +5319,8 @@ window.RIVER_RECORDED = {
         if (shortcut) {
           const section = form.querySelector(`[data-editor-section="${shortcut.dataset.editorJump}"]`);
           if (section.matches('details')) section.open = true;
+          const bar = shortcut.closest('.editor-section-links');
+          section.style.scrollMarginBlockStart = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px';
           section.querySelector('h3').focus({preventScroll: true});
           section.scrollIntoView({block: 'start'});
         }
@@ -5409,23 +5458,23 @@ window.RIVER_RECORDED = {
       let description;
       let actionLabel;
       let result;
-      if (operation === 'publish' && ['tournament', 'content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
+      if (operation === 'publish' && ['tournament','cash','content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
         title = t('確認發布', '确认发布', 'Confirm publication');
         description = t(`發布「${itemName}」後，玩家可在俱樂部頁看到這項內容。`, `发布“${itemName}”后，玩家可在俱乐部页面看到这项内容。`, `Publish “${itemName}” to make it visible on the club page.`);
         actionLabel = l.publish;
         result = t('已發布，玩家端列表已更新。', '已发布，玩家端列表已更新。', 'Published. The player listing is up to date.');
         patch = {publication: 'published'};
-      } else if (operation === 'unpublish' && ['tournament', 'content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
+      } else if (operation === 'unpublish' && ['tournament','cash','content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
         title = t('確認下架', '确认下架', 'Confirm unpublishing');
         description = t(`下架「${itemName}」後，俱樂部的玩家端列表會移除此內容。`, `下架“${itemName}”后，俱乐部的玩家端列表会移除此内容。`, `Unpublish “${itemName}” to remove it from the player listing.`);
         actionLabel = l.unpublish;
         result = t('已下架。', '已下架。', 'Unpublished.');
-        patch = {publication: type === 'tournament' ? 'draft' : 'unpublished'};
+        patch = {publication: type === 'content' ? 'unpublished' : 'draft'};
       } else if (operation === 'send' && record.kind === 'notification' && record.publication !== 'sent') {
         const session = record.audience === 'event' ? eventFor(record.eventId) : null;
-        if (record.audience === 'event' && (!session || session.clubId !== record.clubId || session.status === 'cancelled')) {
+        if (record.audience === 'event' && !canNotify(session,record.clubId)) {
           open(type, id);
-          app.toast(t('原場次已取消或移除，請重新選擇通知對象。', '原场次已取消或移除，请重新选择通知对象。', 'The original session was cancelled or removed. Choose a new audience.'));
+          app.toast(t('原場次已無法使用，請重新選擇通知對象。', '原场次已无法使用，请重新选择通知对象。', 'The original session is unavailable. Choose a new audience.'));
           return;
         }
         const club = app.data.clubs.find((item) => item.id === record.clubId);
@@ -5455,9 +5504,10 @@ window.RIVER_RECORDED = {
       if (id && !source) return;
       if (type === 'cash' && !source && cashQuick(mode)) return;
       const historical = historicalRecord(type, source);
-      const duplicating = type === 'tournament' && mode === 'duplicate';
+      const duplicating = ['tournament','cash'].includes(type) && mode === 'duplicate';
       if (duplicating && (!source || !canWrite(type, source, mode))) return;
-      const working = duplicating ? duplicateTournament(app, source) : source ?? template(app, type, mode);
+      const working = duplicating ? (type === 'cash' ? duplicateCash(app,source) : duplicateTournament(app,source))
+        : source ?? template(app,type,mode);
       const readonly = !canWrite(type, working, mode);
       if ((!source || duplicating) && readonly) return;
       const initial = readonly ? source : restored?.working ?? working;
@@ -5475,7 +5525,8 @@ window.RIVER_RECORDED = {
       if (!headings[type]) return;
 
       let heading = newRecord ? t(`新增${name}`, `新增${name}`, `New ${name.toLowerCase()}`) : t(`編輯${name}`, `编辑${name}`, `Edit ${name.toLowerCase()}`);
-      if (duplicating) heading = t('複製賽事', '复制赛事', 'Duplicate tournament');
+      if (duplicating) heading = type === 'cash' ? t('複製現金桌場次','复制现金桌场次','Duplicate cash session')
+        : t('複製賽事', '复制赛事', 'Duplicate tournament');
       if (mode === 'seats') heading = t('更新座位', '更新座位', 'Update seats');
       if (mode === 'operate') heading = t('現金桌營運', '现金桌运营', 'Cash table operations');
       if (type === 'player') heading = initial.status === 'checkedIn' ? l.changeSeat : l.checkIn;
@@ -5485,11 +5536,11 @@ window.RIVER_RECORDED = {
           : t('歷史賽事詳情', '历史赛事详情', 'Tournament history details');
       else if (readonly && initial.publication !== 'sent') heading = t(`查看${name}`, `查看${name}`, `View ${name.toLowerCase()}`);
       const subtitle = [itemName,
-        type === 'tournament' ? app.status(app.eventStatus(initial)) : '',
+        type === 'tournament' || type === 'cash' ? app.status(app.eventStatus(initial)) : '',
         initial.publication ? `${l.publication} · ${app.status(initial.publication)}` : '',
       ].filter(Boolean).join('  ·  ');
       const hasPreview = ['club', 'cash', 'tournament', 'content'].includes(type);
-      const lifecycle = ['tournament', 'content'].includes(type);
+      const lifecycle = ['tournament','cash','content'].includes(type) && !cashQuick(mode);
       const lockTerms = type === 'tournament' && !readonly && liveTermsLocked(initial);
       const notice = historical ? historicalNotice
         : readonly && initial.publication !== 'sent' ? roleNotice
@@ -5610,7 +5661,7 @@ window.RIVER_RECORDED = {
         const logs = [];
         const playerChange = type === 'player' && (String(updated.table) !== String(initial.table) || String(updated.seat) !== String(initial.seat));
         if (type === 'player' && initial.status !== 'checkedIn') logs.push('checkIn');
-        if (playerChange || (type === 'cash' && source && (updated.seated !== initial.seated || updated.total !== initial.total))) logs.push('seat');
+        if (playerChange || (type === 'cash' && !newRecord && (updated.seated !== initial.seated || updated.total !== initial.total))) logs.push('seat');
         const expected = newRecord ? undefined : current;
         async function write(termsApproved = false) {
           if (!form.isConnected || !dialog.open || form.dataset.saving) return false;
@@ -5929,7 +5980,7 @@ window.RIVER_RECORDED = {
       const history = clubTab === 'history';
       const query = normalize(scheduleState().query);
       return app.data[cash ? 'cash' : 'tournaments'].filter((item) => {
-        if (item.clubId !== club.id || (!cash && (item.publication !== 'published' || isPast(item) !== history))) return false;
+        if (item.clubId !== club.id || item.publication !== 'published' || (!cash && isPast(item) !== history)) return false;
         const descriptions = LANGUAGES.flatMap(([key]) => [item.title?.[key], item.venue?.[key], item.note?.[key], club.region?.[key]]);
         const shortDate = dateLabel(item.date, {month:'numeric', day:'numeric'});
         const cashBlinds = typeof item.blinds === 'string' ? item.blinds : '';
@@ -6271,7 +6322,7 @@ window.RIVER_RECORDED = {
       const back = locale(`返回${text(backTab)}`, `返回${text(backTab)}`, `Back to ${text(backTab)}`);
       const status = type === 'tournament' ? tournamentStatus(item) : item.status;
       const cancelled = status === 'cancelled';
-      const privateContent = (type === 'tournament' || type === 'content') && !['published','sent'].includes(item.publication);
+      const privateContent = !['published','sent'].includes(item.publication);
       const context = `<div class="pv-context">
         <button type="button" data-pv-back="${backTab}">${icon('arrow-left')}<span>${esc(back)}</span></button>
         <strong>${label(type === 'cash' ? 'cashDetails' : type === 'tournament' ? 'eventDetails' : item.kind === 'notification' ? 'notification' : 'news')}</strong>
@@ -6692,6 +6743,10 @@ window.RIVER_RECORDED = {
         }
         stored.data.tournaments.forEach(RiverTiming.fillEndTime);
         for (const removed of stored.data.deletedClubs || []) removed.tournaments.forEach(RiverTiming.fillEndTime);
+        // Cash sessions created before publication controls were already public.
+        for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
+          for (const session of group.cash || []) session.publication ??= 'published';
+        }
         RiverChipData.prepare(stored.data);
         return stored;
       }
@@ -7042,7 +7097,7 @@ window.RIVER_RECORDED = {
     const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('state'),t('報到 / 入座','签到 / 入座','Attendance / seats'),s('action')],schedule.map(([item,type]) => [
       '<time class="time-cell num">'+e(item.time)+'</time>',
       cellTitle(l(item.title),clubName(item.clubId),'edit',{type,id:item.id}),
-      badge(type === 'cash' ? item.status : eventStatus(item)),
+      badge(type === 'cash' ? item.status : eventStatus(item))+(item.publication === 'draft' ? ' '+badge('draft') : ''),
       type === 'cash' ? seats(item) : rosterButton(item),
       rowActions(type === 'cash' ? editButton(type,item.id,s('seat'),'seats','seat') :
         item.status === 'cancelled' ? previewButton(type,item.id) :
@@ -7354,21 +7409,25 @@ window.RIVER_RECORDED = {
     const configure = can('configure');
     const operate = can('operate');
     const sessions = scoped(state.data.cash).filter(item => (!state.status || state.status === item.status) &&
+      (!state.publication || item.publication === state.publication) &&
       matches(item.title,item.venue,item.blinds,clubName(item.clubId))).sort(chronological);
     const results = sessions.filter(item => !state.date || state.date === item.date);
     const rows = results.map(item => [
       cellTitle(l(item.title),[...new Set([clubName(item.clubId),l(item.venue)].filter(Boolean))].join(' · '),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'}),
       cellTitle(item.date,item.time), e(item.blinds), money(item.buyin),seats(item),
-      badge(item.status),
+      badge(item.status),badge(item.publication),
       rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
+        configure ? iconButton(s('copy'),'copy','edit',{type:'cash',id:item.id,mode:'duplicate'}) : '',
         configure ? iconButton(s('edit'),'edit','edit',{type:'cash',id:item.id}) : '',
         !operate ? '' : configure ? editButton('cash',item.id,s('seat'),'seats','seat') :
           editButton('cash',item.id,t('管理桌況','管理桌况','Manage table'),'operate','seat'))
     ]);
     return pageHead(s('cash'),'',configure ? addButton('cash',t('新增場次','新增场次','New session')) : '')+
-      filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+datePicker()+statusPicker(['scheduled','open','closed']),results.length)+
+      filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+datePicker()+
+        statusPicker(['scheduled','open','closed'],'status',t('所有開桌狀態','所有开桌状态','All table statuses'))+
+        statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','All publication statuses')),results.length)+
       scheduleDates(sessions)+panel('','',results.length ? table([s('eventName'),t('開桌時間','开桌时间','Opening time'),t('盲注','盲注','Blinds'),t('買入範圍','买入范围','Buy-in range'),
-        t('座位','座位','Seats'),s('state'),s('action')],rows,'responsive-table cash-table') : empty());
+        t('座位','座位','Seats'),t('開桌狀態','开桌状态','Table status'),s('publication'),s('action')],rows,'responsive-table cash-table') : empty());
   }
 
   function playersPage() {
@@ -7442,6 +7501,9 @@ window.RIVER_RECORDED = {
     }
     if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
+    if (state.data.cash.some(session => session.id === item.eventId && session.publication !== 'published')) {
+      return t('場次尚未發布，請重新選擇','场次尚未发布，请重新选择','Unpublished session · choose another');
+    }
     const target = state.data.tournaments.find(event => event.id === item.eventId);
     return target?.status === 'cancelled' ? t('場次已取消，請重新選擇','场次已取消，请重新选择','Cancelled · choose another session') :
       eventTitle(item.eventId) || t('請重新選擇場次','请重新选择场次','Choose another session');

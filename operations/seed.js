@@ -229,7 +229,7 @@
     return {
       id: item.id, clubId: item.clubId, date: item.date, time: item.time,
       title: localized(item.title), venue: localized(item.location), address: paragraphs(item.address),
-      note: localized(source.note), status: 'scheduled', sourceStatus: localized(source.status),
+      note: localized(source.note), status: 'scheduled', publication: 'published', sourceStatus: localized(source.status),
       blinds: source.blinds, buyin: source.buyin, seated, total,
     };
   }

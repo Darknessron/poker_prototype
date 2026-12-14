@@ -146,11 +146,26 @@
     return app.data.clubs.find((club) => club.id === app.clubFilter) ?? app.data.clubs[0];
   }
 
-  function duplicateTournament(app, source) {
+  function duplicateBasics(app, source) {
     const title = tri(editorText(source.title) + '（副本）',
       (source.title?.['zh-Hans'] ?? editorText(source.title)) + '（副本）',
       (source.title?.en ?? editorText(source.title)) + ' (copy)');
     const date = source.date < app.today ? app.today : source.date;
+    return {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+  }
+
+  function duplicateCash(app, source) {
+    // Occupancy, operating state and publication always start with the new-session defaults.
+    return {
+      ...template(app,'cash'), ...duplicateBasics(app,source),
+      blinds:source.blinds, buyin:source.buyin, total:source.total,
+      venue:source.venue, address:source.address, note:source.note
+    };
+  }
+
+  function duplicateTournament(app, source) {
+    const basics = duplicateBasics(app,source);
+    const {date} = basics;
     const cutoff = cutoffFields(source);
     const cutoffDate = shiftDate(cutoff.date,source.date,date);
     const lateEntry = cutoff.time && (cutoffDate === date ? cutoff.time : cutoffDate+' '+cutoff.time);
@@ -159,7 +174,7 @@
     const buyins = source.buyins || blankBuyins;
     return {
       ...template(app, 'tournament'),
-      id: '', clubId: source.clubId, currency:source.currency, title, date, time: source.time, lateEntry,
+      ...basics, lateEntry,
       lateEntryLabel: date === source.date ? source.lateEntryLabel : undefined,
       endDate: shiftDate(end.date, source.date, date), endTime: end.time,
       venue: source.venue, address: source.address, info: source.info, rules: source.rules, note: source.note,
@@ -195,7 +210,7 @@
     }
     if (type === 'cash') {
       return {...common, title: emptyText(), time: '', blinds: '', buyin: '', seated: 0, total: 9,
-        venue: emptyText(), note: emptyText(), status: 'scheduled'};
+        venue: emptyText(), note: emptyText(), status: 'scheduled', publication: 'draft'};
     }
     if (type === 'content') {
       const notification = mode === 'notification';
@@ -387,9 +402,11 @@
       return type === 'tournament' && previous &&
         (previous.publication === 'published' || app.eventStatus(previous) === 'live') && changedTerms(previous, next);
     }
+    const canNotify = (item, clubId) => Boolean(item && item.clubId === clubId && item.status !== 'cancelled' &&
+      (item.buyins || item.publication === 'published'));
     const sessionOptions = (clubId) => [
       ['', l.select],
-      ...[...app.data.tournaments, ...app.data.cash].filter((item) => item.clubId === clubId && item.status !== 'cancelled')
+      ...[...app.data.tournaments, ...app.data.cash].filter(item => canNotify(item,clubId))
         .sort((first, second) => `${first.date} ${first.time}`.localeCompare(`${second.date} ${second.time}`))
         .map((item) => [item.id, `${app.l(item.title)} · ${item.date} ${item.time}`]),
     ];
@@ -862,7 +879,7 @@
       } else if (type === 'content') {
         const audience = value('audience') || 'club';
         const eventId = audience === 'event' ? value('eventId') : '';
-        if (audience === 'event' && eventFor(eventId)?.clubId !== value('clubId')) fail('eventId', l.required);
+        if (audience === 'event' && !canNotify(eventFor(eventId),value('clubId'))) fail('eventId', l.required);
         updated = {...updated, clubId: value('clubId'), title: copy('title'), body: copy('body'),
           date: value('date'), category: value('category'), cover: cover(), audience, eventId};
         if (initial.kind === 'news') {
@@ -1008,6 +1025,8 @@
         if (shortcut) {
           const section = form.querySelector(`[data-editor-section="${shortcut.dataset.editorJump}"]`);
           if (section.matches('details')) section.open = true;
+          const bar = shortcut.closest('.editor-section-links');
+          section.style.scrollMarginBlockStart = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px';
           section.querySelector('h3').focus({preventScroll: true});
           section.scrollIntoView({block: 'start'});
         }
@@ -1145,23 +1164,23 @@
       let description;
       let actionLabel;
       let result;
-      if (operation === 'publish' && ['tournament', 'content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
+      if (operation === 'publish' && ['tournament','cash','content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
         title = t('確認發布', '确认发布', 'Confirm publication');
         description = t(`發布「${itemName}」後，玩家可在俱樂部頁看到這項內容。`, `发布“${itemName}”后，玩家可在俱乐部页面看到这项内容。`, `Publish “${itemName}” to make it visible on the club page.`);
         actionLabel = l.publish;
         result = t('已發布，玩家端列表已更新。', '已发布，玩家端列表已更新。', 'Published. The player listing is up to date.');
         patch = {publication: 'published'};
-      } else if (operation === 'unpublish' && ['tournament', 'content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
+      } else if (operation === 'unpublish' && ['tournament','cash','content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
         title = t('確認下架', '确认下架', 'Confirm unpublishing');
         description = t(`下架「${itemName}」後，俱樂部的玩家端列表會移除此內容。`, `下架“${itemName}”后，俱乐部的玩家端列表会移除此内容。`, `Unpublish “${itemName}” to remove it from the player listing.`);
         actionLabel = l.unpublish;
         result = t('已下架。', '已下架。', 'Unpublished.');
-        patch = {publication: type === 'tournament' ? 'draft' : 'unpublished'};
+        patch = {publication: type === 'content' ? 'unpublished' : 'draft'};
       } else if (operation === 'send' && record.kind === 'notification' && record.publication !== 'sent') {
         const session = record.audience === 'event' ? eventFor(record.eventId) : null;
-        if (record.audience === 'event' && (!session || session.clubId !== record.clubId || session.status === 'cancelled')) {
+        if (record.audience === 'event' && !canNotify(session,record.clubId)) {
           open(type, id);
-          app.toast(t('原場次已取消或移除，請重新選擇通知對象。', '原场次已取消或移除，请重新选择通知对象。', 'The original session was cancelled or removed. Choose a new audience.'));
+          app.toast(t('原場次已無法使用，請重新選擇通知對象。', '原场次已无法使用，请重新选择通知对象。', 'The original session is unavailable. Choose a new audience.'));
           return;
         }
         const club = app.data.clubs.find((item) => item.id === record.clubId);
@@ -1191,9 +1210,10 @@
       if (id && !source) return;
       if (type === 'cash' && !source && cashQuick(mode)) return;
       const historical = historicalRecord(type, source);
-      const duplicating = type === 'tournament' && mode === 'duplicate';
+      const duplicating = ['tournament','cash'].includes(type) && mode === 'duplicate';
       if (duplicating && (!source || !canWrite(type, source, mode))) return;
-      const working = duplicating ? duplicateTournament(app, source) : source ?? template(app, type, mode);
+      const working = duplicating ? (type === 'cash' ? duplicateCash(app,source) : duplicateTournament(app,source))
+        : source ?? template(app,type,mode);
       const readonly = !canWrite(type, working, mode);
       if ((!source || duplicating) && readonly) return;
       const initial = readonly ? source : restored?.working ?? working;
@@ -1211,7 +1231,8 @@
       if (!headings[type]) return;
 
       let heading = newRecord ? t(`新增${name}`, `新增${name}`, `New ${name.toLowerCase()}`) : t(`編輯${name}`, `编辑${name}`, `Edit ${name.toLowerCase()}`);
-      if (duplicating) heading = t('複製賽事', '复制赛事', 'Duplicate tournament');
+      if (duplicating) heading = type === 'cash' ? t('複製現金桌場次','复制现金桌场次','Duplicate cash session')
+        : t('複製賽事', '复制赛事', 'Duplicate tournament');
       if (mode === 'seats') heading = t('更新座位', '更新座位', 'Update seats');
       if (mode === 'operate') heading = t('現金桌營運', '现金桌运营', 'Cash table operations');
       if (type === 'player') heading = initial.status === 'checkedIn' ? l.changeSeat : l.checkIn;
@@ -1221,11 +1242,11 @@
           : t('歷史賽事詳情', '历史赛事详情', 'Tournament history details');
       else if (readonly && initial.publication !== 'sent') heading = t(`查看${name}`, `查看${name}`, `View ${name.toLowerCase()}`);
       const subtitle = [itemName,
-        type === 'tournament' ? app.status(app.eventStatus(initial)) : '',
+        type === 'tournament' || type === 'cash' ? app.status(app.eventStatus(initial)) : '',
         initial.publication ? `${l.publication} · ${app.status(initial.publication)}` : '',
       ].filter(Boolean).join('  ·  ');
       const hasPreview = ['club', 'cash', 'tournament', 'content'].includes(type);
-      const lifecycle = ['tournament', 'content'].includes(type);
+      const lifecycle = ['tournament','cash','content'].includes(type) && !cashQuick(mode);
       const lockTerms = type === 'tournament' && !readonly && liveTermsLocked(initial);
       const notice = historical ? historicalNotice
         : readonly && initial.publication !== 'sent' ? roleNotice
@@ -1346,7 +1367,7 @@
         const logs = [];
         const playerChange = type === 'player' && (String(updated.table) !== String(initial.table) || String(updated.seat) !== String(initial.seat));
         if (type === 'player' && initial.status !== 'checkedIn') logs.push('checkIn');
-        if (playerChange || (type === 'cash' && source && (updated.seated !== initial.seated || updated.total !== initial.total))) logs.push('seat');
+        if (playerChange || (type === 'cash' && !newRecord && (updated.seated !== initial.seated || updated.total !== initial.total))) logs.push('seat');
         const expected = newRecord ? undefined : current;
         async function write(termsApproved = false) {
           if (!form.isConnected || !dialog.open || form.dataset.saving) return false;
