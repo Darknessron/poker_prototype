@@ -56,7 +56,6 @@
   const navLinks = [...document.querySelectorAll('[data-nav]')];
   const feedContent = document.getElementById('feed-content');
   const feedRefresh = document.querySelector('#news .feed-refresh');
-  const feedSettings = document.querySelector('.feed-settings');
   const timezoneInput = document.querySelector('[data-timezone-setting]');
   const dialog = document.getElementById('detail-dialog');
   const dialogContent = document.getElementById('dialog-content');
@@ -64,13 +63,11 @@
   const registrationContent = document.getElementById('registration-content');
   const profileDialog = document.getElementById('profile-dialog');
   const profileForm = document.getElementById('profile-form');
-  const profileTrigger = document.querySelector('[data-open-profile]');
-  const profileSettingName = document.getElementById('profile-setting-name');
+  const profileTrigger = document.querySelector('#profile [data-open-profile]');
   const profileAvatarFile = document.getElementById('profile-avatar-file');
   const profileAvatarPreview = document.getElementById('profile-avatar-preview');
   const profileAvatarPlaceholder = document.getElementById('profile-avatar-placeholder');
   const profileError = document.getElementById('profile-error');
-  const profileDeleteConfirm = document.getElementById('profile-delete-confirm');
   const profileSave = profileForm.querySelector('.profile-save');
   const profileFields = ['firstName', 'lastName', 'displayName', 'country', 'visibility'];
   const languageChoices = [...document.querySelectorAll('input[name="app-language"]')];
@@ -96,6 +93,7 @@
 
   const savedState = loadState();
   const demoProfile = { firstName: 'Jamie', lastName: 'Chan', displayName: 'Jamie Chan', country: 'HK', visibility: 'public', avatar: '' };
+  const demoChipBalance = 12800;
   let profile = { ...demoProfile, ...loadState(profileStorageKey) };
   let profileAvatarDraft = '';
   let profileAvatarRequest = 0;
@@ -397,6 +395,8 @@
         ${kind ? `<button type="button" class="feed-follow-control" data-feed-follow-back aria-label="${localized('返回')}">${icon('back')}</button>` : close}
         <h2 id="dialog-title" tabindex="-1">${localized(title)}</h2>
         ${kind ? close : ''}
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </header>
       ${kind ? '' : `<label class="feed-follow-search">
         ${icon('search')}<span class="sr-only">${localized('搜尋俱樂部名稱或地點')}</span>
@@ -569,10 +569,6 @@
   }
 
   function syncClubScroll() {
-    const pinned = isClubHeaderPinned();
-    const showTitle = pinned || activeView === eventView || ['news', 'settings'].includes(activeRoute);
-    headerBrand.hidden = showTitle;
-    headerClubTitle.hidden = !showTitle;
     if (activeView === clubView) updateSchedulePosition?.();
   }
 
@@ -1048,6 +1044,8 @@
   }
 
   function updateView() {
+    // The notification dialog owns its history entry. Keep the underlying page and draft intact.
+    if (location.hash === '#notifications' && activeView) return;
     const next = resolveRoute(location.hash) ?? { view: lobbyView, route: 'lobby' };
     const contactClub = showClubShortcuts ? (next.club ?? next.organizer) : null;
     if (next.route === activeRoute) {
@@ -1087,7 +1085,9 @@
     views.forEach((view) => {
       view.hidden = view !== nextView;
     });
-    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', settings: '設定' }[next.route] ?? ''));
+    headerBrand.hidden = nextView !== lobbyView;
+    headerClubTitle.hidden = nextView === lobbyView;
+    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' }[next.route] ?? ''));
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
     syncServiceChat(contactClub);
@@ -1446,7 +1446,8 @@
     dialog.classList.remove('event-directions-dialog', 'event-share-dialog', 'feed-follow-dialog');
     if (closingFeedSettings && activeRoute === 'news') renderNewsFeed();
     const focusTarget = detailTrigger?.isConnected ? detailTrigger
-      : closingFeedSettings && activeRoute === 'news' ? feedSettings : undefined;
+      : closingFeedSettings && activeRoute === 'news'
+        ? feedContent.querySelector('.feed-empty-action, [data-feed-filter][aria-pressed="true"]') : undefined;
     focusTarget?.focus({ preventScroll: true });
     detailTrigger = undefined;
   });
@@ -1467,8 +1468,27 @@
     registrationTrigger = undefined;
   });
 
-  function renderProfileSetting() {
-    profileSettingName.textContent = profile.displayName || `${profile.firstName} ${profile.lastName}`.trim();
+  function renderPlayerProfile() {
+    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
+    const displayName = profile.displayName || fullName;
+    document.getElementById('player-display-name').textContent = displayName;
+    document.getElementById('player-full-name').textContent = fullName;
+    document.getElementById('player-email').textContent = profileForm.querySelector('[type="email"]').value;
+    document.getElementById('player-phone').textContent = profileForm.querySelector('[type="tel"]').value;
+    for (const field of ['country', 'visibility']) {
+      const options = profileForm.elements.namedItem(field).options;
+      const selected = [...options].find(option => option.value === profile[field]);
+      document.getElementById(`player-${field}`).textContent = selected?.textContent ?? '';
+    }
+
+    const photo = document.getElementById('player-avatar');
+    const initials = document.getElementById('player-initials');
+    const src = profileAvatarSource(profile.avatar);
+    initials.textContent = displayName.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join('').toUpperCase();
+    initials.hidden = Boolean(src);
+    photo.hidden = !src;
+    if (src) photo.src = src;
+    else photo.removeAttribute('src');
   }
 
   function showProfileError(message) {
@@ -1476,24 +1496,28 @@
     profileError.textContent = message ? t(message) : '';
   }
 
+  function profileAvatarSource(avatar) {
+    return typeof avatar === 'string' && avatar.startsWith('data:image/jpeg;base64,') ? avatar : '';
+  }
+
   function setProfileAvatar(avatar) {
-    profileAvatarDraft = typeof avatar === 'string' && avatar.startsWith('data:image/jpeg;base64,') ? avatar : '';
+    const src = profileAvatarSource(avatar);
+    profileAvatarDraft = src ? avatar : '';
     profileAvatarPreview.hidden = !profileAvatarDraft;
     profileAvatarPlaceholder.toggleAttribute('hidden', Boolean(profileAvatarDraft));
-    if (profileAvatarDraft) profileAvatarPreview.src = profileAvatarDraft;
+    if (src) profileAvatarPreview.src = src;
     else profileAvatarPreview.removeAttribute('src');
   }
 
   function storeProfile(nextProfile) {
     try {
-      if (nextProfile) localStorage.setItem(profileStorageKey, JSON.stringify(nextProfile));
-      else localStorage.removeItem(profileStorageKey);
+      localStorage.setItem(profileStorageKey, JSON.stringify(nextProfile));
     } catch {
       showProfileError('無法儲存個人資料，請再試一次。');
       return false;
     }
-    profile = nextProfile ?? { ...demoProfile };
-    renderProfileSetting();
+    profile = nextProfile;
+    renderPlayerProfile();
     return true;
   }
 
@@ -1502,7 +1526,6 @@
     for (const name of profileFields) profileForm.elements.namedItem(name).value = profile[name];
     setProfileAvatar(profile.avatar);
     showProfileError('');
-    profileDeleteConfirm.hidden = true;
     profileSave.disabled = false;
     profileDialog.showModal();
     profileDialog.scrollTop = 0;
@@ -1552,24 +1575,11 @@
     if (storeProfile({ ...values, avatar: profileAvatarDraft })) profileDialog.close();
   });
 
-  profileDialog.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.hasAttribute('data-close-profile')) profileDialog.close();
-    if (button.hasAttribute('data-profile-delete')) {
-      profileDeleteConfirm.hidden = false;
-      profileDeleteConfirm.querySelector('[data-profile-delete-cancel]').focus();
-    }
-    if (button.hasAttribute('data-profile-delete-cancel')) {
-      profileDeleteConfirm.hidden = true;
-      profileForm.querySelector('[data-profile-delete]').focus();
-    }
-    if (button.hasAttribute('data-profile-delete-confirm') && storeProfile(null)) profileDialog.close();
-  });
+  profileDialog.querySelector('[data-close-profile]').addEventListener('click', () => profileDialog.close());
 
   profileDialog.addEventListener('close', () => {
     profileAvatarRequest += 1;
-    if (activeRoute === 'settings') profileTrigger.focus({ preventScroll: true });
+    if (activeRoute === 'profile') profileTrigger.focus({ preventScroll: true });
   });
 
   function feedPullDistance(start, end) {
@@ -1606,6 +1616,22 @@
   window.addEventListener('popstate', updateView);
   window.addEventListener('hashchange', updateView);
 
+  // Full-screen sheets replace the app header and use the same account balance.
+  customElements.define('rr-chip-balance', class extends HTMLElement {
+    connectedCallback() {
+      this.render();
+    }
+
+    render() {
+      this.classList.toggle('is-long', demoChipBalance >= 1000000);
+      this.innerHTML = `${themeIcon('points')}<span class="player-balance-copy">
+        <span>${localized('籌碼餘額')}</span>
+        <strong>${demoChipBalance.toLocaleString(language)}</strong>
+      </span>`;
+      if (this.closest('.app-header')) this.querySelector('strong').id = 'player-chip-balance';
+    }
+  });
+
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
@@ -1614,7 +1640,11 @@
     languageChoices.forEach((choice) => { choice.checked = choice.value === language; });
     languageCurrent.textContent = languages[language];
     languageCurrent.lang = language;
-    if (activeRoute === 'language') headerBack.querySelector('span').textContent = t('設定');
+    if (activeRoute === 'language') {
+      headerBack.querySelector('span').textContent = t('設定');
+      headerClubTitle.textContent = t('語言');
+    }
+    document.querySelectorAll('rr-chip-balance').forEach(balance => balance.render());
     for (const option of regionSelect.options) {
       const count = clubs.filter(({ city }) => city === option.value).length;
       option.textContent = `${t(option.value)} (${count})`;
@@ -1622,6 +1652,7 @@
 
     renderClubList();
     renderNewsFeed();
+    renderPlayerProfile();
   }
 
   languageChoices.forEach((choice) => choice.addEventListener('change', () => {
@@ -1633,7 +1664,6 @@
   regionSelect.replaceChildren(...[...new Set(clubs.map(({ city }) => city))].map((city) => new Option(city, city)));
   timezoneInput.checked = useLocalTimezone;
   regionSelect.addEventListener('change', renderClubList);
-  renderProfileSetting();
   renderLanguage();
   updateView();
 })();

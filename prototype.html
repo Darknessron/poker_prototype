@@ -329,43 +329,36 @@ a, button { transition: background-color var(--quick) var(--ease), border-color 
   background: var(--header-gradient);
   color: var(--on-blue);
 }
-.app-header-inner {
-  display: grid;
-  min-height: 3.82rem;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+.app-header-inner, .profile-dialog-header, .feed-follow-header, .rr-inbox-header {
+  container: player-top / inline-size;
+  display: flex;
   align-items: center;
+  gap: min(.45rem, 2vw);
+  min-height: 3.82rem;
 }
 .header-back {
-  display: flex;
+  display: grid;
+  flex: none;
+  place-items: center;
   min-height: var(--tap);
-  grid-column: 1;
-  grid-row: 1;
-  align-items: center;
-  justify-self: start;
-  gap: .22rem;
+  width: var(--tap);
+  margin-inline-start: -.65rem;
   color: var(--on-blue);
-  font-size: .84rem;
-  font-weight: 670;
 }
-.header-back .icon { width: 1.06rem; height: 1.06rem; }
+.header-back .icon { width: 1.4rem; height: 1.4rem; }
 .header-club-title {
   min-width: 0;
-  max-width: 52vw;
-  grid-column: 2;
-  grid-row: 1;
   color: var(--on-blue);
-  font: 700 clamp(1rem, 4.75vw, 1.2rem)/1.2 var(--event-title-font);
-  text-align: center;
+  font: 700 clamp(1rem, 5cqi, 1.08rem)/1.2 var(--event-title-font);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .brand {
   display: flex;
-  min-height: var(--tap);
-  grid-column: 2;
-  grid-row: 1;
   align-items: center;
-  gap: .64rem;
+  gap: .4rem;
+  min-width: 0;
+  min-height: var(--tap);
 }
 .brand-mark {
   display: grid;
@@ -380,28 +373,62 @@ a, button { transition: background-color var(--quick) var(--ease), border-color 
 }
 .brand-mark .theme-icon { --icon-size: 1.57rem; }
 .brand-text { display: grid; gap: .08rem; line-height: 1.18; }
-.brand-text strong { color: var(--casino-brass); font: 700 1.2rem/1 var(--event-title-font); letter-spacing: .13em; white-space: nowrap; }
+.brand-text strong { color: var(--casino-brass); font: 700 1.2rem/1 var(--event-title-font); letter-spacing: .08em; white-space: nowrap; }
 .brand-text > span { color: var(--on-blue-soft); font-size: .72rem; letter-spacing: .075em; }
 
-.section-masthead, .feed-settings { display: none; }
-.section-masthead {
-  grid-area: 1 / 2;
-  color: var(--on-blue);
-  font-size: 1.22rem;
-  font-weight: 790;
-  text-align: center;
+.player-balance {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: .44rem;
+  white-space: nowrap;
+  padding-inline-end: min(.625rem, 3cqi);
+  border-inline-end: 1px solid #5973937a;
 }
-.app-frame:has(#news:not([hidden])) .feed-settings,
-.app-frame:has(#settings:not([hidden])) .settings-masthead { display: grid; }
-.app-frame:has(:is(#news, #settings):not([hidden])) .brand { display: none; }
-.feed-settings {
-  width: var(--tap);
-  min-height: var(--tap);
-  grid-area: 1 / 3;
-  justify-self: end;
-  place-items: center;
+.player-balance .theme-icon { --icon-size: 2.25rem; }
+.player-balance-copy {
+  display: grid;
+  justify-items: end;
+  color: var(--on-blue-soft);
+  font-size: .765rem;
+  line-height: 1.32;
+  font-weight: 600;
 }
-.feed-settings:is(:hover, :active) { background: var(--surface-pressed); }
+.player-balance strong {
+  color: #ffdf90;
+  font: 700 1.58rem/1 var(--event-title-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+.app-header-inner > button, .profile-dialog-header > button, .feed-follow-header > button {
+  flex: none;
+}
+@container player-top (max-width: 26rem) {
+  :is(.profile-dialog-header, .feed-follow-header) .player-balance .theme-icon { display: none; }
+}
+@container player-top (max-width: 350px) {
+  .brand-text strong { font-size: 1.04rem; letter-spacing: .04em; }
+  .player-balance { gap: .25rem; padding-inline-end: .3rem; }
+  .player-balance .theme-icon { --icon-size: 1.82rem; }
+  .header-back ~ .player-balance .theme-icon, .player-balance.is-long .theme-icon { display: none; }
+  .player-balance.is-long strong { font-size: 1.36rem; }
+}
+@container player-top (max-width: 321px) {
+  .brand-text > span { display: none; }
+  .brand-text strong { max-width: 3.5em; white-space: normal; line-height: 1.01; }
+}
+@container player-top (max-width: 18rem) {
+  .brand-text, .player-balance .theme-icon { display: none; }
+  .player-balance-copy { font-size: min(.765rem, 5.6cqi); }
+  .player-balance strong, .player-balance.is-long strong { font-size: min(1.5rem, 9cqi); }
+  .header-club-title { font-size: min(1rem, 6cqi); }
+  .app-header-inner > button, .app-header-inner .header-back { width: clamp(44px, 18cqi, var(--tap)); }
+}
+.app-frame:has(#club:not([hidden])) .header-club-title {
+  font-size: clamp(min(.94rem, 5.5cqi), 4cqi, 1.08rem);
+}
+.app-frame:has(#club:not([hidden])) .player-balance .theme-icon { --icon-size: min(2.25rem, 8cqi); }
 
 .app-main {
   overflow-y: auto;
@@ -2154,12 +2181,11 @@ dd.event-main-value { display: block; }
 .reference-settings-list > .settings-item:enabled:is(:hover, :active),
 .reference-settings-list > :is(a, label).settings-item:is(:hover, :active) { background: var(--surface-pressed); }
 .reference-settings-list > .settings-item:disabled { color: var(--muted); cursor: default; }
-.reference-settings-list > :is(.settings-item--language, .settings-item--appearance, .settings-item--profile) {
+.reference-settings-list > :is(.settings-item--language, .settings-item--appearance) {
   grid-template-columns: minmax(0, 1fr) auto 1rem;
 }
 .reference-settings-list .setting-value { color: var(--on-blue-soft); font-size: .87rem; text-align: end; }
 .reference-settings-list > :is(a, button:enabled) .setting-value { color: var(--casino-brass); }
-.reference-settings-list .settings-item--profile .setting-value { max-width: min(42vw, 13rem); overflow-wrap: anywhere; }
 .reference-settings-list .settings-item--timezone { cursor: pointer; }
 .reference-settings-list .settings-item--timezone .reference-switch { display: block; }
 .settings-footer {
@@ -2226,11 +2252,99 @@ dd.event-main-value { display: block; }
 }
 .language-option input:checked ~ .language-indicator .icon { visibility: visible; }
 
+#profile { padding-top: 0; container-type: inline-size; }
+.player-identity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.65rem, 3.3vw, 1rem);
+  padding: 1.5rem var(--pad);
+}
+.player-portrait {
+  --size: clamp(4rem, 19vw, 5rem);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  padding: .34rem;
+  border: 1px solid var(--casino-brass);
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -9deg, var(--casino-brass) 0 18deg, var(--blue) 18deg 45deg);
+  box-shadow: 0 3px 10px var(--hero-ink);
+}
+.player-portrait > * {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  box-shadow: inset 0 0 0 1px var(--edge);
+  background: radial-gradient(ellipse at 35% 15%, var(--blue-hover), var(--bar) 85%);
+  object-fit: cover;
+  color: var(--on-blue);
+  font: 700 calc(var(--size) * .37)/1 var(--event-title-font);
+  overflow: hidden;
+}
+.player-names { overflow-wrap: anywhere; }
+.player-names h2 { font: 700 1.65rem/1.15 var(--event-title-font); }
+.player-names p, .player-edit, .player-details dt {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.player-names p { margin-top: .34rem; font-size: .9rem; color: var(--muted); gap: .28rem; }
+.player-names .icon { width: 1rem; height: 1rem; color: var(--accent); }
+.player-edit {
+  min-height: var(--tap);
+  padding: .45rem .75rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--outline-radius);
+  background: var(--bar);
+  color: var(--active);
+  font-size: .9rem;
+  font-weight: 680;
+}
+.player-edit .icon { width: 1.05rem; height: 1.05rem; }
+.player-edit:is(:hover, :active) { background: var(--surface-pressed); border-color: var(--active); }
+.player-details { margin: 0 var(--pad); border-block-start: 1px solid var(--line); }
+.player-details > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .8rem;
+  min-height: 3.9rem;
+  padding: .75rem .15rem;
+  border-block-end: 1px solid var(--line);
+  font-size: var(--body-size);
+}
+.player-details dt { gap: .62rem; color: var(--muted); }
+.player-details dt .icon { color: var(--active); width: 1.2rem; height: 1.2rem; }
+.player-details dd { margin: 0 0 0 auto; font-weight: 550; text-align: end; overflow-wrap: anywhere; }
+@media (max-width: 23rem) {
+  .player-edit { padding-inline: .55rem; }
+  .player-details > div { font-size: .875rem; }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+  .player-identity { padding-block: .6rem; }
+  .player-portrait { --size: 3.5rem; }
+}
+@container (max-width: 19.5rem) {
+  .player-identity { grid-template-columns: auto minmax(0, 1fr); }
+  .player-portrait { --size: 23cqi; }
+  .player-names h2 { font-size: min(1.65rem, 10cqi); }
+  .player-edit { grid-column: 1 / -1; justify-content: center; }
+  .player-details > div { flex-direction: column; align-items: flex-start; }
+  .player-details dd { margin-left: 1.82rem; max-width: calc(100% - 1.82rem); text-align: start; }
+}
+
 .tab-bar {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-top: 1px solid var(--casino-edge);
   background: var(--nav-gradient);
@@ -2244,9 +2358,10 @@ dd.event-main-value { display: block; }
   gap: .22rem;
   padding: .44rem .12rem .35rem;
   color: var(--muted);
-  font-size: .79rem;
+  font-size: min(.79rem, 4.9vw);
   font-weight: 670;
-  white-space: nowrap;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .tab-link:hover { background: var(--surface-hover); }
 .tab-link:active { background: var(--surface-pressed); }
@@ -2271,6 +2386,7 @@ dd.event-main-value { display: block; }
   place-items: center;
 }
 .tab-icon .theme-icon { --icon-size: 1.8rem; filter: saturate(.75) brightness(.94); }
+.player-nav-icon { background: none; }
 .tab-icon .theme-icon--settings { --icon-size: 1.75rem; }
 .tab-link[aria-current="page"] .tab-icon .theme-icon { filter: brightness(1.09) drop-shadow(0 0 4px #79c6ff62); }
 .tab-badge {
@@ -2364,20 +2480,19 @@ dd.event-main-value { display: block; }
   position: sticky;
   z-index: 1;
   top: 0;
-  display: grid;
   min-height: calc(3.82rem + env(safe-area-inset-top, 0px));
-  grid-template-columns: minmax(var(--tap), 1fr) minmax(0, 3fr) minmax(var(--tap), 1fr);
-  align-items: center;
   padding: env(safe-area-inset-top, 0px) var(--pad) 0;
   border-block-end: 1px solid var(--casino-edge);
   background: var(--casino-sheen);
 }
-.profile-dialog-header h2 {
+.profile-dialog-header h2, .feed-follow-header h2 {
+  min-width: 0;
   color: var(--on-blue);
-  font-size: clamp(1rem, 4.6vw, 1.18rem);
+  font-size: clamp(.94rem, 4.8cqi, 1.08rem);
   font-weight: 790;
   line-height: 1.23;
-  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 .profile-dialog-header [data-close-profile] {
   display: grid;
@@ -2461,61 +2576,56 @@ dd.event-main-value { display: block; }
 .profile-field input[readonly] { border-color: var(--line); background: var(--casino-recess); color: var(--muted); }
 .profile-field select { cursor: pointer; }
 .profile-field :is(small, p) { color: var(--muted); font-size: .82rem; line-height: 1.42; }
-.profile-error, .profile-delete-confirm {
+.profile-error {
   padding: .66rem .75rem;
   border: 1px solid #78474e;
   border-radius: var(--outline-radius);
   background: #342432;
 }
 .profile-error { color: #ffd0c8; font-size: .86rem; }
-.profile-delete, .profile-delete-confirm button {
-  min-height: var(--tap);
-  padding: .48rem .7rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  font-size: .9rem;
-  font-weight: 720;
-}
-.profile-delete, .profile-delete-confirm [data-profile-delete-confirm] {
-  border-color: #78474e;
-  background: #382530;
-  color: #ffbbb6;
-}
-.profile-delete:is(:hover, :active), .profile-delete-confirm [data-profile-delete-confirm]:is(:hover, :active) { background: #52313b; }
-.profile-delete-confirm [data-profile-delete-cancel]:is(:hover, :active) { background: var(--surface-pressed); }
-.profile-delete-confirm { display: grid; gap: .55rem; }
-.profile-delete-actions { display: flex; flex-wrap: wrap; gap: .48rem; }
 .feed-follow-dialog .dialog-inner { padding: 0 0 calc(.86rem + env(safe-area-inset-bottom, 0px)); }
 .feed-follow-dialog :is(.sheet-handle, .dialog-close) { display: none; }
 .feed-follow-deck { position: sticky; z-index: 1; top: 0; background: var(--casino-recess); }
 .feed-follow-header {
-  display: grid;
   min-height: calc(3.82rem + env(safe-area-inset-top, 0px));
-  grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap);
-  align-items: center;
   padding: env(safe-area-inset-top, 0px) var(--pad) 0;
-  border-block-end: 1px solid var(--casino-edge);
+  border-block-end: 1px solid var(--line);
   background: var(--casino-sheen);
-}
-.feed-follow-header > h2 {
-  grid-area: 1 / 2;
-  color: var(--on-blue);
-  font-size: clamp(1rem, 4.6vw, 1.17rem);
-  font-weight: 790;
-  line-height: 1.23;
-  text-align: center;
-  overflow-wrap: anywhere;
 }
 .feed-follow-control {
   display: grid;
   width: var(--tap);
   height: var(--tap);
-  grid-area: 1 / 1;
   place-items: center;
   padding: 0;
   color: var(--on-blue);
 }
-.feed-follow-control:last-child { grid-area: 1 / 3; }
+.feed-follow-control:first-child, .profile-dialog-header [data-close-profile] { margin-inline-start: -.55rem; }
+.profile-dialog-header, .feed-follow-header {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+@container player-top (max-width: 23rem) {
+  .feed-follow-header:lang(en) h2 {
+    order: 1;
+    flex: 1 0 100%;
+    padding-block: .15rem .55rem;
+  }
+}
+@container player-top (max-width: 18rem) {
+  :is(.profile-dialog-header, .feed-follow-header) > button {
+    min-width: 44px;
+    width: 44px;
+    font-size: min(1rem, 6cqi);
+    padding-inline: 0;
+  }
+  :is(.profile-dialog-header, .feed-follow-header) h2 {
+    order: 1;
+    flex: 1 0 100%;
+    padding-block: .15rem .45rem;
+    font-size: 6cqi;
+  }
+}
 .feed-follow-control:is(:hover, :active), .feed-preference-options > button:is(:hover, :active) { background: var(--surface-pressed); }
 .feed-follow-search {
   display: flex;
@@ -2871,8 +2981,6 @@ dd.event-main-value { display: block; }
 
 @media (max-width: 23rem) {
   .notice-row { gap: .46rem; padding-inline: .52rem; }
-  html[lang="en"] .header-back { font-size: .77rem; }
-  html[lang="en"] .header-club-title { max-width: 45vw; }
   html[lang="en"] .club-tabs > :is(a, button) { padding-inline: .16rem; font-size: .74rem; }
   html[lang="en"] .club-news-filters { padding-inline: 0; }
 }
@@ -2898,20 +3006,21 @@ dd.event-main-value { display: block; }
   stroke-linejoin: round;
 }
 
+rr-inbox-trigger { display: contents; }
+:is(.site-share, .profile-save):not([hidden]) + rr-inbox-trigger { display: none; }
 .rr-inbox-launch {
   position: relative;
-  display: none;
-  width: var(--tap, 2.75rem);
+  display: grid;
+  flex: none;
+  width: clamp(44px, 18cqi, var(--tap, 2.75rem));
   height: var(--tap, 2.75rem);
-  grid-area: 1 / 3;
   place-items: center;
-  justify-self: end;
   padding: 0;
   border-radius: .42rem;
   color: var(--on-blue, #f5f8ff);
 }
 
-.app-frame:has(#lobby:not([hidden])) .rr-inbox-launch { display: grid; }
+.rr-inbox-launch[aria-current="page"] { color: var(--active); }
 .rr-inbox-launch:is(:hover, :active) { background: var(--surface-pressed, #243753); }
 
 .rr-inbox-badge {
@@ -2973,38 +3082,29 @@ dd.event-main-value { display: block; }
 .rr-inbox h2, .rr-inbox h3, .rr-inbox p { margin: 0; }
 
 .rr-inbox-header {
-  display: grid;
   min-height: calc(3.82rem + env(safe-area-inset-top, 0px));
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: .3rem;
   padding: env(safe-area-inset-top, 0px) var(--pad, .9rem) 0;
   border-bottom: 1px solid var(--line, #30405a);
   background: var(--header-gradient, #152239);
 }
-
 .rr-inbox-header h2 {
-  grid-column: 2;
-  grid-row: 1;
+  min-width: 0;
   color: var(--on-blue, #f5f8ff);
-  font: 700 1.22rem/1.2 var(--event-title-font, sans-serif);
-  text-align: center;
+  font: 700 clamp(1rem, 5cqi, 1.08rem)/1.2 var(--event-title-font, sans-serif);
+  overflow-wrap: anywhere;
 }
-
 .rr-inbox-back {
-  display: inline-flex;
-  min-height: var(--tap, 2.75rem);
-  align-items: center;
-  gap: .16rem;
-  padding: .2rem .28rem;
+  display: grid;
+  flex: none;
+  width: var(--tap);
+  min-height: var(--tap);
+  margin-inline-start: -.65rem;
+  place-items: center;
+  padding: 0;
   border-radius: .35rem;
   color: var(--on-blue, #f5f8ff);
-  font-size: .83rem;
-  font-weight: 670;
 }
-
-.rr-inbox-back { grid-area: 1 / 1; justify-self: start; }
-.rr-inbox-back .rr-inbox-icon { width: 1rem; height: 1rem; }
+.rr-inbox-back .rr-inbox-icon { width: 1.4rem; height: 1.4rem; }
 .rr-inbox .rr-inbox-back:is(:hover,:active) {
   background: var(--surface-pressed, #243753);
 }
@@ -3217,6 +3317,15 @@ dd.event-main-value { display: block; }
 </head>
 <body>
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-account" viewBox="0 0 24 24">
+      <circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6V21"/>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-visibility" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
     <symbol id="i-news" viewBox="0 0 24 24">
       <path d="M20 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 0 4 0v-8h-4M7 8h8M7 12h8M7 16h5"/>
     </symbol>
@@ -3324,21 +3433,18 @@ dd.event-main-value { display: block; }
       <div class="app-header-inner">
         <a class="header-back" href="#lobby" data-route hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
-          <span data-i18n>探索</span>
+          <span class="sr-only" data-i18n>探索</span>
         </a>
         <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部探索首頁" data-i18n-attrs="aria-label">
           <span class="brand-mark"><span class="theme-icon theme-icon--spade" aria-hidden="true"></span></span>
           <span class="brand-text"><strong>RIVER ROOM</strong><span data-i18n>河牌俱樂部</span></span>
         </a>
         <span class="header-club-title" aria-hidden="true" hidden></span>
-        <span class="section-masthead settings-masthead" aria-hidden="true" data-i18n>設定</span>
-        <button type="button" class="feed-settings" data-open-feed-preferences aria-haspopup="dialog"
-          aria-label="追蹤設定" data-i18n-attrs="aria-label">
-          <span class="theme-icon theme-icon--settings" aria-hidden="true"></span>
-        </button>
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
         <button type="button" class="site-share" aria-label="分享活動" data-i18n-attrs="aria-label" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
         </button>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </div>
     </header>
 
@@ -3367,6 +3473,44 @@ dd.event-main-value { display: block; }
         <div id="feed-content"></div>
       </section>
 
+      <section id="profile" class="app-view" data-view="profile" aria-labelledby="player-title" hidden>
+        <h1 class="sr-only" id="player-title" tabindex="-1" data-i18n>個人資料</h1>
+        <div class="player-identity">
+          <div class="player-portrait" aria-hidden="true">
+            <span id="player-initials"></span>
+            <img id="player-avatar" width="80" height="80" alt="" hidden>
+          </div>
+          <div class="player-names">
+            <h2 id="player-display-name"></h2>
+            <p><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span id="player-country"></span></p>
+          </div>
+          <button type="button" class="player-edit" data-open-profile aria-haspopup="dialog" aria-label="編輯個人資料" data-i18n-attrs="aria-label">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m4 16 12.5-12.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
+            </svg>
+            <span data-i18n>編輯</span>
+          </button>
+        </div>
+        <dl class="player-details">
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
+            <dd id="player-full-name"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
+            <dd id="player-email"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
+            <dd id="player-phone"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
+            <dd id="player-visibility"></dd>
+          </div>
+        </dl>
+      </section>
+
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
         <h1 class="sr-only" id="settings-title" tabindex="-1" data-i18n>設定</h1>
         <div class="settings-list reference-settings-list">
@@ -3385,11 +3529,6 @@ dd.event-main-value { display: block; }
             <input type="checkbox" class="sr-only" data-timezone-setting aria-describedby="timezone-description">
             <span class="reference-switch" aria-hidden="true"></span>
           </label>
-          <button type="button" class="settings-item settings-item--profile" data-open-profile aria-haspopup="dialog">
-            <strong data-i18n>個人資料</strong>
-            <span id="profile-setting-name" class="setting-value">Jamie Chan</span>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
           <button type="button" class="settings-item" disabled>
             <strong data-i18n>支援與意見回饋</strong>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -3464,6 +3603,28 @@ dd.event-main-value { display: block; }
         </span>
         <span data-i18n>新聞推送</span>
       </a>
+      <a class="tab-link" data-nav href="#profile">
+        <span class="tab-icon">
+          <svg class="theme-icon player-nav-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <radialGradient id="player-glass" cx=".29" cy=".17" r=".88">
+                <stop stop-color="#63dfff"/><stop offset=".35" stop-color="#1971ee"/>
+                <stop offset=".8" stop-color="#07318e"/><stop offset="1" stop-color="#031746"/>
+              </radialGradient>
+              <linearGradient id="player-rim" x2=".85" y2="1">
+                <stop stop-color="#e0fdff"/><stop offset=".28" stop-color="#28bdff"/>
+                <stop offset=".58" stop-color="#405595"/><stop offset=".9" stop-color="#3766bd"/><stop offset="1" stop-color="#94ebff"/>
+              </linearGradient>
+            </defs>
+            <g fill="url(#player-glass)" stroke="url(#player-rim)" stroke-width="1.1">
+              <circle cx="16" cy="9" r="7.2"/>
+              <path d="M3.5 26c.8-5.2 4.4-8.1 8.3-9.2a10 10 0 0 0 8.4 0c3.9 1.1 7.5 4 8.3 9.2.7 5.3-25.7 5.3-25 0Z"/>
+            </g>
+            <path d="M10.5 8a6 6 0 0 1 4.8-4.6M5.2 25a10 10 0 0 1 5.1-6.1" fill="none" stroke="#ccfbff" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span data-i18n>個人資料</span>
+      </a>
       <a class="tab-link" data-nav href="#settings">
         <span class="tab-icon"><span class="theme-icon theme-icon--settings" aria-hidden="true"></span></span>
         <span data-i18n>設定</span>
@@ -3513,7 +3674,9 @@ dd.event-main-value { display: block; }
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
         <h2 id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
         <button type="submit" class="profile-save" data-i18n>儲存</button>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </header>
 
       <div class="profile-content">
@@ -3571,15 +3734,6 @@ dd.event-main-value { display: block; }
           <span data-i18n>電話號碼</span>
           <input type="tel" value="+852 •••• 0000" readonly>
         </label>
-
-        <button type="button" class="profile-delete" data-profile-delete data-i18n>刪除我的帳號</button>
-        <section class="profile-delete-confirm" id="profile-delete-confirm" aria-labelledby="profile-delete-question" hidden>
-          <p id="profile-delete-question" data-i18n>要清除這個瀏覽器中的個人資料嗎？</p>
-          <div class="profile-delete-actions">
-            <button type="button" data-profile-delete-cancel data-i18n>取消</button>
-            <button type="button" data-profile-delete-confirm data-i18n>清除資料</button>
-          </div>
-        </section>
       </div>
     </form>
   </dialog>
@@ -4965,6 +5119,9 @@ window.RIVER_RECORDED = {
     ['以我的時區顯示日期', 'Display dates using my timezone', '以我的时区显示日期'],
     ['如果希望以你的時區顯示日期，請開啟此選項。', 'Enable if you want dates to be in your time.', '如果希望以你的时区显示日期，请开启此选项。'],
     ['個人資料', 'Profile', '个人资料'],
+    ['籌碼餘額', 'Chip balance', '筹码余额'],
+    ['姓名', 'Full name', '姓名'],
+    ['編輯', 'Edit', '编辑'],
     ['編輯個人資料', 'Edit profile', '编辑个人资料'],
     ['儲存', 'Save', '保存'],
     ['更改頭像', 'Change avatar', '更改头像'],
@@ -4978,9 +5135,6 @@ window.RIVER_RECORDED = {
     ['國家／地區', 'Country / Region', '国家／地区'],
     ['電子郵件', 'Email', '电子邮件'],
     ['電話號碼', 'Phone number', '电话号码'],
-    ['刪除我的帳號', 'Delete my account', '删除我的账号'],
-    ['要清除這個瀏覽器中的個人資料嗎？', 'Clear the profile data saved in this browser?', '要清除这个浏览器中的个人资料吗？'],
-    ['清除資料', 'Clear profile data', '清除资料'],
     ['無法讀取這張圖片，請改用 JPG、PNG 或 WebP。', 'Could not read this image. Choose a JPG, PNG or WebP file.', '无法读取这张图片，请改用 JPG、PNG 或 WebP。'],
     ['無法儲存個人資料，請再試一次。', 'Could not save your profile. Please try again.', '无法保存个人资料，请再试一次。'],
     ['支援與意見回饋', 'Support & Feedback', '支持与反馈'],
@@ -5857,7 +6011,6 @@ const embeddedImageUrls = {
   const navLinks = [...document.querySelectorAll('[data-nav]')];
   const feedContent = document.getElementById('feed-content');
   const feedRefresh = document.querySelector('#news .feed-refresh');
-  const feedSettings = document.querySelector('.feed-settings');
   const timezoneInput = document.querySelector('[data-timezone-setting]');
   const dialog = document.getElementById('detail-dialog');
   const dialogContent = document.getElementById('dialog-content');
@@ -5865,13 +6018,11 @@ const embeddedImageUrls = {
   const registrationContent = document.getElementById('registration-content');
   const profileDialog = document.getElementById('profile-dialog');
   const profileForm = document.getElementById('profile-form');
-  const profileTrigger = document.querySelector('[data-open-profile]');
-  const profileSettingName = document.getElementById('profile-setting-name');
+  const profileTrigger = document.querySelector('#profile [data-open-profile]');
   const profileAvatarFile = document.getElementById('profile-avatar-file');
   const profileAvatarPreview = document.getElementById('profile-avatar-preview');
   const profileAvatarPlaceholder = document.getElementById('profile-avatar-placeholder');
   const profileError = document.getElementById('profile-error');
-  const profileDeleteConfirm = document.getElementById('profile-delete-confirm');
   const profileSave = profileForm.querySelector('.profile-save');
   const profileFields = ['firstName', 'lastName', 'displayName', 'country', 'visibility'];
   const languageChoices = [...document.querySelectorAll('input[name="app-language"]')];
@@ -5897,6 +6048,7 @@ const embeddedImageUrls = {
 
   const savedState = loadState();
   const demoProfile = { firstName: 'Jamie', lastName: 'Chan', displayName: 'Jamie Chan', country: 'HK', visibility: 'public', avatar: '' };
+  const demoChipBalance = 12800;
   let profile = { ...demoProfile, ...loadState(profileStorageKey) };
   let profileAvatarDraft = '';
   let profileAvatarRequest = 0;
@@ -6198,6 +6350,8 @@ const embeddedImageUrls = {
         ${kind ? `<button type="button" class="feed-follow-control" data-feed-follow-back aria-label="${localized('返回')}">${icon('back')}</button>` : close}
         <h2 id="dialog-title" tabindex="-1">${localized(title)}</h2>
         ${kind ? close : ''}
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </header>
       ${kind ? '' : `<label class="feed-follow-search">
         ${icon('search')}<span class="sr-only">${localized('搜尋俱樂部名稱或地點')}</span>
@@ -6370,10 +6524,6 @@ const embeddedImageUrls = {
   }
 
   function syncClubScroll() {
-    const pinned = isClubHeaderPinned();
-    const showTitle = pinned || activeView === eventView || ['news', 'settings'].includes(activeRoute);
-    headerBrand.hidden = showTitle;
-    headerClubTitle.hidden = !showTitle;
     if (activeView === clubView) updateSchedulePosition?.();
   }
 
@@ -6849,6 +6999,8 @@ const embeddedImageUrls = {
   }
 
   function updateView() {
+    // The notification dialog owns its history entry. Keep the underlying page and draft intact.
+    if (location.hash === '#notifications' && activeView) return;
     const next = resolveRoute(location.hash) ?? { view: lobbyView, route: 'lobby' };
     const contactClub = showClubShortcuts ? (next.club ?? next.organizer) : null;
     if (next.route === activeRoute) {
@@ -6888,7 +7040,9 @@ const embeddedImageUrls = {
     views.forEach((view) => {
       view.hidden = view !== nextView;
     });
-    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', settings: '設定' }[next.route] ?? ''));
+    headerBrand.hidden = nextView !== lobbyView;
+    headerClubTitle.hidden = nextView === lobbyView;
+    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' }[next.route] ?? ''));
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
     syncServiceChat(contactClub);
@@ -7247,7 +7401,8 @@ const embeddedImageUrls = {
     dialog.classList.remove('event-directions-dialog', 'event-share-dialog', 'feed-follow-dialog');
     if (closingFeedSettings && activeRoute === 'news') renderNewsFeed();
     const focusTarget = detailTrigger?.isConnected ? detailTrigger
-      : closingFeedSettings && activeRoute === 'news' ? feedSettings : undefined;
+      : closingFeedSettings && activeRoute === 'news'
+        ? feedContent.querySelector('.feed-empty-action, [data-feed-filter][aria-pressed="true"]') : undefined;
     focusTarget?.focus({ preventScroll: true });
     detailTrigger = undefined;
   });
@@ -7268,8 +7423,27 @@ const embeddedImageUrls = {
     registrationTrigger = undefined;
   });
 
-  function renderProfileSetting() {
-    profileSettingName.textContent = profile.displayName || `${profile.firstName} ${profile.lastName}`.trim();
+  function renderPlayerProfile() {
+    const fullName = [profile.firstName, profile.lastName].filter(Boolean).join(' ');
+    const displayName = profile.displayName || fullName;
+    document.getElementById('player-display-name').textContent = displayName;
+    document.getElementById('player-full-name').textContent = fullName;
+    document.getElementById('player-email').textContent = profileForm.querySelector('[type="email"]').value;
+    document.getElementById('player-phone').textContent = profileForm.querySelector('[type="tel"]').value;
+    for (const field of ['country', 'visibility']) {
+      const options = profileForm.elements.namedItem(field).options;
+      const selected = [...options].find(option => option.value === profile[field]);
+      document.getElementById(`player-${field}`).textContent = selected?.textContent ?? '';
+    }
+
+    const photo = document.getElementById('player-avatar');
+    const initials = document.getElementById('player-initials');
+    const src = profileAvatarSource(profile.avatar);
+    initials.textContent = displayName.trim().split(/\s+/).slice(0, 2).map(word => [...word][0]).join('').toUpperCase();
+    initials.hidden = Boolean(src);
+    photo.hidden = !src;
+    if (src) photo.src = src;
+    else photo.removeAttribute('src');
   }
 
   function showProfileError(message) {
@@ -7277,24 +7451,28 @@ const embeddedImageUrls = {
     profileError.textContent = message ? t(message) : '';
   }
 
+  function profileAvatarSource(avatar) {
+    return typeof avatar === 'string' && avatar.startsWith('data:image/jpeg;base64,') ? avatar : '';
+  }
+
   function setProfileAvatar(avatar) {
-    profileAvatarDraft = typeof avatar === 'string' && avatar.startsWith('data:image/jpeg;base64,') ? avatar : '';
+    const src = profileAvatarSource(avatar);
+    profileAvatarDraft = src ? avatar : '';
     profileAvatarPreview.hidden = !profileAvatarDraft;
     profileAvatarPlaceholder.toggleAttribute('hidden', Boolean(profileAvatarDraft));
-    if (profileAvatarDraft) profileAvatarPreview.src = profileAvatarDraft;
+    if (src) profileAvatarPreview.src = src;
     else profileAvatarPreview.removeAttribute('src');
   }
 
   function storeProfile(nextProfile) {
     try {
-      if (nextProfile) localStorage.setItem(profileStorageKey, JSON.stringify(nextProfile));
-      else localStorage.removeItem(profileStorageKey);
+      localStorage.setItem(profileStorageKey, JSON.stringify(nextProfile));
     } catch {
       showProfileError('無法儲存個人資料，請再試一次。');
       return false;
     }
-    profile = nextProfile ?? { ...demoProfile };
-    renderProfileSetting();
+    profile = nextProfile;
+    renderPlayerProfile();
     return true;
   }
 
@@ -7303,7 +7481,6 @@ const embeddedImageUrls = {
     for (const name of profileFields) profileForm.elements.namedItem(name).value = profile[name];
     setProfileAvatar(profile.avatar);
     showProfileError('');
-    profileDeleteConfirm.hidden = true;
     profileSave.disabled = false;
     profileDialog.showModal();
     profileDialog.scrollTop = 0;
@@ -7353,24 +7530,11 @@ const embeddedImageUrls = {
     if (storeProfile({ ...values, avatar: profileAvatarDraft })) profileDialog.close();
   });
 
-  profileDialog.addEventListener('click', (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.hasAttribute('data-close-profile')) profileDialog.close();
-    if (button.hasAttribute('data-profile-delete')) {
-      profileDeleteConfirm.hidden = false;
-      profileDeleteConfirm.querySelector('[data-profile-delete-cancel]').focus();
-    }
-    if (button.hasAttribute('data-profile-delete-cancel')) {
-      profileDeleteConfirm.hidden = true;
-      profileForm.querySelector('[data-profile-delete]').focus();
-    }
-    if (button.hasAttribute('data-profile-delete-confirm') && storeProfile(null)) profileDialog.close();
-  });
+  profileDialog.querySelector('[data-close-profile]').addEventListener('click', () => profileDialog.close());
 
   profileDialog.addEventListener('close', () => {
     profileAvatarRequest += 1;
-    if (activeRoute === 'settings') profileTrigger.focus({ preventScroll: true });
+    if (activeRoute === 'profile') profileTrigger.focus({ preventScroll: true });
   });
 
   function feedPullDistance(start, end) {
@@ -7407,6 +7571,22 @@ const embeddedImageUrls = {
   window.addEventListener('popstate', updateView);
   window.addEventListener('hashchange', updateView);
 
+  // Full-screen sheets replace the app header and use the same account balance.
+  customElements.define('rr-chip-balance', class extends HTMLElement {
+    connectedCallback() {
+      this.render();
+    }
+
+    render() {
+      this.classList.toggle('is-long', demoChipBalance >= 1000000);
+      this.innerHTML = `${themeIcon('points')}<span class="player-balance-copy">
+        <span>${localized('籌碼餘額')}</span>
+        <strong>${demoChipBalance.toLocaleString(language)}</strong>
+      </span>`;
+      if (this.closest('.app-header')) this.querySelector('strong').id = 'player-chip-balance';
+    }
+  });
+
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
@@ -7415,7 +7595,11 @@ const embeddedImageUrls = {
     languageChoices.forEach((choice) => { choice.checked = choice.value === language; });
     languageCurrent.textContent = languages[language];
     languageCurrent.lang = language;
-    if (activeRoute === 'language') headerBack.querySelector('span').textContent = t('設定');
+    if (activeRoute === 'language') {
+      headerBack.querySelector('span').textContent = t('設定');
+      headerClubTitle.textContent = t('語言');
+    }
+    document.querySelectorAll('rr-chip-balance').forEach(balance => balance.render());
     for (const option of regionSelect.options) {
       const count = clubs.filter(({ city }) => city === option.value).length;
       option.textContent = `${t(option.value)} (${count})`;
@@ -7423,6 +7607,7 @@ const embeddedImageUrls = {
 
     renderClubList();
     renderNewsFeed();
+    renderPlayerProfile();
   }
 
   languageChoices.forEach((choice) => choice.addEventListener('change', () => {
@@ -7434,7 +7619,6 @@ const embeddedImageUrls = {
   regionSelect.replaceChildren(...[...new Set(clubs.map(({ city }) => city))].map((city) => new Option(city, city)));
   timezoneInput.checked = useLocalTimezone;
   regionSelect.addEventListener('change', renderClubList);
-  renderProfileSetting();
   renderLanguage();
   updateView();
 })();
@@ -7445,9 +7629,8 @@ const embeddedImageUrls = {
   'use strict';
 
   const {notices, clubs, events, pastEvents, cashTables} = window.RIVER_RECORDED;
-  const header = document.querySelector('.app-header-inner');
   const settings = document.querySelector('#settings .settings-list');
-  if (!header || document.getElementById('notification-center')) return;
+  if (document.getElementById('notification-center')) return;
 
   const route = '#notifications';
   const stateKey = 'riverInboxReturn';
@@ -7506,16 +7689,6 @@ const embeddedImageUrls = {
   let listScroll = 0;
   let renderedList = '';
 
-  const launch = document.createElement('button');
-  launch.type = 'button';
-  launch.className = 'rr-inbox-launch';
-  launch.setAttribute('data-inbox-launch', '');
-  launch.setAttribute('aria-haspopup', 'dialog');
-  launch.setAttribute('aria-controls', 'notification-center');
-  launch.innerHTML = `${icon(bellIcon)}<span class="rr-inbox-badge" data-inbox-badge aria-hidden="true" hidden></span>`;
-  header.append(launch);
-  const badge = launch.querySelector('[data-inbox-badge]');
-
   let settingsButton;
   if (settings) {
     settingsButton = document.createElement('button');
@@ -7525,7 +7698,7 @@ const embeddedImageUrls = {
     settingsButton.setAttribute('aria-haspopup', 'dialog');
     settingsButton.setAttribute('aria-controls', 'notification-center');
     settingsButton.innerHTML = `<strong></strong><span class="setting-value" data-inbox-settings-count aria-hidden="true" hidden></span>${icon(rightIcon)}`;
-    settings.insertBefore(settingsButton, settings.querySelector('[data-open-profile]')?.nextElementSibling ?? null);
+    settings.insertBefore(settingsButton, settings.querySelector('.settings-item--timezone')?.nextElementSibling ?? null);
   }
 
   const dialog = document.createElement('dialog');
@@ -7533,8 +7706,10 @@ const embeddedImageUrls = {
   dialog.className = 'rr-inbox';
   dialog.setAttribute('aria-labelledby', 'notification-center-title');
   dialog.innerHTML = `<header class="rr-inbox-header">
-      <button type="button" class="rr-inbox-back" data-inbox-back>${icon(backIcon)}<span></span></button>
+      <button type="button" class="rr-inbox-back" data-inbox-back>${icon(backIcon)}<span class="sr-only"></span></button>
       <h2 id="notification-center-title" tabindex="-1"></h2>
+      <rr-chip-balance class="player-balance"></rr-chip-balance>
+      <rr-inbox-trigger></rr-inbox-trigger>
     </header>
     <div class="rr-inbox-controls" data-inbox-controls>
       <div class="rr-inbox-toolbar">
@@ -7598,12 +7773,17 @@ const embeddedImageUrls = {
     return messages.reduce((count, message) => count + Number(!message.read), 0);
   }
 
-  function renderLaunchers() {
-    const count = numberOfUnread();
+  function renderBell(launch, count) {
+    const badge = launch.querySelector('[data-inbox-badge]');
     launch.setAttribute('aria-label', markDescription(count));
     launch.title = text('title');
     badge.hidden = count === 0;
     badge.textContent = amountLabel(count);
+  }
+
+  function renderLaunchers() {
+    const count = numberOfUnread();
+    document.querySelectorAll('[data-inbox-launch]').forEach(button => renderBell(button, count));
     if (!settingsButton) return;
     settingsButton.querySelector('strong').textContent = text('title');
     const settingsCount = settingsButton.querySelector('[data-inbox-settings-count]');
@@ -7753,7 +7933,25 @@ const embeddedImageUrls = {
     show();
   }
 
-  launch.addEventListener('click', () => launchFrom(launch));
+  customElements.define('rr-inbox-trigger', class extends HTMLElement {
+    connectedCallback() {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rr-inbox-launch';
+      button.setAttribute('data-inbox-launch', '');
+      button.setAttribute('aria-controls', 'notification-center');
+      button.innerHTML = `${icon(bellIcon)}<span class="rr-inbox-badge" data-inbox-badge aria-hidden="true" hidden></span>`;
+      if (dialog.contains(this)) {
+        button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', cancel);
+      } else {
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => launchFrom(button));
+      }
+      this.replaceChildren(button);
+      renderBell(button, numberOfUnread());
+    }
+  });
   settingsButton?.addEventListener('click', () => launchFrom(settingsButton));
   back.addEventListener('click', cancel);
   markAll.addEventListener('click', () => markRead(messages));

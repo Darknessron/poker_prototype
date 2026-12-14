@@ -2,9 +2,8 @@
   'use strict';
 
   const {notices, clubs, events, pastEvents, cashTables} = window.RIVER_RECORDED;
-  const header = document.querySelector('.app-header-inner');
   const settings = document.querySelector('#settings .settings-list');
-  if (!header || document.getElementById('notification-center')) return;
+  if (document.getElementById('notification-center')) return;
 
   const route = '#notifications';
   const stateKey = 'riverInboxReturn';
@@ -63,16 +62,6 @@
   let listScroll = 0;
   let renderedList = '';
 
-  const launch = document.createElement('button');
-  launch.type = 'button';
-  launch.className = 'rr-inbox-launch';
-  launch.setAttribute('data-inbox-launch', '');
-  launch.setAttribute('aria-haspopup', 'dialog');
-  launch.setAttribute('aria-controls', 'notification-center');
-  launch.innerHTML = `${icon(bellIcon)}<span class="rr-inbox-badge" data-inbox-badge aria-hidden="true" hidden></span>`;
-  header.append(launch);
-  const badge = launch.querySelector('[data-inbox-badge]');
-
   let settingsButton;
   if (settings) {
     settingsButton = document.createElement('button');
@@ -82,7 +71,7 @@
     settingsButton.setAttribute('aria-haspopup', 'dialog');
     settingsButton.setAttribute('aria-controls', 'notification-center');
     settingsButton.innerHTML = `<strong></strong><span class="setting-value" data-inbox-settings-count aria-hidden="true" hidden></span>${icon(rightIcon)}`;
-    settings.insertBefore(settingsButton, settings.querySelector('[data-open-profile]')?.nextElementSibling ?? null);
+    settings.insertBefore(settingsButton, settings.querySelector('.settings-item--timezone')?.nextElementSibling ?? null);
   }
 
   const dialog = document.createElement('dialog');
@@ -90,8 +79,10 @@
   dialog.className = 'rr-inbox';
   dialog.setAttribute('aria-labelledby', 'notification-center-title');
   dialog.innerHTML = `<header class="rr-inbox-header">
-      <button type="button" class="rr-inbox-back" data-inbox-back>${icon(backIcon)}<span></span></button>
+      <button type="button" class="rr-inbox-back" data-inbox-back>${icon(backIcon)}<span class="sr-only"></span></button>
       <h2 id="notification-center-title" tabindex="-1"></h2>
+      <rr-chip-balance class="player-balance"></rr-chip-balance>
+      <rr-inbox-trigger></rr-inbox-trigger>
     </header>
     <div class="rr-inbox-controls" data-inbox-controls>
       <div class="rr-inbox-toolbar">
@@ -155,12 +146,17 @@
     return messages.reduce((count, message) => count + Number(!message.read), 0);
   }
 
-  function renderLaunchers() {
-    const count = numberOfUnread();
+  function renderBell(launch, count) {
+    const badge = launch.querySelector('[data-inbox-badge]');
     launch.setAttribute('aria-label', markDescription(count));
     launch.title = text('title');
     badge.hidden = count === 0;
     badge.textContent = amountLabel(count);
+  }
+
+  function renderLaunchers() {
+    const count = numberOfUnread();
+    document.querySelectorAll('[data-inbox-launch]').forEach(button => renderBell(button, count));
     if (!settingsButton) return;
     settingsButton.querySelector('strong').textContent = text('title');
     const settingsCount = settingsButton.querySelector('[data-inbox-settings-count]');
@@ -310,7 +306,25 @@
     show();
   }
 
-  launch.addEventListener('click', () => launchFrom(launch));
+  customElements.define('rr-inbox-trigger', class extends HTMLElement {
+    connectedCallback() {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'rr-inbox-launch';
+      button.setAttribute('data-inbox-launch', '');
+      button.setAttribute('aria-controls', 'notification-center');
+      button.innerHTML = `${icon(bellIcon)}<span class="rr-inbox-badge" data-inbox-badge aria-hidden="true" hidden></span>`;
+      if (dialog.contains(this)) {
+        button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', cancel);
+      } else {
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.addEventListener('click', () => launchFrom(button));
+      }
+      this.replaceChildren(button);
+      renderBell(button, numberOfUnread());
+    }
+  });
   settingsButton?.addEventListener('click', () => launchFrom(settingsButton));
   back.addEventListener('click', cancel);
   markAll.addEventListener('click', () => markRead(messages));

@@ -208,6 +208,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </head>
 <body>
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-account" viewBox="0 0 24 24">
+      <circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6V21"/>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-visibility" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
     <symbol id="i-news" viewBox="0 0 24 24">
       <path d="M20 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 0 4 0v-8h-4M7 8h8M7 12h8M7 16h5"/>
     </symbol>
@@ -315,21 +324,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="app-header-inner">
         <a class="header-back" href="#lobby" data-route hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
-          <span data-i18n>探索</span>
+          <span class="sr-only" data-i18n>探索</span>
         </a>
         <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部探索首頁" data-i18n-attrs="aria-label">
           <span class="brand-mark"><span class="theme-icon theme-icon--spade" aria-hidden="true"></span></span>
           <span class="brand-text"><strong>RIVER ROOM</strong><span data-i18n>河牌俱樂部</span></span>
         </a>
         <span class="header-club-title" aria-hidden="true" hidden></span>
-        <span class="section-masthead settings-masthead" aria-hidden="true" data-i18n>設定</span>
-        <button type="button" class="feed-settings" data-open-feed-preferences aria-haspopup="dialog"
-          aria-label="追蹤設定" data-i18n-attrs="aria-label">
-          <span class="theme-icon theme-icon--settings" aria-hidden="true"></span>
-        </button>
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
         <button type="button" class="site-share" aria-label="分享活動" data-i18n-attrs="aria-label" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
         </button>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </div>
     </header>
 
@@ -358,6 +364,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div id="feed-content"></div>
       </section>
 
+      <section id="profile" class="app-view" data-view="profile" aria-labelledby="player-title" hidden>
+        <h1 class="sr-only" id="player-title" tabindex="-1" data-i18n>個人資料</h1>
+        <div class="player-identity">
+          <div class="player-portrait" aria-hidden="true">
+            <span id="player-initials"></span>
+            <img id="player-avatar" width="80" height="80" alt="" hidden>
+          </div>
+          <div class="player-names">
+            <h2 id="player-display-name"></h2>
+            <p><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span id="player-country"></span></p>
+          </div>
+          <button type="button" class="player-edit" data-open-profile aria-haspopup="dialog" aria-label="編輯個人資料" data-i18n-attrs="aria-label">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m4 16 12.5-12.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
+            </svg>
+            <span data-i18n>編輯</span>
+          </button>
+        </div>
+        <dl class="player-details">
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
+            <dd id="player-full-name"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
+            <dd id="player-email"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
+            <dd id="player-phone"></dd>
+          </div>
+          <div>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
+            <dd id="player-visibility"></dd>
+          </div>
+        </dl>
+      </section>
+
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
         <h1 class="sr-only" id="settings-title" tabindex="-1" data-i18n>設定</h1>
         <div class="settings-list reference-settings-list">
@@ -376,11 +420,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <input type="checkbox" class="sr-only" data-timezone-setting aria-describedby="timezone-description">
             <span class="reference-switch" aria-hidden="true"></span>
           </label>
-          <button type="button" class="settings-item settings-item--profile" data-open-profile aria-haspopup="dialog">
-            <strong data-i18n>個人資料</strong>
-            <span id="profile-setting-name" class="setting-value">Jamie Chan</span>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
           <button type="button" class="settings-item" disabled>
             <strong data-i18n>支援與意見回饋</strong>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
@@ -455,6 +494,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </span>
         <span data-i18n>新聞推送</span>
       </a>
+      <a class="tab-link" data-nav href="#profile">
+        <span class="tab-icon">
+          <svg class="theme-icon player-nav-icon" viewBox="0 0 32 32" aria-hidden="true">
+            <defs>
+              <radialGradient id="player-glass" cx=".29" cy=".17" r=".88">
+                <stop stop-color="#63dfff"/><stop offset=".35" stop-color="#1971ee"/>
+                <stop offset=".8" stop-color="#07318e"/><stop offset="1" stop-color="#031746"/>
+              </radialGradient>
+              <linearGradient id="player-rim" x2=".85" y2="1">
+                <stop stop-color="#e0fdff"/><stop offset=".28" stop-color="#28bdff"/>
+                <stop offset=".58" stop-color="#405595"/><stop offset=".9" stop-color="#3766bd"/><stop offset="1" stop-color="#94ebff"/>
+              </linearGradient>
+            </defs>
+            <g fill="url(#player-glass)" stroke="url(#player-rim)" stroke-width="1.1">
+              <circle cx="16" cy="9" r="7.2"/>
+              <path d="M3.5 26c.8-5.2 4.4-8.1 8.3-9.2a10 10 0 0 0 8.4 0c3.9 1.1 7.5 4 8.3 9.2.7 5.3-25.7 5.3-25 0Z"/>
+            </g>
+            <path d="M10.5 8a6 6 0 0 1 4.8-4.6M5.2 25a10 10 0 0 1 5.1-6.1" fill="none" stroke="#ccfbff" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span data-i18n>個人資料</span>
+      </a>
       <a class="tab-link" data-nav href="#settings">
         <span class="tab-icon"><span class="theme-icon theme-icon--settings" aria-hidden="true"></span></span>
         <span data-i18n>設定</span>
@@ -504,7 +565,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
         <h2 id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
         <button type="submit" class="profile-save" data-i18n>儲存</button>
+        <rr-inbox-trigger></rr-inbox-trigger>
       </header>
 
       <div class="profile-content">
@@ -561,15 +624,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <span data-i18n>電話號碼</span>
           <input type="tel" value="+852 •••• 0000" readonly>
         </label>
-
-        <button type="button" class="profile-delete" data-profile-delete data-i18n>刪除我的帳號</button>
-        <section class="profile-delete-confirm" id="profile-delete-confirm" aria-labelledby="profile-delete-question" hidden>
-          <p id="profile-delete-question" data-i18n>要清除這個瀏覽器中的個人資料嗎？</p>
-          <div class="profile-delete-actions">
-            <button type="button" data-profile-delete-cancel data-i18n>取消</button>
-            <button type="button" data-profile-delete-confirm data-i18n>清除資料</button>
-          </div>
-        </section>
       </div>
     </form>
   </dialog>

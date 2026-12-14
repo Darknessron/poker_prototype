@@ -66,6 +66,8 @@ public final class PlayerActivity extends Activity {
     private void back() {
         web.evaluateJavascript("(()=>{const menu=document.querySelector('.shortcut-toggle[aria-expanded=true]');"
                 + "if(menu){menu.click();return true;}"
+                + "const inboxBack=document.querySelector('#notification-center[open] [data-inbox-back]');"
+                + "if(inboxBack){inboxBack.click();return true;}"
                 + "const sheet=document.querySelector('dialog[open]');"
                 + "if(!sheet)return false;"
                 + "if(sheet.id==='service-chat')history.back();else sheet.close();return true;})()", handled -> {
