@@ -10,6 +10,7 @@
   const eventPanels = window.RIVER_EVENT_PANELS;
   const languages = { 'zh-Hant-TW': '繁體中文', 'zh-Hans': '简体中文', en: 'English' };
   const venueTimeZone = 'Asia/Hong_Kong';
+  const showClubShortcuts = false;
   const clubTabs = [
     ['news', '新聞'],
     ['cash', '現金桌'],
@@ -1035,7 +1036,7 @@
 
   function updateView() {
     const next = resolveRoute(location.hash) ?? { view: lobbyView, route: 'lobby' };
-    const contactClub = next.club ?? next.organizer;
+    const contactClub = showClubShortcuts ? (next.club ?? next.organizer) : null;
     if (next.route === activeRoute) {
       syncServiceChat(contactClub);
       return;
