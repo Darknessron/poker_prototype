@@ -2,7 +2,10 @@ package com.riverroom.player.preview;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Insets;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
@@ -19,7 +22,8 @@ import java.io.IOException;
 import java.util.Collections;
 
 public final class PlayerActivity extends Activity {
-    private static final String HOME = "https://appassets.androidplatform.net/prototype.html";
+    private static final String HOME_HOST = "appassets.androidplatform.net";
+    private static final String HOME = "https://" + HOME_HOST + "/prototype.html";
     private WebView web;
 
     @Override protected void onCreate(Bundle saved) {
@@ -39,7 +43,7 @@ public final class PlayerActivity extends Activity {
         frame.addView(web, -1, -1);
         setContentView(frame);
         WebSettings settings = web.getSettings();
-        // Scripts only run in the bundled document. OfflineClient blocks external navigation.
+        // The WebView only loads the bundled document. Tapped web links open outside it.
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -105,8 +109,23 @@ public final class PlayerActivity extends Activity {
         }
 
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
-            String url = request.getUrl().toString();
-            return !(url.equals(HOME) || url.startsWith(HOME + "#"));
+            Uri uri = request.getUrl();
+            String url = uri.toString();
+            if (url.equals(HOME) || url.startsWith(HOME + "#")) return false;
+            String host = uri.getHost();
+            String scheme = uri.getScheme();
+            if (request.isForMainFrame() && request.hasGesture() && !request.isRedirect()
+                    && "GET".equals(request.getMethod())
+                    && ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+                    && host != null && !host.isEmpty() && !HOME_HOST.equalsIgnoreCase(host)
+                    && uri.getUserInfo() == null) {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE));
+                } catch (ActivityNotFoundException ignored) {
+                    // Keep the player open if the device has no handler for the link.
+                }
+            }
+            return true;
         }
     }
 }

@@ -6,10 +6,23 @@ window.RIVER_RECORDED = {
       phone: '+852 0000 0101',
       city: 'Hong Kong',
       location: 'Cheung Sha Wan, Hong Kong',
-      coverTitle: 'Cheung Sha Wan Sunday Poker',
-      image: 'studio-sunday-banner.webp',
-      imageAlt: 'Golden trophy and poker tables under blue stadium lights',
-      coverMeta: '13th December 2026',
+      slides: [
+        {
+          image: 'studio-sunday-banner.webp', href: '#event/doubleview-single-reentry', featured: true,
+          imageAlt: 'Golden trophy and poker tables under blue stadium lights',
+          coverTitle: 'Cheung Sha Wan Sunday Poker', coverMeta: '13th December 2026',
+        },
+        {
+          image: 'news-cash-blinds.webp', href: '#club/studio/cash',
+          imageAlt: 'Red and blue chips on a turquoise felt table',
+          coverTitle: 'Cheung Sha Wan Cash Tables', coverMeta: 'HK$10 / HK$20',
+        },
+        {
+          image: 'news-saturday-stack.webp', href: '#event/hk-studio-saturday-deep-stack',
+          imageAlt: 'Player in an orange jacket concentrating at the deep stack tournament',
+          coverTitle: 'Cheung Sha Wan Deep Stack', coverMeta: '19 Dec · 15:00',
+        },
+      ],
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       featuredEventId: 'doubleview-single-reentry',
       featuredNewsId: 'deep-freeze-update',
@@ -20,10 +33,23 @@ window.RIVER_RECORDED = {
       phone: '+852 0000 0102',
       city: 'Hong Kong',
       location: 'Tsim Sha Tsui, Hong Kong',
-      coverTitle: 'Tsim Sha Tsui Friday Poker',
-      image: 'river-winter-banner.webp',
-      imageAlt: 'Friday mystery bounty host with a golden ribboned prize box',
-      coverMeta: 'Tsim Sha Tsui, Hong Kong',
+      slides: [
+        {
+          image: 'river-winter-banner.webp', href: '#event/winter-cup', featured: true,
+          imageAlt: 'Friday mystery bounty host with a golden ribboned prize box',
+          coverTitle: 'Tsim Sha Tsui Friday Poker', coverMeta: 'Tsim Sha Tsui, Hong Kong',
+        },
+        {
+          image: 'news-rose-schedule.webp', href: '#club/river/cash',
+          imageAlt: 'Club Rosé table and velvet chairs under a chandelier',
+          coverTitle: 'Tsim Sha Tsui Cash Tables', coverMeta: 'HK$10 / HK$20',
+        },
+        {
+          image: 'news-rose-freezeout.webp', href: '#event/hk-rose-saturday-freezeout',
+          imageAlt: 'A silver-haired player in pink at the freezeout tournament',
+          coverTitle: 'Tsim Sha Tsui Freezeout', coverMeta: '19 Dec · 15:00',
+        },
+      ],
       address: ['Block B, Flat B4, 4/F, Burlington House, 90–94C Nathan Road, Tsim Sha Tsui, Hong Kong'],
       featuredEventId: 'winter-cup',
       featuredNewsId: 'ace-high-announcement',
@@ -388,6 +414,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-northbank-friday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'studio',
       date: '2026-12-11',
       month: '12',
@@ -407,6 +434,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-northbank-saturday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'studio',
       date: '2026-12-12',
       month: '12',
@@ -426,6 +454,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-northbank-sunday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'studio',
       date: '2026-12-13',
       month: '12',
@@ -445,6 +474,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-blue-quay-friday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'river',
       date: '2026-12-11',
       month: '12',
@@ -464,6 +494,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-blue-quay-sunday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'river',
       date: '2026-12-13',
       month: '12',
@@ -483,6 +514,7 @@ window.RIVER_RECORDED = {
     {
       id: 'cash-blue-quay-monday',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'river',
       date: '2026-12-14',
       month: '12',
@@ -513,6 +545,7 @@ window.RIVER_RECORDED = {
         'Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'
       ],
       kind: 'cash',
+      preRegistration: true,
       source: {
         status: 'Scheduled opening',
         blinds: 'HK$10 / HK$20',
@@ -535,6 +568,7 @@ window.RIVER_RECORDED = {
         'Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'
       ],
       kind: 'cash',
+      preRegistration: true,
       source: {
         status: 'Scheduled opening',
         blinds: 'HK$20 / HK$40',
@@ -546,6 +580,7 @@ window.RIVER_RECORDED = {
     {
       id: 'hk-rose-tuesday-cash',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'river',
       date: '2026-12-15',
       month: '12',
@@ -566,6 +601,7 @@ window.RIVER_RECORDED = {
     {
       id: 'hk-rose-friday-cash',
       kind: 'cash',
+      preRegistration: true,
       clubId: 'river',
       date: '2026-12-18',
       month: '12',

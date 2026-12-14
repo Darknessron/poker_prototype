@@ -6,13 +6,12 @@
     transfer: ['轉帳', '转账', 'Transfer'],
   };
   const methodKeys = Object.keys(methods);
-  const transitions = {unpaid:['paid','cancelled'], paid:['fulfilled']};
   const minute = 60_000;
   const fixtures = [
     {clubId:'studio', eventId:'doubleview-single-reentry', playerId:'RR-1042', name:'Milo V.', method:'transfer', status:'unpaid', minutesAgo:5},
     {clubId:'river', eventId:'hk-rose-monday-lunch', playerId:'RR-L203', name:'Sean M.', method:'cash', status:'unpaid', minutesAgo:11},
-    {clubId:'studio', eventId:'doubleview-single-reentry', playerId:'RR-1057', name:'Tessa H.', method:'cash', status:'paid', minutesAgo:18},
-    {clubId:'river', eventId:'winter-cup', playerId:'RR-1121', name:'Aria Q.', method:'transfer', status:'paid', minutesAgo:31},
+    {clubId:'studio', eventId:'doubleview-single-reentry', playerId:'RR-1057', name:'Tessa H.', method:'cash', status:'fulfilled', minutesAgo:18},
+    {clubId:'river', eventId:'winter-cup', playerId:'RR-1121', name:'Aria Q.', method:'transfer', status:'fulfilled', minutesAgo:31},
     {clubId:'studio', eventId:'cash-northbank-friday', playerId:'RR-1103', name:'Jun A.', method:'cash', status:'fulfilled', minutesAgo:49},
     {clubId:'river', eventId:'hk-rose-monday-lunch', playerId:'RR-L201', name:'Nina Y.', method:'transfer', status:'fulfilled', minutesAgo:72},
     {clubId:'studio', name:'Avery K.', method:'cash', status:'cancelled', minutesAgo:96},
@@ -59,9 +58,19 @@
       buyins.paymentMethods = typeof previous === 'string' ? clean(previous,'en') :
         Object.fromEntries(Object.entries(previous).map(([lang,value]) => [lang,clean(value,lang)]));
     }
-    for (const order of ensure(data)) {
+    const orders = ensure(data).concat((data.deletedClubs || []).flatMap(entry => entry.orders || []));
+    for (const order of orders) {
       // Never infer how a past order was paid.
       order.paymentMethods = order.paymentMethods.filter(method => !retiredMethod(method));
+      // Older snapshots could stop after payment. Do not charge or log payment again.
+      if (order.status === 'paid') {
+        const history = order.history ||= [];
+        if (!history.some(entry => entry.status === 'fulfilled')) {
+          const payment = history.find(entry => entry.status === 'paid');
+          history.push({status:'fulfilled', at:payment?.at || order.at, actor:'system'});
+        }
+        order.status = 'fulfilled';
+      }
     }
   }
 
@@ -148,12 +157,9 @@
         currency:event ? offer.currency : 'HKD', amount:event ? offer.amount : '500',
         chips:event ? offer.chips : '500', paymentMethods:[paymentMethod], note:'',
       },dayPrefix(started)+String(fixtures.length - index).padStart(3,'0'), new Date(started).toISOString(),'staff');
-      const states = fixture.status === 'fulfilled' ? ['paid','fulfilled'] : [fixture.status];
-      for (const [step,status] of states.entries()) {
-        if (status === 'unpaid') continue;
-        order.history.push({status,at:new Date(started + (step + 1) * minute).toISOString(),actor:'staff'});
+      if (fixture.status !== 'unpaid') {
+        advance(order, fixture.status === 'fulfilled' ? 'paid' : 'cancelled', 'staff', new Date(started + minute).toISOString());
       }
-      order.status = fixture.status;
       return [order];
     });
     return data.orders;
@@ -193,11 +199,14 @@
     return order;
   }
 
-  function advance(order, status, role) {
-    if (!transitions[order?.status]?.includes(status)) return false;
+  function advance(order, action, role, at = new Date().toISOString()) {
+    if (order?.status !== 'unpaid' || !['paid','cancelled'].includes(action)) return false;
     const history = order.history ||= [];
-    history.push({status,at:new Date().toISOString(),...actorFields(role)});
-    order.status = status;
+    // Payment and issuance share a single confirmation, actor and timestamp.
+    const entry = {at,...actorFields(role)};
+    if (action === 'paid') history.push({...entry,status:'paid'});
+    order.status = action === 'paid' ? 'fulfilled' : 'cancelled';
+    history.push({...entry,status:order.status});
     return true;
   }
 

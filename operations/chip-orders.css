@@ -7,7 +7,6 @@
 [data-view="orders"] .filters { flex:1 1 auto; }
 [data-view="orders"] .search { width:300px; min-width:0; max-width:100%; }
 .badge.unpaid { color:var(--amber); background:#3d3429; border-color:#695635; }
-.badge.paid { color:var(--ice); background:#1e374f; border-color:#31546b; }
 .badge.fulfilled { color:var(--green); background:#1e3839; border-color:#31534f; }
 .order-table td:first-child .cell-title { color:var(--ice); font-weight:620; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .order-table td:first-child .cell-sub { white-space:nowrap; }
@@ -59,6 +58,51 @@
 #order-form .editor-toggle:has(:checked) { background:var(--ice-wash); border-color:#5482a4; color:var(--ice); }
 #order-form .editor-toggle:hover { border-color:var(--ice); }
 #order-form .editor-errors button { background:transparent; }
+.order-purchase { grid-template-columns:minmax(0,2fr) minmax(0,3fr); row-gap:6px; }
+.order-player { gap:0; min-width:0; }
+.order-player button { min-height:44px; }
+.order-player button:active:not(:disabled) { background:var(--ice-wash); }
+.order-player .icon-btn { width:44px; height:44px; color:var(--ice); }
+.order-player-heading,.order-player-pages { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.order-player-heading .btn { padding:0 4px; border:0; font-size:13px; }
+.order-player-heading .btn:focus-visible { outline-offset:0; }
+.order-player-heading label { padding-block:8px; }
+.order-player-lookup { display:grid; grid-template-columns:minmax(0,1fr) max-content; align-items:start; gap:10px; }
+.order-player-lookup .btn { border-color:var(--muted); }
+.order-player-input { display:flex; align-items:center; position:relative; min-width:0; }
+.order-player-input>.ico { position:absolute; left:12px; color:var(--muted); pointer-events:none; }
+#order-form #order-player-search { padding:8px 43px 8px 38px; height:44px; font-size:14px; }
+#order-form #order-playerName { height:44px; }
+#order-player-search::-webkit-search-cancel-button { display:none; }
+.order-player-input .icon-btn { position:absolute; right:0; }
+.order-player .editor-error { margin-top:5px; }
+.order-player :is(input,button) { scroll-margin-block:10px; }
+.order-player input::placeholder { color:var(--muted); }
+#order-player-results,.order-player-selected { margin-top:8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+.order-player-pages { min-height:36px; padding:0 8px 0 13px; color:var(--muted); font-size:12px; }
+.order-player-pages>span { margin-right:auto; font-variant-numeric:tabular-nums; }
+[data-order-player-prev] svg { transform:rotate(180deg); }
+[data-order-player-empty] { padding:5px 13px 14px; color:var(--muted); font-weight:400; }
+[data-order-player-option],.order-player-selected {
+  width:100%; display:flex; align-items:center; gap:12px; padding:10px 13px;
+  text-align:left; color:var(--ink); font-size:14px;
+}
+[data-order-player-option] { background:transparent; border:0; border-top:1px solid var(--line); }
+[data-order-player-option]:last-child { border-radius:0 0 7px 7px; }
+[data-order-player-option]:is(:hover,:focus-visible) { background:var(--ice-wash); outline-offset:-2px; }
+.order-player-selected { margin-top:0; background:var(--ice-wash); border-color:var(--ice-strong); }
+.order-player-selected>.ico,[data-order-player-option]>.ico { color:var(--ice); }
+.order-player-identity { min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 10px; overflow-wrap:anywhere; }
+.order-player-identity span { color:var(--ice); font-size:13px; font-variant-numeric:tabular-nums; }
+.order-player-seat { margin-left:auto; color:var(--muted); font-weight:500; font-size:13px; text-align:right; flex-shrink:0; max-width:45%; overflow-wrap:anywhere; }
+.order-player-selected .order-player-seat { color:var(--ink); }
+@media(max-width:520px) {
+  .order-player-lookup { grid-template-columns:minmax(0,1fr); gap:8px; }
+  #order-form #order-player-search,#order-form #order-playerName { font-size:16px; }
+  .order-player-identity { flex-direction:column; }
+  .order-player-heading,.order-player-pages { flex-wrap:wrap; }
+  [data-order-player-option],.order-player-selected { gap:8px; padding:10px; }
+}
 .order-amounts { display:grid; grid-template-columns:100px repeat(2,minmax(0,1fr)); gap:13px; }
 .order-total { display:flex; flex-wrap:wrap; gap:4px 12px; color:var(--muted); font-size:13px; align-items:center; margin-right:auto; }
 .order-total output { color:var(--amber); font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }

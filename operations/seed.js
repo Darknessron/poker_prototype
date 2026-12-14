@@ -207,17 +207,37 @@
     });
   }
 
+  function slideData(club) {
+    return club.slides.map(slide => ({
+      cover: readImage(slide.image), href: slide.href, featured: Boolean(slide.featured),
+      imageAlt: localized(slide.imageAlt), coverTitle: localized(slide.coverTitle), coverMeta: localized(slide.coverMeta),
+    }));
+  }
+
+  function restoreSlides(club) {
+    if (Array.isArray(club.slides)) return;
+    const original = recorded.clubs.find(item => item.id === club.id);
+    const defaults = original ? slideData(original) : [];
+    // Retain a customized single cover without giving it the original promotion's link.
+    if (defaults.length && club.cover === defaults[0].cover) {
+      defaults[0] = {...defaults[0], coverTitle:club.coverTitle, coverMeta:club.coverMeta, imageAlt:club.imageAlt};
+      club.slides = defaults;
+    } else {
+      club.slides = RiverSlides.items(club);
+    }
+  }
+
   function normalizeClub(club) {
+    const slides = slideData(club);
+    const first = slides[0];
     return {
       id: club.id,
       name: localized(club.name),
       region: localized(club.location ?? club.city),
       address: paragraphs(club.address),
       phone: club.phone ?? '',
-      cover: readImage(club.image),
-      imageAlt: localized(club.imageAlt),
-      coverTitle: localized(club.coverTitle),
-      coverMeta: localized(club.coverMeta),
+      slides, cover: first.cover, imageAlt: first.imageAlt,
+      coverTitle: first.coverTitle, coverMeta: first.coverMeta,
       featuredEventId: club.featuredEventId ?? '',
       featuredNewsId: club.featuredNewsId ?? '',
     };
@@ -264,7 +284,7 @@
       id: item.id, clubId: item.clubId, date: item.date, time: item.time,
       title: localized(item.title), venue: localized(item.location), address: paragraphs(item.address),
       note: localized(source.note), status: 'scheduled', publication: 'published', sourceStatus: localized(source.status),
-      blinds: source.blinds, buyin: source.buyin, seated, total,
+      blinds: source.blinds, buyin: source.buyin, seated, total, preRegistration: item.preRegistration ?? true,
     };
   }
 
@@ -352,5 +372,5 @@
     return data;
   }
 
-  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContents, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContents, restoreSlides, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();

@@ -60,13 +60,21 @@ final class PlayerController: UIViewController, WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        guard let url = action.request.url, url.isFileURL,
-              url.standardizedFileURL.path == page.standardizedFileURL.path,
+        guard let url = action.request.url,
               action.targetFrame?.isMainFrame == true, !action.shouldPerformDownload else {
             decisionHandler(.cancel)
             return
         }
-        decisionHandler(.allow)
+        if url.isFileURL && url.standardizedFileURL.path == page.standardizedFileURL.path {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+        guard action.sourceFrame.isMainFrame, action.navigationType == .linkActivated,
+              action.request.httpMethod == "GET",
+              let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil else { return }
+        UIApplication.shared.open(url)
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {

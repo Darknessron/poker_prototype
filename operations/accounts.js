@@ -197,7 +197,7 @@
       ],
       editor: [
         t('新增、複製及編輯賽事，設定買入、獎池與盲注，並發布或下架。','新增、复制及编辑赛事，设置买入、奖池与盲注，并发布或下架。','Create, duplicate, and edit tournaments, set buy-ins, prizes, and blinds, and publish or unpublish.'),
-        t('新增及編輯現金桌設定、管理新聞與通知。','新增及编辑现金桌设置、管理新闻与通知。','Create and edit cash table settings and manage news and notifications.'),
+        t('編輯所屬俱樂部的封面投影片與連結，設定現金桌，管理新聞與通知。','编辑所属俱乐部的封面幻灯片与链接，设置现金桌，管理新闻与通知。','Edit cover slides and links for assigned clubs, configure cash tables, and manage news and notifications.'),
       ],
     };
     const names = new Intl.ListFormat(app.lang || 'zh-Hant',{style:'short',type:'conjunction'});

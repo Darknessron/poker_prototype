@@ -147,6 +147,7 @@
     return {
       ...template(app,'cash'), ...duplicateBasics(app,source),
       blinds:source.blinds, buyin:source.buyin, total:source.total,
+      preRegistration:source.preRegistration ?? true,
       venue:source.venue, address:source.address, note:source.note
     };
   }
@@ -185,7 +186,7 @@
     const common = {clubId: club?.id ?? '', date: app.today};
     if (type === 'club') {
       return {name: emptyText(), region: emptyText(), address: emptyText(), phone: '', cover: '', coverTitle: emptyText(),
-        coverMeta: emptyText(), featuredEventId: '', featuredNewsId: ''};
+        coverMeta: emptyText(), slides: [], featuredEventId: '', featuredNewsId: ''};
     }
     if (type === 'tournament') {
       return {
@@ -198,7 +199,7 @@
     }
     if (type === 'cash') {
       return {...common, title: emptyText(), time: '', blinds: '', buyin: '', seated: 0, total: 9,
-        venue: emptyText(), note: emptyText(), status: 'scheduled', publication: 'draft'};
+        venue: emptyText(), note: emptyText(), status: 'scheduled', publication: 'draft', preRegistration:true};
     }
     if (type === 'content') {
       const notification = mode === 'notification';
@@ -209,6 +210,7 @@
   }
 
   function editor(app) {
+    const originalClubSlides = new WeakMap();
     const l = labels(app);
     const e = (value) => app.esc(String(value ?? ''));
     const t = (...args) => app.t(...args);
@@ -279,6 +281,66 @@
           <input type="hidden" name="cover" value="${e(initial.cover || '')}">
         </div>
       </div>`);
+    }
+
+    const slideName = (key, field) => `slide-${key}-${field}`;
+    const slidePosition = (number) => t(`第 ${number} 張`, `第 ${number} 张`, `Slide ${number}`);
+
+    function clubSlideRow(slide, key) {
+      const name = (field) => slideName(key, field);
+      const image = app.imageURL(slide.cover);
+      const thumbnail = image ? `<img src="${e(image)}" alt="">` : `<span>${icon('image')}${e(l.noCover)}</span>`;
+      const target = t('連結', '链接', 'Link');
+      const upload = image ? t('更換圖片','更换图片','Replace image') : l.upload;
+      const order = [
+        ['up','↑',t('上移投影片','上移幻灯片','Move slide up')],
+        ['down','↓',t('下移投影片','下移幻灯片','Move slide down')],
+      ];
+      return `<article class="editor-slide" data-club-slide="${key}">
+        <header class="editor-slide-header">
+          <strong data-club-slide-position>${e(slidePosition(key + 1))}</strong>
+          <div class="editor-slide-actions">
+            ${order.map(([direction, mark, label]) => `<button type="button" class="btn ghost editor-slide-move"
+              data-club-slide-move="${direction}" aria-label="${e(label)}" title="${e(label)}">${mark}</button>`).join('')}
+            <button type="button" class="btn ghost editor-slide-remove" data-club-slide-remove>${e(l.remove)}</button>
+          </div>
+        </header>
+        <div class="editor-slide-body">
+          <div class="editor-slide-media">
+            <div class="editor-slide-thumb" data-club-slide-thumbnail>${thumbnail}</div>
+            <div class="editor-field" data-field="${name('file')}">
+              <label class="editor-slide-upload btn ghost">
+                ${icon('publish')}<span class="field-label" data-club-slide-upload-label>${e(upload)}</span>
+                <input type="file" name="${name('file')}" accept="image/png,image/jpeg,image/webp,image/avif"
+                  data-club-slide-file aria-describedby="club-slide-format error-${name('file')}">
+              </label>
+              <span class="upload-result" data-club-slide-upload-result role="status"></span>
+              <small class="field-error editor-error" id="error-${name('file')}" aria-live="polite" hidden></small>
+            </div>
+            <input type="hidden" name="${name('cover')}" value="${e(slide.cover || '')}">
+          </div>
+          <div class="editor-slide-fields">
+            ${input(name('href'), target, slide.href, {attr:'data-club-slide-url inputmode="url" autocomplete="off"',
+              placeholder:'https://…'})}
+            ${input(name('title'), l.coverTitle, editorText(slide.coverTitle), {attr:'data-club-slide-title'})}
+            ${input(name('meta'), l.coverMeta, editorText(slide.coverMeta), {attr:'data-club-slide-meta'})}
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function clubSlidesFields(initial) {
+      const slides = window.RiverSlides.items(initial);
+      const title = t('封面投影片', '封面幻灯片', 'Cover slides');
+      const add = t('新增投影片', '新增幻灯片', 'Add slide');
+      return `<section class="editor-section editor-club-slides" data-club-slides>
+        <header class="editor-slides-header">
+          <h3>${e(title)}</h3>
+          <button type="button" class="btn ghost" data-club-slide-add>${icon('plus')}${e(add)}</button>
+        </header>
+        <p class="editor-help" id="club-slide-format">${e(l.uploadFormat)}</p>
+        <div class="editor-slide-list" data-club-slide-list>${(slides.length ? slides : [{}]).map(clubSlideRow).join('')}</div>
+      </section>`;
     }
 
     const money = window.RiverMoney;
@@ -364,10 +426,11 @@
 
     function canUseMode(type, item, mode = '') {
       if (!app.canEdit(type) || mode === 'view') return false;
+      if (type === 'club') return item?.id ? app.can('configure',item.id) : app.canManageClubList();
       if (type === 'tournament' || type === 'content') return capability('configure', item);
       if (type === 'cash') return capability(cashQuick(mode) ? 'operate' : 'configure', item);
       if (type === 'player') return capability('operate', item);
-      return capability('manage', {clubId: item?.id});
+      return false;
     }
 
     function canWrite(type, item, mode = '') {
@@ -507,7 +570,8 @@
         + amountField('smallBlind',l.sb,blinds.low,{required:true})
         + amountField('bigBlind',l.bb,blinds.high,{required:true})
         + amountField('buyinMin',t('最低買入','最低买入','Minimum buy-in'),buyin.low,{required:true})
-        + amountField('buyinMax',t('最高買入','最高买入','Maximum buy-in'),buyin.high,{required:true})))
+        + amountField('buyinMax',t('最高買入','最高买入','Maximum buy-in'),buyin.high,{required:true})
+        + toggle('preRegistration', l.preRegistration, initial.preRegistration)))
         + seatSection
         + section(l.copy, copyFields(initial, [
           ['title', l.title, {required: true}],
@@ -518,17 +582,14 @@
     }
 
     function clubFields(initial) {
+      if (!app.can('manage',initial.id)) return clubSlidesFields(initial);
       const profile = section(l.general, copyFields(initial, [
         ['name', l.name, {required: true}],
         ['region', l.region, {required: true, wide: false}],
         ['phone', l.phone, {type: 'tel', wide: false, placeholder: '+852 0000 0101', attr: 'autocomplete="tel"'}],
         ['address', l.address, {required: true}],
       ]));
-      const coverCopy = section(t('封面文案', '封面文案', 'Cover copy'), copyFields(initial, [
-        ['coverTitle', l.coverTitle, {}],
-        ['coverMeta', l.coverMeta, {}],
-      ]));
-      return profile + coverCopy + covers(initial);
+      return profile + clubSlidesFields(initial);
     }
 
     function contentFields(initial) {
@@ -599,7 +660,7 @@
       return identity + section(l.changeSeat, grid(
         select('table', l.table, initial.table, tableOptions)
         + select('seat', l.seat, initial.seat, seatOptions(initial, initial.table))
-      ), t('已占用的座位會顯示玩家假名。', '已占用的座位会显示玩家化名。', 'Occupied seats show the player alias.'));
+      ), t('已占用的座位會顯示玩家暱稱。', '已占用的座位会显示玩家昵称。', 'Occupied seats show the player’s nickname.'));
     }
 
     function deliveryMessage(count) {
@@ -624,6 +685,20 @@
       control.value = String(value);
     }
 
+    async function readCoverImage(file) {
+      if (file.size > maxImageBytes || !/^image\/(png|jpeg|webp|avif)$/.test(file.type)) throw new Error(l.uploadInvalid);
+      const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error(l.uploadReadError));
+        reader.readAsDataURL(file);
+      });
+      const image = new Image();
+      image.src = url;
+      await image.decode().catch(() => { throw new Error(l.uploadDecodeError); });
+      return {url, image};
+    }
+
     function bindCoverUpload(form, dialog) {
       const input = form.elements.coverFile;
       if (!input) return;
@@ -634,23 +709,13 @@
         const file = input.files[0];
         if (!file) return;
         const selection = ++revision;
-        const valid = file.size <= maxImageBytes && /^image\/(png|jpeg|webp|avif)$/.test(file.type);
         result.textContent = l.uploadWorking;
         errorAt(form, 'coverFile');
         actions.forEach(button => { button.disabled = true; });
         form.dataset.uploading = 'true';
         try {
-          if (!valid) throw new Error(l.uploadInvalid);
-          const url = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error(l.uploadReadError));
-            reader.readAsDataURL(file);
-          });
-          const image = new Image();
+          const {url, image} = await readCoverImage(file);
           image.alt = l.cover;
-          image.src = url;
-          await image.decode().catch(() => { throw new Error(l.uploadDecodeError); });
           if (selection !== revision || !form.isConnected) return;
           form.elements.cover.value = url;
           form.querySelector('[data-editor-cover-preview]').replaceChildren(image);
@@ -664,6 +729,96 @@
           if (selection === revision) {
             delete form.dataset.uploading;
             actions.forEach(button => { button.disabled = false; });
+          }
+        }
+      });
+    }
+
+    function bindClubSlides(form, dialog, initial) {
+      const editor = form.querySelector('[data-club-slides]');
+      const list = editor.querySelector('[data-club-slide-list]');
+      const originals = window.RiverSlides.items(initial);
+      const actions = dialog.querySelectorAll('.drawer-footer button:not([data-editor="close"])');
+      const pending = new Map();
+      let nextKey = list.children.length;
+
+      const syncBusy = () => {
+        if (pending.size) form.dataset.uploading = 'true';
+        else delete form.dataset.uploading;
+        actions.forEach((button) => { button.disabled = pending.size > 0; });
+      };
+
+      function refreshOrder() {
+        const count = list.children.length;
+        [...list.children].forEach((row, index) => {
+          row.querySelector('[data-club-slide-position]').textContent = slidePosition(index + 1);
+          row.querySelector('[data-club-slide-move="up"]').disabled = index === 0;
+          row.querySelector('[data-club-slide-move="down"]').disabled = index === count - 1;
+        });
+      }
+
+      function appendSlide() {
+        list.insertAdjacentHTML('beforeend', clubSlideRow({}, nextKey++));
+        refreshOrder();
+        return list.lastElementChild;
+      }
+
+      [...list.children].forEach((row, index) => originalClubSlides.set(row, originals[index] || {}));
+      refreshOrder();
+      editor.addEventListener('click', ({target}) => {
+        const button = target.closest('button');
+        if (!button || button.disabled) return;
+        if (button.hasAttribute('data-club-slide-add')) {
+          appendSlide().querySelector('[data-club-slide-file]').focus();
+          return;
+        }
+        const row = button.closest('[data-club-slide]');
+        if (!row) return;
+        if (button.hasAttribute('data-club-slide-remove')) {
+          const adjacent = row.nextElementSibling || row.previousElementSibling;
+          pending.delete(row);
+          row.remove();
+          const focusRow = adjacent || appendSlide();
+          syncBusy();
+          refreshOrder();
+          focusRow.querySelector('[data-club-slide-file]').focus();
+          return;
+        }
+        const direction = button.dataset.clubSlideMove;
+        if (direction === 'up') row.previousElementSibling?.before(row);
+        if (direction === 'down') row.nextElementSibling?.after(row);
+        if (direction) {
+          refreshOrder();
+          (button.disabled ? row.querySelector('[data-club-slide-move]:enabled') : button)?.focus();
+        }
+      });
+      editor.addEventListener('change', async ({target}) => {
+        if (!target.matches('[data-club-slide-file]') || !target.files[0]) return;
+        const row = target.closest('[data-club-slide]');
+        const file = target.files[0];
+        const revision = Symbol();
+        const result = row.querySelector('[data-club-slide-upload-result]');
+        target.value = '';
+        pending.set(row, revision);
+        result.textContent = l.uploadWorking;
+        errorAt(form, target.name);
+        syncBusy();
+        try {
+          const {url, image} = await readCoverImage(file);
+          if (!form.isConnected || pending.get(row) !== revision) return;
+          image.alt = '';
+          form.elements[slideName(row.dataset.clubSlide,'cover')].value = url;
+          row.querySelector('[data-club-slide-thumbnail]').replaceChildren(image);
+          row.querySelector('[data-club-slide-upload-label]').textContent = t('更換圖片','更换图片','Replace image');
+          result.textContent = file.name;
+        } catch (error) {
+          if (!form.isConnected || pending.get(row) !== revision) return;
+          result.textContent = '';
+          errorAt(form, target.name, error.message);
+        } finally {
+          if (pending.get(row) === revision) {
+            pending.delete(row);
+            syncBusy();
           }
         }
       });
@@ -774,6 +929,35 @@
       summary.scrollIntoView({block:'start'});
     }
 
+    function readClubSlides(form, value, fail) {
+      return [...form.querySelectorAll('[data-club-slide]')].flatMap((row) => {
+        const name = (field) => slideName(row.dataset.clubSlide, field);
+        const previous = originalClubSlides.get(row) || {};
+        const cover = value(name('cover'));
+        const href = value(name('href'));
+        const title = value(name('title'));
+        const meta = value(name('meta'));
+        if (!window.RiverSlides.validHref(href)) {
+          fail(name('href'), t('請輸入有效的 HTTP 或 HTTPS 網址，或站內俱樂部、活動連結。',
+            '请输入有效的 HTTP 或 HTTPS 网址，或站内俱乐部、活动链接。', 'Enter an HTTP or HTTPS URL or an internal link to a club or event.'));
+        }
+        if (!cover) {
+          if (href || title || meta) fail(name('file'), t('請上傳這張投影片的圖片。',
+            '请上传这张幻灯片的图片。', 'Upload an image for this slide.'));
+          return [];
+        }
+        const sameImage = cover === previous.cover;
+        return [{
+          ...previous,
+          cover, href,
+          coverTitle: savedText(previous.coverTitle, title),
+          coverMeta: savedText(previous.coverMeta, meta),
+          imageAlt: sameImage ? previous.imageAlt ?? emptyText() : emptyText(),
+          featured: sameImage && Boolean(previous.featured),
+        }];
+      });
+    }
+
     function formValues(form, type, initial, mode) {
       if (!canWrite(type, initial, mode)) return null;
       form.querySelector('.editor-errors')?.remove();
@@ -820,10 +1004,16 @@
 
       let updated = {...initial, id: initial.id || app.uid()};
       if (type === 'club') {
-        const phone = value('phone');
-        if (phone && (!/^\+?[\d(). -]+$/.test(phone) || phone.replace(/\D/g, '').length < 7)) fail('phone', l.invalidPhone);
-        updated = {...updated, name: copy('name'), region: copy('region'), address: copy('address'), cover: cover(),
-          phone, coverTitle: copy('coverTitle'), coverMeta: copy('coverMeta')};
+        if (app.can('manage',initial.id)) {
+          const phone = value('phone');
+          if (phone && (!/^\+?[\d(). -]+$/.test(phone) || phone.replace(/\D/g, '').length < 7)) fail('phone', l.invalidPhone);
+          updated = {...updated, name:copy('name'), region:copy('region'), address:copy('address'), phone};
+        }
+        const slides = readClubSlides(form, value, fail);
+        const first = slides[0];
+        updated = {...updated, slides,
+          cover: first?.cover ?? '', coverTitle: first?.coverTitle ?? emptyText(), coverMeta: first?.coverMeta ?? emptyText(),
+          imageAlt: first?.imageAlt ?? emptyText()};
       } else if (type === 'cash') {
         const targetClub = value('clubId') || initial.clubId;
         const canOperate = capability('operate', initial) && capability('operate', {clubId: targetClub});
@@ -846,6 +1036,7 @@
           const pair = (low,high,separator) =>
             [money.format(value(low),currency),money.format(value(high),currency)].join(separator);
           updated = {...updated, currency, clubId: targetClub, date: value('date'), time: value('time'),
+            preRegistration: Boolean(raw.preRegistration),
             title: copy('title'), venue: venue('venue', 'name'), address: venue('address', 'address'), note: copy('note'),
             blinds: pair('smallBlind','bigBlind',' / '),
             buyin: pair('buyinMin','buyinMax','–')};
@@ -990,7 +1181,7 @@
         showErrors(form, firstError);
         return null;
       }
-      if (updated.cover !== initial.cover) delete updated.imageAlt;
+      if (type !== 'club' && updated.cover !== initial.cover) delete updated.imageAlt;
       return updated;
     }
 
@@ -998,7 +1189,8 @@
       form.addEventListener('input', () => form.querySelector('.editor-errors')?.remove());
       refreshAudience(form);
       bindDeadline(form, initial);
-      bindCoverUpload(form, dialog);
+      if (type === 'club') bindClubSlides(form, dialog, initial);
+      else bindCoverUpload(form, dialog);
       if (type === 'cash') updateSeatStepper(form);
       const keys = Object.fromEntries(['blind', 'prize', 'detail'].map((kind) => [kind, form.querySelectorAll(`[data-editor-${kind}]`).length]));
       form.addEventListener('click', (event) => {
@@ -1214,6 +1406,7 @@
       let heading = newRecord ? t(`新增${name}`, `新增${name}`, `New ${name.toLowerCase()}`) : t(`編輯${name}`, `编辑${name}`, `Edit ${name.toLowerCase()}`);
       if (duplicating) heading = type === 'cash' ? t('複製現金桌場次','复制现金桌场次','Duplicate cash session')
         : t('複製賽事', '复制赛事', 'Duplicate tournament');
+      if (type === 'club' && !app.can('manage',initial.id)) heading = app.status('editClubSlides');
       if (mode === 'seats') heading = t('更新座位', '更新座位', 'Update seats');
       if (mode === 'operate') heading = t('現金桌營運', '现金桌运营', 'Cash table operations');
       if (type === 'player') heading = initial.status === 'checkedIn' ? l.changeSeat : l.checkIn;

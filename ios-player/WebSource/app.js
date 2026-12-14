@@ -99,7 +99,6 @@ const embeddedImageUrls = {
   const scheduleQueries = new Map();
   const eventParents = new Map();
   const participantSorts = new Map();
-  const confirmedRegistrations = new Set();
   const profileStorageKey = `${storageKey}-profile`;
 
   function loadState(key = storageKey) {
@@ -111,6 +110,7 @@ const embeddedImageUrls = {
   }
 
   const savedState = loadState();
+  const confirmedRegistrations = new Set(Array.isArray(savedState.cashRegistrations) ? savedState.cashRegistrations : []);
   const demoProfile = { firstName: 'Jamie', lastName: 'Chan', displayName: 'Jamie Chan', country: 'HK', visibility: 'public', avatar: '' };
   const demoChipBalance = 12800;
   let profile = { ...demoProfile, ...loadState(profileStorageKey) };
@@ -142,6 +142,7 @@ const embeddedImageUrls = {
         follows: [...feedPreferences.Tournaments.following],
         eventFollows: [...feedPreferences.Event.following],
         useLocalTimezone,
+        cashRegistrations: cashTables.filter(item => confirmedRegistrations.has(item.id)).map(item => item.id),
         language,
       }));
     } catch {
@@ -245,7 +246,7 @@ const embeddedImageUrls = {
           ${source.chips ? `<span>${escapeHtml(source.chips)}</span>` : ''}
           ${source.bigBlinds ? `<span>${localized(source.bigBlinds)}</span>` : ''}
         </span>` : ''}
-        ${!past && event.preRegistration ? `<span class="schedule-entry-reg">${localized('預先登記開放')}</span>` : ''}
+        ${!past && event.preRegistration ? `<span class="schedule-entry-reg">${localized(cash && confirmedRegistrations.has(event.id) ? '已預先登記' : '預先登記開放')}</span>` : ''}
         ${source.lateEntry ? `<span class="schedule-entry-cutoff"><small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong></span>` : ''}
       </a>`;
   }
@@ -254,23 +255,36 @@ const embeddedImageUrls = {
     return embeddedImageUrls[filename];
   }
 
-  function clubCover(club, event) {
-    const coverClass = `club-cover club-cover--${escapeHtml(club.id)}${event ? ' event-detail-cover' : ''}`;
+  function slideImage(slide) {
+    if (!slide) return '';
+    if (slide?.image) return imageUrl(slide.image);
+    return escapeHtml(slide?.cover || '');
+  }
+
+  function clubCover(club, event, scope = 'club') {
+    const coverClass = 'club-cover club-cover--' + escapeHtml(club.id) + (event ? ' event-detail-cover' : '');
     const featured = eventById.get(club.featuredEventId);
-    const guarantee = (!event || event.id === club.featuredEventId) ? featured?.source?.guarantee : '';
-    const title = t(club.coverTitle);
     const district = t(club.location.split(',')[0]);
-    const headline = title.startsWith(district)
-      ? `<span>${escapeHtml(district)}</span>${escapeHtml(title.slice(district.length))}`
-      : escapeHtml(title);
-    return `<div class="${coverClass}">
-      <img class="club-cover-art" src="${imageUrl(club.image)}" width="1200" height="488" alt="${localized(club.imageAlt)}">
-      <span class="club-cover-copy">
-        <strong class="club-cover-title">${headline}</strong>
-        ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
-        ${club.coverMeta ? `<span class="club-cover-meta">${localized(club.coverMeta)}</span>` : ''}
-      </span>
-    </div>`;
+    const text = value => typeof value === 'object' && value
+      ? value[language === 'zh-Hant-TW' ? 'zh-Hant' : language] || value['zh-Hant'] || value.en || ''
+      : t(value || '');
+    return RiverSlides.render(club, slide => {
+      const guarantee = slide.featured && (!event || event.id === club.featuredEventId) ? featured?.source?.guarantee : '';
+      const title = text(slide.coverTitle);
+      const meta = text(slide.coverMeta);
+      const headline = district && title.startsWith(district) && title !== district
+        ? '<span>' + escapeHtml(district) + '</span>' + escapeHtml(title.slice(district.length).trim())
+        : escapeHtml(title);
+      const caption = title || guarantee || meta;
+      return `<div class="${coverClass}${caption ? '' : ' rr-no-caption'}">
+        <img class="club-cover-art" src="${slideImage(slide)}" width="1200" height="488" draggable="false" alt="${escapeHtml(text(slide.imageAlt) || title || t(club.name))}">
+        ${caption ? `<span class="club-cover-copy">
+          ${headline ? `<strong class="club-cover-title">${headline}</strong>` : ''}
+          ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
+          ${meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
+        </span>` : ''}
+      </div>`;
+    }, {lang:language, name:t(club.name), scope:event ? 'event' : scope, player:true});
   }
 
   function clubNewsLink(club, article, inFeed = false) {
@@ -310,8 +324,8 @@ const embeddedImageUrls = {
     const eventSchedule = previewSchedule(event);
     const cashSchedule = previewSchedule(cashTable);
     return `<article class="club-preview" aria-labelledby="${escapeHtml(club.id)}-preview-name">
+      ${clubCover(club, null, 'lobby')}
       <a class="club-preview-link" href="${href}" data-route aria-labelledby="${club.id}-preview-name">
-        ${clubCover(club)}
         <div class="club-preview-heading">
           <div>
             <h2 class="club-name" id="${club.id}-preview-name">${localized(club.name)}</h2>
@@ -394,7 +408,7 @@ const embeddedImageUrls = {
       <article class="feed-club">
         <div class="feed-club-heading"><h3>${localized(club.name)}</h3><p>${localized(club.location)}</p></div>
         <div class="feed-club-options">
-          <img src="${imageUrl(club.image)}" class="feed-club-art" alt="" width="1200" height="488" loading="lazy">
+          ${club.slides.length ? `<img src="${slideImage(club.slides[0])}" class="feed-club-art" alt="" width="1200" height="488" loading="lazy">` : '<span class="feed-club-art"></span>'}
           ${selectedPreferences.map(([key, preference]) => `<label class="feed-subscription">
             <span>${localized(newsCategories[key])}</span>
             <input type="checkbox" role="switch" data-feed-follow-kind="${key}" data-feed-follow-club="${escapeHtml(club.id)}"
@@ -615,7 +629,7 @@ const embeddedImageUrls = {
       : panel === 'events' && clubNews.find(({ id, category }) => category === 'Tournaments' && id === club.featuredNewsId);
     updateSchedulePosition = undefined;
     clubDetail.innerHTML = `
-      ${clubCover(club)}
+      <div data-club-cover>${clubCover(club)}</div>
       <div class="club-detail-heading">
         <div>
           <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
@@ -865,12 +879,12 @@ const embeddedImageUrls = {
       ${!past && item.preRegistration ? `
         <section class="event-main-section event-reservation" aria-labelledby="event-reservation-title">
           <div class="event-main-heading event-reservation-heading">
-            <h2 id="event-reservation-title">${icon('registration')}<span>${localized('預先登記開放')}</span></h2>
+            <h2 id="event-reservation-title">${icon('registration')}<span>${localized(cash && registered ? '已預先登記' : '預先登記開放')}</span></h2>
             <button type="button" class="site-share" data-event-share aria-label="${localized('分享活動')}">${icon('share')}</button>
           </div>
           <div class="event-main-copy event-reservation-copy">
-            <p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : '尚未登記此活動。')}</p>
-            <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${registered ? ' hidden' : ''}>${localized('連結帳號並預先登記，顯示你的頭像與暱稱')}</button>
+            <p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : cash ? '預先登記不保留座位，請到場後向櫃檯報到。' : '尚未登記此活動。')}</p>
+            <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${registered ? ' hidden' : ''}>${localized(cash ? '預先登記' : '連結帳號並預先登記，顯示你的頭像與暱稱')}</button>
           </div>
         </section>` : ''}
       ${status || source.lateEntry || players || stats ? `<section class="event-main-section event-main-summary">
@@ -928,7 +942,7 @@ const embeddedImageUrls = {
         content = renderEventMain(item, path, past);
     }
 
-    eventView.innerHTML = `${clubCover(club, item)}
+    eventView.innerHTML = `<div data-club-cover>${clubCover(club, item)}</div>
       <div class="detail-context">
         <p class="club-location">${localized(club.name)}</p>
         <h1 class="event-detail-title" id="event-title" tabindex="-1">${localized(item.title)}</h1>
@@ -1048,7 +1062,7 @@ const embeddedImageUrls = {
       conversations.set(key, Array.isArray(saved) ? saved.filter(message => typeof message === 'string') : []);
     }
     chat.dataset.thread = key;
-    chat.querySelector('.chat-avatar').src = imageUrl(club.image);
+    chat.querySelector('.chat-avatar').src = slideImage(club.slides[0]);
     chat.querySelector('#chat-club').textContent = t(club.name);
     chat.querySelector('#chat-service').textContent = service.textContent.trim();
     chatInput.value = '';
@@ -1235,12 +1249,12 @@ const embeddedImageUrls = {
     registrationContent.innerHTML = `<div class="registration-panel">
       <h2 class="sr-only" id="registration-title" tabindex="-1">${localized('預先登記')}</h2>
       <span class="registration-mark">${icon('playing-cards')}</span>
-      <p>${localized('請確認你會前往 {club} 參加現場撲克活動。', { club: t(club.name) })}</p>
+      <p>${localized(item.kind === 'cash' ? '請確認你會前往 {club} 參加「{session}」。' : '請確認你會前往 {club} 參加現場撲克活動。', { club: t(club.name), session: t(item.title) })}</p>
       ${address.length ? `<div class="registration-venue">
         <p>${address.map((line) => localized(line)).join('<br>')}</p>
         <button class="dialog-button dialog-button--primary" type="button" data-event-directions>${icon('event-directions')}${localized('在地圖開啟')}</button>
       </div>` : ''}
-      <p>${localized('請在現場確認你的座位。')}</p>
+      <p>${localized(item.kind === 'cash' ? '預先登記不保留座位，請到場後向櫃檯報到。' : '請在現場確認你的座位。')}</p>
       <label class="registration-confirmation">
         <input type="checkbox" data-registration-check><span>${localized('我已了解，並要繼續預先登記。')}</span>
       </label>
@@ -1398,6 +1412,10 @@ const embeddedImageUrls = {
       const current = resolveRoute(location.hash);
       if (!current?.item?.preRegistration || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
       confirmedRegistrations.add(current.item.id);
+      if (current.item.kind === 'cash') {
+        saveState();
+        eventView.querySelector('#event-reservation-title span').textContent = t('已預先登記');
+      }
       eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
       eventView.querySelector('[data-pre-registration]').hidden = true;
       registrationDialog.close();
@@ -1633,4 +1651,11 @@ const embeddedImageUrls = {
   regionSelect.addEventListener('change', renderClubList);
   renderLanguage();
   updateView();
+  RiverSlides.watch(clubs, () => {
+    renderClubList();
+    const current = resolveRoute(location.hash);
+    const slot = activeView.querySelector('[data-club-cover]');
+    const club = current?.club || current?.organizer;
+    if (slot && club) slot.innerHTML = clubCover(club, current.item);
+  });
 })();

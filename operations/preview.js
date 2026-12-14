@@ -65,6 +65,8 @@
     preregDone:['已確認預先登記。','已确认预先登记。','Pre-registration confirmed.'],
     preregFail:['目前無法完成預先登記。','目前无法完成预先登记。','Could not complete pre-registration.'],
     preregSeat:['請在現場確認你的座位。','请在现场确认你的座位。','Please confirm your seat at the venue.'],
+    cashPreregSeat:['預先登記不保留座位，請到場後向櫃檯報到。','预先登记不保留座位，请到场后到前台签到。','Pre-registration does not reserve a seat. Check in at the desk when you arrive.'],
+    preregistered:['已預先登記','已预先登记','Pre-registered'],
     preregConfirm:['我已了解，並要繼續預先登記。','我已了解，并要继续预先登记。','I understand and would like to proceed with the pre-registration.'],
     proceed:['繼續','继续','Continue'], cancel:['取消','取消','Cancel'],
     map:['查看路線','查看路线','View directions'], share:['分享活動','分享活动','Share event'],
@@ -79,6 +81,21 @@
     share:'<path d="M12 15V3m-4 4 4-4 4 4M8 10H5v10h14V10h-3"/>',
     phone:'<path d="m6 4 3 4-2 2a12 12 0 0 0 7 7l2-2 4 3-1 3c-8 0-15-7-15-15Z"/>',
   };
+
+  function slideDestination(app, hash) {
+    const [route, id, section] = hash.slice(1).split('/');
+    if (route === 'club') {
+      const tab = !section || section === 'events' ? 'activities' : section;
+      if (app.canAccess(CLUB_TABS[tab]) && app.data.clubs.some(club => club.id === id)) return {type:'club', id, tab, clubId:id};
+    } else if (route === 'event') {
+      const event = [...app.data.tournaments,...app.data.cash].find(item => item.id === id && item.publication === 'published');
+      const type = event?.buyins ? 'tournament' : 'cash';
+      const tab = {players:'players',participation:'buyins',standings:'prizes',format:'blinds'}[section] || 'main';
+      if (event && app.canAccess(COLLECTIONS[type])) return {type, id, tab, clubId:event.clubId};
+    }
+    app.toast(app.t('無法預覽此連結。','无法预览此链接。','This link is unavailable in preview.'));
+    return null;
+  }
 
   function open(app, startType, startId, initialTab, {onBack, readOnly = false} = {}) {
     const allowedTabs = Object.keys(CLUB_TABS).filter(tab => app.canAccess(CLUB_TABS[tab]));
@@ -189,18 +206,22 @@
     }
 
     function clubBanner(club, event) {
-      const image = picture(club.cover, 'pv-banner-img', localized(club.imageAlt) || club.name);
-      const title = String(localized(club.coverTitle));
-      const meta = localized(club.coverMeta);
-      if (!image && !title && !meta) return '';
+      return RiverSlides.render(club, slide => bannerArtwork(club, event, slide),
+        {lang, name:localized(club.name), scope:event ? 'preview-detail' : 'preview'});
+    }
+
+    function bannerArtwork(club, event, slide) {
+      const title = String(localized(slide.coverTitle));
+      const image = picture(slide.cover, 'pv-banner-img', localized(slide.imageAlt) || title || club.name);
+      const meta = localized(slide.coverMeta);
       const district = String(localized(club.region)).split(',')[0].replace(/^(香港\s*|Hong Kong\s+)/i, '');
       const emphasize = district && title.startsWith(district) && title !== district;
       const featured = find('tournament', club.featuredEventId);
-      const showFeatured = featured?.publication === 'published' && featured.clubId === club.id
+      const showFeatured = slide.featured && featured?.publication === 'published' && featured.clubId === club.id
         && (!event || featured.id === event.id);
       const cancelled = showFeatured && tournamentStatus(featured) === 'cancelled';
       const guarantee = showFeatured && !cancelled && !isPast(featured) ? guaranteeText(featured.guarantee) : '';
-      return `<div class="pv-banner pv-theme-${esc(club.id)}">
+      return `<div class="pv-banner pv-theme-${esc(club.id)}${title || meta || guarantee || cancelled ? '' : ' rr-no-caption'}">
         ${image}
         <div class="pv-banner-copy">
           ${title ? `<strong>${emphasize ? `<span>${esc(district)}</span>${esc(title.slice(district.length).trim())}` : esc(title)}</strong>` : ''}
@@ -362,7 +383,7 @@
         ${level ? scheduleField('level', level) : ''}
         ${localized(item.note) ? `<small class="pv-card-note">${cancelled ? esc(localized(item.note)) : money(item.note)}</small>` : ''}
         ${cash && item.buyin ? scheduleField('buyinRange', item.buyin, true) : ''}
-        ${!cash && registrationOpen(item) ? `<span class="pv-card-prereg">${label('preregOpen')}</span>` : ''}
+        ${app.registrationOpen(item) ? `<span class="pv-card-prereg">${label(cash && app.previewRegistration(item.id) ? 'preregistered' : 'preregOpen')}</span>` : ''}
         ${localized(late) ? scheduleField('lateEntry', late) : ''}
       </button>`;
     }
@@ -468,18 +489,15 @@
       ])}</section>`;
     }
 
-    function registrationOpen(item) {
-      return Boolean(item?.preRegistration && !isPast(item) && ['scheduled', 'live'].includes(tournamentStatus(item)));
-    }
-
     function preregistration(item) {
-      if (!app.canAccess('players') || !registrationOpen(item)) return '';
+      const cash = type === 'cash';
+      if (!app.registrationOpen(item) || (!cash && !app.canAccess('players'))) return '';
       const registered = app.previewRegistration?.(item.id);
-      const canRegister = item.publication === 'published' && app.registerPreview && !registered;
+      const canRegister = app.canAccess('players') && item.publication === 'published' && app.registerPreview && !registered;
       return `<section class="pv-section">
-        ${sectionTitle('preregOpen')}
+        ${sectionTitle(cash && registered ? 'preregistered' : 'preregOpen')}
         <div class="pv-registration">
-          <p class="pv-registration-state" role="status" tabindex="-1">${label(registered ? 'preregDone' : 'preregWaiting')}</p>
+          <p class="pv-registration-state" role="status" tabindex="-1">${label(registered ? 'preregDone' : cash ? 'cashPreregSeat' : 'preregWaiting')}</p>
           ${registered ? '' : `<button class="pv-primary" type="button" data-pv-action="register"${canRegister ? '' : ' disabled'}>${label('preregStart')}</button>`}
         </div>
       </section>`;
@@ -494,7 +512,7 @@
       const statusText = cancelled ? '' : statusLabel(item, cash, status);
       const plannedEnd = !cash && app.endFields?.(item);
       const count = item.playerCount || (item.participants?.length ? `${item.participants.filter(({table}) => table).length} / ${item.participants.length}` : '');
-      return `${cash ? '' : preregistration(item)}
+      return `${preregistration(item)}
         <section class="pv-section pv-event-facts">
           <div class="pv-start">${icon('clock')}<div>
             <time datetime="${esc(item.date)}T${esc(item.time)}+08:00">${esc(dateLabel(item.date, {dateStyle:'full', timeStyle:'short'}, item.time))}</time>
@@ -737,12 +755,15 @@
     function openRegistration(item, club) {
       const venue = localized(item.address) || localized(club.address);
       const clubName = localized(club.name);
-      const intro = locale(`請確認你會前往 ${clubName} 參加現場撲克活動。`, `请确认你会前往 ${clubName} 参加现场扑克活动。`, `Please confirm you will attend the live poker event at ${clubName}.`);
+      const title = localized(item.title);
+      const intro = type === 'cash'
+        ? locale(`請確認你會前往 ${clubName} 參加「${title}」。`, `请确认你会前往 ${clubName} 参加“${title}”。`, `Please confirm you will attend ${title} at ${clubName}.`)
+        : locale(`請確認你會前往 ${clubName} 參加現場撲克活動。`, `请确认你会前往 ${clubName} 参加现场扑克活动。`, `Please confirm you will attend the live poker event at ${clubName}.`);
       const sheet = modal(text('prereg'),
         `<p>${esc(intro)}</p>
         ${venue ? `<div class="pv-modal-address">${paragraphs(venue)}
           <button type="button" data-pv-registration-map>${icon('map-pin')}${label('map')}</button></div>` : ''}
-        <p>${label('preregSeat')}</p>
+        <p>${label(type === 'cash' ? 'cashPreregSeat' : 'preregSeat')}</p>
         <label class="pv-confirm-check"><input type="checkbox">${label('preregConfirm')}</label>`,
         {registrable:true});
       sheet.querySelector('input').addEventListener('change', ({target}) => {
@@ -777,7 +798,24 @@
       }
     });
 
-    root.addEventListener('click', ({target}) => {
+    root.addEventListener('click', event => {
+      const target = event.target;
+      const link = target.closest('a[data-slide-link][href^="#"]');
+      if (link) {
+        event.preventDefault();
+        const next = slideDestination(app, link.hash);
+        if (!next) return;
+        type = next.type;
+        id = next.id;
+        clubId = next.clubId;
+        if (type === 'club') clubTab = next.tab;
+        else eventTab = next.tab;
+        category = 'all';
+        playerQuery = '';
+        dateJump = null;
+        render({top:true});
+        return;
+      }
       const button = target.closest('button');
       if (!button) return;
       const {pvItem, pvBack, pvClubTab, pvEventTab, pvCategory, pvDate, pvFeature, pvPlayerSort, pvAction} = button.dataset;
@@ -820,7 +858,7 @@
       } else if (pvAction) {
         const club = find('club', clubId);
         const item = type === 'club' ? null : find(type, id);
-        if (pvAction === 'register' && app.canAccess('players') && item?.publication === 'published' && registrationOpen(item)) openRegistration(item, club);
+        if (pvAction === 'register' && app.canAccess('players') && item?.publication === 'published' && app.registrationOpen(item)) openRegistration(item, club);
         if (pvAction === 'directions') showDirections(club, item);
         if (pvAction === 'share') shareEvent(item, club);
         if (pvAction === 'follow' && app.canAccess('clubs')) {
@@ -867,5 +905,5 @@
     render();
   }
 
-  window.RiverPreview = {open};
+  window.RiverPreview = {open, slideDestination};
 })();

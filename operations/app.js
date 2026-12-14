@@ -47,13 +47,14 @@
   };
   const localeNames = {'zh-Hant':'繁體中文','zh-Hans':'简体中文',en:'English'};
   const labels = {
+    editClubSlides:['編輯封面投影片','编辑封面幻灯片','Edit cover slides'],
     overview:['總覽','总览','Overview'], clubs:['俱樂部管理','俱乐部管理','Clubs'],
     tournaments:['賽事管理','赛事管理','Tournaments'], cash:['現金桌管理','现金桌管理','Cash tables'],
     players:['玩家與報到','玩家与签到','Players & check-in'], contents:['新聞與通知','新闻与通知','News & notifications'],
     orders:['籌碼訂單','筹码订单','Chip orders'], createOrder:['建立訂單','创建订单','Create order'],
     payOrder:['確認收款','确认收款','Confirm payment'], issueChips:['發放籌碼','发放筹码','Issue chips'],
     cancelOrder:['取消訂單','取消订单','Cancel order'], unpaid:['待收款','待收款','Unpaid'],
-    paid:['待發放','待发放','Ready to issue'], fulfilled:['已完成','已完成','Completed'],
+    fulfilled:['已完成','已完成','Completed'],
     orderDetails:['訂單詳情','订单详情','Order details'], orderNumber:['訂單編號','订单编号','Order number'],
     chipCount:['籌碼數量','筹码数量','Chips'], orderAmount:['訂單金額','订单金额','Amount'],
     paymentMethods:['付款方式','付款方式','Payment methods'], counter:['俱樂部櫃台','俱乐部柜台','Club counter'],
@@ -100,7 +101,7 @@
     staff:{account:'an.chen',initials:'AC',name:['陳安','陈安','An Chen'],
       home:'players', pages:['tournaments','cash','players','orders']},
     editor:{account:'kai.mei',initials:'MK',name:['梅凱','梅凯','Kai Mei'],
-      home:'contents', pages:['tournaments','cash','contents']}
+      home:'contents', pages:['clubs','tournaments','cash','contents']}
   };
   const initialPassword = 'river8888';
   const sessionKey = 'river-room-operations-session-v1';
@@ -157,10 +158,15 @@
           RiverData.addLunchEvent(stored.data);
         }
         stored.data.tournaments.forEach(RiverTiming.fillEndTime);
+        stored.data.clubs.forEach(RiverData.restoreSlides);
+        for (const removed of stored.data.deletedClubs || []) RiverData.restoreSlides(removed.club);
         for (const removed of stored.data.deletedClubs || []) removed.tournaments.forEach(RiverTiming.fillEndTime);
         // Cash sessions created before publication controls were already public.
         for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
-          for (const session of group.cash || []) session.publication ??= 'published';
+          for (const session of group.cash || []) {
+            session.publication ??= 'published';
+            session.preRegistration ??= true;
+          }
           RiverData.migrateContents(group);
         }
         RiverChipData.prepare(stored.data);
@@ -230,7 +236,7 @@
   }
   function canEdit(type) { return Object.hasOwn(collections,type) && canAccess(collections[type]); }
   function canReset() { return Boolean(state.user?.enabled && state.role); }
-  function canManageClubList() { return canAccess('clubs') && A.globalAccess(state.user); }
+  function canManageClubList() { return can('manage') && A.globalAccess(state.user); }
   function e(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
   }
@@ -278,15 +284,20 @@
     log(action, clubId, subject) {
       state.data.logs.unshift({id:app.uid(), action, clubId, subject, ...app.actor, at:new Date().toISOString()});
     },
+    registrationOpen(item) {
+      if (!item?.preRegistration || isHistory(item)) return false;
+      const available = Object.hasOwn(item,'seated') ? ['scheduled','open'] : ['scheduled','live'];
+      return available.includes(eventStatus(item));
+    },
     previewRegistration(eventId) {
       if (!canAccess('players')) return null;
       return state.data.players.find(player => player.fromPreview && player.eventId === eventId) || null;
     },
     registerPreview(eventId) {
       if (!canAccess('players')) return false;
-      const event = state.data.tournaments.find(item => item.id === eventId);
-      if (!event?.preRegistration || event.publication !== 'published' ||
-          !['scheduled','live'].includes(eventStatus(event)) || app.previewRegistration(eventId)) return false;
+      const event = findSession(eventId);
+      if (!app.registrationOpen(event) || event.publication !== 'published' ||
+          !can('operate',event.clubId) || app.previewRegistration(eventId)) return false;
       const players = master.players.concat((master.deletedClubs || []).flatMap(entry => entry.players));
       const id = 'RR-' + (Math.max(1000,...players.map(player => Number(String(player.id).replace(/^RR-/, '')) || 0)) + 1);
       const player = {id, name:'Alex W.', eventId, clubId:event.clubId, status:'registered', fromPreview:true, table:'', seat:''};
@@ -299,6 +310,8 @@
       if (!state.role || (change?.type && !canEdit(change.type))) return false;
       if (change?.type === 'club') {
         const {record,created} = change;
+        if (!record || !state.data.clubs.includes(record) || !can('configure',record.id) ||
+            (created && !canManageClubList())) return false;
         state.selectedClub = record.id;
         if (created) {
           state.club = record.id;
@@ -326,6 +339,14 @@
       const saving = persist();
       redraw();
       const persisted = await saving;
+      if (persisted && change?.type === 'club') {
+        try { await RiverSlides.publish(change.record); }
+        catch {
+          window.setTimeout(() => toast(t('已儲存。玩家端輪播尚未同步，請確認預覽服務後再儲存。',
+            '已保存。玩家端轮播尚未同步，请确认预览服务后再保存。',
+            'Saved locally. Check the preview server and save again to update player slides.')), 250);
+        }
+      }
       if (!persisted) window.setTimeout(() => toast(t('無法儲存變更。請先保留此頁面，再檢查瀏覽器的儲存空間。','无法保存更改。请先保留此页面，再检查浏览器的存储空间。','Could not save changes. Keep this tab open and check browser storage.')), 200);
       return persisted;
     },
@@ -400,7 +421,10 @@
     const club = state.data.clubs.find(item => item.id === id) || deletedClubs().find(entry => entry.club.id === id)?.club;
     return l(club?.name);
   }
-  function eventTitle(id) { return l(state.data.tournaments.find(event => event.id === id)?.title || state.data.cash.find(session => session.id === id)?.title); }
+  function findSession(id) {
+    return state.data.tournaments.find(item => item.id === id) || state.data.cash.find(item => item.id === id);
+  }
+  function eventTitle(id) { return l(findSession(id)?.title); }
   function scoped(rows) { return state.club ? rows.filter(row => row.clubId === state.club || row.clubIds?.includes(state.club) || row.clubId === '*') : rows; }
   function matches(...values) {
     const query = state.query.trim().toLocaleLowerCase();
@@ -461,8 +485,8 @@
     return eventStatus(item) === 'ended' || RiverData.isRecordedHistory(item.id);
   }
   function playerReadOnly(player) {
-    const event = state.data.tournaments.find(item => item.id === player.eventId);
-    return Boolean(event && (isHistory(event) || event.status === 'cancelled'));
+    const event = findSession(player.eventId);
+    return Boolean(event && (isHistory(event) || ['cancelled','closed'].includes(event.status)));
   }
   function forEvent(id) {
     return state.data.players.filter(player => player.eventId === id);
@@ -492,10 +516,16 @@
   function clubSpotlight(club) {
     const mainEvent = state.data.tournaments.find(item => item.clubId === club.id && item.id === club.featuredEventId &&
       item.publication === 'published' && !isHistory(item) && item.status !== 'cancelled');
-    const headline = l(club.coverTitle) || l(club.name);
-    const details = [mainEvent?.guarantee || mainEvent?.pool, l(club.coverMeta)].filter(Boolean);
-    return '<div class="club-artwork">'+clubArtwork(club)+'<div class="art-caption"><strong>'+e(headline)+'</strong>'+
-      details.map((value,i) => '<span class="'+(i === 0 && mainEvent ? 'gold' : '')+'">'+e(l(value))+'</span>').join('')+'</div></div>';
+    const slides = RiverSlides.render(club, slide => {
+      const headline = l(slide.coverTitle);
+      const prize = slide.featured && (mainEvent?.guarantee || mainEvent?.pool);
+      const meta = l(slide.coverMeta);
+      return '<div class="club-artwork'+(headline || prize || meta ? '' : ' rr-no-caption')+'">'+clubArtwork(slide)+
+        '<div class="art-caption">'+(headline ? '<strong>'+e(headline)+'</strong>' : '')+
+        (prize ? '<span class="gold">'+e(l(prize))+'</span>' : '')+
+        (meta ? '<span>'+e(meta)+'</span>' : '')+'</div></div>';
+    }, {lang:state.lang,name:l(club.name),scope:'admin',autoplay:false,showControls:true});
+    return slides || '<div class="club-artwork"></div>';
   }
   function overview() {
     const tournaments = scoped(state.data.tournaments).filter(event => event.date === app.today && !isHistory(event));
@@ -591,6 +621,7 @@
   }
 
   function deletedClubList() {
+    if (!canManageClubList()) return '';
     const deleted = deletedClubs();
     if (!deleted.length) return '';
     const list = deleted.map(({club,deletedAt}) =>
@@ -602,7 +633,7 @@
   }
 
   function noClubs() {
-    if (!canAccess('clubs')) return panel('','',empty(false,t('尚無俱樂部，請聯絡俱樂部主管。','暂无俱乐部，请联系俱乐部主管。','No clubs available. Contact the club manager.')));
+    if (!canManageClubList()) return panel('','',empty(false,t('尚無俱樂部，請聯絡俱樂部主管。','暂无俱乐部，请联系俱乐部主管。','No clubs available. Contact the club manager.')));
     return '<section class="panel empty no-clubs">'+icon('building')+'<strong>'+t('尚無俱樂部','暂无俱乐部','No clubs yet')+'</strong>'+
       '<p>'+t('請先新增俱樂部，再建立賽事、現金桌或新聞。','请先新增俱乐部，再创建赛事、现金桌或新闻。','Add a club to create tournaments, cash tables or news.')+'</p>'+addButton('club',s('createClub'))+
       (state.page !== 'clubs' && deletedClubs().length ? verbButton(t('查看已刪除的俱樂部','查看已删除的俱乐部','View deleted clubs'),'history','go',{data:{page:'clubs'}}) : '')+'</section>';
@@ -614,8 +645,9 @@
     const tabs = '<div class="tabs club-tabs" role="group" aria-label="'+e(s('club'))+'">'+state.data.clubs.map(item =>
       '<button type="button" class="tab '+(item === club ? 'active' : '')+'" aria-pressed="'+(item === club)+'" data-do="club" data-id="'+e(item.id)+'">'+e(l(item.name))+'</button>').join('')+'</div>';
     const actions = canManageClubList() ? addButton('club',s('createClub')) : '';
+    const editLabel = can('manage',club.id) ? t('編輯俱樂部','编辑俱乐部','Edit club') : s('editClubSlides');
     const controls = verbButton(s('preview'),'eye','preview',{data:{type:'club',id:club.id,tab:'news'}})+
-      verbButton(t('編輯俱樂部','编辑俱乐部','Edit club'),'edit','edit',{classes:'ghost',data:{type:'club',id:club.id}})+
+      verbButton(editLabel,'edit','edit',{classes:'ghost',data:{type:'club',id:club.id}})+
       (canManageClubList() ? verbButton(s('deleteClub'),'trash','delete-club',{classes:'danger',data:{id:club.id}}) : '');
     const facts = [[t('地區','地区','Region'),l(club.region)],[t('電話','电话','Phone'),club.phone],[t('地址','地址','Address'),l(club.address)]];
     const profile = '<article class="panel club-card">'+clubSpotlight(club)+'<div class="club-copy"><h2>'+e(l(club.name))+'</h2>'+
@@ -824,6 +856,15 @@
       panel('','',results.length ? table([t('賽事名稱','赛事名称','Tournament'),t('起訖時間（香港）','起止时间（香港）','Start – end (HKT)'),t('獎池','奖池','Prize pool'),history ? t('賽果','赛果','Results') : t('報到 / 登記','签到 / 登记','Checked in / registered'),s('ops'),s('publication'),s('action')],rows,'responsive-table tournament-table') : empty());
   }
 
+  function cashRoster(item) {
+    const count = forEvent(item.id).length;
+    const open = item.publication === 'published' && app.registrationOpen(item);
+    if (!open && !count) return '';
+    if (!canAccess('players')) return open ? '<span class="cell-sub">'+t('開放預先登記','开放预先登记','Pre-registration open')+'</span>' : '';
+    const label = open ? t('預先登記','预先登记','Pre-registered') : t('登記名單','登记名单','Registrations');
+    return textButton(label+' · '+count,'roster',{id:item.id});
+  }
+
   function cashPage() {
     const configure = can('configure');
     const operate = can('operate');
@@ -832,7 +873,7 @@
       matches(item.title,item.venue,item.blinds,clubName(item.clubId))).sort(chronological);
     const results = sessions.filter(item => !state.date || state.date === item.date);
     const rows = results.map(item => [
-      cellTitle(l(item.title),[...new Set([clubName(item.clubId),l(item.venue)].filter(Boolean))].join(' · '),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'}),
+      cellTitle(l(item.title),[...new Set([clubName(item.clubId),l(item.venue)].filter(Boolean))].join(' · '),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+cashRoster(item),
       cellTitle(item.date,item.time), e(item.blinds), money(item.buyin),seats(item),
       badge(item.status),badge(item.publication),
       rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
@@ -850,19 +891,21 @@
   }
 
   function playersPage() {
-    const events = scoped(state.data.tournaments).filter(item => !isHistory(item) || forEvent(item.id).length).sort(chronological);
-    const options = [['',t('所有賽事','所有赛事','All tournaments')],...events.map(item => [item.id,item.date.slice(5).replace('-','/')+'  '+l(item.title)])];
+    const events = scoped([...state.data.tournaments,...state.data.cash]).filter(item =>
+      forEvent(item.id).length || (Object.hasOwn(item,'seated') ? item.publication === 'published' && app.registrationOpen(item) : !isHistory(item))
+    ).sort(chronological);
+    const options = [['',t('所有場次','所有场次','All sessions')],...events.map(item => [item.id,item.date.slice(5).replace('-','/')+'  '+l(item.title)])];
     const results = scoped(state.data.players).filter(item =>
       (!state.eventId || item.eventId === state.eventId) && (!state.status || item.status === state.status) &&
       (state.status !== 'registered' || !playerReadOnly(item)) &&
       matches(item.name,item.id,eventTitle(item.eventId),clubName(item.clubId),item.table && item.table+'-'+item.seat));
     return pageHead(s('players'),'',verbButton(t('待報到','待签到','Awaiting check-in'),'userCheck','pending',{classes:state.status === 'registered' ? 'primary' : 'ghost'}))+
-      filterBar(searchField(t('搜尋假名、編號或桌號-座號','搜索化名、编号或桌号-座号','Search player, ID or table-seat'))+
+      filterBar(searchField(t('搜尋暱稱、編號或桌號-座號','搜索昵称、编号或桌号-座号','Search nickname, ID or table-seat'))+
         picker(s('eventName'),'eventId',options,state.eventId,'trophy','event-filter')+statusPicker(['registered','checkedIn']),results.length)+
       panel('','',results.length ? table([t('玩家','玩家','Player'),s('eventName'),s('state'),t('桌次','桌次','Table'),t('座位','座位','Seat'),s('action')],results.map(item => [
         cellTitle(item.name,item.id,playerReadOnly(item) ? '' : 'edit',{type:'player',id:item.id}),
         cellTitle(eventTitle(item.eventId),clubName(item.clubId)),
-        playerReadOnly(item) ? badge(state.data.tournaments.find(event => event.id === item.eventId)?.status === 'cancelled' ? 'cancelled' : 'ended') : badge(item.status),
+        playerReadOnly(item) ? badge(eventStatus(findSession(item.eventId))) : badge(item.status),
         e(item.table || '—'), e(item.seat || '—'),
         playerReadOnly(item) ? '<div class="row-actions"><span class="cell-sub">'+t('報到紀錄唯讀','签到记录只读','Read-only check-in')+'</span></div>' :
           rowActions(orderShortcut('player',item),editButton('player',item.id,item.status === 'registered' ? t('報到與安排座位','签到与安排座位','Check in & seat') : t('更換座位','更换座位','Change seat'),'',item.status === 'registered' ? 'userCheck' : 'seat'))
@@ -881,7 +924,7 @@
       (!state.category || order.paymentMethods.includes(state.category)) &&
       matches(order.id,order.playerName,order.playerId,order.clubName,order.eventTitle));
     const results = orders.filter(order => !state.status || order.status === state.status);
-    const filters = ['', 'unpaid','paid','fulfilled','cancelled'].map(status => {
+    const filters = ['', 'unpaid','fulfilled','cancelled'].map(status => {
       const count = status ? orders.filter(order => order.status === status).length : orders.length;
       const text = status ? s(status) : t('全部訂單','全部订单','All orders');
       const active = status === state.status;
@@ -1103,9 +1146,10 @@
       }
     }
     if (state.page === 'orders' && !Object.hasOwn(RiverChipData.methods,state.category)) state.category = '';
+    if (state.page === 'orders' && state.status === 'paid') state.status = 'fulfilled';
     if (!state.data.clubs.some(club => club.id === state.club)) state.club = '';
     if (!state.data.clubs.some(club => club.id === state.selectedClub)) state.selectedClub = state.club;
-    if (!state.data.tournaments.some(event => event.id === state.eventId)) state.eventId = '';
+    if (!findSession(state.eventId)) state.eventId = '';
     state.navOpen = false;
   }
   function brandMarkup() {
@@ -1354,6 +1398,13 @@
   });
 
   root.addEventListener('click',event => {
+    const link = event.target.closest('a[data-slide-link][href^="#"]');
+    if (link) {
+      event.preventDefault();
+      const target = RiverPreview.slideDestination(app,link.hash);
+      if (target) app.preview(target.type,target.id,target.tab);
+      return;
+    }
     const button = event.target.closest('[data-do]');
     if (!button) return;
     const {do:action,page,preset,type,id,mode,tab,action:mutation} = button.dataset;
@@ -1432,6 +1483,10 @@
           directory = defaults;
           setSession(returning || null);
           const saved = await persist();
+          if (saved) {
+            try { await RiverSlides.publish(null); }
+            catch { return toast(t('資料已重設。玩家端輪播尚未同步。','数据已重置。玩家端轮播尚未同步。','Data reset. Player slides could not be refreshed.')); }
+          }
           toast(saved ? t('系統資料已重設。','系统数据已重置。','System data reset.') :
             t('重設結果僅保留在目前頁面。','重置结果仅保留在当前页面。','The reset applies only to this tab.'));
         });

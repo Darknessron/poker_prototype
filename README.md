@@ -12,6 +12,18 @@ python3 -B operations/serve.py
 
 後台原始碼位於 [operations](operations/)，與玩家端共用根目錄的資料、翻譯和素材。若只需重新產生獨立 HTML，可執行 `python3 -B operations/build_preview.py`。
 
+### 編輯俱樂部封面輪播
+
+在「俱樂部管理」選擇館別，按「編輯俱樂部」。每張投影片可上傳一張不超過 2 MB 的圖片，填寫標題、副文與連結。連結可留空、填入完整的 HTTP 或 HTTPS 網址，或使用 `#club/studio/cash`、`#event/winter-cup` 這類玩家端路徑。用上下箭頭改變順序，並在「玩家端預覽」核對。
+
+若要在同一區網的手機上查看修改，請在專案根目錄執行以下指令，並另外依下方說明啟動 8000 玩家端。
+
+```sh
+python3 -B operations/serve.py --bind 127.0.0.1 --bind "$(ipconfig getifaddr en0)"
+```
+
+使用同一個區網 IP 開啟 8888 後台和 8000 玩家端。儲存後重新整理玩家頁即可看到兩間預設俱樂部的最新輪播。區網預覽服務僅在記憶體保留這些封面、文案與連結，同一區網的裝置可讀取，請使用適合公開展示的圖片與網址。後台的編輯資料仍保存在瀏覽器。重啟服務後，若要再次分享自訂輪播，請在原本的瀏覽器重新儲存俱樂部。
+
 ## Android 離線版
 
 用 Android Studio 開啟 [android-player](android-player/) 目錄，選擇手機或模擬器後按 Run。建置 APK、簽署與編輯離線內容的步驟請見 [Android 專案說明](android-player/README.md)。

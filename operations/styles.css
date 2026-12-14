@@ -346,6 +346,9 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 .players-table tr:has(.registered) .row-actions .btn,.cash-table .row-actions .btn{color:#b0e3ff;background:#1e354b;border-color:#355672}
 .players-table tr:has(.registered) .row-actions .btn:hover,.cash-table .row-actions .btn:hover{background:#254967}
 /* Keep both status columns and the session actions visible on smaller desktops. */
+@media(min-width:1440px) and (max-width:1535px){
+  html[lang="en"] .table-wrap table.cash-table :is(th,td){padding-inline:8px}
+}
 @media(min-width:1220px) and (max-width:1439px){
   .table-wrap table.cash-table tbody td,.table-wrap table.cash-table thead th{padding-inline:8px}
   .cash-table .seat-indicator progress{display:none}
@@ -375,6 +378,9 @@ td .cell-sub{font-variant-numeric:tabular-nums}
   .club-card .club-copy{align-self:center}
 }
 .club-artwork{aspect-ratio:1200/488}
+.club-card>.rr-slides{grid-row:1/3;min-width:0}
+.club-card>.rr-slides :is([data-slide-index],[data-slide-link],.club-artwork){height:100%;width:100%}
+@media(max-width:1199px){.club-card>.rr-slides{grid-row:auto;aspect-ratio:1200/488}}
 .art-caption{position:absolute;inset:13% 43% 12% 5%;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#fff}
 .art-caption strong{font-size:clamp(19px,2.2vw,32px);text-wrap:balance;line-height:1.22}
 .art-caption .gold{color:#ffdc89;font-size:20px;font-weight:700}
