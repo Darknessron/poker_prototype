@@ -4,7 +4,7 @@ import re
 
 page = Path("index.html").read_text()
 css = Path("styles.css").read_text()
-names = ("recorded-content.js", "ui-translations.js", "recorded-translations.js", "event-panels.js", "app.js")
+names = ("recorded-content.js", "ui-translations.js", "recorded-translations.js", "event-panels.js", "app.js", "notification-center.js")
 scripts = [Path(name).read_text() for name in names]
 
 def asset_url(name, mime_type):
@@ -22,16 +22,18 @@ images = set(re.findall(r"image: '([\w-]+\.webp)'", scripts[0]))
 images.update({name.replace('.webp', '-thumb.webp') for name in images if name.startswith('news-')})
 image_count = len(css_images) + len(images)
 lookups = ',\n'.join(f'  "{name}": "{asset_url(name, "image/webp")}"' for name in sorted(images))
-scripts[-1] = scripts[-1].replace('return `assets/${escapeHtml(filename)}`;', 'return embeddedImageUrls[filename];')
-scripts[-1] = f"const embeddedImageUrls = {{\n{lookups}\n}};\n" + scripts[-1]
+app = names.index('app.js')
+scripts[app] = scripts[app].replace('return `assets/${escapeHtml(filename)}`;', 'return embeddedImageUrls[filename];')
+scripts[app] = f"const embeddedImageUrls = {{\n{lookups}\n}};\n" + scripts[app]
 font_notices = []
 for name in ("barlow-ofl.txt", "noto-sans-ofl.txt"):
     notice = Path("assets", name).read_text(encoding="utf-8").strip()
     assert "-->" not in notice
     font_notices.append(f"<!--\n{notice}\n-->\n")
 page = page.replace('<link rel="stylesheet" href="styles.css">', ''.join(font_notices) + '<style>\n' + css + '</style>')
+page = page.replace('<link rel="stylesheet" href="notification-center.css">', '<style>\n' + Path('notification-center.css').read_text() + '</style>')
 for name, source in zip(names, scripts):
-    page = page.replace(f'<script defer src="{name}"></script>', '')
+    page = page.replace(f'  <script defer src="{name}"></script>\n', '')
     page = page.replace('</body>', '<script>\n' + source + '\n</script>\n</body>')
 assert 'src="assets/' not in page and 'url("assets/' not in page and 'href="styles.css"' not in page
 assert 'return embeddedImageUrls[filename];' in page

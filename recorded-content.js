@@ -1141,6 +1141,38 @@ window.RIVER_RECORDED = {
       rules: [ 'Keep chips and cards visible, and complete each action in turn.' ]
     },
   ],
+  notices: [
+    {
+      id: 'rose-monday-waitlist', clubId: 'river', eventId: 'cash-blue-quay-monday', category: 'cash',
+      sentAt: '2026-12-14T16:00:00+08:00',
+      title: 'You’re on the waitlist for tonight’s cash table',
+      body: 'The cash table in Tsim Sha Tsui opens at 7:30 PM on Monday, 14 December. You are on the waitlist.\n\nPlease give your player number at the Club Rosé desk when you arrive. Staff will call you when a seat becomes available.',
+    },
+    {
+      id: 'studio-monday-checkin', clubId: 'studio', eventId: 'hk-studio-monday-turbo', category: 'tournaments',
+      sentAt: '2026-12-14T12:30:00+08:00',
+      title: 'Monday Turbo check-in opens at 6:30 PM',
+      body: 'The Monday Turbo starts at 7:00 PM on 14 December. Check in at the Cheung Sha Wan reception desk from 6:30 PM.\n\nHave your player number ready. The desk will confirm your table and seat.',
+    },
+    {
+      id: 'rose-holiday-hours', clubId: 'river', category: 'announcement',
+      sentAt: '2026-12-13T15:00:00+08:00',
+      title: 'Holiday hours for 24 and 25 December',
+      body: 'Club Rosé will close at 8:00 PM on 24 December and reopen at 2:00 PM on 25 December. Please check the club schedule before you visit.',
+    },
+    {
+      id: 'studio-intro', clubId: 'studio', category: 'event', read: true,
+      sentAt: '2026-12-12T11:00:00+08:00',
+      title: 'Your place at the introductory session is confirmed',
+      body: 'We have reserved a place for you at the introductory session on Saturday, 19 December at 1:00 PM. Please meet at the Cheung Sha Wan reception desk ten minutes before the session starts.',
+    },
+    {
+      id: 'rose-bounty-seat', clubId: 'river', eventId: 'winter-cup', category: 'tournaments', read: true,
+      sentAt: '2026-12-11T18:10:00+08:00',
+      title: 'Your seat for the Friday Mystery Bounty',
+      body: 'Your check-in is complete. You are at table 1, seat 2. Please take your seat before the 6:30 PM start and ask the front desk if you need to change seats.',
+    },
+  ],
   newsCategories: {
     Announcement: 'News',
     Cash: 'Cash',
@@ -1305,5 +1337,4 @@ window.RIVER_RECORDED = {
       ]
     },
   ],
-  notices: [],
 };

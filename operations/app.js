@@ -161,7 +161,7 @@
         // Cash sessions created before publication controls were already public.
         for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
           for (const session of group.cash || []) session.publication ??= 'published';
-          RiverData.migrateContentCategories(group.contents || []);
+          RiverData.migrateContents(group);
         }
         RiverChipData.prepare(stored.data);
         return stored;
@@ -934,7 +934,7 @@
       .sort((first,second) => second.date.localeCompare(first.date));
     const tabs = tabBar([['all',t('全部內容','全部内容','All content')],['news',s('news')],['notification',t('通知','通知','Notifications')]],tab);
     const actions = addButton('content',t('新增新聞','新增新闻','New article'))+
-      verbButton(t('新增通知','新增通知','New notification'),'bell','edit',{data:{type:'content',id:'',mode:'notification'}});
+      verbButton(t('推播通知','推送通知','Push notification'),'bell','edit',{data:{type:'content',id:'',mode:'notification'}});
     const rows = results.map(item => {
       const img = item.kind === 'news' && imageURL(item.cover) ? '<img class="news-thumb" src="'+e(imageURL(item.cover))+'" alt="">' : '<span class="activity-icon">'+icon(item.kind === 'news' ? 'newspaper' : 'bell')+'</span>';
       const visibilityAction = item.kind === 'news'

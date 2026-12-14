@@ -45,7 +45,26 @@
     [key.toLowerCase(), [translated('zh-Hant-TW', name), translated('zh-Hans', name), name]]
   ));
 
-  function migrateContentCategories(contents) {
+  function arrivalReminder() {
+    return {
+      id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
+      publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
+      title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
+      body: copy(
+        '已預先登記的玩家可於晚上 6 時起到 Club Rosé 接待櫃檯報到。',
+        '已预先登记的玩家可于晚上 6 时起到 Club Rosé 接待柜台报到。',
+        'Pre-registered players can check in at the Club Rosé welcome desk from 6:00 PM.'
+      ),
+    };
+  }
+
+  function migrateContents({contents = [], tournaments = []}) {
+    // Backfill saves from the version without the draft. Keep edited and sent copies intact.
+    const reminder = arrivalReminder();
+    if (!contents.some(item => item.id === reminder.id) &&
+        tournaments.some(item => item.id === reminder.eventId && item.clubId === reminder.clubId && item.status !== 'cancelled')) {
+      contents.push(reminder);
+    }
     for (const item of contents) {
       if (!Object.hasOwn(newsCategories, item.category)) {
         // Older snapshots grouped tournament and cash articles under General or Update.
@@ -318,16 +337,7 @@
           'The Cheung Sha Wan Friday cash table opens at 6:00 PM with HK$10 / HK$20 blinds and a buy-in range of HK$500–HK$1,500. Please check in at the welcome desk.'
         ),
       },
-      {
-        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
-        publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
-        title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
-        body: copy(
-          '已預先登記的玩家可於晚上 6 時起到 Club Rosé 接待櫃檯報到。',
-          '已预先登记的玩家可于晚上 6 时起到 Club Rosé 接待柜台报到。',
-          'Pre-registered players can check in at the Club Rosé welcome desk from 6:00 PM.'
-        ),
-      },
+      arrivalReminder(),
     ];
     const logs = [
       { id: 'log-104', clubId: 'studio', action: 'checkIn', actor: 'staff', at: '2026-12-11T06:46:00Z', subject: 'Tessa H. · RR-1057' },
@@ -342,5 +352,5 @@
     return data;
   }
 
-  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContentCategories, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContents, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();

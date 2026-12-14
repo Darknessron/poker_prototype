@@ -2551,6 +2551,38 @@ window.RIVER_RECORDED = {
       rules: [ 'Keep chips and cards visible, and complete each action in turn.' ]
     },
   ],
+  notices: [
+    {
+      id: 'rose-monday-waitlist', clubId: 'river', eventId: 'cash-blue-quay-monday', category: 'cash',
+      sentAt: '2026-12-14T16:00:00+08:00',
+      title: 'You’re on the waitlist for tonight’s cash table',
+      body: 'The cash table in Tsim Sha Tsui opens at 7:30 PM on Monday, 14 December. You are on the waitlist.\n\nPlease give your player number at the Club Rosé desk when you arrive. Staff will call you when a seat becomes available.',
+    },
+    {
+      id: 'studio-monday-checkin', clubId: 'studio', eventId: 'hk-studio-monday-turbo', category: 'tournaments',
+      sentAt: '2026-12-14T12:30:00+08:00',
+      title: 'Monday Turbo check-in opens at 6:30 PM',
+      body: 'The Monday Turbo starts at 7:00 PM on 14 December. Check in at the Cheung Sha Wan reception desk from 6:30 PM.\n\nHave your player number ready. The desk will confirm your table and seat.',
+    },
+    {
+      id: 'rose-holiday-hours', clubId: 'river', category: 'announcement',
+      sentAt: '2026-12-13T15:00:00+08:00',
+      title: 'Holiday hours for 24 and 25 December',
+      body: 'Club Rosé will close at 8:00 PM on 24 December and reopen at 2:00 PM on 25 December. Please check the club schedule before you visit.',
+    },
+    {
+      id: 'studio-intro', clubId: 'studio', category: 'event', read: true,
+      sentAt: '2026-12-12T11:00:00+08:00',
+      title: 'Your place at the introductory session is confirmed',
+      body: 'We have reserved a place for you at the introductory session on Saturday, 19 December at 1:00 PM. Please meet at the Cheung Sha Wan reception desk ten minutes before the session starts.',
+    },
+    {
+      id: 'rose-bounty-seat', clubId: 'river', eventId: 'winter-cup', category: 'tournaments', read: true,
+      sentAt: '2026-12-11T18:10:00+08:00',
+      title: 'Your seat for the Friday Mystery Bounty',
+      body: 'Your check-in is complete. You are at table 1, seat 2. Please take your seat before the 6:30 PM start and ask the front desk if you need to change seats.',
+    },
+  ],
   newsCategories: {
     Announcement: 'News',
     Cash: 'Cash',
@@ -2715,13 +2747,33 @@ window.RIVER_RECORDED = {
       ]
     },
   ],
-  notices: [],
 };
 
 </script>
   <script>
 (() => {
   const entries = [
+    // Player notifications
+    ["You’re on the waitlist for tonight’s cash table", "今晚的現金桌已為你登記候位", "今晚的现金桌已为你登记候位"],
+    ["The cash table in Tsim Sha Tsui opens at 7:30 PM on Monday, 14 December. You are on the waitlist.\n\nPlease give your player number at the Club Rosé desk when you arrive. Staff will call you when a seat becomes available.",
+      "尖沙咀現金桌將於 12 月 14 日（週一）晚上 7:30 開桌，你已加入候位名單。\n\n抵達 Club Rosé 後，請到櫃檯提供玩家編號。有座位時，現場人員會依序叫號。",
+      "尖沙咀现金桌将于 12 月 14 日（周一）晚上 7:30 开桌，你已加入候位名单。\n\n抵达 Club Rosé 后，请到前台提供玩家编号。有座位时，现场人员会依次叫号。"],
+    ["Monday Turbo check-in opens at 6:30 PM", "週一快速賽今晚 6:30 開放報到", "周一快速赛今晚 6:30 开放签到"],
+    ["The Monday Turbo starts at 7:00 PM on 14 December. Check in at the Cheung Sha Wan reception desk from 6:30 PM.\n\nHave your player number ready. The desk will confirm your table and seat.",
+      "週一快速賽將於 12 月 14 日晚上 7:00 開賽。請於晚上 6:30 起到長沙灣接待櫃檯報到。\n\n請準備好玩家編號，現場人員會為你確認桌次及座位。",
+      "周一快速赛将于 12 月 14 日晚上 7:00 开赛。请于晚上 6:30 起到长沙湾接待前台签到。\n\n请准备好玩家编号，现场人员会为你确认桌次和座位。"],
+    ["Holiday hours for 24 and 25 December", "12 月 24 日及 25 日營業時間調整", "12 月 24 日及 25 日营业时间调整"],
+    ["Club Rosé will close at 8:00 PM on 24 December and reopen at 2:00 PM on 25 December. Please check the club schedule before you visit.",
+      "Club Rosé 將於 12 月 24 日晚上 8:00 提早休館，12 月 25 日下午 2:00 恢復營業。出發前請先查看俱樂部的場次時間。",
+      "Club Rosé 将于 12 月 24 日晚上 8:00 提前闭馆，12 月 25 日下午 2:00 恢复营业。出发前请先查看俱乐部的场次时间。"],
+    ["Your place at the introductory session is confirmed", "新手體驗活動報名成功", "新手体验活动报名成功"],
+    ["We have reserved a place for you at the introductory session on Saturday, 19 December at 1:00 PM. Please meet at the Cheung Sha Wan reception desk ten minutes before the session starts.",
+      "已為你保留 12 月 19 日（週六）下午 1:00 新手體驗活動的名額。請提前 10 分鐘到長沙灣接待櫃檯集合。",
+      "已为你保留 12 月 19 日（周六）下午 1:00 新手体验活动的名额。请提前 10 分钟到长沙湾接待前台集合。"],
+    ["Your seat for the Friday Mystery Bounty", "週五神秘賞金賽座位已安排", "周五神秘赏金赛座位已安排"],
+    ["Your check-in is complete. You are at table 1, seat 2. Please take your seat before the 6:30 PM start and ask the front desk if you need to change seats.",
+      "你已完成報到，座位為第 1 桌 2 號。請於晚上 6:30 開賽前入座，如需更換座位，請洽接待櫃檯。",
+      "你已完成签到，座位为第 1 桌 2 号。请于晚上 6:30 开赛前入座，如需更换座位，请联系接待前台。"],
     // Clubs and club news
     ["News", "新聞", "新闻"],
     ["Tournaments", "賽事", "赛事"],
@@ -3127,7 +3179,26 @@ window.RIVER_RECORDED = {
     [key.toLowerCase(), [translated('zh-Hant-TW', name), translated('zh-Hans', name), name]]
   ));
 
-  function migrateContentCategories(contents) {
+  function arrivalReminder() {
+    return {
+      id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
+      publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
+      title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
+      body: copy(
+        '已預先登記的玩家可於晚上 6 時起到 Club Rosé 接待櫃檯報到。',
+        '已预先登记的玩家可于晚上 6 时起到 Club Rosé 接待柜台报到。',
+        'Pre-registered players can check in at the Club Rosé welcome desk from 6:00 PM.'
+      ),
+    };
+  }
+
+  function migrateContents({contents = [], tournaments = []}) {
+    // Backfill saves from the version without the draft. Keep edited and sent copies intact.
+    const reminder = arrivalReminder();
+    if (!contents.some(item => item.id === reminder.id) &&
+        tournaments.some(item => item.id === reminder.eventId && item.clubId === reminder.clubId && item.status !== 'cancelled')) {
+      contents.push(reminder);
+    }
     for (const item of contents) {
       if (!Object.hasOwn(newsCategories, item.category)) {
         // Older snapshots grouped tournament and cash articles under General or Update.
@@ -3400,16 +3471,7 @@ window.RIVER_RECORDED = {
           'The Cheung Sha Wan Friday cash table opens at 6:00 PM with HK$10 / HK$20 blinds and a buy-in range of HK$500–HK$1,500. Please check in at the welcome desk.'
         ),
       },
-      {
-        id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
-        publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
-        title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
-        body: copy(
-          '已預先登記的玩家可於晚上 6 時起到 Club Rosé 接待櫃檯報到。',
-          '已预先登记的玩家可于晚上 6 时起到 Club Rosé 接待柜台报到。',
-          'Pre-registered players can check in at the Club Rosé welcome desk from 6:00 PM.'
-        ),
-      },
+      arrivalReminder(),
     ];
     const logs = [
       { id: 'log-104', clubId: 'studio', action: 'checkIn', actor: 'staff', at: '2026-12-11T06:46:00Z', subject: 'Tessa H. · RR-1057' },
@@ -3424,7 +3486,7 @@ window.RIVER_RECORDED = {
     return data;
   }
 
-  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContentCategories, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContents, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();
 
 </script>
@@ -6790,7 +6852,7 @@ window.RIVER_RECORDED = {
         // Cash sessions created before publication controls were already public.
         for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
           for (const session of group.cash || []) session.publication ??= 'published';
-          RiverData.migrateContentCategories(group.contents || []);
+          RiverData.migrateContents(group);
         }
         RiverChipData.prepare(stored.data);
         return stored;
@@ -7563,7 +7625,7 @@ window.RIVER_RECORDED = {
       .sort((first,second) => second.date.localeCompare(first.date));
     const tabs = tabBar([['all',t('全部內容','全部内容','All content')],['news',s('news')],['notification',t('通知','通知','Notifications')]],tab);
     const actions = addButton('content',t('新增新聞','新增新闻','New article'))+
-      verbButton(t('新增通知','新增通知','New notification'),'bell','edit',{data:{type:'content',id:'',mode:'notification'}});
+      verbButton(t('推播通知','推送通知','Push notification'),'bell','edit',{data:{type:'content',id:'',mode:'notification'}});
     const rows = results.map(item => {
       const img = item.kind === 'news' && imageURL(item.cover) ? '<img class="news-thumb" src="'+e(imageURL(item.cover))+'" alt="">' : '<span class="activity-icon">'+icon(item.kind === 'news' ? 'newspaper' : 'bell')+'</span>';
       const visibilityAction = item.kind === 'news'
