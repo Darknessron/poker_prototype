@@ -1,5 +1,9 @@
 # River Room 河牌俱樂部｜手機版 Prototype
 
+## Android 離線版
+
+用 Android Studio 開啟 [android-player](android-player/) 目錄，選擇手機或模擬器後按 Run。建置 APK、簽署與編輯離線內容的步驟請見 [Android 專案說明](android-player/README.md)。
+
 ## iPhone 離線版
 
 用 Xcode 開啟 [ios-player/RiverRoom.xcodeproj](ios-player/RiverRoom.xcodeproj)，選擇 iPhone 模擬器，按 `⌘R` 即可執行。真機簽署與離線素材更新步驟請見 [iOS 專案說明](ios-player/README.md)。
