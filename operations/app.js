@@ -82,7 +82,7 @@
     cashCategory:['現金桌','现金桌','Cash'], tournamentsCategory:['錦標賽','锦标赛','Tournaments'],
     publish:['發布','发布','Publish'], cancel:['取消賽事','取消赛事','Cancel tournament'],
     checkIn:['完成報到','完成签到','Check in'], seat:['更新座位','更新座位','Update seats'],
-    unpublish:['下架','下架','Unpublish'], send:['模擬送出','模拟发送','Simulate send'],
+    unpublish:['下架','下架','Unpublish'], send:['送出','发送','Send'],
     edit:['編輯','编辑','Edit'], copy:['複製','复制','Duplicate'], action:['操作','操作','Actions'],
     club:['俱樂部','俱乐部','Club'], time:['時間','时间','Time'], date:['日期','日期','Date'],
     state:['狀態','状态','Status'], publication:['發布狀態','发布状态','Publication'], ops:['營運狀態','运营状态','Operations'],
@@ -98,13 +98,13 @@
     newAccount:'account',editAccount:'edit',disableAccount:'cancel',enableAccount:'unlock',updateTerms:'trophy'};
   const operators = {
     manager:{account:'wen.lin',initials:'WL',name:['林文','林文','Wen Lin'],
-      home:'overview', pages:pages.map(([page]) => page), reset:true},
+      home:'overview', pages:pages.map(([page]) => page)},
     staff:{account:'an.chen',initials:'AC',name:['陳安','陈安','An Chen'],
       home:'players', pages:['tournaments','cash','players','orders']},
     editor:{account:'kai.mei',initials:'MK',name:['梅凱','梅凯','Kai Mei'],
       home:'contents', pages:['tournaments','cash','contents']}
   };
-  const demoPassword = 'river8888';
+  const initialPassword = 'river8888';
   const sessionKey = 'river-room-operations-session-v1';
   const accountSyncKey = 'river-room-account-revision';
   const languageKey = 'river-room-operations-language';
@@ -226,7 +226,7 @@
     return A.includes(state.access.scope,clubId) && A.roleAt(state.user,clubId) === state.role;
   }
   function canEdit(type) { return Object.hasOwn(collections,type) && canAccess(collections[type]); }
-  function canReset() { return operators[state.role]?.reset === true && A.globalAccess(state.user); }
+  function canReset() { return Boolean(state.user?.enabled && state.role); }
   function canManageClubList() { return canAccess('clubs') && A.globalAccess(state.user); }
   function e(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
@@ -323,7 +323,7 @@
       const saving = persist();
       redraw();
       const persisted = await saving;
-      if (!persisted) window.setTimeout(() => toast(t('本機儲存空間不足，變更已保留在目前頁面。','本机存储空间不足，更改已保留在当前页面。','Local storage is unavailable. Changes remain in this tab.')), 200);
+      if (!persisted) window.setTimeout(() => toast(t('無法儲存變更。請先保留此頁面，再檢查瀏覽器的儲存空間。','无法保存更改。请先保留此页面，再检查浏览器的存储空间。','Could not save changes. Keep this tab open and check browser storage.')), 200);
       return persisted;
     },
     drawer: openDrawer, closeDrawer, confirm: ask, toast,
@@ -865,7 +865,7 @@
   }
 
   function ordersPage() {
-    const {methodLabel, nextAction} = RiverChipOrders;
+    const {methodLabel, cancelAction, nextAction} = RiverChipOrders;
     const orders = scoped(state.data.orders).filter(order =>
       (!state.date || RiverTiming.today(Date.parse(order.at)) === state.date) &&
       (!state.category || order.paymentMethods.includes(state.category)) &&
@@ -886,7 +886,7 @@
       const {date,time} = RiverTiming.venueFields(Date.parse(at));
       const detail = {id};
       const next = nextAction(app,order);
-      const actions = next ? iconButton(s('orderDetails')+' · '+id,'eye','order-details',detail)+next :
+      const actions = next ? iconButton(s('orderDetails')+' · '+id,'eye','order-details',detail)+cancelAction(app,order)+next :
         verbButton(t('查看詳情','查看详情','Details'),'eye','order-details',{data:detail,classes:'ghost'});
       return [
         cellTitle(id,date+' '+time,'order-details',detail),
@@ -908,7 +908,7 @@
       const kind = item.feedKind || (item.category === 'cash' ? 'cash' : 'events');
       return kind === 'cash' ? t('現金桌消息','现金桌消息','Cash table feed') : t('賽事消息','赛事消息','Event feed');
     }
-    if (item.publication === 'sent') return t('已送出 '+item.sentCount+' 人','已发送 '+item.sentCount+' 人','Sent to '+item.sentCount+' players');
+    if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
     const target = state.data.tournaments.find(event => event.id === item.eventId);
     return target?.status === 'cancelled' ? t('場次已取消，請重新選擇','场次已取消，请重新选择','Cancelled · choose another session') :
@@ -1117,8 +1117,8 @@
       '<label class="field">'+t('密碼','密码','Password')+'<input name="password" type="password" autocomplete="off" required aria-describedby="login-error"></label>'+
       '<div id="login-error" class="field-error" role="alert" hidden></div>'+
       '<button type="submit" class="btn primary">'+icon('signIn')+t('登入後台','登录后台','Sign in to dashboard')+'</button></form>'+
-      (accounts ? '<aside class="demo-credentials"><h2>'+t('示意帳號','示例账号','Demo accounts')+'</h2><ul>'+accounts+'</ul>'+
-      '<p>'+t('共用示意密碼','共用示例密码','Shared demo password')+' <code>'+demoPassword+'</code></p></aside>' : '')+'</section></main></div>';
+      (accounts ? '<aside class="login-credentials"><h2>'+t('登入帳號','登录账号','Sign-in accounts')+'</h2><ul>'+accounts+'</ul>'+
+      '<p>'+t('共用密碼','共用密码','Shared password')+' <code>'+initialPassword+'</code></p></aside>' : '')+'</section></main></div>';
     history.replaceState(null,'','#login');
     root.querySelector('[name="account"]').focus();
   }
@@ -1172,7 +1172,7 @@
     const user = directory.find(entry => entry.account === account);
     if (form.dataset.busy) return;
     form.dataset.busy = 'true';
-    const valid = await A.verify(user,password,demoPassword).catch(() => false);
+    const valid = await A.verify(user,password,initialPassword).catch(() => false);
     if (!form.isConnected) return;
     delete form.dataset.busy;
     if (valid && directory.includes(user) && A.available(user,master)) {
@@ -1229,7 +1229,7 @@
     const previewTab = {cash:'cash',contents:'news',tournaments:state.tab === 'history' ? 'history' : 'activities',clubs:'info'}[state.page] || (canAccess('contents') ? 'news' : 'activities');
     const preview = previewClub ? '<button type="button" class="btn side-preview" data-do="preview" data-type="club" data-id="'+e(previewClub)+'" data-tab="'+previewTab+'">'+icon('eye')+e(s('preview'))+icon('chevron','last')+'</button>' : '';
     const logout = verbButton(t('登出','退出登录','Sign out'),'signOut','logout',{classes:'ghost logout'});
-    const resetText = t('重設示意資料','重置示例数据','Reset demo data');
+    const resetText = t('重設系統資料','重置系统数据','Reset system data');
     const reset = canReset() ? '<div class="side-foot"><button type="button" class="nav-link reset-data" data-do="reset">'+icon('history')+e(resetText)+'</button></div>' : '';
     const switcher = (state.page === 'clubs' && !state.access.club) || !state.data.clubs.length ? '<span class="head-section">'+t('河牌俱樂部','河牌俱乐部','River Room')+'</span>' : clubPicker();
     const page = !state.data.clubs.length && !['clubs','logs','orders','accounts'].includes(state.page)
@@ -1405,25 +1405,30 @@
         root.querySelector('.tab.active')?.focus({preventScroll:true});
         break;
       case 'clear': state.club = ''; resetFilters(); redraw(); break;
-      case 'reset':
+      case 'reset': {
         if (!canReset()) return;
         state.navOpen = false;
+        const actor = state.user;
+        const defaults = A.defaults(operators);
+        // Never turn a reset by a restricted user into a manager session.
+        const returning = defaults.find(user => user.id === actor.id && user.account === actor.account &&
+          user.role === state.role && A.globalAccess(actor) && !actor.credential);
+        const signInAgain = returning ? '' : t('重設後請重新登入。','重置后请重新登录。',' You will need to sign in again.');
         ask({
-          title:t('重設示意資料？','重置示例数据？','Reset demo data?'),
-          text:t('所有俱樂部的變更、新增帳號及權限設定會一併清除，並恢復初始資料與帳號。','所有俱乐部的更改、新增账号及权限设置将一并清除，并恢复初始数据和账号。','All club changes, new accounts and permissions will be cleared. The original data and accounts will be restored.'),
-          action:t('確認重設','确认重置','Reset demo data'), danger:true
+          title:t('確定要重設系統資料嗎？','确定要重置系统数据吗？','Reset system data?'),
+          text:t('所有俱樂部的資料、帳號及權限將恢復為初始狀態。新增的帳號會被移除，此操作無法復原。','所有俱乐部的数据、账号及权限将恢复到初始状态。新增的账号会被移除，此操作无法撤销。','All club data, accounts and permissions will return to their initial state. Newly created accounts will be removed. This cannot be undone.')+signInAgain,
+          action:t('確認重設','确认重置','Confirm reset'), danger:true
         },async () => {
-          if (!canReset()) return;
+          if (!canReset() || state.user !== actor) return;
           master = seedData();
-          directory = A.defaults(operators);
-          setSession(directory[0]);
-          state.club = '';
-          state.selectedClub = '';
-          await persist();
-          go('overview');
-          toast(t('示意資料已重設。','示例数据已重置。','Demo data restored.'));
+          directory = defaults;
+          setSession(returning || null);
+          const saved = await persist();
+          toast(saved ? t('系統資料已重設。','系统数据已重置。','System data reset.') :
+            t('重設結果僅保留在目前頁面。','重置结果仅保留在当前页面。','The reset applies only to this tab.'));
         });
         break;
+      }
     }
   });
 

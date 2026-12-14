@@ -60,8 +60,8 @@
 .permission-heading span { min-width:0; color:#acc0d8; font-size:12px; overflow-wrap:anywhere; }
 .permission-role ul { display:grid; gap:3px; margin:6px 0 0; padding-inline-start:17px; }
 .permission-role li { color:#c2d2e7; font-size:13px; line-height:1.55; }
-.login-panel:not(:has(.demo-credentials)) { grid-template-columns:minmax(0,1fr); max-width:460px; }
-.demo-credentials strong { overflow-wrap:anywhere; }
+.login-panel:not(:has(.login-credentials)) { grid-template-columns:minmax(0,1fr); max-width:460px; }
+.login-credentials strong { overflow-wrap:anywhere; }
 .role-name strong { max-width:160px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 @media(min-width:571px) {
   .account-table td:first-child { width:27%; }

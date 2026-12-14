@@ -22,6 +22,10 @@
       ${app.icon(icons[status])}${app.esc(app.status(actions[status]))}</button>`;
   }
 
+  function cancelAction(app,order) {
+    return order.status === 'unpaid' && canManage(app) ? actionButton(app,order.id,'cancelled','order-cancel') : '';
+  }
+
   function nextAction(app,order,inDrawer = false) {
     if (!canManage(app)) return '';
     const status = {unpaid:'paid',paid:'fulfilled'}[order.status];
@@ -107,7 +111,7 @@
         <span>${icon(icons[entry.status])}</span><div><strong>${s(actions[entry.status])}</strong>
         <p>${e(app.operator(entry.actor,entry.actorName))} · ${s(entry.actor)}</p></div><time datetime="${e(entry.at)}">${timestamp(entry.at)}</time>
       </li>`).join('')}</ol></div>`;
-    const cancel = status === 'unpaid' && canManage(app) ? actionButton(app,id,'cancelled','order-cancel') : '';
+    const cancel = cancelAction(app,order);
     const drawer = app.drawer({
       title:s('orderDetails'),subtitle:id+' · '+timestamp(order.at),body,
       footer:cancel+`<button type="button" class="btn ghost" data-dismiss>${t('關閉','关闭','Close')}</button>`+nextAction(app,order,true)
@@ -324,5 +328,5 @@
     });
   }
 
-  window.RiverChipOrders = {canManage,methodLabel,session,nextAction,details,advance,open};
+  window.RiverChipOrders = {canManage,methodLabel,session,cancelAction,nextAction,details,advance,open};
 })();

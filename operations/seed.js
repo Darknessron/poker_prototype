@@ -39,8 +39,7 @@
   const recorded = window.RIVER_RECORDED;
   const recordedHistoryIds = new Set(recorded.pastEvents.map(event => event.id));
   const recordedTranslations = window.RIVER_RECORDED_TRANSLATIONS;
-  const uiTranslations = window.RIVER_UI_TRANSLATIONS ?? {};
-  const translated = (locale, text) => uiTranslations[locale]?.[text] ?? recordedTranslations[locale]?.[text] ?? text;
+  const translated = (locale, text) => recordedTranslations[locale]?.[text] ?? text;
   const localized = (text = '') => copy(translated('zh-Hant-TW', text), translated('zh-Hans', text), text);
   function paragraphs(lines = []) {
     return copy(

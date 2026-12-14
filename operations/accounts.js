@@ -185,7 +185,7 @@
     const permissionLines = {
       globalManager: [
         t('跨館管理賽事、現金桌、報到、籌碼訂單、新聞與通知。','跨馆管理赛事、现金桌、签到、筹码订单、新闻与通知。','Manage tournaments, cash tables, check-in, chip orders, news, and notifications across clubs.'),
-        t('增刪俱樂部、授權主管與一般帳號、重設示意資料。','增删俱乐部、授权主管与普通账号、重置示例数据。','Add and delete clubs, assign manager and standard accounts, and reset demo data.'),
+        t('增刪俱樂部、授權主管與一般帳號。','增删俱乐部、授权主管与普通账号。','Add and delete clubs, and assign manager and standard accounts.'),
       ],
       manager: [
         t('管理該館賽事及現金桌設定、報到、籌碼訂單、新聞與通知。','管理该馆赛事及现金桌设置、签到、筹码订单、新闻与通知。','Manage tournament and cash table settings, check-in, chip orders, news, and notifications at the assigned club.'),
@@ -320,7 +320,7 @@
         app.closeDrawer();
         app.toast(t(user ? '已更新帳號 ' : '已建立帳號 ',user ? '已更新账号 ' : '已创建账号 ',user ? 'Account updated · ' : 'Account created · ')+record.account);
       } catch {
-        app.toast(t('無法儲存帳號，請從 localhost 開啟後台再試。','无法保存账号，请从 localhost 打开后台再试。','Open the dashboard on localhost and try again.'));
+        app.toast(t('無法儲存帳號，請使用支援安全連線的瀏覽器再試。','无法保存账号，请使用支持安全连接的浏览器重试。','Could not save the account. Try again in a browser with a secure connection.'));
       } finally { save.disabled = false; }
     });
   }

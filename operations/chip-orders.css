@@ -24,7 +24,7 @@
   .order-table td:nth-child(3) { min-width:136px; max-width:270px; }
   .order-table td:nth-child(5) { max-width:145px; }
 }
-@media(min-width:571px) and (max-width:1219px) {
+@media(min-width:571px) and (max-width:1366px) {
   .order-table .row-actions .btn .ico { display:none; }
   .order-table td:nth-child(3) { min-width:109px; }
   .order-table td:first-child .cell-title { font-size:12px; }
@@ -32,7 +32,7 @@
   .order-table .row-actions .btn { padding-inline:7px; }
   .table-wrap .order-table :is(td,th) { padding-inline:8px; }
 }
-@media(min-width:571px) and (max-width:1120px) {
+@media(min-width:571px) and (max-width:1140px) {
   .order-table .row-actions .icon-btn { display:none; }
   .order-table .badge { white-space:normal; max-width:100px; }
   .order-table .badge::before { flex:none; }
@@ -86,7 +86,10 @@
 .order-history li:not(:last-child)::before { content:""; position:absolute; left:17px; top:36px; bottom:-18px; width:1px; background:#385b77; }
 .order-history p,.order-history time { font-size:13px; margin-top:2px; }
 .order-history time { margin-left:auto; font-variant-numeric:tabular-nums; text-align:right; }
-.btn.order-cancel { margin-right:auto; border-color:transparent; color:var(--red); background:transparent; }
+.btn.order-cancel { color:var(--red); background:transparent; }
+.drawer-footer .order-cancel { margin-right:auto; border-color:transparent; }
+.order-table .order-cancel { border-color:#614151; }
+.order-table .order-cancel:hover { border-color:#895264; }
 .btn.order-cancel:hover { background:#402b3c; }
 .confirm-inner p { white-space:pre-line; overflow-wrap:anywhere; }
 @media(max-width:570px) {

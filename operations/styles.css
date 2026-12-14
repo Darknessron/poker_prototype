@@ -83,24 +83,24 @@ svg{display:block;flex:none}
 .signed-out .brand{min-height:72px;margin:0}
 .login-main{display:grid;flex:1;place-items:center;padding:36px 24px 8vh}
 .login-panel{display:grid;grid-template-columns:1fr 1fr;max-width:850px;width:100%;overflow:hidden}
-.login-panel form,.demo-credentials{padding:clamp(28px,3.5vw,46px)}
+.login-panel form,.login-credentials{padding:clamp(28px,3.5vw,46px)}
 .login-panel h1{font-size:26px;letter-spacing:.01em}
 .login-panel p{color:var(--muted);margin-top:7px;font-size:14px}
 .login-panel .field{margin-top:20px;font-size:14px}
 .login-panel .field input{height:43px}
 .login-panel .field-error{font-size:13px;margin-top:12px}
 .login-panel .btn.primary{margin-top:24px;min-height:42px;width:100%}
-.demo-credentials{background:linear-gradient(155deg,#1c3049,#142237);border-left:1px solid var(--line);align-content:center}
-.demo-credentials h2{font-size:17px}
-.demo-credentials ul{list-style:none;margin:12px 0 20px;padding:0}
-.demo-credentials li{display:grid;grid-template-columns:3em 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #30445d}
-.demo-credentials li span{color:#b8c9df;font-size:13px}
-.demo-credentials code{color:var(--ice);font-size:14px;user-select:all}
-.demo-credentials p code{margin-left:8px}
+.login-credentials{background:linear-gradient(155deg,#1c3049,#142237);border-left:1px solid var(--line);align-content:center}
+.login-credentials h2{font-size:17px}
+.login-credentials ul{list-style:none;margin:12px 0 20px;padding:0}
+.login-credentials li{display:grid;grid-template-columns:3em 1fr auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid #30445d}
+.login-credentials li span{color:#b8c9df;font-size:13px}
+.login-credentials code{color:var(--ice);font-size:14px;user-select:all}
+.login-credentials p code{margin-left:8px}
 @media(max-width:740px){
   .login-panel{grid-template-columns:1fr}
   .login-main{padding:16px}
-  .demo-credentials{border-left:0;border-top:1px solid var(--line)}
+  .login-credentials{border-left:0;border-top:1px solid var(--line)}
   .role-name{display:none!important}
 }
 .avatar{height:36px;width:36px;border-radius:50%;display:grid;place-items:center;background:#243c56;border:1px solid #426383;color:#b9dff7;font-size:12px;font-weight:750;flex:none}

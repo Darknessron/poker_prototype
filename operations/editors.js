@@ -8,7 +8,7 @@
     ? value['zh-Hant'] || value['zh-Hans'] || value.en || '' : String(value ?? '');
   const savedText = (previous, value) => previous != null && String(editorText(previous)).trim() === value
     ? previous : tri(value, value, value);
-  // Earlier prototypes stored same-day cutoffs as HH:mm and overnight ones with a date prefix.
+  // Earlier versions stored same-day cutoffs as HH:mm and overnight ones with a date prefix.
   function cutoffFields(item) {
     const parts = String(item.lateEntry || '').trim().split(/[ T]/);
     return {date:parts.length > 1 ? parts[0] : item.date, time:parts.at(-1)};
@@ -108,7 +108,7 @@
       cancel: t('取消', '取消', 'Cancel'),
       save: t('儲存變更', '保存更改', 'Save changes'),
       draft: t('儲存草稿', '保存草稿', 'Save draft'),
-      send: t('模擬送出', '模拟发送', 'Simulate send'),
+      send: app.status('send'),
       addRow: t('新增級別', '新增级别', 'Add level'),
       addPrize: t('新增名次', '新增名次', 'Add payout'),
       upload: t('上傳圖片', '上传图片', 'Upload image'),
@@ -126,7 +126,7 @@
       saveError: t('儲存失敗。請縮小圖片後重試。', '保存失败。请缩小图片后重试。', 'Could not save. Use a smaller image and try again.'),
       saved: t('已儲存變更。', '已保存更改。', 'Changes saved.'),
       draftSaved: t('已儲存草稿。', '已保存草稿。', 'Draft saved.'),
-      sent: t('已模擬送出通知', '已模拟发送通知', 'Notification simulated')
+      sent: t('通知已送出', '通知已发送', 'Notification sent')
     };
   }
 
@@ -604,7 +604,7 @@
     }
 
     function deliveryMessage(count) {
-      return t(`已模擬送出通知，對象 ${count} 位玩家。`, `已模拟发送通知，对象 ${count} 位玩家。`, `Notification simulated for ${count} players.`);
+      return t(`通知已送出給 ${count} 位玩家。`, `通知已发送给 ${count} 位玩家。`, `Notification sent to ${count} ${count === 1 ? 'player' : 'players'}.`);
     }
 
 
@@ -1167,8 +1167,8 @@
         const club = app.data.clubs.find((item) => item.id === record.clubId);
         const count = app.data.players.filter((player) => player.clubId === record.clubId && (!session || player.eventId === session.id)).length;
         const audience = session ? app.l(session.title) : app.l(club?.name);
-        title = t('確認模擬送出', '确认模拟发送', 'Confirm simulated send');
-        description = t(`「${itemName}」將模擬送給 ${audience} 的 ${count} 位玩家。`, `“${itemName}”将模拟发送给 ${audience} 的 ${count} 位玩家。`, `Simulate sending “${itemName}” to ${count} players in ${audience}.`);
+        title = t('確認送出通知', '确认发送通知', 'Confirm notification');
+        description = t(`「${itemName}」將送出給「${audience}」的 ${count} 位玩家。`, `“${itemName}”将发送给“${audience}”的 ${count} 位玩家。`, `Send “${itemName}” to ${count} ${count === 1 ? 'player' : 'players'} in ${audience}?`);
         actionLabel = l.send;
         result = deliveryMessage(count);
         patch = {publication: 'sent', sentCount: count, sentAt: new Date().toISOString()};
@@ -1332,9 +1332,9 @@
           version.publication = 'draft';
         }
         const items = [version, ...app.data[key].filter((item) => item.id !== version.id)];
-        const demoApp = Object.create(app);
-        Object.defineProperty(demoApp, 'data', {value: {...app.data, [key]: items}});
-        window.RiverPreview.open(demoApp, type, version.id, undefined, {onBack: restore});
+        const previewApp = Object.create(app);
+        Object.defineProperty(previewApp, 'data', {value: {...app.data, [key]: items}});
+        window.RiverPreview.open(previewApp, type, version.id, undefined, {onBack: restore});
       }
 
       async function saveForm() {

@@ -583,7 +583,7 @@
   background: var(--pv-surface);
   font-size: .86rem;
 }
-.pv .pv-modal-address, .pv .pv-options {
+.pv .pv-modal-address {
   display: grid;
   gap: 5px;
   padding: 7px;
