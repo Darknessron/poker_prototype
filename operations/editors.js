@@ -99,7 +99,6 @@
       seat: t('座位', '座位', 'Seat'),
       checkIn: t('確認報到', '确认签到', 'Confirm check-in'),
       changeSeat: t('安排座位', '安排座位', 'Assign seat'),
-      preview: t('玩家端預覽', '玩家端预览', 'Player preview'),
       publish: t('發布', '发布', 'Publish'),
       unpublish: t('下架', '下架', 'Unpublish'),
       remove: t('移除', '移除', 'Remove'),
@@ -184,7 +183,7 @@
       prizes: (source.prizes || []).map(({place, amount}) => ({place, amount})),
       blinds: (source.blinds || []).map(({level, sb, bb, ante, minutes, breakMinutes}) =>
         ({level, sb, bb, ante, minutes, breakMinutes})),
-      participants: [], playerCount: '',
+      participants: [],
     };
   }
 
@@ -263,10 +262,10 @@
 
     function covers(initial) {
       const current = app.imageURL(initial.cover);
-      const preview = current ? `<img alt="${e(l.cover)}" src="${e(current)}">`
+      const thumb = current ? `<img alt="${e(l.cover)}" src="${e(current)}">`
         : `<span>${icon('image')}${e(l.noCover)}</span>`;
       return section(l.cover, `<div class="editor-cover">
-        <div class="editor-cover-preview" data-editor-cover-preview>${preview}</div>
+        <div class="editor-cover-thumb" data-editor-cover-thumb>${thumb}</div>
         <div class="editor-cover-controls">
           <div class="editor-field" data-field="coverFile">
             <label class="cover-upload btn ghost">
@@ -694,7 +693,7 @@
           image.alt = l.cover;
           if (selection !== revision || !form.isConnected) return;
           form.elements.cover.value = url;
-          form.querySelector('[data-editor-cover-preview]').replaceChildren(image);
+          form.querySelector('[data-editor-cover-thumb]').replaceChildren(image);
           result.textContent = file.name;
         } catch (error) {
           if (selection !== revision) return;
@@ -1331,7 +1330,7 @@
       });
     }
 
-    function open(type, id = '', mode = '', restored) {
+    function open(type, id = '', mode = '') {
       if (!app.canEdit(type) || (type === 'club' && id !== RiverData.clubId)) return;
       const source = app.data[records[type]]?.find((entry) => entry.id === id);
       if (id && !source) return;
@@ -1343,7 +1342,7 @@
         : source ?? template(app,type,mode);
       const readonly = !canWrite(type, working, mode);
       if ((!source || duplicating) && readonly) return;
-      const initial = readonly ? source : restored?.working ?? working;
+      const initial = readonly ? source : working;
       if (!initial) return;
       const name = type === 'content' ? contentType(initial.kind === 'notification') : l[type];
       const itemName = app.l(initial.title ?? initial.name);
@@ -1373,7 +1372,6 @@
         type === 'tournament' || type === 'cash' ? app.status(app.eventStatus(initial)) : '',
         initial.publication ? `${l.publication} · ${app.status(initial.publication)}` : '',
       ].filter(Boolean).join('  ·  ');
-      const hasPreview = ['club', 'cash', 'tournament', 'content'].includes(type);
       const lifecycle = ['tournament','cash','content'].includes(type) && !cashQuick(mode);
       const lockTerms = type === 'tournament' && !readonly && liveTermsLocked(initial);
       const notice = historical ? historicalNotice
@@ -1383,7 +1381,6 @@
       const saveLabel = type === 'player' && initial.status !== 'checkedIn' ? l.checkIn
         : lifecycle && (!initial.id || initial.publication === 'draft') ? l.draft : l.save;
       let actions = button('close', l.close);
-      if (hasPreview) actions += button('preview', l.preview, 'ghost', 'eye');
       if (!readonly && !newRecord && lifecycle && !(initial.status === 'cancelled' && initial.publication === 'published')) {
         if (initial.kind === 'notification') {
           if (initial.publication !== 'sent') actions += button('send', l.send, 'ghost', 'send');
@@ -1423,7 +1420,7 @@
       if (!readonly) bind(form, dialog, initial, type);
       else if (type === 'content') refreshAudience(form);
       const snapshot = () => new URLSearchParams(new FormData(form)).toString();
-      const baseline = restored?.baseline ?? snapshot();
+      const baseline = snapshot();
       const termsOf = (serialized) => JSON.stringify([...new URLSearchParams(serialized)].filter(([name]) => termField(name)));
       const originalTerms = type === 'tournament' ? termsOf(baseline) : '';
       function readEdits(current) {
@@ -1443,11 +1440,7 @@
           const dirty = !readonly && (snapshot() !== baseline || newRecord);
           const edited = dirty ? readEdits(current) : undefined;
           if (dirty && !edited) return;
-          if (operation === 'preview') {
-            preview(edited);
-          } else {
-            action(type, initial.id, operation, edited);
-          }
+          action(type, initial.id, operation, edited);
         });
       }
       form.addEventListener('submit', (event) => {
@@ -1463,28 +1456,6 @@
           return null;
         }
         return duplicating && current ? initial : current;
-      }
-
-      function preview(edited) {
-        const restore = () => open(type, id, mode, {
-          working: edited ? {...edited, id: initial.id} : initial,
-          baseline,
-        });
-        if (!edited) {
-          window.RiverPreview.open(app, type, initial.id, undefined, {onBack: restore, readOnly: readonly});
-          return;
-        }
-        const key = records[type];
-        const version = {...edited};
-        const publishedList = lifecycle && ['published', 'sent'].includes(version.publication);
-        if (publishedList) {
-          version.id = app.uid();
-          version.publication = 'draft';
-        }
-        const items = [version, ...app.data[key].filter((item) => item.id !== version.id)];
-        const previewApp = Object.create(app);
-        Object.defineProperty(previewApp, 'data', {value: {...app.data, [key]: items}});
-        window.RiverPreview.open(previewApp, type, version.id, undefined, {onBack: restore});
       }
 
       async function saveForm() {

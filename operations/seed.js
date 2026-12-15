@@ -164,39 +164,23 @@
   }
 
   const countries = [
-    { name: copy('香港', '香港', 'Hong Kong'), flag: '🇭🇰' },
-    { name: copy('日本', '日本', 'Japan'), flag: '🇯🇵' },
-    { name: copy('新加坡', '新加坡', 'Singapore'), flag: '🇸🇬' },
+    copy('香港', '香港', 'Hong Kong'),
+    copy('日本', '日本', 'Japan'),
+    copy('新加坡', '新加坡', 'Singapore'),
   ];
   const freezeoutAliases = ['Milo V.', 'Tessa H.', 'Rowan C.'];
 
   function historyPlayers(item, prizes) {
-    const playerCount = item.source.players?.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
-    const active = Number(playerCount?.[1] ?? 1);
-    const total = Number(playerCount?.[2] ?? 8);
-    const stack = numericAmount(item.source.chips ?? item.buyins?.chips) || 30000;
+    const total = Number(item.source.players?.match(/\/\s*(\d+)\s*$/)?.[1] ?? 8);
     const salt = [...item.id].reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
     const aliases = item.id === 'deep-freeze-history' ? freezeoutAliases : [];
-    const [hour, minute] = item.time.split(':').map(Number);
-    const start = hour * 60 + minute;
-    const end = Math.max(start + 60, (20 + salt % 3) * 60);
-    const eliminationInterval = Math.min(13, (end - start) / Math.max(total - 1, 1));
-
-    return Array.from({ length: total }, (_, index) => {
-      const region = countries[index % countries.length];
-      return {
-        id: 510 + salt % 100 + index * 13,
-        name: aliases[index] ?? '',
-        table: index < active ? Math.floor(index / 8) + 1 : '',
-        seat: index < active ? (salt + index) % 8 + 1 : '',
-        place: index + 1,
-        eliminatedAt: end - Math.round(index * eliminationInterval),
-        chips: Math.round(stack * (total + 1 - index) / 500) * 100,
-        country: { ...region.name },
-        flag: region.flag,
-        prize: prizes[index]?.amount ?? '',
-      };
-    });
+    return Array.from({ length: total }, (_, index) => ({
+      id: 510 + salt % 100 + index * 13,
+      name: aliases[index] ?? '',
+      place: index + 1,
+      country: countries[index % countries.length],
+      prize: prizes[index]?.amount ?? '',
+    }));
   }
 
   function slideData(club) {
@@ -231,7 +215,6 @@
       slides, cover: first.cover, imageAlt: first.imageAlt,
       coverTitle: first.coverTitle, coverMeta: first.coverMeta,
       featuredEventId: club.featuredEventId ?? '',
-      featuredNewsId: club.featuredNewsId ?? '',
     };
   }
 
@@ -257,7 +240,6 @@
       overlay: source.overlay ?? '',
       averageStack: source.averageStack ?? '',
       totalChips: source.totalChips ?? '',
-      playerCount: source.players ?? '',
       preRegistration: Boolean(item.preRegistration),
       info: paragraphs(source.information),
       rules: paragraphs(item.rules),

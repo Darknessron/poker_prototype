@@ -14,11 +14,6 @@
   aliases.set('$','USD');
   const supported = new Set([...codes,...(Intl.supportedValuesOf?.('currency') || [])]);
   const sign = /(?:HK|NT|US|NZ|CA|A|S)?\$|(?:JP|CN)?¥|[€£₩₱฿₫]/i;
-  const codePattern = '\\b(?:'+codes.join('|')+')\\b';
-  const amountPattern = '\\d[\\d,.]*(?:[KMB])?';
-  const inlineAmount = new RegExp('((?:'+sign.source+'|'+codePattern+')\\s*'+amountPattern+
-    '|'+amountPattern+'\\s*'+codePattern+')','gi');
-
   // The player data contains both prefixed symbols and suffixed ISO codes, including 5.5K HKD.
   function parse(raw, fallback = 'HKD') {
     const text = String(raw ?? '').normalize('NFKC').trim().toUpperCase();
@@ -47,5 +42,5 @@
     return (symbols[currency] || currency+' ')+grouped;
   }
 
-  window.RiverMoney = {codes, parse, pair, format, inlineAmount};
+  window.RiverMoney = {codes, parse, pair, format};
 })();

@@ -201,12 +201,9 @@ select option { background: var(--rr-page); color: var(--rr-text); }
   text-align: start;
 }
 .nav-link .ico { color: var(--rr-subtle); }
-.nav-link[aria-current="page"], .sidebar .side-preview { background: var(--rr-surface); box-shadow: var(--rr-shadow); font-weight: var(--rr-semibold); }
+.nav-link[aria-current="page"] { background: var(--rr-surface); box-shadow: var(--rr-shadow); font-weight: var(--rr-semibold); }
 .nav-link[aria-current="page"] .ico { color: var(--rr-action); }
-.side-bottom { margin-top: auto; display: grid; gap: var(--rr-12); }
-.sidebar .side-preview { justify-content: start; gap: var(--rr-8); padding-inline: var(--rr-8); text-align: start; border-radius: var(--rr-control-radius); }
-.side-preview .last { margin-inline-start: auto; }
-.side-foot { padding-top: var(--rr-8); border-top: 1px solid var(--rr-line); }
+.side-foot { margin-top: auto; padding-top: var(--rr-8); border-top: 1px solid var(--rr-line); }
 .reset-data { color: var(--rr-subtle); }
 .reset-data:enabled:hover { color: var(--rr-negative); background: var(--rr-error-surface); }
 .workspace { min-width: 0; }
@@ -329,29 +326,15 @@ select option { background: var(--rr-page); color: var(--rr-text); }
   grid-template-columns: minmax(20rem,44%) minmax(0,1fr);
   padding: var(--rr-16);
 }
-.club-spotlight { min-width: 0; grid-row: 1 / 3; display: grid; }
-.club-spotlight .rr-slides { grid-template-rows: 1fr auto; }
-.club-spotlight .club-cover { min-height: 14rem; background: var(--rr-inverse); border-radius: var(--rr-panel-radius); overflow: hidden; }
-.club-spotlight .club-cover-copy { gap: var(--rr-12); padding: var(--rr-24); color: var(--rr-on-inverse); --rr-amount-fg: var(--rr-on-inverse); }
-.club-spotlight .club-cover-title { font-size: var(--rr-heading); }
-.club-spotlight .branded-cover {
-  display: flex;
-  align-items: center;
-  isolation: isolate;
-  background: radial-gradient(ellipse at 90% 5%, #fff34424, transparent 55%), var(--rr-inverse);
-}
-.branded-cover .club-cover-art {
-  z-index: -1;
-  grid-area: auto;
+.club-photo {
+  grid-row: 1 / 3;
+  width: 100%;
+  height: 100%;
+  min-height: 14rem;
+  object-fit: cover;
+  border-radius: var(--rr-panel-radius);
   filter: grayscale(1);
-  opacity: .25;
-  mask-image: linear-gradient(95deg, transparent 20%, black);
 }
-.branded-cover .club-cover-prize .money { font-size: var(--rr-title); line-height: var(--rr-title-line); }
-.branded-cover .club-cover-meta { font-weight: var(--rr-medium); }
-.club-spotlight :is(.club-cover-prize,.club-cover-meta) { color: var(--rr-on-inverse); }
-.club-spotlight .club-cover-meta { color: var(--rr-accent); }
-.club-spotlight .rr-slide-tools { border: 0; }
 .club-copy, .club-controls { padding: var(--rr-gutter); }
 .club-controls { padding-top: 0; }
 .club-facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: var(--rr-16); margin-block-start: var(--rr-16); }
@@ -655,7 +638,7 @@ body:has(dialog[open]) { overflow: hidden; }
 .login-credentials li code { margin-inline-start: auto; }
 .login-credentials code { color: var(--rr-accent); font-weight: var(--rr-semibold); overflow-wrap: anywhere; }
 
-/* The four cash-table tools share a column with the seating action. */
+/* The cash-table tools share a column with the seating action. */
 .cash-table .row-actions {
   width: calc(4 * var(--rr-hit));
   margin-inline-start: auto;

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const { items, validHref } = window.RiverSlides;
   const copy = {
     slides: ['封面輪播', '封面轮播', 'Cover slides'],
     prev: ['上一張', '上一张', 'Previous slide'],
@@ -17,53 +18,35 @@
   const delay = 10_000;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function validHref(value) {
-    const href = String(value ?? '').trim();
-    if (!href) return true;
-    if (/^#(?:lobby|club\/studio(?:\/(?:news|events|cash|history|info))?|event\/[\w-]+(?:\/(?:overview|players|participation|standings|format))?)$/.test(href)) return true;
-    if (!/^https?:\/\/[^/]/i.test(href) || /[\s\\\u0000-\u001f\u007f]/.test(href)) return false;
-    try {
-      const url = new URL(href);
-      return Boolean(url.hostname && !url.username && !url.password);
-    } catch { return false; }
-  }
-
-  function items(club) {
-    if (Array.isArray(club.slides)) return club.slides;
-    const {cover, imageAlt, coverTitle, coverMeta} = club;
-    return cover ? [{cover, imageAlt, coverTitle, coverMeta, href:'', featured:false}] : [];
-  }
-
   const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
   const playback = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="rr-pause" d="M8 5v14m8-14v14"/><path class="rr-play" d="m7 5 12 7-12 7Z"/></svg>';
 
-  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = true}) {
+  function render(club, artwork, {lang, name, scope}) {
     const slides = items(club);
     if (!slides.length) return '';
     const key = scope + '/' + club.id;
     const saved = selected.get(key);
     const current = saved?.index < slides.length ? saved.index : 0;
-    const paused = reducedMotion.matches || (saved?.paused ?? !autoplay);
+    const paused = reducedMotion.matches || Boolean(saved?.paused);
     const label = tr(lang, 'slides');
     const pages = slides.map((slide, i) => {
       const href = String(slide.href ?? '').trim();
       let content = artwork(slide);
-      const eventId = player && href.startsWith('#event/') && href.split('/')[1];
+      const eventId = href.startsWith('#event/') && href.split('/')[1];
       const knownEvent = !eventId || ['events', 'pastEvents', 'cashTables'].some(key =>
         window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
       if (href && validHref(href) && knownEvent) {
-        const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
+        const attrs = href.startsWith('#') ? ' data-route' :
           ' rel="noopener noreferrer" target="_blank"';
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';
       }
-      const focusable = !showControls && slides.length > 1 && !href ? ' tabindex="0"' : '';
-      return '<div data-slide-index="'+i+'"'+focusable+(current !== i ? ' hidden' : '')+'>'+content+'</div>';
+      return '<div data-slide-index="'+i+'"'+(current !== i ? ' hidden' : '')+'>'+content+'</div>';
     }).join('');
     const buttons = slides.map((_, i) => '<button type="button" data-slide-dot="'+i+'" aria-label="'+label+' '+(i+1)+' / '+slides.length+'" aria-pressed="'+(i===current)+'"></button>').join('');
     const button = (action, icon) => '<button type="button" data-slide-'+action+' aria-label="'+tr(lang,action === 'toggle' ? paused ? 'play' : 'pause' : action)+'">'+icon+'</button>';
-    const controls = showControls && slides.length > 1 ?
+    const controls = slides.length > 1 ?
       '<div class="rr-slide-tools">'+button('prev',arrow)+'<div class="rr-slide-dots">'+buttons+'</div>'+button('next',arrow)+button('toggle',playback)+'</div>' : '';
-    return '<rr-club-slides class="rr-slides" '+(player ? 'data-player-slides ' : '')+'data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
+    return '<rr-club-slides class="rr-slides" data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
   }
 
   function select(box, index, paused = box.dataset.paused === 'true') {
@@ -147,8 +130,7 @@
       if (document.hidden || !this.isConnected || this.dataset.paused === 'true' || !hasMultiple(this)) return;
       this.timer = setTimeout(() => {
         const rect = this.getBoundingClientRect();
-        const focused = this.hasAttribute('data-player-slides')
-          ? this.matches(':focus-within') : this.querySelector(':focus-visible');
+        const focused = this.matches(':focus-within');
         if (focused || drag?.box === this ||
             !rect.width || rect.bottom <= 0 || rect.top >= innerHeight) {
           this.restartTimer();
@@ -169,57 +151,5 @@
     for (const box of document.querySelectorAll('rr-club-slides')) box.restartTimer();
   });
 
-  // The two standalone documents can share a browser store where file origins permit it.
-  function localCovers(update) {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('river-room-club-slides', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const db = request.result;
-        const tx = db.transaction('covers', update ? 'readwrite' : 'readonly');
-        const store = tx.objectStore('covers');
-        const result = !update ? store.getAll() : update.reset ? store.clear() : store.put(update);
-        tx.oncomplete = () => {
-          db.close();
-          resolve(update ? null : Object.fromEntries(result.result.map(row => [row.id, row.slides])));
-        };
-        tx.onabort = () => {db.close(); reject(tx.error);};
-      };
-    });
-  }
-
-  async function publish(club) {
-    if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
-    const data = club ? {id:club.id, slides:items(club)} : {reset:true};
-    return localCovers(data);
-  }
-
-  function watch(clubs, changed) {
-    const original = new Map(clubs.map(club => [club.id,club.slides]));
-    let loading = false;
-    async function load() {
-      if (loading) return;
-      loading = true;
-      try {
-        const data = await localCovers();
-        let updated = false;
-        for (const club of clubs) {
-          const custom = data[club.id];
-          if (custom && (!Array.isArray(custom) || !custom.every(item =>
-            /^data:image\/(png|jpeg|webp|avif);base64,/i.test(item.cover) && validHref(item.href)))) continue;
-          const slides = custom || original.get(club.id);
-          if (slides === club.slides || JSON.stringify(slides) === JSON.stringify(club.slides)) continue;
-          club.slides = slides;
-          updated = true;
-        }
-        if (updated) changed();
-      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
-      finally { loading = false; }
-    }
-    window.addEventListener('focus', load);
-    load();
-  }
-
-  window.RiverSlides = {render, items, validHref, publish, watch};
+  window.RiverSlides.render = render;
 })();

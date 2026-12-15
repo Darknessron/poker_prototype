@@ -57,7 +57,7 @@
     orderDetails:['訂單詳情','订单详情','Order details'], orderNumber:['訂單編號','订单编号','Order number'],
     chipCount:['籌碼數量','筹码数量','Chips'], orderAmount:['訂單金額','订单金额','Amount'],
     counter:['俱樂部櫃台','俱乐部柜台','Club counter'],
-    logs:['操作紀錄','操作记录','Activity log'], preview:['玩家端預覽','玩家端预览','Player preview'],
+    logs:['操作紀錄','操作记录','Activity log'],
     accounts:['帳號管理','账号管理','Accounts'],newAccount:['新增帳號','新增账号','New account'],
     editAccount:['編輯帳號','编辑账号','Edit account'],disableAccount:['停用帳號','停用账号','Disable account'],
     updateTerms:['修改賽制或金額','修改赛制或金额','Change tournament terms'],
@@ -185,7 +185,6 @@
       data.logs.unshift(...defaults.logs.filter(log => log.id === 'log-105'));
     }
     const original = defaults.clubs[0];
-    if (club.featuredNewsId === 'deep-freeze-update') club.featuredNewsId = original.featuredNewsId;
     // Refresh the original Sunday promotion only when it still matches the unedited example.
     const slide = club.slides?.[0];
     if (club.featuredEventId === 'doubleview-single-reentry' && slide?.href === '#event/doubleview-single-reentry' &&
@@ -321,23 +320,6 @@
       const available = Object.hasOwn(item,'seated') ? ['scheduled','open'] : ['scheduled','live'];
       return available.includes(eventStatus(item));
     },
-    previewRegistration(eventId) {
-      if (!canAccess('players')) return null;
-      return state.data.players.find(player => player.fromPreview && player.eventId === eventId) || null;
-    },
-    registerPreview(eventId) {
-      if (!canAccess('players')) return false;
-      const event = findSession(eventId);
-      if (!app.registrationOpen(event) || event.publication !== 'published' ||
-          !can('operate',event.clubId) || app.previewRegistration(eventId)) return false;
-      const players = [...master.players,...RiverLedger.players];
-      const id = 'RR-' + (Math.max(1000,...players.map(player => Number(String(player.id).replace(/^RR-/, '')) || 0)) + 1);
-      const player = {id, name:'Alex W.', eventId, clubId:event.clubId, status:'registered', fromPreview:true, table:'', seat:''};
-      state.data.players.unshift(player);
-      state.data.logs.unshift({id:app.uid(), action:'register', actor:'player', clubId:event.clubId, subject:player.name+' · '+id, at:new Date().toISOString()});
-      app.save();
-      return true;
-    },
     async save(change) {
       if (!state.role || (change?.type && !canEdit(change.type))) return false;
       if (change?.type === 'club') {
@@ -377,7 +359,6 @@
     },
     drawer: openDrawer, closeDrawer, confirm: ask, toast,
     edit(type,id,mode) { if (canEdit(type) && (type !== 'club' || id === RiverData.clubId)) return RiverEditors.open(app,type,id,mode); },
-    preview(type,id,tab) { if (state.role) return RiverPreview.open(app,type,id,tab); },
   };
   window.RiverOperations = app;
 
@@ -468,9 +449,6 @@
   function addButton(type,label,mode = 'new') {
     return verbButton(label,'plus','edit',{classes:'primary',data:{type,id:'',mode}});
   }
-  function previewButton(type,id,tab = '') {
-    return iconButton(s('preview'),'eye','preview',{type,id,tab});
-  }
   function quick(type,id,action) {
     return verbButton(s(action), logsIcon[action], 'mutate', {data:{type,id,action}});
   }
@@ -515,7 +493,7 @@
   function rosterButton(item) {
     if (item.status === 'cancelled') return '—';
     if (isHistory(item)) {
-      return textButton(t('查看結果','查看结果','View results'),'preview',{type:'tournament',id:item.id,tab:'players'});
+      return textButton(t('查看結果','查看结果','View results'),'results',{id:item.id});
     }
     const players = forEvent(item.id);
     const checked = players.filter(player => player.status === 'checkedIn').length;
@@ -534,23 +512,18 @@
     const cover = imageURL(club.cover);
     return cover ? '<img class="'+imageClass+'" src="'+e(cover)+'" alt="" width="1200" height="488">' : '';
   }
-  function clubSpotlight(club) {
-    const mainEvent = state.data.tournaments.find(item => item.clubId === club.id && item.id === club.featuredEventId &&
-      item.publication === 'published' && !isHistory(item) && item.status !== 'cancelled');
-    const hasText = RiverSlides.items(club).some(slide =>
-      l(slide.coverTitle) || l(slide.coverMeta) || (slide.featured && (mainEvent?.guarantee || mainEvent?.pool)));
-    const slides = RiverSlides.render(club, slide => {
-      const prize = slide.featured && (mainEvent?.guarantee || mainEvent?.pool);
-      const meta = l(slide.coverMeta);
-      const headline = l(slide.coverTitle) || (hasText && !meta && !prize ? l(club.name) : '');
-      const builtIn = hasText && Object.values(RiverData.media).includes(slide.cover);
-      return '<div class="club-cover'+(builtIn ? ' branded-cover vellum-card' : hasText ? '' : ' rr-no-caption')+'">'+clubArtwork(slide,'club-cover-art')+
-        (hasText ? '<div class="club-cover-copy">'+
-          (headline ? '<strong class="club-cover-title">'+e(headline)+'</strong>' : '')+
-          (prize ? '<span class="club-cover-prize">'+money(l(prize))+'</span>' : '')+
-          (meta ? '<span class="club-cover-meta">'+e(meta)+'</span>' : '')+'</div>' : '')+'</div>';
-    }, {lang:state.lang,name:l(club.name),scope:'admin',autoplay:false,showControls:true});
-    return slides ? '<div class="club-spotlight">'+slides+'</div>' : '';
+  function showResults(id) {
+    const item = state.data.tournaments.find(event => event.id === id);
+    if (!canAccess('tournaments') || !item || !isHistory(item) || item.status === 'cancelled') return;
+    const rows = (item.participants || []).map(player => [
+      e(player.place), cellTitle(player.name || 'ID ' + player.id, player.name ? 'ID ' + player.id : ''),
+      e(l(player.country)), money(player.prize)
+    ]);
+    const heads = [t('名次','名次','Rank'),s('player'),t('地區','地区','Region'),t('獎金','奖金','Prize')];
+    openDrawer({
+      title:t('賽事結果','赛事结果','Tournament results'), subtitle:l(item.title),
+      body:rows.length ? table(heads,rows) : empty(false,t('尚無賽果','暂无赛果','No results yet'))
+    });
   }
   function overview() {
     const tournaments = state.data.tournaments.filter(event => event.date === app.today && !isHistory(event));
@@ -575,7 +548,7 @@
       badge(item.publication),
       type === 'cash' ? seats(item) : rosterButton(item),
       rowActions(type === 'cash' ? editButton(type,item.id,s('seat'),'seats','seat') :
-        item.status === 'cancelled' ? previewButton(type,item.id) :
+        item.status === 'cancelled' ? verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type,id:item.id}}) :
           verbButton(t('報到名單','签到名单','Check-in list'),'userCheck','roster',{data:{id:item.id}}))
     ]),'schedule-table') : empty(false);
     const feed = activity.length ? '<ul class="activity-feed">'+activity.map(log =>
@@ -585,8 +558,7 @@
     const banner =
       '<article class="club-tile vellum-card" data-club="'+e(club.id)+'">'+clubArtwork(club)+
       '<div class="club-tile-copy"><span>'+icon('map-pin')+e(l(club.region))+'</span><h2>'+e(l(club.name))+'</h2>'+
-      '<div>'+textButton(t('編輯俱樂部','编辑俱乐部','Edit club'),'edit',{type:'club',id:club.id})+
-      textButton(s('preview'),'preview',{type:'club',id:club.id,tab:'activities'})+'</div></div></article>';
+      '<div>'+textButton(t('編輯俱樂部','编辑俱乐部','Edit club'),'edit',{type:'club',id:club.id})+'</div></div></article>';
     const primary = addButton('tournament',t('新增賽事','新增赛事','New tournament'));
     const actions = verbButton(t('新增現金桌','新增现金桌','New cash table'),'plus','edit',{data:{type:'cash',mode:'new'}})+primary;
     return pageHead(t('營運總覽','运营总览','Operations overview'),dateLong(app.today,true),actions)+
@@ -598,10 +570,9 @@
   function clubsPage() {
     const club = state.data.clubs[0];
     const editLabel = can('manage',club.id) ? t('編輯俱樂部','编辑俱乐部','Edit club') : s('editClubSlides');
-    const controls = verbButton(s('preview'),'eye','preview',{data:{type:'club',id:club.id,tab:'activities'}})+
-      verbButton(editLabel,'edit','edit',{classes:'primary',data:{type:'club',id:club.id}});
+    const controls = verbButton(editLabel,'edit','edit',{classes:'primary',data:{type:'club',id:club.id}});
     const facts = [[t('地區','地区','Region'),l(club.region)],[t('電話','电话','Phone'),club.phone],[t('地址','地址','Address'),l(club.address)]];
-    const profile = '<article class="panel club-card">'+clubSpotlight(club)+'<div class="club-copy"><h2>'+e(l(club.name))+'</h2>'+
+    const profile = '<article class="panel club-card">'+clubArtwork(club,'club-photo')+'<div class="club-copy"><h2>'+e(l(club.name))+'</h2>'+
       '<dl class="club-facts">'+facts.map(([key,value]) => '<div><dt>'+e(key)+'</dt><dd>'+e(value || '—')+'</dd></div>').join('')+'</dl></div>'+
       '<footer class="club-controls">'+controls+'</footer></article>';
     return pageHead(s('clubs'),'')+profile;
@@ -801,8 +772,8 @@
       rosterButton(item),
       history ? badge(eventStatus(item)) : tournamentStatus(item),
       badge(item.publication),
-      viewOnly(item) ? rowActions(previewButton('tournament',item.id),verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type:'tournament',id:item.id}})) :
-        rowActions(previewButton('tournament',item.id),iconButton(s('copy'),'copy','edit',{type:'tournament',id:item.id,mode:'duplicate'}),editButton('tournament',item.id))
+      viewOnly(item) ? rowActions(verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type:'tournament',id:item.id}})) :
+        rowActions(iconButton(s('copy'),'copy','edit',{type:'tournament',id:item.id,mode:'duplicate'}),editButton('tournament',item.id))
     ]);
     const tabs = tabBar([['active',t('賽事列表','赛事列表','Tournament list')],['history',t('歷史賽事','历史赛事','Tournament history')]],tab);
     const bar = filterBar(searchField(t('搜尋賽事或場地','搜索赛事或场地','Search events or venues'))+datePicker()+
@@ -833,7 +804,7 @@
       cellTitle(l(item.title),l(item.venue) === l(state.data.clubs[0].name) ? '' : l(item.venue),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+cashRoster(item),
       sessionDate(item.date)+'<span class="cell-sub">'+e(item.time)+'</span>', money(item.blinds), money(item.buyin),seats(item),
       badge(item.status),badge(item.publication),
-      rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
+      rowActions(orderShortcut('cash',item),
         configure ? iconButton(s('copy'),'copy','edit',{type:'cash',id:item.id,mode:'duplicate'}) : '',
         configure ? iconButton(s('edit'),'edit','edit',{type:'cash',id:item.id}) : '',
         !operate ? '' : configure ? editButton('cash',item.id,s('seat'),'seats','seat') :
@@ -955,7 +926,7 @@
       return [
         '<div class="news-cell">'+img+'<div>'+cellTitle(l(item.title),'','edit',{type:'content',id:item.id})+'</div></div>',
         cellTitle(s(item.kind),item.kind === 'notification' ? notificationAudience(item) : ''),category(item.category),e(item.date),badge(item.publication),
-        rowActions(previewButton('content',item.id),editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
+        rowActions(editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
       ];
     });
     return pageHead(s('contents'),'',actions)+
@@ -1184,9 +1155,6 @@
     }).join('');
     const roleInitial = e(state.user.initials);
     const roleTitle = s(state.role);
-    const previewClub = RiverData.clubId;
-    const previewTab = {cash:'cash',contents:'news',tournaments:state.tab === 'history' ? 'history' : 'activities',clubs:'info'}[state.page] || 'activities';
-    const preview = '<button type="button" class="btn side-preview" data-do="preview" data-type="club" data-id="'+e(previewClub)+'" data-tab="'+previewTab+'">'+icon('eye')+e(s('preview'))+icon('chevron','last')+'</button>';
     const logout = verbButton(t('登出','退出登录','Sign out'),'signOut','logout',{classes:'ghost logout'});
     const resetText = t('重設系統資料','重置系统数据','Reset system data');
     const reset = canReset() ? '<div class="side-foot"><button type="button" class="nav-link reset-data" data-do="reset">'+icon('history')+e(resetText)+'</button></div>' : '';
@@ -1196,7 +1164,7 @@
       '<aside class="sidebar"><div class="side-head"><button type="button" class="brand" data-do="go" data-page="'+homePage()+'">'+
       brandMarkup()+'</button></div>'+
       '<nav class="nav" aria-label="'+e(t('營運導覽','运营导航','Operations navigation'))+'">'+nav+'</nav>'+
-      '<div class="side-bottom">'+preview+reset+'</div></aside>'+
+      reset+'</aside>'+
       '<div class="workspace"><header class="topbar">'+studio+'<div class="top-actions">'+languagePicker()+
       '<div class="role-control"><span class="avatar" aria-hidden="true">'+roleInitial+'</span><div class="role-name"><strong>'+e(l(state.user.name))+'</strong>'+'<span>'+e(roleTitle)+'</span></div></div>'+logout+'</div></header>'+
       '<main tabindex="-1" id="main" class="main" data-view="'+e(state.page)+'">'+page+'</main></div></div>';
@@ -1301,13 +1269,6 @@
   });
 
   root.addEventListener('click',event => {
-    const link = event.target.closest('a[data-slide-link][href^="#"]');
-    if (link) {
-      event.preventDefault();
-      const target = RiverPreview.slideDestination(app,link.hash);
-      if (target) app.preview(target.type,target.id,target.tab);
-      return;
-    }
     const button = event.target.closest('[data-do]');
     if (!button) return;
     const {do:action,page,preset,type,id,mode,tab,action:mutation} = button.dataset;
@@ -1330,6 +1291,7 @@
         }
         break;
       }
+      case 'results': showResults(id); break;
       case 'roster': go('players','',id); break;
       case 'new-account': editAccount(); break;
       case 'edit-account': editAccount(id); break;
@@ -1350,10 +1312,6 @@
         break;
       case 'edit': app.edit(type,id,mode); break;
       case 'view': app.edit(type,id,'view'); break;
-      case 'preview':
-        if (!id) break;
-        app.preview(type,id,tab || undefined);
-        break;
       case 'mutate': RiverEditors.action(app,type,id,mutation); break;
       case 'tab':
         if (state.page === 'orders') {
@@ -1443,7 +1401,6 @@
 
   Object.assign(icons,{
     'map-pin':'<path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
-    'chevron-right':icons.chevron,
     user:'<circle cx="12" cy="8" r="4"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>'
   });
   window.addEventListener('popstate',() => {

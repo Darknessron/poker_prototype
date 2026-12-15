@@ -61,7 +61,7 @@
   .rich-link input[type="url"] { flex-basis: 100%; }
 }
 
-/* Shared with read-only previews. Keep the author’s headings, lists and inline emphasis. */
+/* Shared with read-only fields. Keep the author’s headings, lists and inline emphasis. */
 .rich-copy {
   min-width: 0;
   font-family: var(--rr-family);

@@ -261,15 +261,35 @@ a, button, summary {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.02em;
 }
-.club-detail-heading { padding: var(--rr-4) var(--pad) var(--rr-12); }
-.club-detail-heading > div {
+.club-detail-heading {
+  padding-inline: var(--pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--rr-4) var(--rr-8);
+  column-gap: var(--rr-8);
 }
 .club-detail-heading h1 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
+.club-detail-heading button {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-4);
+  min-height: var(--tap);
+  text-align: start;
+}
+.club-detail-heading button .icon { transform: rotate(90deg); }
+.club-menu-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--rr-12);
+  padding: var(--rr-12);
+  min-height: var(--tap);
+  border-radius: var(--rr-control-radius);
+  font-weight: var(--rr-semibold);
+}
+.club-menu-link:hover { background: var(--rr-hover); }
+.club-menu-link[aria-current] { background: var(--rr-selected); }
 .club-location { display: flex; align-items: center; gap: var(--rr-4); }
 @container player (max-width: 22rem) {
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
@@ -299,7 +319,6 @@ a, button, summary {
   margin-inline: var(--pad);
 }
 .club-tabs { background: rgb(255 255 255 / 62%); border-radius: var(--rr-pill); padding: var(--rr-4); }
-.club-tabs + .club-tabs { margin-block-start: var(--rr-8); }
 .club-tabs::-webkit-scrollbar, .schedule-dates::-webkit-scrollbar, .rr-slide-dots::-webkit-scrollbar { display: none; }
 .club-tabs > :is(a, button), .schedule-date {
   display: grid;
@@ -319,7 +338,6 @@ a, button, summary {
   box-shadow: 0 2px 9px rgb(26 26 26 / 10%);
   font-weight: var(--rr-semibold);
 }
-.schedule-toolbar { padding-top: var(--rr-12); }
 .schedule-search {
   display: flex;
   align-items: center;

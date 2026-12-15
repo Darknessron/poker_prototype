@@ -92,7 +92,7 @@
 
 /* Field hints, validation and read-only records. */
 .editor-help, .editor-record-info span, .editor-history-notice, .upload-result,
-.editor-cover-preview span, .editor-slide-thumb span {
+.editor-cover-thumb span, .editor-slide-thumb span {
   font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
   color: var(--rr-subtle);
 }
@@ -225,14 +225,14 @@
 .editor-remove:enabled:hover { color: var(--rr-negative); background: var(--rr-error-surface); }
 .editor-section > [data-editor^="add-"] { margin-block-start: var(--rr-16); }
 
-/* Cover images and club slides share the same upload and preview controls. */
+/* Cover images and club slides share the same upload and thumbnail controls. */
 .editor-cover {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--rr-16);
   align-items: center;
 }
-.editor-cover-preview, .editor-slide-thumb {
+.editor-cover-thumb, .editor-slide-thumb {
   display: grid;
   place-items: center;
   aspect-ratio: 4 / 3;
@@ -242,8 +242,8 @@
   border-radius: var(--rr-control-radius);
   background: var(--rr-page);
 }
-.editor-cover-preview img, .editor-slide-thumb img { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; }
-.editor-cover-preview span, .editor-slide-thumb span { display: grid; justify-items: center; gap: var(--rr-4); text-align: center; }
+.editor-cover-thumb img, .editor-slide-thumb img { width: 100%; height: 100%; min-height: 0; min-width: 0; object-fit: contain; }
+.editor-cover-thumb span, .editor-slide-thumb span { display: grid; justify-items: center; gap: var(--rr-4); text-align: center; }
 .editor-cover-controls .editor-field, .editor-slide-media .editor-field { display: grid; min-width: 0; gap: var(--rr-8); }
 .editor-cover-controls .editor-field { justify-items: start; }
 .editor-form :is(.cover-upload, .editor-slide-upload) {

@@ -506,15 +506,35 @@ a, button, summary {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.02em;
 }
-.club-detail-heading { padding: var(--rr-4) var(--pad) var(--rr-12); }
-.club-detail-heading > div {
+.club-detail-heading {
+  padding-inline: var(--pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--rr-4) var(--rr-8);
+  column-gap: var(--rr-8);
 }
 .club-detail-heading h1 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
+.club-detail-heading button {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-4);
+  min-height: var(--tap);
+  text-align: start;
+}
+.club-detail-heading button .icon { transform: rotate(90deg); }
+.club-menu-link {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--rr-12);
+  padding: var(--rr-12);
+  min-height: var(--tap);
+  border-radius: var(--rr-control-radius);
+  font-weight: var(--rr-semibold);
+}
+.club-menu-link:hover { background: var(--rr-hover); }
+.club-menu-link[aria-current] { background: var(--rr-selected); }
 .club-location { display: flex; align-items: center; gap: var(--rr-4); }
 @container player (max-width: 22rem) {
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
@@ -544,7 +564,6 @@ a, button, summary {
   margin-inline: var(--pad);
 }
 .club-tabs { background: rgb(255 255 255 / 62%); border-radius: var(--rr-pill); padding: var(--rr-4); }
-.club-tabs + .club-tabs { margin-block-start: var(--rr-8); }
 .club-tabs::-webkit-scrollbar, .schedule-dates::-webkit-scrollbar, .rr-slide-dots::-webkit-scrollbar { display: none; }
 .club-tabs > :is(a, button), .schedule-date {
   display: grid;
@@ -564,7 +583,6 @@ a, button, summary {
   box-shadow: 0 2px 9px rgb(26 26 26 / 10%);
   font-weight: var(--rr-semibold);
 }
-.schedule-toolbar { padding-top: var(--rr-12); }
 .schedule-search {
   display: flex;
   align-items: center;
@@ -4043,7 +4061,7 @@ window.RIVER_RECORDED = {
     ['練習桌', 'Practice', '练习桌'],
     ['活動', 'Events', '活动'],
     ['賽事', 'Tournaments', '赛事'],
-    ['歷史', 'History', '历史'],
+    ['歷史賽事', 'Past tournaments', '历史赛事'],
     ['簡介', 'About', '简介'],
     ['近期活動', 'Upcoming events', '近期活动'],
     ['俱樂部新聞', 'Club news', '俱乐部新闻'],
@@ -4053,7 +4071,7 @@ window.RIVER_RECORDED = {
     ['下一場活動', 'Next event', '下一场活动'],
     ['活動公告', 'Event notice', '活动公告'],
     ['活動日程', 'Event schedule', '活动日程'],
-    ['搜尋歷史活動', 'Search past events', '搜索历史活动'],
+    ['搜尋歷史賽事', 'Search past tournaments', '搜索历史赛事'],
     ['搜尋賽事', 'Search tournaments', '搜索赛事'],
     ['搜尋現金桌', 'Search cash tables', '搜索现金桌'],
     ['現金桌場次', 'Cash table schedule', '现金桌场次'],
@@ -4811,22 +4829,6 @@ window.createPlayerAwards = function createPlayerAwards({
 (() => {
   'use strict';
 
-  const copy = {
-    slides: ['封面輪播', '封面轮播', 'Cover slides'],
-    prev: ['上一張', '上一张', 'Previous slide'],
-    next: ['下一張', '下一张', 'Next slide'],
-    play: ['播放輪播', '播放轮播', 'Play slideshow'],
-    pause: ['暫停輪播', '暂停轮播', 'Pause slideshow'],
-    link: ['開啟連結', '打开链接', 'Open link'],
-  };
-  const tr = (lang, key) => copy[key][lang === 'en' ? 2 : lang === 'zh-Hans' ? 1 : 0];
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-  }[c]));
-  const selected = new Map();
-  const delay = 10_000;
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
   function validHref(value) {
     const href = String(value ?? '').trim();
     if (!href) return true;
@@ -4844,36 +4846,112 @@ window.createPlayerAwards = function createPlayerAwards({
     return cover ? [{cover, imageAlt, coverTitle, coverMeta, href:'', featured:false}] : [];
   }
 
+  // The two standalone documents can share a browser store where file origins permit it.
+  function localCovers(update) {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open('river-room-club-slides', 1);
+      request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('covers', update ? 'readwrite' : 'readonly');
+        const store = tx.objectStore('covers');
+        const result = !update ? store.getAll() : update.reset ? store.clear() : store.put(update);
+        tx.oncomplete = () => {
+          db.close();
+          resolve(update ? null : Object.fromEntries(result.result.map(row => [row.id, row.slides])));
+        };
+        tx.onabort = () => {db.close(); reject(tx.error);};
+      };
+    });
+  }
+
+  async function publish(club) {
+    if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
+    const data = club ? {id:club.id, slides:items(club)} : {reset:true};
+    return localCovers(data);
+  }
+
+  function watch(clubs, changed) {
+    const original = new Map(clubs.map(club => [club.id,club.slides]));
+    let loading = false;
+    async function load() {
+      if (loading) return;
+      loading = true;
+      try {
+        const data = await localCovers();
+        let updated = false;
+        for (const club of clubs) {
+          const custom = data[club.id];
+          if (custom && (!Array.isArray(custom) || !custom.every(item =>
+            /^data:image\/(png|jpeg|webp|avif);base64,/i.test(item.cover) && validHref(item.href)))) continue;
+          const slides = custom || original.get(club.id);
+          if (slides === club.slides || JSON.stringify(slides) === JSON.stringify(club.slides)) continue;
+          club.slides = slides;
+          updated = true;
+        }
+        if (updated) changed();
+      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
+      finally { loading = false; }
+    }
+    window.addEventListener('focus', load);
+    load();
+  }
+
+  window.RiverSlides = {items, validHref, publish, watch};
+})();
+
+</script>
+<script>
+(() => {
+  'use strict';
+
+  const { items, validHref } = window.RiverSlides;
+  const copy = {
+    slides: ['封面輪播', '封面轮播', 'Cover slides'],
+    prev: ['上一張', '上一张', 'Previous slide'],
+    next: ['下一張', '下一张', 'Next slide'],
+    play: ['播放輪播', '播放轮播', 'Play slideshow'],
+    pause: ['暫停輪播', '暂停轮播', 'Pause slideshow'],
+    link: ['開啟連結', '打开链接', 'Open link'],
+  };
+  const tr = (lang, key) => copy[key][lang === 'en' ? 2 : lang === 'zh-Hans' ? 1 : 0];
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+  const selected = new Map();
+  const delay = 10_000;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
   const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
   const playback = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="rr-pause" d="M8 5v14m8-14v14"/><path class="rr-play" d="m7 5 12 7-12 7Z"/></svg>';
 
-  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = true}) {
+  function render(club, artwork, {lang, name, scope}) {
     const slides = items(club);
     if (!slides.length) return '';
     const key = scope + '/' + club.id;
     const saved = selected.get(key);
     const current = saved?.index < slides.length ? saved.index : 0;
-    const paused = reducedMotion.matches || (saved?.paused ?? !autoplay);
+    const paused = reducedMotion.matches || Boolean(saved?.paused);
     const label = tr(lang, 'slides');
     const pages = slides.map((slide, i) => {
       const href = String(slide.href ?? '').trim();
       let content = artwork(slide);
-      const eventId = player && href.startsWith('#event/') && href.split('/')[1];
+      const eventId = href.startsWith('#event/') && href.split('/')[1];
       const knownEvent = !eventId || ['events', 'pastEvents', 'cashTables'].some(key =>
         window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
       if (href && validHref(href) && knownEvent) {
-        const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
+        const attrs = href.startsWith('#') ? ' data-route' :
           ' rel="noopener noreferrer" target="_blank"';
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';
       }
-      const focusable = !showControls && slides.length > 1 && !href ? ' tabindex="0"' : '';
-      return '<div data-slide-index="'+i+'"'+focusable+(current !== i ? ' hidden' : '')+'>'+content+'</div>';
+      return '<div data-slide-index="'+i+'"'+(current !== i ? ' hidden' : '')+'>'+content+'</div>';
     }).join('');
     const buttons = slides.map((_, i) => '<button type="button" data-slide-dot="'+i+'" aria-label="'+label+' '+(i+1)+' / '+slides.length+'" aria-pressed="'+(i===current)+'"></button>').join('');
     const button = (action, icon) => '<button type="button" data-slide-'+action+' aria-label="'+tr(lang,action === 'toggle' ? paused ? 'play' : 'pause' : action)+'">'+icon+'</button>';
-    const controls = showControls && slides.length > 1 ?
+    const controls = slides.length > 1 ?
       '<div class="rr-slide-tools">'+button('prev',arrow)+'<div class="rr-slide-dots">'+buttons+'</div>'+button('next',arrow)+button('toggle',playback)+'</div>' : '';
-    return '<rr-club-slides class="rr-slides" '+(player ? 'data-player-slides ' : '')+'data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
+    return '<rr-club-slides class="rr-slides" data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
   }
 
   function select(box, index, paused = box.dataset.paused === 'true') {
@@ -4957,8 +5035,7 @@ window.createPlayerAwards = function createPlayerAwards({
       if (document.hidden || !this.isConnected || this.dataset.paused === 'true' || !hasMultiple(this)) return;
       this.timer = setTimeout(() => {
         const rect = this.getBoundingClientRect();
-        const focused = this.hasAttribute('data-player-slides')
-          ? this.matches(':focus-within') : this.querySelector(':focus-visible');
+        const focused = this.matches(':focus-within');
         if (focused || drag?.box === this ||
             !rect.width || rect.bottom <= 0 || rect.top >= innerHeight) {
           this.restartTimer();
@@ -4979,59 +5056,7 @@ window.createPlayerAwards = function createPlayerAwards({
     for (const box of document.querySelectorAll('rr-club-slides')) box.restartTimer();
   });
 
-  // The two standalone documents can share a browser store where file origins permit it.
-  function localCovers(update) {
-    return new Promise((resolve, reject) => {
-      const request = indexedDB.open('river-room-club-slides', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => {
-        const db = request.result;
-        const tx = db.transaction('covers', update ? 'readwrite' : 'readonly');
-        const store = tx.objectStore('covers');
-        const result = !update ? store.getAll() : update.reset ? store.clear() : store.put(update);
-        tx.oncomplete = () => {
-          db.close();
-          resolve(update ? null : Object.fromEntries(result.result.map(row => [row.id, row.slides])));
-        };
-        tx.onabort = () => {db.close(); reject(tx.error);};
-      };
-    });
-  }
-
-  async function publish(club) {
-    if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
-    const data = club ? {id:club.id, slides:items(club)} : {reset:true};
-    return localCovers(data);
-  }
-
-  function watch(clubs, changed) {
-    const original = new Map(clubs.map(club => [club.id,club.slides]));
-    let loading = false;
-    async function load() {
-      if (loading) return;
-      loading = true;
-      try {
-        const data = await localCovers();
-        let updated = false;
-        for (const club of clubs) {
-          const custom = data[club.id];
-          if (custom && (!Array.isArray(custom) || !custom.every(item =>
-            /^data:image\/(png|jpeg|webp|avif);base64,/i.test(item.cover) && validHref(item.href)))) continue;
-          const slides = custom || original.get(club.id);
-          if (slides === club.slides || JSON.stringify(slides) === JSON.stringify(club.slides)) continue;
-          club.slides = slides;
-          updated = true;
-        }
-        if (updated) changed();
-      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
-      finally { loading = false; }
-    }
-    window.addEventListener('focus', load);
-    load();
-  }
-
-  window.RiverSlides = {render, items, validHref, publish, watch};
+  window.RiverSlides.render = render;
 })();
 
 </script>
@@ -5272,13 +5297,7 @@ const embeddedImageUrls = {
   const languages = { 'zh-Hant-TW': '繁體中文', 'zh-Hans': '简体中文', en: 'English' };
   const venueTimeZone = 'Asia/Hong_Kong';
   const showClubShortcuts = false;
-  const clubTabs = [
-    ['news', '新聞'],
-    ['cash', '現金桌'],
-    ['events', '賽事'],
-    ['history', '歷史'],
-    ['info', '俱樂部資訊'],
-  ];
+  const clubPanels = { news: '新聞', cash: '現金桌', events: '賽事', history: '歷史賽事', info: '俱樂部資訊' };
   const eventTabs = [
     ['overview', '主要資訊'],
     ['players', '玩家'],
@@ -5548,7 +5567,7 @@ const embeddedImageUrls = {
           ${!builtIn && meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
         </span>` : ''}
       </div>`;
-    }, {lang:language, name:t(club.name), scope:event ? 'event' : 'club', player:true});
+    }, {lang:language, name:t(club.name), scope:event ? 'event' : 'club'});
   }
 
   function clubNewsLink(club, article, inFeed = false) {
@@ -5596,7 +5615,7 @@ const embeddedImageUrls = {
     const dateLabel = (item) => formatDate(item.date, { month: language === 'en' ? 'short' : 'numeric', day: 'numeric' });
     const dayHeading = (date) => formatDate(date, { dateStyle: 'full' });
     const weekday = (item) => formatDate(item.date, { weekday: 'short' });
-    const searchLabel = cash ? '搜尋現金桌' : '搜尋賽事';
+    const searchLabel = cash ? '搜尋現金桌' : past ? '搜尋歷史賽事' : '搜尋賽事';
     toolbar.innerHTML = `<label class="schedule-search">
       ${icon('search')}
       <span>${localized(searchLabel)}</span>
@@ -5756,23 +5775,20 @@ const embeddedImageUrls = {
     clubDetail.innerHTML = `
       ${activeRoute === 'lobby' || !collection ? `<div data-club-cover>${clubCover(club)}</div>` : ''}
       <div class="club-detail-heading">
-        <div>
-          <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
-          <p class="club-location">${icon('location')}${localized(club.location)}</p>
-        </div>
+        <h1 id="club-title" tabindex="-1">
+          <button type="button" data-club-menu aria-haspopup="dialog" aria-controls="detail-dialog"
+            aria-label="${localized(club.name)} · ${localized('俱樂部導覽')}">${localized(club.name)}${icon('chevron')}</button>
+        </h1>
+        <p class="club-location">${icon('location')}${localized(club.location)}</p>
       </div>
-      <div class="club-control-deck">
-        <nav class="club-tabs" aria-label="${localized('俱樂部導覽')}">
-          ${clubTabs.map(([id, label]) => `<a href="#club/${club.id}/${id}" data-route
-            ${id === panel ? 'aria-current="page"' : ''}>${localized(label)}</a>`).join('')}
-        </nav>
-        ${collection ? '<div id="club-schedule" class="schedule-toolbar"></div>' : ''}
-        ${panel === 'news' ? `<div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
+      ${collection ? '<div id="club-schedule" class="club-control-deck"></div>' : ''}
+      ${panel === 'news' ? `<div class="club-control-deck">
+        <div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
           ${[['', '全部'], ...Object.entries(newsCategories)].map(([value, label], index) => `<button type="button"
             data-club-news-filter="${value}" aria-controls="club-panel"
             aria-pressed="${index === 0}">${localized(label)}</button>`).join('')}
-        </div>` : ''}
-      </div>
+        </div>
+      </div>` : ''}
       <div class="club-content">
         <section class="schedule-summary">
           <div id="club-panel" class="${panel === 'news' ? 'club-articles' : 'schedule-rows'}"></div>
@@ -6148,7 +6164,7 @@ const embeddedImageUrls = {
     if (viewName === 'club' && segments.length <= 3) {
       const panel = requestedClubPanel === 'practice' ? 'cash' : requestedClubPanel;
       const club = clubs.find(({ id }) => id === clubId);
-      if (club && clubTabs.some(([id]) => id === panel)) {
+      if (club && Object.hasOwn(clubPanels, panel)) {
         return { view: clubView, route: `club/${clubId}/${panel}`, club, panel };
       }
     }
@@ -6267,8 +6283,6 @@ const embeddedImageUrls = {
     }
     const nextView = next.view;
     const moveFocus = Boolean(activeView);
-    const switchingClubTabs = next.club && activeRoute?.startsWith(`club/${next.club.id}/`);
-    const keepClubHeaderPinned = switchingClubTabs && isClubHeaderPinned();
     const cash = next.item?.kind === 'cash';
     const switchingEventTabs = next.item && !cash && activeRoute?.split('/')[1] === next.item.id && activeView === eventView;
     const eventTabsPinned = switchingEventTabs && eventView.querySelector('.detail-context').getBoundingClientRect().bottom
@@ -6312,8 +6326,7 @@ const embeddedImageUrls = {
     headerBack.hidden = !parent;
     if (parent) {
       headerBack.href = `#${parent}`;
-      const backLabel = clubTabs.find(([key]) => parent.endsWith('/' + key))?.[1];
-      headerBack.querySelector('span').textContent = t(backLabel || pageTitles[parent]);
+      headerBack.querySelector('span').textContent = t(pageTitles[parent] ?? clubPanels[parent.split('/')[2]]);
     }
 
     const navView = navigationTab(next.item ? parent : next.route);
@@ -6324,7 +6337,7 @@ const embeddedImageUrls = {
 
     sizeClubContent();
     // Reveal the current tab without moving the list or losing its saved scroll position.
-    const activeTab = nextView.querySelector('.club-tabs [aria-current="page"]');
+    const activeTab = nextView.querySelector('.event-detail-tabs [aria-current="page"]');
     if (activeTab) {
       const rail = activeTab.parentElement;
       const bounds = activeTab.getBoundingClientRect();
@@ -6336,25 +6349,34 @@ const embeddedImageUrls = {
     const prizeRow = fromAwards && eventView.querySelector('.aw-mine');
     if (prizeRow) {
       scrollToAward(prizeRow);
-    } else if (keepClubHeaderPinned) {
-      pinClubHeader();
     } else if (eventTabsPinned) {
       main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
         - main.getBoundingClientRect().top + 1;
     } else if (switchingEventTabs) {
       main.scrollTop = previousScroll;
     } else {
-      main.scrollTop = switchingClubTabs ? previousScroll : scrollPositions.get(next.route) ?? 0;
+      main.scrollTop = scrollPositions.get(next.route) ?? 0;
     }
     syncClubScroll();
     if (moveFocus) {
       const heading = nextView.querySelector('h1');
-      const focusTarget = prizeRow || (switchingClubTabs
-        ? clubDetail.querySelector('.club-tabs [aria-current="page"]')
-        : switchingEventTabs ? eventView.querySelector('.event-detail-tabs [aria-current="page"]')
+      const focusTarget = prizeRow || (switchingEventTabs ? activeTab
         : main.scrollTop > 0 ? main : heading ?? main);
       focusTarget.focus({ preventScroll: true });
     }
+  }
+
+  function showClubMenu(trigger) {
+    const { club, panel } = resolveRoute(location.hash) ?? resolveRoute('#lobby');
+    detailTrigger = trigger;
+    dialogContent.innerHTML = `
+      <h2 class="dialog-heading" id="dialog-title" tabindex="-1">${localized(club.name)}</h2>
+      ${[['cash', 'cash-table'], ['history', 'history'], ['info', 'location']].map(([key, glyph]) =>
+        `<a class="club-menu-link" data-route href="#club/${escapeHtml(club.id)}/${key}"${key === panel ? ' aria-current="page"' : ''}>
+          ${icon(glyph)}${localized(clubPanels[key])}${icon(key === panel ? 'check' : 'chevron')}
+        </a>`).join('')}`;
+    dialog.showModal();
+    document.getElementById('dialog-title').focus({ preventScroll: true });
   }
 
   function shareEvent(trigger = shareButton) {
@@ -6556,6 +6578,7 @@ const embeddedImageUrls = {
       if (next) {
         event.preventDefault();
         if (next.route === activeRoute) {
+          if (dialog.contains(link)) dialog.close();
           if (link.hasAttribute('data-nav') || link.hash === '#lobby') main.scrollTop = 0;
         } else {
           history.pushState(null, '', link.hash);
@@ -6576,6 +6599,11 @@ const embeddedImageUrls = {
 
     const trigger = event.target.closest('button');
     if (!trigger) return;
+
+    if (trigger.hasAttribute('data-club-menu')) {
+      showClubMenu(trigger);
+      return;
+    }
 
     if (trigger.hasAttribute('data-close-dialog')) {
       dialog.close();
