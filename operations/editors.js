@@ -18,7 +18,7 @@
     const offset = Date.parse(nextStart) - Date.parse(start);
     return new Date(Date.parse(date) + offset).toISOString().slice(0,10);
   }
-  const blankBuyins = {cost: '', prizePool: '', fee: '', chips: '', reentries: 0, paymentMethods: tri('現金', '现金', 'Cash'), openingBlinds: '', closingLevel: '', closingBlinds: '', total: '', closingAfterBreak: false};
+  const blankBuyins = {cost: '', prizePool: '', fee: '', chips: '', reentries: 0, openingBlinds: '', closingLevel: '', closingBlinds: '', total: '', closingAfterBreak: false};
 
   function labels(app) {
     const t = (...args) => app.t(...args);
@@ -55,7 +55,6 @@
       publication: t('發布狀態', '发布状态', 'Publication status'),
       info: t('活動資訊', '活动信息', 'Event information'),
       rules: t('活動規則', '活动规则', 'Event rules'),
-      payment: t('付款方式', '付款方式', 'Payment methods'),
       reentries: t('重新入場上限', '重新入场上限', 'Re-entry limit'),
       chips: t('籌碼', '筹码', 'Starting stack'),
       cost: t('費用', '费用', 'Cost'),
@@ -130,8 +129,14 @@
     };
   }
 
-  function lastClub(app) {
-    return app.data.clubs.find((club) => club.id === app.clubFilter) ?? app.data.clubs[0];
+  function validSlide(value, data) {
+    const href = String(value ?? '').trim();
+    if (!window.RiverSlides.validHref(href)) return false;
+    if (!href.startsWith('#') || href === '#lobby') return true;
+    const [route, id] = href.slice(1).split('/');
+    if (route === 'club') return id === RiverData.clubId;
+    return route === 'event' && [...data.tournaments, ...data.cash].some(item =>
+      item.clubId === RiverData.clubId && item.id === id && item.publication === 'published');
   }
 
   function duplicateBasics(app, source) {
@@ -173,7 +178,7 @@
       pool: source.pool, guarantee: source.guarantee, prizeGuarantee: source.prizeGuarantee, overlay: source.overlay,
       buyins: {
         cost: buyins.cost, prizePool: buyins.prizePool, fee: buyins.fee, chips: buyins.chips,
-        reentries: buyins.reentries, paymentMethods: buyins.paymentMethods, openingBlinds: buyins.openingBlinds,
+        reentries: buyins.reentries, openingBlinds: buyins.openingBlinds,
         closingLevel: buyins.closingLevel, closingBlinds: buyins.closingBlinds, closingAfterBreak: buyins.closingAfterBreak,
       },
       prizes: (source.prizes || []).map(({place, amount}) => ({place, amount})),
@@ -184,12 +189,7 @@
   }
 
   function template(app, type, mode) {
-    const club = lastClub(app);
-    const common = {clubId: club?.id ?? '', date: app.today};
-    if (type === 'club') {
-      return {name: emptyText(), region: emptyText(), address: emptyText(), phone: '', cover: '', coverTitle: emptyText(),
-        coverMeta: emptyText(), slides: [], featuredEventId: '', featuredNewsId: ''};
-    }
+    const common = {clubId: RiverData.clubId, date: app.today};
     if (type === 'tournament') {
       return {
         ...common, title: emptyText(), time: '', lateEntry: '', endDate: common.date, endTime: '', pool: '',
@@ -252,8 +252,6 @@
       ${sections.map(([key, label]) => `<button type="button" class="editor-section-link" data-editor-jump="${e(key)}">${e(label)}</button>`).join('')}
     </nav>`;
     const grid = (contents) => `<div class="form-grid editor-grid">${contents}</div>`;
-    const clubOptions = () => app.data.clubs.map((club) => [club.id, app.l(club.name)]);
-    const club = (id) => select('clubId', l.club, id, clubOptions(), {required: true, wide: true});
     const statuses = (keys) => keys.map((key) => [key, app.status(key)]);
     const statusField = (value, keys, disabled = false) => select('status', l.status, value, statuses(keys), {required: !disabled, disabled});
     const dateField = (name, caption, value) => input(name, caption, value, {type:'date',required:true});
@@ -380,29 +378,6 @@
       </div>`;
     }
 
-    function paymentChoices(previous) {
-      const choices = Object.entries(RiverChipData.methods).map(([key,labels]) => ({key,labels}));
-      const methods = editorText(previous).split(/[,，、;；/\n]+/).map(value => value.trim()).filter(Boolean);
-      for (const name of methods) {
-        const choice = choices.find(option => option.labels.some(label => label.toLowerCase() === name.toLowerCase()));
-        if (choice) choice.checked = true;
-        else choices.push({key:'other-'+choices.length,labels:[name,name,name],checked:true});
-      }
-      return choices;
-    }
-
-    function paymentFields(previous) {
-      const options = paymentChoices(previous).map(({key,labels,checked}) =>
-        `<label class="editor-toggle"><input type="checkbox" name="paymentMethods" value="${e(key)}"
-          aria-describedby="error-paymentMethods"${checked ? ' checked' : ''}>${e(t(...labels))}</label>`
-      ).join('');
-      return `<fieldset class="editor-field payment-group form-wide" data-field="paymentMethods">
-        <legend class="field-label">${e(l.payment)}${mark(true)}</legend>
-        <div class="payment-options">${options}</div>
-        <small class="field-error editor-error" id="error-paymentMethods" aria-live="polite" hidden></small>
-      </fieldset>`;
-    }
-
     const contentType = (notification) => notification ? l.notification : l.news;
     const eventFor = (id) => [...app.data.tournaments, ...app.data.cash].find((event) => event.id === id);
     const cashQuick = (mode) => mode === 'seats' || mode === 'operate';
@@ -421,14 +396,15 @@
     const tournamentTermKeys = ['date','time','lateEntry','endDate','endTime','currency','pool','guarantee','prizeGuarantee',
       'overlay','averageStack','totalChips','preRegistration','buyins','prizes','blinds','rules'];
     const termFields = new Set(['date','time','lateEntryDate','lateEntry','endDate','endTime','currency','pool','guarantee',
-      'overlay','averageStack','totalChips','preRegistration','paymentMethods','reentries','chips','cost','prizePool',
+      'overlay','averageStack','totalChips','preRegistration','reentries','chips','cost','prizePool',
       'fee','totalBuyins','openingBlinds','closingLevel','closingBlinds','closingAfterBreak','rules']);
     const termField = (name) => Boolean(name && (termFields.has(name) || name.startsWith('blind-') || name.startsWith('prize-')));
     const liveTermsLocked = (record) => Boolean(record && app.eventStatus(record) === 'live' && !capability('manage', record));
 
     function canUseMode(type, item, mode = '') {
       if (!app.canEdit(type) || mode === 'view') return false;
-      if (type === 'club') return item?.id ? app.can('configure',item.id) : app.canManageClubList();
+      if (type === 'club') return item?.id === RiverData.clubId && app.can('configure',item.id);
+      if (item?.clubId !== RiverData.clubId) return false;
       if (type === 'tournament' || type === 'content') return capability('configure', item);
       if (type === 'cash') return capability(cashQuick(mode) ? 'operate' : 'configure', item);
       if (type === 'player') return capability('operate', item);
@@ -498,8 +474,7 @@
       const cutoff = cutoffFields(initial);
       const end = app.endFields(initial);
       const timing = section(l.general, grid(
-        club(initial.clubId)
-        + scheduleFields(initial,l.startDate,l.startTime)
+        scheduleFields(initial,l.startDate,l.startTime)
         + dateField('lateEntryDate',l.lateDate,cutoff.date)
         + timeField('lateEntry',l.lateTime,cutoff.time)
         + dateField('endDate',l.endDate,end.date)
@@ -523,8 +498,7 @@
         + input('totalChips', l.totalChips, initial.totalChips, {placeholder: '1.58M'})
       ), '', {key: 'display', collapsible: true});
       const buyinFields = section(l.buyins, grid(
-        paymentFields(buyins.paymentMethods)
-        + input('reentries', l.reentries, buyins.reentries, {type: 'number', min: 0, required: true})
+        input('reentries', l.reentries, buyins.reentries, {type: 'number', min: 0, required: true})
         + input('chips', l.chips, buyins.chips, {required: true, placeholder: '30,000'})
         + amountField('cost',l.cost,buyins.cost,{required:true})
         + amountField('prizePool',l.contribution,buyins.prizePool)
@@ -565,8 +539,7 @@
       }
       const blinds = money.pair(initial.blinds, /[／/]/);
       const buyin = money.pair(initial.buyin, /[–—~～至-]/,blinds.currency);
-      return section(l.general, grid(club(initial.clubId)
-        + scheduleFields(initial,l.openingDate,l.time)
+      return section(l.general, grid(scheduleFields(initial,l.openingDate,l.time)
         + currencyField(initial)
         + status
         + amountField('smallBlind',l.sb,blinds.low,{required:true})
@@ -596,10 +569,10 @@
 
     function contentFields(initial) {
       const isNotification = initial.kind === 'notification';
-      let details = club(initial.clubId) + select('category', l.category, initial.category, app.categoryOptions(), {required: true}) + dateField('date',l.date,initial.date);
+      let details = select('category', l.category, initial.category, app.categoryOptions(), {required: true}) + dateField('date',l.date,initial.date);
       if (isNotification) {
         details += select('audience', l.audience, initial.audience, [
-          ['club', t('俱樂部玩家', '俱乐部玩家', 'Players at this club')],
+          ['club', t('全部玩家', '全部玩家', 'All players')],
           ['event', l.session],
         ], {required: true, wide: true});
         details += select('eventId', l.session, initial.eventId, sessionOptions(initial.clubId), {wide: true, required: true});
@@ -865,8 +838,8 @@
 
     function refreshAudience(form) {
       if (!form.elements.audience) return;
-      const {clubId, eventId, audience} = form.elements;
-      const options = sessionOptions(clubId.value);
+      const {eventId, audience} = form.elements;
+      const options = sessionOptions(RiverData.clubId);
       optionsAt(eventId, options, options.some(([key]) => key === eventId.value) ? eventId.value : '');
       eventId.required = audience.value === 'event';
       eventId.disabled = !eventId.required;
@@ -940,9 +913,9 @@
         const href = value(name('href'));
         const title = value(name('title'));
         const meta = value(name('meta'));
-        if (!window.RiverSlides.validHref(href)) {
-          fail(name('href'), t('請輸入有效的 HTTP 或 HTTPS 網址，或站內俱樂部、活動連結。',
-            '请输入有效的 HTTP 或 HTTPS 网址，或站内俱乐部、活动链接。', 'Enter an HTTP or HTTPS URL or an internal link to a club or event.'));
+        if (!validSlide(href,app.data)) {
+          fail(name('href'), t('請輸入 HTTP 或 HTTPS 網址、本館頁面或已發布的場次連結。',
+            '请输入 HTTP 或 HTTPS 网址、本馆页面或已发布的场次链接。', 'Enter an HTTP or HTTPS URL, a club page or a published session link.'));
         }
         if (!cover) {
           if (href || title || meta) fail(name('file'), t('請上傳這張投影片的圖片。',
@@ -969,8 +942,7 @@
         const control = errorAt(form, name, message);
         if (control && (!firstError || control.compareDocumentPosition(firstError) & Node.DOCUMENT_POSITION_FOLLOWING)) firstError = control;
       };
-      const fields = new FormData(form);
-      const raw = Object.fromEntries(fields);
+      const raw = Object.fromEntries(new FormData(form));
       const value = (name) => typeof raw[name] === 'string' ? raw[name].trim() : '';
       const number = (name) => Number(value(name));
       const currency = value('currency');
@@ -983,7 +955,7 @@
       };
       const copy = (name, previous = initial[name]) => savedText(previous, value(name));
       const cover = () => value('cover');
-      const clubDefault = app.data.clubs.find((club) => club.id === value('clubId'));
+      const clubDefault = app.data.clubs.find(club => club.id === RiverData.clubId);
       const venue = (name, property) => value(name) ? copy(name) : clubDefault?.[property] ?? emptyText();
 
       for (const control of form.elements) {
@@ -1000,10 +972,6 @@
           fail(control.name, l.invalid);
         }
       }
-      if (['tournament','cash','content'].includes(type) && !cashQuick(mode) && value('clubId') &&
-          (!clubDefault || !canUseMode(type, {...initial, clubId: value('clubId')}, mode))) {
-        fail('clubId',t('目前角色無法修改這間俱樂部的設定。','当前角色无法修改这家俱乐部的设置。','Your current role cannot edit settings for this club.'));
-      }
 
       let updated = {...initial, id: initial.id || app.uid()};
       if (type === 'club') {
@@ -1018,8 +986,7 @@
           cover: first?.cover ?? '', coverTitle: first?.coverTitle ?? emptyText(), coverMeta: first?.coverMeta ?? emptyText(),
           imageAlt: first?.imageAlt ?? emptyText()};
       } else if (type === 'cash') {
-        const targetClub = value('clubId') || initial.clubId;
-        const canOperate = capability('operate', initial) && capability('operate', {clubId: targetClub});
+        const canOperate = capability('operate', initial);
         const canSetCapacity = capability('configure', initial) && mode !== 'operate';
         const seated = canOperate ? number('seated') : initial.seated;
         const total = canSetCapacity ? number('total') : initial.total;
@@ -1038,7 +1005,7 @@
           }
           const pair = (low,high,separator) =>
             [money.format(value(low),currency),money.format(value(high),currency)].join(separator);
-          updated = {...updated, currency, clubId: targetClub, date: value('date'), time: value('time'),
+          updated = {...updated, currency, date: value('date'), time: value('time'),
             preRegistration: Boolean(raw.preRegistration),
             title: copy('title'), venue: venue('venue', 'name'), address: venue('address', 'address'), note: copy('note'),
             blinds: pair('smallBlind','bigBlind',' / '),
@@ -1055,8 +1022,8 @@
       } else if (type === 'content') {
         const audience = value('audience') || 'club';
         const eventId = audience === 'event' ? value('eventId') : '';
-        if (audience === 'event' && !canNotify(eventFor(eventId),value('clubId'))) fail('eventId', l.required);
-        updated = {...updated, clubId: value('clubId'), title: copy('title'), body: copy('body'),
+        if (audience === 'event' && !canNotify(eventFor(eventId),initial.clubId)) fail('eventId', l.required);
+        updated = {...updated, title: copy('title'), body: copy('body'),
           date: value('date'), category: value('category'), cover: cover(), audience, eventId};
         if (initial.kind === 'news') {
           const poster = [0, 1, 2].map((line) => copy(`poster-${line}`, initial.poster?.[line]));
@@ -1073,21 +1040,10 @@
           });
           updated = {...updated, bodyHeading: copy('bodyHeading'), poster, details};
         }
-      } else if (type === 'tournament' && (liveTermsLocked(initial) ||
-          (app.eventStatus(initial) === 'live' && !capability('manage', {clubId: value('clubId')})))) {
-        updated = {...updated, clubId: value('clubId'), title: copy('title'), venue: venue('venue', 'name'),
+      } else if (type === 'tournament' && liveTermsLocked(initial)) {
+        updated = {...updated, title: copy('title'), venue: venue('venue', 'name'),
           address: venue('address', 'address'), info: copy('info'), note: copy('note')};
       } else if (type === 'tournament') {
-        const selectedMethods = fields.getAll('paymentMethods');
-        const previousMethods = initial.buyins?.paymentMethods ?? blankBuyins.paymentMethods;
-        const choices = paymentChoices(previousMethods);
-        const selected = choices.filter(choice => selectedMethods.includes(choice.key));
-        if (!selected.length) {
-          fail('paymentMethods',t('請至少選擇一種付款方式。','请至少选择一种付款方式。','Select at least one payment method.'));
-        }
-        const paymentMethods = choices.every(choice => Boolean(choice.checked) === selected.includes(choice))
-          ? previousMethods
-          : tri(...[0,1,2].map(i => selected.map(choice => choice.labels[i]).join(i === 2 ? ', ' : '、')));
         const date = value('date');
         const time = value('time');
         const cutoffDate = value('lateEntryDate');
@@ -1151,7 +1107,7 @@
           ...initial.buyins,
           cost: amount('cost',initial.buyins?.cost), prizePool: amount('prizePool',initial.buyins?.prizePool),
           fee: amount('fee',initial.buyins?.fee), chips: value('chips'),
-          reentries: number('reentries'), paymentMethods, closingLevel,
+          reentries: number('reentries'), closingLevel,
           total: value('totalBuyins') ? number('totalBuyins') : undefined,
           openingBlinds: entryBlinds('openingBlinds', blinds[0], initial.blinds?.[0]),
           closingBlinds: entryBlinds('closingBlinds', cutoffLevel, originalCutoff),
@@ -1164,7 +1120,7 @@
           || buyins.closingBlinds !== (initial.buyins?.closingBlinds ?? '') || buyins.closingAfterBreak !== Boolean(initial.buyins?.closingAfterBreak);
         const endChanged = endDate !== previousEnd.date || endTime !== previousEnd.time;
         const scheduleChanged = date !== initial.date || time !== initial.time || lateEntry !== initial.lateEntry;
-        updated = {...updated, currency, clubId: value('clubId'), date, time, lateEntry, endDate, endTime,
+        updated = {...updated, currency, date, time, lateEntry, endDate, endTime,
           pool: pool && /\bGTD\b/i.test(initial.pool) && !/\bGTD\b/i.test(pool) ? pool+' GTD' : pool, title: copy('title'),
           venue: venue('venue', 'name'), address: venue('address', 'address'), info: copy('info'), rules: copy('rules'), note: copy('note'),
           status: initial.status, preRegistration: initial.status === 'cancelled' ? initial.preRegistration : Boolean(raw.preRegistration), overlay: amount('overlay',initial.overlay),
@@ -1256,7 +1212,7 @@
       });
       form.addEventListener('change', ({target}) => {
         if (target.name === 'currency') syncUnits(form);
-        if (['audience', 'clubId'].includes(target.name)) refreshAudience(form);
+        if (target.name === 'audience') refreshAudience(form);
         if (type === 'player' && ['table', 'seat'].includes(target.name)) {
           if (target.name === 'table') optionsAt(form.elements.seat, seatOptions(initial, target.value), form.elements.seat.value);
           errorAt(form, 'seat', collision(form, initial));
@@ -1281,12 +1237,11 @@
     async function persist(type, record, actions, {create = false, mode = '', expected, termsApproved = false} = {}) {
       if (!canUseMode(type, record, mode)) return false;
       if (type === 'cash' && create && cashQuick(mode)) return false;
-      if (type === 'club' && create && !app.canManageClubList()) return false;
+      if (type === 'club' && create) return false;
       if (type !== 'club' && !app.data.clubs.some(club => club.id === record.clubId)) return false;
       const key = records[type];
       const current = app.data[key];
       const logs = app.data.logs.slice();
-      const players = app.data.players;
       const index = current.findIndex((entry) => entry.id === record.id);
       const previous = current[index];
       if ((index < 0) !== create || (expected && previous !== expected)) return false;
@@ -1305,9 +1260,6 @@
         }
       }
       app.data[key] = index < 0 ? [record, ...current] : current.map((entry, position) => position === index ? record : entry);
-      if (index >= 0 && ['tournament', 'cash'].includes(type) && current[index].clubId !== record.clubId) {
-        app.data.players = players.map((player) => player.eventId === record.id ? {...player, clubId: record.clubId} : player);
-      }
       try {
         const subject = record.title ?? record.name;
         for (const action of actions) app.log(action, record.clubId, subject);
@@ -1315,7 +1267,6 @@
       } catch (error) {
         app.data[key] = current;
         app.data.logs = logs;
-        app.data.players = players;
         app.toast(l.saveError);
         return false;
       }
@@ -1381,7 +1332,7 @@
     }
 
     function open(type, id = '', mode = '', restored) {
-      if (!app.canEdit(type) || (type === 'club' && !id && !app.canManageClubList())) return;
+      if (!app.canEdit(type) || (type === 'club' && id !== RiverData.clubId)) return;
       const source = app.data[records[type]]?.find((entry) => entry.id === id);
       if (id && !source) return;
       if (type === 'cash' && !source && cashQuick(mode)) return;
@@ -1579,6 +1530,7 @@
   }
 
   window.RiverEditors = {
+    validSlide,
     open(app, type, id, mode) {
       editor(app).open(type, id, mode);
     },

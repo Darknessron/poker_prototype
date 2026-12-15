@@ -7,7 +7,7 @@
   <meta name="rr-native" content="offline">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0e1727">
-  <meta name="description" content="探索撲克俱樂部，瀏覽活動日程與俱樂部新聞。" data-i18n-attrs="content">
+  <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
   <title data-i18n>河牌俱樂部 · 藍色大廳</title>
   <!--
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
@@ -327,9 +327,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="app-header-inner">
         <a class="header-back" href="#lobby" data-route hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
-          <span class="sr-only" data-i18n>探索</span>
+          <span class="sr-only" data-i18n>首頁</span>
         </a>
-        <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部探索首頁" data-i18n-attrs="aria-label">
+        <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部首頁" data-i18n-attrs="aria-label">
           <span class="brand-mark"><span class="theme-icon theme-icon--spade" aria-hidden="true"></span></span>
           <span class="brand-text"><strong>RIVER ROOM</strong><span data-i18n>河牌俱樂部</span></span>
         </a>
@@ -343,18 +343,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     </header>
 
     <main id="app-main" class="app-main" tabindex="-1">
-      <section id="lobby" class="app-view" data-view="lobby" aria-labelledby="lobby-title">
-        <div class="explore-heading">
-          <div><h1 id="lobby-title" tabindex="-1" data-i18n>附近俱樂部</h1></div>
-          <label class="region-filter">
-            <span class="sr-only" data-i18n>地區</span>
-            <select id="region-select"><option value="" data-i18n>所有地區</option></select>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </label>
-        </div>
-        <div id="club-list" class="club-list"></div>
-      </section>
-
       <section id="club" class="app-view" data-view="club" aria-labelledby="club-title" hidden>
         <div id="club-detail"></div>
       </section>
@@ -376,6 +364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
           <div class="player-names">
             <h2 id="player-display-name"></h2>
+            <p class="player-id"><span data-i18n>玩家 ID</span><strong id="player-id"></strong></p>
             <p><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span id="player-country"></span></p>
           </div>
           <button type="button" class="player-edit" data-open-profile aria-haspopup="dialog" aria-label="編輯個人資料" data-i18n-attrs="aria-label">
@@ -406,13 +395,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             </div>
           </dl>
         </details>
-        <section id="awards" aria-labelledby="cabinet-title"></section>
-      </section>
-
-      <section id="award-history" class="app-view" data-view="profile/awards" aria-labelledby="award-history-title" hidden>
-        <h1 class="sr-only" id="award-history-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
-        <div id="award-controls"></div>
-        <div id="award-results"></div>
+        <section id="awards" aria-labelledby="awards-title">
+          <div class="aw-title">
+            <h2 id="awards-title" data-i18n>錦標賽獲獎紀錄</h2>
+            <div id="award-controls"></div>
+          </div>
+          <div id="award-results"></div>
+        </section>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>

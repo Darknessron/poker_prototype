@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const {notices, clubs, events, pastEvents, cashTables} = window.RIVER_RECORDED;
+  const {notices, events, pastEvents, cashTables} = window.RIVER_RECORDED;
   const settings = document.querySelector('#settings .settings-list');
   if (document.getElementById('notification-center')) return;
 
@@ -36,7 +36,6 @@
   const sessions = [...events, ...pastEvents, ...cashTables];
   const messages = notices.map(notice => ({
     ...notice,
-    clubName: clubs.find(club => club.id === notice.clubId)?.name,
     eventTitle: sessions.find(session => session.id === notice.eventId)?.title,
   })).sort((a, b) => Date.parse(b.sentAt) - Date.parse(a.sentAt));
 
@@ -177,11 +176,11 @@
 
   function detailsMarkup(message) {
     const session = localize(message.eventTitle);
-    const club = localize(message.clubName);
+
     return `<article class="rr-inbox-detail" data-inbox-detail="${escape(message.id)}">
       <div class="rr-inbox-message-meta">${categoryMarkup(message)}${timeMarkup(message)}</div>
       <h3>${escape(localize(message.title))}</h3>
-      ${club ? `<p class="rr-inbox-message-club">${escape(club)}</p>` : ''}
+
       ${session ? `<p class="rr-inbox-session"><span>${escape(text('session'))}</span><strong>${escape(session)}</strong></p>` : ''}
       <div class="rr-inbox-copy">${escape(localize(message.body))}</div>
     </article>`;
@@ -194,14 +193,14 @@
     }
     return `<ul class="rr-inbox-list">${messages.map((message) => {
       const messageTitle = localize(message.title);
-      const club = localize(message.clubName);
+
       return `<li><button type="button" class="rr-inbox-message" data-inbox-message="${escape(message.id)}" data-read="${Boolean(message.read)}">
         <span class="rr-inbox-message-meta">${categoryMarkup(message)}${timeMarkup(message)}</span>
         <strong class="rr-inbox-message-title">
           ${message.read ? '' : `<span class="rr-inbox-unread-dot" aria-hidden="true"></span><span class="sr-only">${escape(text('unread'))}: </span>`}
           ${escape(messageTitle)}
         </strong>
-        ${club ? `<span class="rr-inbox-message-club">${escape(club)}</span>` : ''}
+
         <span class="rr-inbox-message-excerpt">${escape(localize(message.body))}</span>
         ${icon(rightIcon)}
       </button></li>`;

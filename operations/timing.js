@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  // The two venues schedule their events in Hong Kong time, regardless of the viewer's location.
+  // The club schedules its events in Hong Kong time, regardless of the viewer's location.
   const minute = 60_000;
   const hktOffset = 8 * 60 * minute;
 

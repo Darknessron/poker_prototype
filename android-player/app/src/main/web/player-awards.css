@@ -1,5 +1,5 @@
-/* Profile trophy cabinet */
-#profile, #award-history {
+/* Player identity and tournament results */
+#profile {
   padding-top: 0;
   container-type: inline-size;
   --award-dim: #b2c2da;
@@ -34,9 +34,9 @@
 .aw-c-detail .player-details { margin: 0; color: var(--text); }
 .aw-c-detail .player-details > div { min-height: 3.45rem; }
 #awards { border-block: 1px solid var(--award-line); }
-#awards :is(button, a), #award-history a { min-height: var(--tap); }
-:is(#awards, #award-history, .aw-c-detail) :focus-visible { outline-offset: -3px; }
-.aw-title, .aw-stage-total, .aw-caption, .aw-foot, #award-controls {
+#awards a { min-height: var(--tap); }
+:is(#awards, .aw-c-detail) :focus-visible { outline-offset: -3px; }
+.aw-title, .aw-summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,116 +50,47 @@
   background: var(--award-sheen);
 }
 .aw-title h2 { font: 700 1.07rem/1.4 var(--event-title-font); letter-spacing: .018em; }
-.aw-link {
-  display: flex;
-  align-items: center;
-  gap: .16rem;
-  padding: 0;
-  color: #9ed6ff;
-  font-size: .86rem;
-  font-weight: 630;
+.player-id { flex-wrap: wrap; }
+.player-id strong {
+  color: var(--award-gold);
+  font: 600 1rem/1.2 var(--event-title-font);
+  letter-spacing: .04em;
+  user-select: all;
 }
-.aw-link:is(:hover, :active) { color: var(--text); }
-.aw-link .icon { width: 1rem; height: 1rem; }
-
-/* Tiered podium, with unearned cups kept in place. */
-.aw-stage {
-  position: relative;
-  isolation: isolate;
-  padding: 0 var(--pad);
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: radial-gradient(ellipse 42% 84% at 50% 38%, #30629b73, transparent),
-              linear-gradient(90deg, #0c192b, #122c4d 48%, #0c192b);
+.aw-empty { padding: 1.6rem var(--pad); text-align: center; color: var(--award-dim); }
+.aw-summary {
+  padding: .7rem var(--pad);
+  font-size: .85rem;
+  color: var(--award-dim);
+  background: var(--casino-recess);
+  border-bottom: 1px solid var(--award-line);
 }
-.aw-stage::before {
+.aw-summary b { margin-left: .2rem; font: 700 1.24rem/1.25 var(--event-title-font); }
+.aw-list { list-style: none; margin: 0; padding: 0; }
+.aw-picker { position: relative; display: block; }
+.aw-picker select {
+  appearance: none;
+  cursor: pointer;
+  padding: .3rem 1.3rem .3rem .4rem;
+  background: transparent;
+  color: var(--active);
+  border: 0;
+  font-size: .87rem;
+  min-height: var(--tap);
+}
+.aw-picker .icon {
   position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: repeating-conic-gradient(from -60deg at 50% 91%, #8bbbed18 0deg, transparent 3deg 7deg);
-  mask-image: radial-gradient(ellipse at 50% 70%, #0004 15%, #000 50%, transparent 77%);
-  content: "";
-}
-.aw-stage::after {
-  position: absolute;
-  inset: auto 0 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--casino-brass), transparent);
-  content: "";
-}
-.aw-cups {
-  display: grid;
-  grid-template-columns: 1fr 1.08fr 1fr;
-  align-items: end;
-  gap: .45rem;
-  padding-top: 1.12rem;
+  right: 0;
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%) rotate(90deg);
+  pointer-events: none;
+  color: var(--active);
 }
 .aw-gold { --award-metal: var(--award-gold); }
 .aw-silver { --award-metal: var(--award-silver); }
 .aw-bronze { --award-metal: var(--award-bronze); }
-.aw-cup {
-  display: grid;
-  align-items: end;
-  justify-items: stretch;
-  min-width: 0;
-  padding: 0;
-  color: var(--award-metal);
-}
-.aw-cup .theme-icon {
-  --icon-size: clamp(3.6rem, 16cqi, 4.6rem);
-  position: relative;
-  z-index: 1;
-  justify-self: center;
-  margin-bottom: -.15rem;
-  filter: drop-shadow(0 .3rem .3rem #0008) drop-shadow(0 0 7px color-mix(in srgb, var(--award-metal) 34%, transparent));
-}
-.aw-cup.aw-gold .theme-icon { --icon-size: clamp(5rem, 22.3cqi, 6.2rem); }
-.aw-plinth {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: .1rem;
-  min-height: 4rem;
-  padding: .7rem .2rem .45rem;
-  border-top: 1px solid currentColor;
-  background: linear-gradient(90deg, #0d2038, #244262 45%, #0d2038);
-  font-size: .86rem;
-  font-weight: 690;
-}
-.aw-plinth::before {
-  position: absolute;
-  inset: -.68rem 0 auto;
-  height: .62rem;
-  background: linear-gradient(0deg, #456381, #243752);
-  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
-  content: "";
-}
-.aw-plinth b { color: var(--text); font: 700 1.43rem/1.1 var(--event-title-font); }
-.aw-gold .aw-plinth { min-height: 4.7rem; }
-.aw-bronze .aw-plinth { min-height: 3.8rem; }
-.aw-cup[aria-pressed="true"] .aw-plinth {
-  box-shadow: inset 0 -3px var(--award-metal);
-  background: linear-gradient(#35567b, #18304e);
-}
-.aw-cup[aria-pressed="true"] .theme-icon { filter: drop-shadow(0 0 9px var(--award-metal)); }
-.aw-cup:disabled { color: var(--award-dim); cursor: default; }
-.aw-cup:disabled .theme-icon { filter: grayscale(1) brightness(.65); opacity: .58; }
-.aw-cup:disabled b { color: var(--award-dim); }
-.aw-cup:disabled .aw-plinth { border-color: var(--edge); }
-.aw-cup:enabled:active .aw-plinth { background: var(--blue-hover); }
-@media (prefers-reduced-motion: no-preference) {
-  .aw-cup .theme-icon { transition: transform var(--quick) var(--ease); }
-  .aw-cup:enabled:is(:hover, :focus-visible) .theme-icon { transform: translateY(-3px); }
-}
-.aw-stage-total { padding: .72rem 0 .86rem; color: var(--on-blue-soft); font-size: .87rem; }
-.aw-stage-total b { font: 700 1.48rem/1.15 var(--event-title-font); }
-.aw-empty { padding: 1.25rem var(--pad) 1.5rem; text-align: center; }
-.aw-empty strong { font-size: 1rem; }
-.aw-empty p { margin: .45rem auto 0; color: var(--award-dim); font-size: .88rem; }
-
-/* Shared results and full history */
-.aw-caption { padding: .4rem var(--pad) 0; min-height: 2.55rem; }
 .aw-caption h3 { font-size: .9rem; color: var(--award-dim); font-weight: 620; }
 .aw-row {
   position: relative;
@@ -170,7 +101,7 @@
   padding: 1rem var(--pad);
   text-align: start;
 }
-.aw-row + .aw-row::before {
+.aw-list li + li .aw-row::before {
   position: absolute;
   inset: 0 var(--pad) auto;
   height: 1px;
@@ -196,50 +127,6 @@
 .aw-meta { display: flex; flex-wrap: wrap; gap: .12rem .6rem; }
 .aw-payout { display: grid; justify-items: end; gap: .17rem; }
 .aw-payout b { font: 700 1.22rem/1.2 var(--event-title-font); white-space: nowrap; }
-#award-controls {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: .6rem;
-  padding: .4rem var(--pad);
-  background: var(--casino-recess);
-}
-.aw-picker {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: .38rem;
-  min-width: 0;
-  min-height: var(--tap);
-  padding-inline: .52rem;
-  background: var(--bar);
-  border: 1px solid var(--line);
-  border-radius: .42rem;
-  font-size: .84rem;
-  color: var(--on-blue-soft);
-}
-.aw-picker .icon { width: 1rem; height: 1rem; color: var(--active); }
-.aw-picker span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aw-picker .icon:last-of-type { margin-left: auto; transform: rotate(90deg); color: var(--muted); }
-.aw-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font: inherit; cursor: pointer; }
-.aw-picker:focus-within { outline: 2px solid var(--ring); }
-.aw-picker:hover { border-color: var(--accent); }
-.aw-period {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: .45rem var(--pad);
-  border-block: 1px solid var(--award-line);
-  background: var(--award-sheen);
-  font-size: .85rem;
-  color: var(--text);
-}
-.aw-period span { font-weight: 500; font-size: .8rem; color: var(--on-blue-soft); }
-.aw-foot { padding: .8rem var(--pad); border-top: 1px solid var(--line); font-size: .9rem; color: var(--award-dim); }
-.aw-foot b { font: 600 1.2rem/1.3 var(--event-title-font); }
-#award-history .aw-row { scroll-margin-block-start: calc(var(--tap) + 1rem); }
 #event .standing-row.aw-mine {
   grid-template-columns: minmax(0, 1fr) auto;
   background: linear-gradient(90deg, #233e63, #162942);
@@ -254,20 +141,11 @@
   .aw-row { gap: .35rem; padding-block: .76rem; grid-template-columns: 2.2rem minmax(0, 1fr) auto .7rem; }
   .aw-desc strong { font-size: .88rem; }
   .aw-payout b { font-size: 1.09rem; }
-  .aw-meta span { width: 100%; }
-  .aw-link { font-size: .8rem; }
   .aw-title h2 { font-size: 1rem; }
-  .aw-picker { padding-inline: .36rem; gap: .3rem; }
-  .aw-picker svg:first-of-type { display: none; }
 }
 @container (max-width: 18rem) {
   .aw-row { grid-template-columns: 2.5rem minmax(0, 1fr) 1rem; }
   .aw-rank { grid-area: 1/1/3/2; }
   .aw-row > .icon { grid-area: 1/3/3/4; }
   .aw-payout { grid-area: 2/2; justify-items: start; }
-  .aw-cup .theme-icon { --icon-size: 18cqi; }
-  .aw-cup.aw-gold .theme-icon { --icon-size: 24cqi; }
-  .aw-plinth { font-size: .73rem; }
-  #award-controls { grid-template-columns: minmax(0,1fr); position: static; }
-  #award-history .aw-row { scroll-margin-block-start: 0; }
 }

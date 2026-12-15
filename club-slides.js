@@ -19,7 +19,7 @@
   function validHref(value) {
     const href = String(value ?? '').trim();
     if (!href) return true;
-    if (/^#(?:club\/[\w-]+(?:\/(?:news|events|cash|history|info))?|event\/[\w-]+(?:\/(?:overview|players|participation|standings|format))?)$/.test(href)) return true;
+    if (/^#(?:lobby|club\/studio(?:\/(?:news|events|cash|history|info))?|event\/[\w-]+(?:\/(?:overview|players|participation|standings|format))?)$/.test(href)) return true;
     if (!/^https?:\/\/[^/]/i.test(href) || /[\s\\\u0000-\u001f\u007f]/.test(href)) return false;
     try {
       const url = new URL(href);
@@ -47,7 +47,10 @@
     const pages = slides.map((slide, i) => {
       const href = String(slide.href ?? '').trim();
       let content = artwork(slide);
-      if (href && validHref(href)) {
+      const eventId = player && href.startsWith('#event/') && href.split('/')[1];
+      const knownEvent = !eventId || ['events', 'pastEvents', 'cashTables'].some(key =>
+        window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
+      if (href && validHref(href) && knownEvent) {
         const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
           ' rel="noopener noreferrer"' + (document.querySelector('meta[name="rr-native"]') ? '' : ' target="_blank"');
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';

@@ -1,18 +1,19 @@
 [data-view="accounts"] .filters { flex:1 1 auto; }
 [data-view="accounts"] .search { width:282px; max-width:100%; min-width:0; }
-.club-scope,.account-person,.account-name,.account-role,.account-club,#account-form h3 {
+.club-scope,.account-person,.account-name,.account-role,#account-form h3 {
   display:flex; align-items:center; gap:8px;
 }
-.club-scope { color:var(--ink); font-weight:600; font-size:14px; }
+.club-scope { color:var(--ink); font-weight:600; font-size:14px; min-width:0; overflow-wrap:anywhere; line-height:1.35; }
+.club-scope svg { color:var(--ice); flex:none; }
 .account-person { gap:12px; }
 .account-person .avatar { width:38px; height:38px; flex:none; font-size:13px; }
-.account-name,.account-clubs { flex-wrap:wrap; }
+.account-name { flex-wrap:wrap; }
 .account-me { font-size:12px; padding:2px 7px; color:var(--ice); background:var(--ice-wash); border-radius:5px; }
 .account-person .cell-sub { font-size:13px; }
 .account-table .account-role { white-space:nowrap; font-weight:560; }
-.account-table .account-role svg,.account-club svg { width:16px; height:16px; color:var(--quiet); }
-.account-clubs { display:flex; flex-direction:column; gap:6px; }
-.account-club,.account-person>div { overflow-wrap:anywhere; min-width:0; }
+.account-table .account-role svg { width:16px; height:16px; color:var(--quiet); }
+.account-table .account-role.manager, .account-table .account-role.manager svg { color:var(--ice); }
+.account-person>div { overflow-wrap:anywhere; min-width:0; }
 .account-table .row-actions { gap:8px; }
 .account-table .row-actions .btn { min-height:35px; padding-inline:12px; }
 .account-table .disable-account { color:var(--red); background:transparent; }
@@ -30,36 +31,9 @@
 #account-form .account-password input { padding-right:46px; }
 #account-form .account-password button { position:absolute; right:4px; top:4px; }
 #account-form .account-password button[aria-pressed=true] { color:var(--ice); background:var(--ice-wash); }
-.access-checks { margin:0; padding:0; border:0; min-width:0; }
-.access-checks legend { color:#c6d2e2; font-size:13px; font-weight:620; padding:0; margin-bottom:7px; }
-.access-options { display:grid; gap:8px; }
-.access-club-row,.access-mode { min-width:0; background:#101b2c; border:1px solid #354960; border-radius:8px; }
-.access-mode { margin-bottom:8px; }
-.access-mode.is-selected,.access-club-row:has(:checked) { background:var(--ice-wash); border-color:#5482a4; }
-.access-club-row:has([aria-invalid=true]),.access-mode:has([aria-invalid=true]) { border-color:#e99ba9; }
-.access-club-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(155px,.72fr); align-items:center; }
-.access-club-row:has(.access-club-role[hidden]) { grid-template-columns:minmax(0,1fr); }
-.access-choice { display:flex; align-items:center; gap:10px; padding:10px 12px; min-height:46px; border-radius:7px; font-size:14px; color:#d0dcef; cursor:pointer; }
-.access-choice:has(:checked) { color:var(--ice); }
-.access-choice:has(:disabled) { cursor:default; }
-.access-choice:has(:enabled):hover { color:var(--ice-strong); }
-.access-choice input { accent-color:var(--ice); width:18px; height:18px; margin:0; flex:none; cursor:inherit; }
-.access-choice span { overflow-wrap:anywhere; font-weight:600; }
-.access-choice small { display:block; font-size:12px; color:#b4c9df; font-weight:400; margin-top:2px; }
-.access-club-role { min-width:0; padding:8px 10px 9px 0; }
-.access-club-role label,.access-unified label { font-size:12px; }
-.access-unified { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:10px; padding:0 12px 12px; }
-.access-unified .btn { min-height:42px; white-space:normal; }
-.access-checks .field-error { display:block; margin-top:6px; }
-.permission-summary { border-top:1px solid #30425a; padding-top:14px; }
-.permission-summary h4 { margin:0 0 8px; font-size:13px; color:var(--ink); }
-.permission-summary > div { display:grid; gap:8px; }
-.permission-role { background:#142237; border:1px solid #30465f; border-radius:8px; padding:9px 12px; }
-.permission-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px; }
-.permission-heading strong { color:var(--ice); font-size:13px; }
-.permission-heading span { min-width:0; color:#acc0d8; font-size:12px; overflow-wrap:anywhere; }
-.permission-role ul { display:grid; gap:3px; margin:6px 0 0; padding-inline-start:17px; }
-.permission-role li { color:#c2d2e7; font-size:13px; line-height:1.55; }
+.permission-summary { background:#142237; border:1px solid #30465f; border-radius:8px; padding:10px 12px; }
+.permission-summary ul { display:grid; gap:4px; margin:0; padding-inline-start:17px; }
+.permission-summary li { color:#c2d2e7; font-size:13px; line-height:1.55; }
 .login-panel:not(:has(.login-credentials)) { grid-template-columns:minmax(0,1fr); max-width:460px; }
 .login-credentials strong { overflow-wrap:anywhere; }
 .role-name strong { max-width:160px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -77,7 +51,5 @@
   .club-scope { max-width:32vw; font-size:12px; overflow-wrap:anywhere; }
   .club-scope svg { display:none; }
   .account-table .row-actions .btn { min-height:44px; }
-  #account-form .form-grid,.access-club-row,.access-unified { grid-template-columns:minmax(0,1fr); }
-  .access-club-role { padding:0 12px 10px; }
-  .access-unified .btn { justify-self:start; }
+  #account-form .form-grid { grid-template-columns:minmax(0,1fr); }
 }

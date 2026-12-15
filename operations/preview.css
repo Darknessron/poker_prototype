@@ -37,11 +37,9 @@
 
 .pv .pv-tools {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
-.pv .pv-tools { margin-bottom: 12px; }
 .pv .pv-select { min-width: 0; }
 .pv .pv-select select {
   min-height: 44px;
@@ -53,7 +51,6 @@
   background: #151f30;
   font-size: .82rem;
 }
-.pv .pv-select:first-child { max-width: 65%; }
 
 .pv .pv-screen {
   border: 1px solid var(--pv-border);
@@ -108,10 +105,6 @@
   color: #a3edff;
   font-size: .64em;
 }
-.pv .pv-theme-river .pv-banner-copy > strong {
-  text-shadow: 0 2px 0 #8c1f68, 0 3px 4px #290e2d;
-}
-.pv .pv-theme-river .pv-banner-copy > strong span { color: #ffd3ea; }
 .pv .pv-banner-prize { color: var(--pv-gold); font-size: .79rem; font-weight: 700; }
 .pv .pv-banner-prize .pv-money {
   font: 700 clamp(1.17rem, 5.5vw, 1.57rem)/1.15 var(--pv-title-font);
@@ -143,7 +136,7 @@
 }
 .pv .pv-cover p .ico { color: #91b2d3; width: 13px; height: 13px; }
 .pv .pv-club-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pv .pv-follow, .pv .pv-primary {
+.pv .pv-primary {
   min-height: 44px;
   padding: 6px 11px;
   border: 1px solid #5379b1;
@@ -153,9 +146,7 @@
   font-size: .85rem;
   font-weight: 680;
 }
-.pv .pv-follow { flex: 0 0 auto; }
-.pv .pv-follow[aria-pressed="true"] { border-color: #81bfed; background: #213852; }
-.pv .pv-follow:hover, .pv .pv-primary:enabled:hover { background: #395f98; }
+.pv .pv-primary:enabled:hover { background: #395f98; }
 .pv .pv-event-heading { display: grid; gap: 3px; background: var(--pv-bar); }
 .pv .pv-event-heading h2 { color: var(--pv-gold); }
 .pv .pv-event-heading > p { margin: 0; }
@@ -495,7 +486,6 @@
 }
 .pv .pv-poster-copy strong { color: #ffe29e; font: 700 1.95rem/1.1 var(--pv-title-font); }
 .pv .pv-poster-copy span:first-child { color: #a3edff; }
-.pv .pv-theme-river .pv-poster-copy span:first-child { color: #ffd2e6; }
 
 .pv .pv-breakdown {
   border-block: 1px solid var(--pv-border);

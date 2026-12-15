@@ -6,29 +6,22 @@
   const asset = (name) => '../assets/' + name;
   const media = {
     studio: asset('studio-sunday-banner.webp'),
-    river: asset('river-winter-banner.webp'),
     sunday: asset('studio-sunday-banner.webp'),
-    winter: asset('river-winter-banner.webp'),
     cashBlinds: asset('news-cash-blinds.webp'),
     newsTable: asset('news-table.webp'),
     newsShowdown: asset('news-showdown.webp'),
     checkIn: asset('news-check-in.webp'),
     saturdayStack: asset('news-saturday-stack.webp'),
     weekdayCash: asset('news-weekday-cash.webp'),
-    roseSchedule: asset('news-rose-schedule.webp'),
-    roseFreezeout: asset('news-rose-freezeout.webp'),
   };
   const images = {
     'studio-sunday-banner.webp': media.studio,
-    'river-winter-banner.webp': media.river,
     'news-cash-blinds.webp': media.cashBlinds,
     'news-table.webp': media.newsTable,
     'news-showdown.webp': media.newsShowdown,
     'news-check-in.webp': media.checkIn,
     'news-saturday-stack.webp': media.saturdayStack,
     'news-weekday-cash.webp': media.weekdayCash,
-    'news-rose-schedule.webp': media.roseSchedule,
-    'news-rose-freezeout.webp': media.roseFreezeout,
   };
 
   const copy = (traditional, simplified, english) => ({
@@ -37,6 +30,7 @@
     en: english,
   });
   const recorded = window.RIVER_RECORDED;
+  const clubId = recorded.clubs[0].id;
   const recordedHistoryIds = new Set(recorded.pastEvents.map(event => event.id));
   const recordedTranslations = window.RIVER_RECORDED_TRANSLATIONS;
   const translated = (locale, text) => recordedTranslations[locale]?.[text] ?? text;
@@ -47,13 +41,13 @@
 
   function arrivalReminder() {
     return {
-      id: 'rose-arrival-draft', clubId: 'river', kind: 'notification', category: 'announcement', date: recordingDate,
-      publication: 'draft', cover: '', audience: 'event', eventId: 'winter-cup',
-      title: copy('尖沙咀週五報到提醒', '尖沙咀周五报到提醒', 'Tsim Sha Tsui Friday check-in reminder'),
+      id: 'studio-arrival-draft', clubId, kind: 'notification', category: 'announcement', date: recordingDate,
+      publication: 'draft', cover: '', audience: 'event', eventId: 'hk-studio-friday-bounty',
+      title: copy('長沙灣週五報到提醒', '长沙湾周五报到提醒', 'Cheung Sha Wan Friday check-in reminder'),
       body: copy(
-        '已預先登記的玩家可於晚上 6 時起到 Club Rosé 接待櫃檯報到。',
-        '已预先登记的玩家可于晚上 6 时起到 Club Rosé 接待柜台报到。',
-        'Pre-registered players can check in at the Club Rosé welcome desk from 6:00 PM.'
+        '已預先登記的玩家可於晚上 6 時起到長沙灣接待櫃檯報到。',
+        '已预先登记的玩家可于晚上 6 时起到长沙湾接待柜台报到。',
+        'Pre-registered players can check in at the Cheung Sha Wan welcome desk from 6:00 PM.'
       ),
     };
   }
@@ -113,7 +107,6 @@
       return {
         prizePool: '', fee: '', openingBlinds, closingLevel, closingBlinds,
         ...recorded,
-        paymentMethods: localized(recorded.paymentMethods),
       };
     }
 
@@ -122,7 +115,6 @@
     const fee = Math.round(cost * 20) / 100;
     const currency = (amount) => hkFormat.format(amount) + ' HKD';
     return {
-      paymentMethods: localized(template?.paymentMethods ?? 'CASH, Transfer'),
       reentries: template?.reentries ?? 1,
       chips: source.chips ?? template?.chips ?? '30K',
       cost: currency(cost),
@@ -301,29 +293,8 @@
     };
   }
 
-  function player(id, clubId, eventId, name, table = '', seat = '') {
+  function player(id, eventId, name, table = '', seat = '') {
     return { id, clubId, eventId, name, status: seat ? 'checkedIn' : 'registered', table, seat };
-  }
-
-  function addLunchEvent(data) {
-    const id = 'hk-rose-monday-lunch';
-    const club = data.clubs.find(item => item.id === 'river');
-    if (!club || data.tournaments.some(item => item.id === id)) return;
-    const entry = recorded.events.find(item => item.id === 'hk-rose-midweek-deep-stack');
-    const event = normalizeTournament(entry,recorded.events);
-    data.tournaments.push({
-      ...event, id, venue:club.name, address:club.address, status:'live',
-      title:copy('尖沙咀午間深籌碼賽','尖沙咀午间深筹码赛','Tsim Sha Tsui Lunch Deep Stack'),
-      date:'2026-12-14', time:'11:00', endDate:'2026-12-14', endTime:'14:15',
-      lateEntry:'13:00', lateEntryLabel:copy('第 8 級（800/1.6K）13:00','第 8 级（800/1.6K）13:00','Level 8 (800/1.6K) at 13:00'),
-      info:copy('午間賽採 45,000 起始籌碼，每級 15 分鐘。','午间赛采用 45,000 起始筹码，每级 15 分钟。','Start with 45,000 chips and play 15-minute levels.'),
-      sourceStatus:undefined
-    });
-    data.players.push(
-      player('RR-L201',club.id,id,'Nina Y.',1,1),
-      player('RR-L202',club.id,id,'Adrian L.',1,2),
-      player('RR-L203',club.id,id,'Sean M.')
-    );
   }
 
   function seed() {
@@ -332,23 +303,29 @@
     const currentEvents = allEvents.filter((item) => item.date >= recordingDate);
     const tournaments = allEvents.map(item => {
       const event = normalizeTournament(item, currentEvents);
+      if (item.id === 'hk-studio-monday-lunch') {
+        return {...event, status:'live', endDate:item.date, endTime:'14:15', sourceStatus:undefined};
+      }
       const end = RiverTiming.endFields(event);
       return {...event,endDate:end.date,endTime:end.time};
     });
     const cash = recorded.cashTables.map(normalizeCash);
     const players = [
-      player('RR-1042', 'studio', 'doubleview-single-reentry', 'Milo V.'),
-      player('RR-1057', 'studio', 'doubleview-single-reentry', 'Tessa H.', 1, 2),
-      player('RR-1086', 'studio', 'doubleview-single-reentry', 'Rowan C.', 1, 4),
-      player('RR-1103', 'studio', 'cash-northbank-friday', 'Jun A.'),
-      player('RR-1121', 'river', 'winter-cup', 'Aria Q.'),
-      player('RR-1155', 'river', 'winter-cup', 'Kai B.', 1, 2),
-      player('RR-1168', 'river', 'winter-cup', 'Noa S.'),
+      player('RR-1042', 'doubleview-single-reentry', 'Milo V.'),
+      player('RR-1057', 'doubleview-single-reentry', 'Tessa H.', 1, 2),
+      player('RR-1086', 'doubleview-single-reentry', 'Rowan C.', 1, 4),
+      player('RR-1103', 'cash-northbank-friday', 'Jun A.'),
+      player(recorded.playerId, 'hk-studio-friday-bounty', 'Jamie Chan', 1, 2),
+      player('RR-1002', 'hk-studio-friday-bounty', 'Kai B.', 1, 3),
+      player('RR-1003', 'hk-studio-friday-bounty', 'Noa S.'),
+      player('RR-L101', 'hk-studio-monday-lunch', 'Nina Y.', 1, 1),
+      player('RR-L102', 'hk-studio-monday-lunch', 'Adrian L.', 1, 2),
+      player('RR-L103', 'hk-studio-monday-lunch', 'Sean M.'),
     ];
     const contents = [
       ...recorded.news.map(normalizeNews),
       {
-        id: 'cash-blinds-draft', clubId: 'studio', kind: 'news', category: 'cash', date: recordingDate,
+        id: 'cash-blinds-draft', clubId, kind: 'news', category: 'cash', date: recordingDate,
         publication: 'draft', cover: media.cashBlinds, audience: 'club', eventId: '',
         title: copy('長沙灣週五現金桌盲注更新', '长沙湾周五现金桌盲注更新', 'Cheung Sha Wan Friday cash-table blinds update'),
         body: copy(
@@ -360,17 +337,15 @@
       arrivalReminder(),
     ];
     const logs = [
-      { id: 'log-104', clubId: 'studio', action: 'checkIn', actor: 'staff', at: '2026-12-11T06:46:00Z', subject: 'Tessa H. · RR-1057' },
-      { id: 'log-103', clubId: 'studio', action: 'seat', actor: 'staff', at: '2026-12-11T06:32:00Z', subject: 'Rowan C. · RR-1086' },
-      { id: 'log-102', clubId: 'river', action: 'publish', actor: 'editor', at: '2026-12-11T02:18:00Z', subject: localized(recorded.events[0].title) },
-      { id: 'log-101', clubId: 'studio', action: 'cancel', actor: 'manager', at: '2026-12-10T05:05:00Z', subject: localized(recorded.pastEvents[0].title) },
-      { id: 'log-100', clubId: 'studio', action: 'publish', actor: 'editor', at: '2026-12-05T01:00:00Z', subject: localized(recorded.news[1].title) },
+      { id: 'log-104', clubId, action: 'checkIn', actor: 'staff', at: '2026-12-11T06:46:00Z', subject: 'Tessa H. · RR-1057' },
+      { id: 'log-103', clubId, action: 'seat', actor: 'staff', at: '2026-12-11T06:32:00Z', subject: 'Rowan C. · RR-1086' },
+      { id: 'log-105', clubId, action: 'publish', actor: 'editor', at: '2026-12-11T02:18:00Z', subject: localized(recorded.events.find(item => item.id === 'hk-studio-friday-bounty').title) },
+      { id: 'log-101', clubId, action: 'cancel', actor: 'manager', at: '2026-12-10T05:05:00Z', subject: localized(recorded.pastEvents[0].title) },
+      { id: 'log-100', clubId, action: 'publish', actor: 'editor', at: '2026-12-05T01:00:00Z', subject: localized(recorded.news[1].title) },
     ];
 
-    const data = { clubs, tournaments, cash, players, contents, logs };
-    addLunchEvent(data);
-    return data;
+    return { clubs, tournaments, cash, players, contents, logs };
   }
 
-  window.RiverData = {seed, addLunchEvent, newsCategories, migrateContents, restoreSlides, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {clubId, seed, newsCategories, migrateContents, restoreSlides, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();

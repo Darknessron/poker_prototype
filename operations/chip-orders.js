@@ -6,8 +6,6 @@
   const canManage = app => app.canAccess('orders');
   const number = value => Number(value).toLocaleString('en-US');
   const money = order => RiverMoney.format(order.amount,order.currency);
-  const methodLabel = (app,keys) => keys.map(key => RiverChipData.methods[key] ? app.t(...RiverChipData.methods[key]) : key)
-    .join(app.lang === 'en' ? ', ' : '、') || app.t('未指定','未指定','Unspecified');
   const eligible = (app,item) => item.buyins
     ? item.publication === 'published' && !app.isHistory(item) && ['scheduled','live'].includes(app.eventStatus(item))
     : item.publication === 'published' && ['scheduled','open'].includes(item.status);
@@ -41,14 +39,10 @@
     if (order?.status !== 'unpaid' || !canManage(app) || !['paid','cancelled'].includes(status)) return;
     const amount = money(order), chips = number(order.chips);
     const who = order.playerName+(order.playerId ? ' · '+order.playerId : '');
-    const methods = methodLabel(app,order.paymentMethods);
-    const needsMethod = status === 'paid' && !order.paymentMethods.length;
     const copy = {
       paid: [
         t(`確認收款 ${amount} 並發放 ${chips} 籌碼？`,`确认收款 ${amount} 并发放 ${chips} 筹码？`,`Confirm payment of ${amount} and issue ${chips} chips?`),
-        (needsMethod ? t('請選擇實際付款方式。','请选择实际付款方式。','Select how payment was received. ') :
-          t(`付款方式為${methods}。`,`付款方式为${methods}。`,`Payment by ${methods}. `)) +
-          t('請核對領取人，確認後將立即發放籌碼並完成訂單。','请核对领取人，确认后将立即发放筹码并完成订单。','Verify the recipient. Confirming issues the chips immediately and completes the order.'),
+        t('請核對領取人，確認後將立即發放籌碼並完成訂單。','请核对领取人，确认后将立即发放筹码并完成订单。','Verify the recipient. Confirming issues the chips immediately and completes the order.'),
         t(`已收款並發放 ${chips} 籌碼，訂單已完成。`,`已收款并发放 ${chips} 筹码，订单已完成。`,`Payment confirmed and ${chips} chips issued. Order complete.`)
       ],
       cancelled: [
@@ -57,12 +51,9 @@
         t('訂單已取消。','订单已取消。','Order cancelled.')
       ]
     }[status];
-    const selected = () => [...dialog.querySelectorAll('[name="paymentMethods"]:checked')].map(box => box.value);
     const action = status === 'paid' ? t('確認收款並發放','确认收款并发放','Confirm and issue chips') : s(actions[status]);
-    const dialog = app.confirm({title:copy[0],text:`${id} · ${who}\n${copy[1]}`,action,danger:status === 'cancelled'},() => {
-      if (needsMethod && !selected().length) return;
+    app.confirm({title:copy[0],text:`${id} · ${who}\n${copy[1]}`,action,danger:status === 'cancelled'},() => {
       if (!canManage(app) || !app.data.orders.includes(order) || !RiverChipData.advance(order,status,app.actor)) return;
-      if (needsMethod) order.paymentMethods = selected();
       if (status === 'paid') logChange(app,order,'paid');
       logChange(app,order);
       app.save();
@@ -71,16 +62,6 @@
       (row || document.querySelector('.order-tabs .active'))?.focus({preventScroll:true});
       app.toast(id+' · '+copy[2]);
     });
-    if (needsMethod) {
-      const options = RiverChipData.terms(session(app,order.eventId)).methods;
-      const choices = document.createElement('div');
-      choices.className = 'payment-options';
-      choices.innerHTML = options.map(key => `<label class="editor-toggle"><input type="checkbox" name="paymentMethods" value="${app.esc(key)}">${app.esc(methodLabel(app,[key]))}</label>`).join('');
-      dialog.querySelector('.confirm-actions').before(choices);
-      const confirm = dialog.querySelector('[data-yes]');
-      confirm.disabled = true;
-      choices.addEventListener('change',() => { confirm.disabled = !selected().length; });
-    }
   }
 
   function details(app,id) {
@@ -88,11 +69,9 @@
     const {t,l,esc:e,status:s,icon} = app;
     const order = app.data.orders.find(row => row.id === id);
     if (!order) return;
-    const {playerName,playerId,clubName,eventTitle,note,history,status,paymentMethods} = order;
+    const {playerName,playerId,eventTitle,note,history,status} = order;
     const facts = [
-      [s('club'),l(clubName)],
-      [s('eventName'),l(eventTitle) || s('counter')],
-      [s('paymentMethods'),methodLabel(app,paymentMethods)]
+      [s('eventName'),l(eventTitle) || s('counter')]
     ];
     const body = `<div class="order-detail">
       <section class="order-ticket">
@@ -125,19 +104,19 @@
     const {t,l,esc:e,status:s,icon,data} = app;
     const player = type === 'player' ? data.players.find(item => item.id === id) : null;
     const initial = session(app,player?.eventId || id);
-    const initialClub = initial?.clubId || player?.clubId || app.clubFilter || data.clubs[0].id;
+    const clubId = RiverData.clubId;
     const required = '<span class="required-mark" aria-hidden="true">*</span>';
     const labels = {
-      clubId:s('club'),eventId:s('eventName'),playerId:s('player'),
+      eventId:s('eventName'),playerId:s('player'),
       playerName:t('玩家暱稱','玩家昵称','Player nickname'),currency:t('幣別','币种','Currency'),
-      amount:s('orderAmount'),chips:s('chipCount'),paymentMethods:s('paymentMethods'),
+      amount:s('orderAmount'),chips:s('chipCount'),
       note:t('備註','备注','Notes')
     };
     const option = (value,text,selected) => `<option value="${e(value)}"${value === selected ? ' selected' : ''}>${e(text)}</option>`;
     const errorTag = name => `<small class="field-error editor-error" id="order-error-${name}" aria-live="polite" hidden></small>`;
     const field = (name,wide = false) => {
       const attrs = `id="order-${name}" name="${name}" aria-describedby="order-error-${name}${name === 'amount' ? ' order-range' : ''}"`;
-      const select = ['clubId','eventId','currency'].includes(name);
+      const select = ['eventId','currency'].includes(name);
       const mandatory = name !== 'eventId';
       const input = select ? `<select ${attrs}${mandatory ? ' required' : ''}></select>` :
         `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} placeholder="0" required>`;
@@ -177,22 +156,18 @@
           <button type="button" class="icon-btn" data-order-player-next aria-label="${t('下一頁','下一页','Next page')}">${icon('chevron')}</button>
         </div>
         <div data-order-player-list></div>
-        <p data-order-player-empty hidden>${t('找不到玩家。請確認俱樂部或改用其他暱稱、編號搜尋。','找不到玩家。请确认俱乐部或改用其他昵称、编号搜索。','No matching players. Check the club or try another nickname or ID.')}</p>
+        <p data-order-player-empty hidden>${t('找不到玩家。請改用其他暱稱或玩家編號搜尋。','找不到玩家。请改用其他昵称或玩家编号搜索。','No matching players. Try another nickname or player ID.')}</p>
       </div>
     </div>`;
     const body = `<form id="order-form" class="editor-form" novalidate autocomplete="off">
       <div class="editor-errors" tabindex="-1" role="alert" hidden></div>
       <section class="editor-section">
         <h3>${icon('user')}${t('購買資料','购买信息','Purchase details')}</h3>
-        <div class="form-grid order-purchase">${field('clubId')}${field('eventId')}${playerPicker}</div>
+        <div class="form-grid order-purchase">${field('eventId',true)}${playerPicker}</div>
       </section>
       <section class="editor-section">
-        <h3>${icon('chips')}${t('籌碼與付款','筹码与付款','Chips and payment')}</h3>
+        <h3>${icon('chips')}${t('金額與籌碼','金额与筹码','Amount and chips')}</h3>
         <div class="order-amounts">${field('currency')}${field('amount')}${field('chips')}</div>
-        <fieldset class="editor-field payment-group" data-field="paymentMethods">
-          <legend>${labels.paymentMethods}${required}</legend>
-          <div class="payment-options"></div>${errorTag('paymentMethods')}
-        </fieldset>
         ${RiverRichText.field(app,'note',labels.note,'',{prefix:'order-', limit:RiverChipData.noteLimit,
           placeholder:t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')})}
       </section>
@@ -207,12 +182,11 @@
     const form = drawer.querySelector('#order-form');
     RiverRichText.bind(form,null,app);
     const noteEditor = form.querySelector('[data-rich-editor]');
-    const {clubId,eventId,playerId,playerName,currency,amount,chips,note} = form.elements;
+    const {eventId,playerId,playerName,currency,amount,chips,note} = form.elements;
     const search = form.querySelector('#order-player-search');
     const range = form.querySelector('#order-range');
     const summary = form.querySelector('.editor-errors');
     const total = drawer.querySelector('.order-total output');
-    const selected = () => [...form.querySelectorAll('[name="paymentMethods"]:checked')].map(input => input.value);
     let terms, matchChips = false;
     function updateTotal() {
       const valid = /^[0-9]+$/.test(amount.value) && Number.isSafeInteger(+amount.value) && +amount.value > 0;
@@ -230,11 +204,8 @@
       const control = form.elements[name];
       if (name === 'note') return noteEditor.getAttribute('aria-invalid') !== 'true';
       if (name === 'playerId') {
-        if (playerId.value === 'walk-in' || data.players.some(item => item.id === playerId.value && item.clubId === clubId.value)) return setError(name);
+        if (playerId.value === 'walk-in' || data.players.some(item => item.id === playerId.value && item.clubId === clubId)) return setError(name);
         return setError(name,t('請選取一位玩家，或選擇「現場玩家」。','请选择一位玩家，或选择「现场玩家」。','Select a player or choose Walk-in.'));
-      }
-      if (name === 'paymentMethods') {
-        return setError(name,selected().length ? '' : t('請至少選擇一種付款方式。','请至少选择一种付款方式。','Select at least one payment method.'));
       }
       if (control.disabled) return setError(name);
       if (control.validity.customError) return setError(name,control.validationMessage);
@@ -384,7 +355,7 @@
         }
       });
       return preferred => {
-        roster = data.players.filter(item => item.clubId === clubId.value)
+        roster = data.players.filter(item => item.clubId === clubId)
           .map(item => ({item, id:normalize(item.id), alias:normalize(item.name)}));
         choose(preferred,false);
       };
@@ -404,16 +375,12 @@
       range.hidden = !(terms.min || terms.max);
       range.textContent = range.hidden ? '' : t('買入範圍 ','买入范围 ','Buy-in ')+
         [terms.min,terms.max].filter(Boolean).map(value => RiverMoney.format(value,currency.value)).join(' – ');
-      form.querySelector('.payment-options').innerHTML = terms.methods.map((key,index) =>
-        `<label class="editor-toggle"><input type="checkbox" name="paymentMethods" aria-describedby="order-error-paymentMethods" value="${e(key)}"${!index ? ' checked' : ''}>${e(methodLabel(app,[key]))}</label>`
-      ).join('');
-      ['amount','chips','paymentMethods'].forEach(name => setError(name));
-      if (!terms.methods.length) setError('paymentMethods',t('請先設定這場賽事的付款方式。','请先设置这场赛事的付款方式。','Configure payment methods for this tournament first.'));
+      ['amount','chips'].forEach(name => setError(name));
       updateTotal();
     }
-    function syncClub(preferredSession,preferredPlayer) {
+    function setupSessions(preferredSession,preferredPlayer) {
       const group = (events,label) => {
-        const choices = events.filter(item => item.clubId === clubId.value && eligible(app,item))
+        const choices = events.filter(item => item.clubId === clubId && eligible(app,item))
           .sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
         return choices.length ? `<optgroup label="${e(label)}">`+choices.map(item =>
           option(item.id,`${item.date} ${item.time} · ${l(item.title)}`,preferredSession)).join('')+'</optgroup>' : '';
@@ -422,14 +389,12 @@
       syncPlayer(preferredPlayer);
       syncTerms();
     }
-    clubId.innerHTML = data.clubs.map(club => option(club.id,l(club.name),initialClub)).join('');
-    syncClub(initial?.id,player?.id);
+    setupSessions(initial?.id,player?.id);
 
     form.addEventListener('change',({target}) => {
       summary.hidden = true;
-      if (target === clubId) syncClub();
       if (target === eventId) syncTerms();
-      if (target.matches('select,[type=checkbox]')) validate(target.name);
+      if (target.matches('select')) validate(target.name);
       if (target === currency) updateTotal();
     });
     const digitsOnly = t('僅可輸入數字 0–9。','仅可输入数字 0–9。','Use digits 0–9 only.');
@@ -460,7 +425,7 @@
       if (target.name && target.getAttribute('aria-invalid') === 'true') validate(target.name);
     });
     form.addEventListener('focusout',({target}) => {
-      if (target.matches('input[name]:not([type=checkbox])')) validate(target.name);
+      if (target.matches('input[name]')) validate(target.name);
     });
     form.addEventListener('submit',event => {
       event.preventDefault();
@@ -476,12 +441,12 @@
         return;
       }
       const record = app.createOrder({
-        clubId:clubId.value,eventId:eventId.value,playerId:playerName.disabled ? playerId.value : '',
+        clubId,eventId:eventId.value,playerId:playerName.disabled ? playerId.value : '',
         playerName:playerName.value.trim(),currency:currency.value,amount:String(+amount.value),
-        chips:String(+chips.value),paymentMethods:selected(),note:note.value.trim()
+        chips:String(+chips.value),note:note.value.trim()
       });
       if (!record) {
-        summary.textContent = t('無法建立訂單，請重新確認場次、玩家與付款方式。','无法创建订单，请重新确认场次、玩家与付款方式。','Check the session, player and payment methods.');
+        summary.textContent = t('無法建立訂單，請重新確認場次、玩家與金額。','无法创建订单，请重新确认场次、玩家与金额。','Check the session, player and amount.');
         summary.hidden = false;
         summary.focus();
         return;
@@ -495,5 +460,5 @@
     });
   }
 
-  window.RiverChipOrders = {canManage,methodLabel,session,cancelAction,nextAction,details,advance,open};
+  window.RiverChipOrders = {canManage,session,cancelAction,nextAction,details,advance,open};
 })();

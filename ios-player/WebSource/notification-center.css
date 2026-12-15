@@ -257,11 +257,6 @@ rr-inbox-trigger { display: contents; }
   background: var(--active, #79c6ff);
 }
 
-.rr-inbox-message-club {
-  color: var(--accent, #9cb3d1);
-  font-size: .8rem;
-}
-
 .rr-inbox-message-excerpt {
   display: -webkit-box;
   overflow: hidden;

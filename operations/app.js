@@ -48,7 +48,7 @@
   const localeNames = {'zh-Hant':'繁體中文','zh-Hans':'简体中文',en:'English'};
   const labels = {
     editClubSlides:['編輯封面投影片','编辑封面幻灯片','Edit cover slides'],
-    overview:['總覽','总览','Overview'], clubs:['俱樂部管理','俱乐部管理','Clubs'],
+    overview:['總覽','总览','Overview'], clubs:['俱樂部設定','俱乐部设置','Club settings'],
     tournaments:['賽事管理','赛事管理','Tournaments'], cash:['現金桌管理','现金桌管理','Cash tables'],
     players:['玩家與報到','玩家与签到','Players & check-in'], contents:['新聞與通知','新闻与通知','News & notifications'],
     orders:['籌碼訂單','筹码订单','Chip orders'], createOrder:['建立訂單','创建订单','Create order'],
@@ -57,14 +57,14 @@
     fulfilled:['已完成','已完成','Completed'],
     orderDetails:['訂單詳情','订单详情','Order details'], orderNumber:['訂單編號','订单编号','Order number'],
     chipCount:['籌碼數量','筹码数量','Chips'], orderAmount:['訂單金額','订单金额','Amount'],
-    paymentMethods:['付款方式','付款方式','Payment methods'], counter:['俱樂部櫃台','俱乐部柜台','Club counter'],
+    counter:['俱樂部櫃台','俱乐部柜台','Club counter'],
     logs:['操作紀錄','操作记录','Activity log'], preview:['玩家端預覽','玩家端预览','Player preview'],
     accounts:['帳號管理','账号管理','Accounts'],newAccount:['新增帳號','新增账号','New account'],
     editAccount:['編輯帳號','编辑账号','Edit account'],disableAccount:['停用帳號','停用账号','Disable account'],
     updateTerms:['修改賽制或金額','修改赛制或金额','Change tournament terms'],
     enableAccount:['啟用帳號','启用账号','Enable account'],accountEnabled:['啟用中','已启用','Active'],
-    accountDisabled:['已停用','已停用','Disabled'], allClubs:['所有俱樂部','所有俱乐部','All clubs'],
-    roleLabel:['角色權限','角色权限','Role'],memberClubs:['所屬俱樂部','所属俱乐部','Assigned clubs'],
+    accountDisabled:['已停用','已停用','Disabled'],
+    roleLabel:['角色權限','角色权限','Role'],
     displayName:['姓名','姓名','Name'],username:['登入帳號','登录账号','Username'],password:['密碼','密码','Password'],
     manager:['俱樂部主管','俱乐部主管','Club manager'], staff:['現場人員','现场人员','Floor staff'], editor:['內容編輯','内容编辑','Content editor'],
     scheduled:['已排定','已排定','Scheduled'], live:['進行中','进行中','In progress'],
@@ -73,9 +73,8 @@
     draft:['草稿','草稿','Draft'], published:['已發布','已发布','Published'], unpublished:['已下架','已下架','Unpublished'], sent:['已送出','已发送','Sent'],
     registered:['待報到','待签到','Awaiting check-in'], checkedIn:['已報到','已签到','Checked in'],
     register:['預先登記','预先登记','Pre-register'], player:['玩家','玩家','Player'],
-    createClub:['新增俱樂部','新增俱乐部','New club'],deleteClub:['刪除俱樂部','删除俱乐部','Delete club'],restoreClub:['還原俱樂部','恢复俱乐部','Restore club'],
     deleteTournament:['刪除賽事','删除赛事','Delete tournament'],updateStatus:['更新賽事狀態','更新赛事状态','Update tournament status'],
-    confirmDelete:['確認刪除','确认删除','Confirm deletion'],deletedClubs:['已刪除的俱樂部','已删除的俱乐部','Deleted clubs'],
+    confirmDelete:['確認刪除','确认删除','Confirm deletion'],
     statusMenu:['賽事營運狀態','赛事运营状态','Tournament status'],login:['登入','登录','Sign in'],
     news:['新聞','新闻','News'], notification:['通知','通知','Notification'],
     cashCategory:RiverData.newsCategories.cash, tournamentsCategory:RiverData.newsCategories.tournaments,
@@ -92,7 +91,7 @@
     ['players','users'], ['orders','chips'], ['contents','newspaper'], ['accounts','account'], ['logs','history']
   ];
   const logsIcon = {publish:'publish', cancel:'cancel', register:'users', checkIn:'userCheck', seat:'seat', unpublish:'unpublish', send:'send',
-    createClub:'building',deleteClub:'trash',restoreClub:'history',deleteTournament:'trash',updateStatus:'trophy',
+    deleteTournament:'trash',updateStatus:'trophy',
     createOrder:'receipt',payOrder:'wallet',issueChips:'chips',cancelOrder:'cancel',
     newAccount:'account',editAccount:'edit',disableAccount:'cancel',enableAccount:'unlock',updateTerms:'trophy'};
   const operators = {
@@ -108,7 +107,8 @@
   const accountSyncKey = 'river-room-account-revision';
   const languageKey = 'river-room-operations-language';
   const collections = {club:'clubs', tournament:'tournaments', cash:'cash', player:'players', content:'contents', order:'orders'};
-  const storageKey = 'river-room-operations-hk-v2';
+  const legacyStorageKey = 'river-room-operations-hk-v2';
+  const storageKey = 'river-room-operations-studio-v1';
   const largeSnapshot = 'indexeddb:operations';
   let largeStorage;
   // A pair of 2 MB images encoded as data URLs can exceed the localStorage quota.
@@ -116,7 +116,7 @@
   function openLargeStorage() {
     if (!largeStorage) {
       largeStorage = new Promise((resolve,reject) => {
-        const request = indexedDB.open(storageKey,1);
+        const request = indexedDB.open(legacyStorageKey,1);
         request.onupgradeneeded = () => request.result.createObjectStore('snapshots');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
@@ -124,13 +124,13 @@
     }
     return largeStorage;
   }
-  async function snapshotInDatabase(value) {
+  async function snapshotInDatabase(value,key = storageKey) {
     const db = await openLargeStorage();
     const writing = value !== undefined;
     return new Promise((resolve,reject) => {
       const transaction = db.transaction('snapshots',writing ? 'readwrite' : 'readonly');
       const store = transaction.objectStore('snapshots');
-      const request = writing ? store.put(value,storageKey) : store.get(storageKey);
+      const request = writing ? store.put(value,key) : store.get(key);
       transaction.oncomplete = () => resolve(request.result);
       transaction.onabort = () => reject(transaction.error);
     });
@@ -148,28 +148,79 @@
   const drawer = document.querySelector('#drawer');
   const confirmDialog = document.querySelector('#confirm');
 
+  // Import the studio once. Saving writes a separate snapshot, leaving the former multi-club data intact.
+  function importStudio(stored) {
+    const {data} = stored;
+    const id = RiverData.clubId;
+    const defaults = RiverData.seed();
+    const archived = data.deletedClubs?.find(entry => entry.club?.id === id);
+    const club = data.clubs.find(entry => entry.id === id) ?? archived?.club;
+    if (Array.isArray(stored.accounts)) {
+      stored.accounts = stored.accounts.map(RiverAccounts.studioAccount).filter(Boolean);
+    }
+    if (!club) {
+      stored.data = defaults;
+      return;
+    }
+    data.clubs = [club];
+    // Keep local edits and registrations. Add only the new demo rows, never reset prior results.
+    const newEvents = ['hk-studio-friday-bounty','hk-studio-friday-night-turbo','hk-studio-monday-lunch'];
+    const newArticles = ['studio-holiday-social','studio-check-in-desk','studio-friday-bounty-preview',
+      'studio-holiday-hours-news','studio-intro-session','studio-arrival-draft'];
+    for (const key of ['tournaments','cash','players','contents','orders']) {
+      if (!data[key] && !archived?.[key]) continue;
+      const rows = [...(data[key] || []),...(archived?.[key] || [])].filter(entry => entry.clubId === id);
+      const additions = (defaults[key] || []).filter(item =>
+        (key === 'players' && newEvents.includes(item.eventId)) ||
+        (key === 'tournaments' && newEvents.includes(item.id)) ||
+        (key === 'contents' && newArticles.includes(item.id)));
+      data[key] = [...additions.filter(item => !rows.some(row => row.id === item.id)),...rows];
+    }
+    delete data.deletedClubs;
+    data.logs = data.logs.flatMap(({clubIds,accountRoles,...log}) => {
+      if (![log.clubId,...(clubIds || [])].some(key => key === id || key === '*')) return [];
+      const grant = accountRoles?.find(item => item.id === id || item.id === '*');
+      return [{...log,clubId:id,accountRole:grant?.role}];
+    });
+    if (!data.logs.some(log => log.id === 'log-105')) {
+      data.logs.unshift(...defaults.logs.filter(log => log.id === 'log-105'));
+    }
+    const original = defaults.clubs[0];
+    if (club.featuredNewsId === 'deep-freeze-update') club.featuredNewsId = original.featuredNewsId;
+    // Refresh the original Sunday promotion only when it still matches the unedited example.
+    const slide = club.slides?.[0];
+    if (club.featuredEventId === 'doubleview-single-reentry' && slide?.href === '#event/doubleview-single-reentry' &&
+        slide.cover === original.cover && slide.featured &&
+        slide.coverTitle?.en === 'Cheung Sha Wan Sunday Poker' && slide.coverTitle['zh-Hant'] === '長沙灣週日撲克賽' &&
+        slide.coverTitle['zh-Hans'] === '长沙湾周日扑克赛' && slide.coverMeta?.en === '13th December 2026' &&
+        slide.coverMeta['zh-Hant'] === '2026 年 12 月 13 日' && slide.coverMeta['zh-Hans'] === '2026 年 12 月 13 日') {
+      club.featuredEventId = original.featuredEventId;
+      club.coverTitle = slide.coverTitle = original.coverTitle;
+      club.coverMeta = slide.coverMeta = original.coverMeta;
+      slide.href = original.slides[0].href;
+    }
+  }
+
   async function readStore() {
     try {
-      const source = localStorage.getItem(storageKey);
-      const stored = JSON.parse(source === largeSnapshot ? await snapshotInDatabase() : source,restoreMedia);
-      // Earlier snapshots have no orders. Validate the original collections before adding them.
-      if (stored && ['clubs','tournaments','cash','players','contents','logs'].every(key => Array.isArray(stored.data?.[key]))) {
-        if (stored.data.tournaments.some(item => item.id === 'hk-rose-midweek-deep-stack' && !item.endTime)) {
-          RiverData.addLunchEvent(stored.data);
+      const key = localStorage.getItem(storageKey) === null ? legacyStorageKey : storageKey;
+      const source = localStorage.getItem(key);
+      const stored = JSON.parse(source === largeSnapshot ? await snapshotInDatabase(undefined,key) : source,restoreMedia);
+      if (stored && ['clubs','tournaments','cash','players','contents','logs'].every(name => Array.isArray(stored.data?.[name]))) {
+        if (key === legacyStorageKey) importStudio(stored);
+        const {data} = stored;
+        data.tournaments.forEach(RiverTiming.fillEndTime);
+        const club = data.clubs[0];
+        RiverData.restoreSlides(club);
+        for (const slide of club.slides) {
+          if (slide.href && !RiverEditors.validSlide(slide.href,data)) slide.href = '';
         }
-        stored.data.tournaments.forEach(RiverTiming.fillEndTime);
-        stored.data.clubs.forEach(RiverData.restoreSlides);
-        for (const removed of stored.data.deletedClubs || []) RiverData.restoreSlides(removed.club);
-        for (const removed of stored.data.deletedClubs || []) removed.tournaments.forEach(RiverTiming.fillEndTime);
-        // Cash sessions created before publication controls were already public.
-        for (const group of [stored.data, ...(stored.data.deletedClubs || [])]) {
-          for (const session of group.cash || []) {
-            session.publication ??= 'published';
-            session.preRegistration ??= true;
-          }
-          RiverData.migrateContents(group);
+        for (const session of data.cash) {
+          session.publication ??= 'published';
+          session.preRegistration ??= true;
         }
-        RiverChipData.prepare(stored.data);
+        RiverData.migrateContents(data);
+        RiverChipData.prepare(data);
         return stored;
       }
     } catch {}
@@ -190,33 +241,19 @@
     let id = stored.role || 'manager';
     try { id = localStorage.getItem(sessionKey) ?? id; } catch {}
     const user = directory.find(entry => entry.id === id);
-    return A.available(user,master) ? user : null;
+    return A.available(user) ? user : null;
   }
   function readLanguage() {
     let locale = stored.lang;
     try { locale = localStorage.getItem(languageKey) || locale; } catch {}
     return Object.hasOwn(localeNames,locale) ? locale : 'zh-Hant';
   }
-  const contextKey = 'river-room-operations-active-club';
-  function sessionContext(user,restore) {
-    let preferred;
-    if (restore && user) {
-      try {
-        const previous = JSON.parse(sessionStorage.getItem(contextKey));
-        if (previous?.userId === user.id) preferred = previous.club;
-      } catch {}
-    }
-    return A.context(user,master,preferred);
-  }
-  const currentUser = readSession();
-  const firstContext = sessionContext(currentUser,true);
   const state = {
-    data:A.view(master,firstContext.scope),
+    get data() { return this.user ? master : null; },
     lang:readLanguage(),
-    user:currentUser,
-    access:firstContext,
-    get role() { return this.access.role; },
-    page: 'overview', club: '', selectedClub: '', navOpen: false,
+    user:readSession(),
+    get role() { return this.user?.role || null; },
+    page: 'overview', navOpen: false,
     query: '', date: '', status: '', publication: '', tab: '', action: '', eventId:'', category:'',
   };
 
@@ -230,13 +267,10 @@
     configure:['manager','editor'], operate:['manager','staff'], manage:['manager']
   };
   function can(action,clubId) {
-    if (!capabilities[action]?.includes(state.role)) return false;
-    if (!clubId) return true;
-    return A.includes(state.access.scope,clubId) && A.roleAt(state.user,clubId) === state.role;
+    return capabilities[action]?.includes(state.role) && (!clubId || clubId === RiverData.clubId);
   }
   function canEdit(type) { return Object.hasOwn(collections,type) && canAccess(collections[type]); }
   function canReset() { return Boolean(state.user?.enabled && state.role); }
-  function canManageClubList() { return can('manage') && A.globalAccess(state.user); }
   function e(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
   }
@@ -248,7 +282,6 @@
   }
   async function persist() {
     try {
-      A.merge(master,state.data,state.access.scope);
       const snapshot = JSON.stringify({data:master,accounts:directory},serializeMedia);
       if (!largeStorage && localStorage.getItem(storageKey) !== largeSnapshot) {
         try {
@@ -270,10 +303,9 @@
     get data() { return state.data; },
     get lang() { return state.lang; },
     get role() { return state.role; },
-    get clubFilter() { return state.club || state.access.club; },
     get today() { return RiverTiming.today(); },
     t, l, esc:e, icon, status:s, imageURL, isHistory, playerReadOnly, eventStatus, operator, badge, money,
-    can, canAccess, canEdit, canManageClubList, categoryOptions,
+    can, canAccess, canEdit, categoryOptions,
     get actor() { return {actor:state.role,actorId:state.user.id,actorName:state.user.name}; },
     createOrder(input) {
       if (!canAccess('orders')) return null;
@@ -298,7 +330,7 @@
       const event = findSession(eventId);
       if (!app.registrationOpen(event) || event.publication !== 'published' ||
           !can('operate',event.clubId) || app.previewRegistration(eventId)) return false;
-      const players = master.players.concat((master.deletedClubs || []).flatMap(entry => entry.players));
+      const players = master.players;
       const id = 'RR-' + (Math.max(1000,...players.map(player => Number(String(player.id).replace(/^RR-/, '')) || 0)) + 1);
       const player = {id, name:'Alex W.', eventId, clubId:event.clubId, status:'registered', fromPreview:true, table:'', seat:''};
       state.data.players.unshift(player);
@@ -310,14 +342,7 @@
       if (!state.role || (change?.type && !canEdit(change.type))) return false;
       if (change?.type === 'club') {
         const {record,created} = change;
-        if (!record || !state.data.clubs.includes(record) || !can('configure',record.id) ||
-            (created && !canManageClubList())) return false;
-        state.selectedClub = record.id;
-        if (created) {
-          state.club = record.id;
-          app.log('createClub',record.id,record.name);
-          if (state.page !== 'clubs') go('clubs');
-        }
+        if (created || record !== state.data.clubs[0] || !can('configure',record.id)) return false;
       }
       if (change?.type === 'tournament' && isHistory(change.record) && state.page === 'tournaments' && state.tab !== 'history') {
         resetFilters();
@@ -327,7 +352,6 @@
         const {type,record} = change;
         const target = collections[type];
         if (target && ['tournament','content','cash','order'].includes(type)) {
-          if (state.club && state.club !== record.clubId) state.club = record.clubId;
           const newPage = state.page !== target;
           state.page = target;
           resetFilters();
@@ -351,7 +375,7 @@
       return persisted;
     },
     drawer: openDrawer, closeDrawer, confirm: ask, toast,
-    edit(type,id,mode) { if (canEdit(type)) return RiverEditors.open(app,type,id,mode); },
+    edit(type,id,mode) { if (canEdit(type) && (type !== 'club' || id === RiverData.clubId)) return RiverEditors.open(app,type,id,mode); },
     preview(type,id,tab) { if (state.role) return RiverPreview.open(app,type,id,tab); },
   };
   window.RiverOperations = app;
@@ -372,20 +396,6 @@
   function picker(label, key, options, current, glyph = '', extra = '') {
     return '<label class="control '+extra+'">'+(glyph ? icon(glyph) : '')+'<span class="sr-only">'+e(label)+'</span><select data-filter="'+key+'" aria-label="'+e(label)+'">'+options.map(([value,text]) =>
       '<option value="'+e(value)+'"'+(value === current ? ' selected' : '')+'>'+e(text)+'</option>').join('')+'</select>'+icon('down')+'</label>';
-  }
-  function clubPicker() {
-    if (state.access.club) {
-      const choices = state.user.clubIds.flatMap(id => {
-        const club = master.clubs.find(item => item.id === id);
-        return club ? [[id,l(club.name)+' · '+assignedRoleName(state.user,id)]] : [];
-      });
-      return picker(s('club'),'club',choices,state.access.club,'building','assigned-picker');
-    }
-    if (!A.globalAccess(state.user) && state.data.clubs.length === 1) {
-      return '<span class="head-section club-scope">'+icon('building')+e(l(state.data.clubs[0].name))+'</span>';
-    }
-    const title = A.globalAccess(state.user) ? s('allClubs') : t('全部所屬俱樂部','全部所属俱乐部','All assigned clubs');
-    return picker(s('club'), 'club', [['',title], ...state.data.clubs.map(club => [club.id,l(club.name)])], state.club, 'building');
   }
   function languagePicker() {
     return picker(t('介面語言','界面语言','Interface language'),'lang',Object.entries(localeNames),state.lang,'globe','lang-control');
@@ -415,17 +425,10 @@
     return '<span class="badge category">'+e(t(...RiverData.newsCategories[key]))+'</span>';
   }
   function money(value) { return '<span class="money">'+e(value || '—')+'</span>'; }
-  function deletedClubs() { return state.data.deletedClubs || []; }
-  function clubName(id) {
-    if (id === '*') return s('allClubs');
-    const club = state.data.clubs.find(item => item.id === id) || deletedClubs().find(entry => entry.club.id === id)?.club;
-    return l(club?.name);
-  }
   function findSession(id) {
     return state.data.tournaments.find(item => item.id === id) || state.data.cash.find(item => item.id === id);
   }
   function eventTitle(id) { return l(findSession(id)?.title); }
-  function scoped(rows) { return state.club ? rows.filter(row => row.clubId === state.club || row.clubIds?.includes(state.club) || row.clubId === '*') : rows; }
   function matches(...values) {
     const query = state.query.trim().toLocaleLowerCase();
     return !query || values.some(value => (typeof value === 'object' && value ? Object.values(value) : [value]).some(item => String(item ?? '').toLocaleLowerCase().includes(query)));
@@ -465,7 +468,7 @@
     return '<div class="filterbar"><div class="filters">'+controls+clear+'</div><div class="result-count" aria-live="polite">'+e(displayCount(count))+'</div></div>';
   }
   function hasFilters() {
-    return state.query || state.date || state.club || state.status || state.publication || state.action || state.eventId || state.category;
+    return state.query || state.date || state.status || state.publication || state.action || state.eventId || state.category;
   }
   function empty(showClear = true, title = '') {
     const filtered = hasFilters();
@@ -528,11 +531,11 @@
     return slides || '<div class="club-artwork"></div>';
   }
   function overview() {
-    const tournaments = scoped(state.data.tournaments).filter(event => event.date === app.today && !isHistory(event));
-    const sessions = scoped(state.data.cash).filter(session => session.date === app.today);
-    const pendingPlayers = scoped(state.data.players).filter(player => player.status === 'registered' && !playerReadOnly(player));
-    const drafts = scoped(state.data.contents).filter(item => item.publication === 'draft');
-    const activity = scoped(state.data.logs).slice().sort(newestLogFirst).slice(0,4);
+    const tournaments = state.data.tournaments.filter(event => event.date === app.today && !isHistory(event));
+    const sessions = state.data.cash.filter(session => session.date === app.today);
+    const pendingPlayers = state.data.players.filter(player => player.status === 'registered' && !playerReadOnly(player));
+    const drafts = state.data.contents.filter(item => item.publication === 'draft');
+    const activity = state.data.logs.slice().sort(newestLogFirst).slice(0,4);
     const metrics = [
       [t('今日賽事','今日赛事','Tournaments today'),tournaments.length,'trophy','gold','tournaments','today'],
       [t('今日現金桌','今日现金桌','Cash tables today'),sessions.length,'layers','blue','cash','today'],
@@ -545,7 +548,7 @@
     const schedule = [...tournaments.map(item => [item,'tournament']), ...sessions.map(item => [item,'cash'])].sort(([first],[second]) => chronological(first,second));
     const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('state'),t('報到 / 入座','签到 / 入座','Attendance / seats'),s('action')],schedule.map(([item,type]) => [
       '<time class="time-cell num">'+e(item.time)+'</time>',
-      cellTitle(l(item.title),clubName(item.clubId),'edit',{type,id:item.id}),
+      cellTitle(l(item.title),'','edit',{type,id:item.id}),
       badge(type === 'cash' ? item.status : eventStatus(item))+(item.publication === 'draft' ? ' '+badge('draft') : ''),
       type === 'cash' ? seats(item) : rosterButton(item),
       rowActions(type === 'cash' ? editButton(type,item.id,s('seat'),'seats','seat') :
@@ -554,106 +557,31 @@
     ]),'responsive-table schedule-table') : empty(false);
     const feed = activity.length ? '<ul class="activity-feed">'+activity.map(log =>
       '<li><span class="activity-icon">'+icon(logsIcon[log.action] || 'history')+'</span><div class="activity-copy">'+
-      cellTitle(s(log.action)+' · '+l(log.subject),operator(log.actor,log.actorName)+' · '+clubName(log.clubId))+'</div><time datetime="'+e(log.at)+'">'+e(activityTime(log.at))+'</time></li>').join('')+'</ul>' : empty(false);
-    const clubs = state.data.clubs.filter(club => !state.club || club.id === state.club);
-    const banners = clubs.map(club =>
+      cellTitle(s(log.action)+' · '+l(log.subject),operator(log.actor,log.actorName))+'</div><time datetime="'+e(log.at)+'">'+e(activityTime(log.at))+'</time></li>').join('')+'</ul>' : empty(false);
+    const club = state.data.clubs[0];
+    const banner =
       '<article class="club-tile" data-club="'+e(club.id)+'">'+clubArtwork(club)+
       '<div class="club-tile-copy"><span>'+icon('map-pin')+e(l(club.region))+'</span><h2>'+e(l(club.name))+'</h2>'+
       '<div>'+textButton(t('編輯俱樂部','编辑俱乐部','Edit club'),'edit',{type:'club',id:club.id})+
-      textButton(s('preview'),'preview',{type:'club',id:club.id,tab:'news'})+'</div></div></article>').join('');
+      textButton(s('preview'),'preview',{type:'club',id:club.id,tab:'activities'})+'</div></div></article>';
     const primary = addButton('tournament',t('新增賽事','新增赛事','New tournament'));
     const actions = verbButton(t('新增現金桌','新增现金桌','New cash table'),'plus','edit',{data:{type:'cash',mode:'new'}})+primary;
     return pageHead(t('營運總覽','运营总览','Operations overview'),dateLong(app.today,true),actions)+
       '<div class="metrics">'+metricMarkup+'</div><div class="dash-grid">'+
       panel(t('今日場次','今日场次','Today’s schedule'),textButton(t('現金桌列表','现金桌列表','Cash tables'),'go',{page:'cash'}),scheduleTable,'schedule-panel')+
       panel(t('近期操作','近期操作','Recent activity'),textButton(t('查看紀錄','查看记录','View log'),'go',{page:'logs'}),feed,'activity-panel')+'</div>'+
-      '<div class="club-strip">'+banners+'</div>';
+      '<div class="club-strip">'+banner+'</div>';
   }
-  const clubCollections = ['tournaments','cash','players','contents'];
-  function selectClub(id) {
-    state.club = state.selectedClub = id;
-    resetFilters();
-  }
-
-  function deleteClub(id) {
-    if (!canManageClubList()) return;
-    const club = state.data.clubs.find(item => item.id === id);
-    if (!club) return;
-    const name = l(club.name);
-    const entry = {club};
-    for (const key of clubCollections) {
-      entry[key] = state.data[key].filter(item => item.clubId === id);
-    }
-    const counts = [entry.tournaments.length+t(' 場賽事',' 场赛事',' tournaments'),entry.cash.length+t(' 場現金桌',' 场现金桌',' cash sessions'),
-      entry.players.length+t(' 筆玩家登記',' 条玩家登记',' registrations'),entry.contents.length+t(' 筆新聞與通知',' 条新闻与通知',' news and notification records')];
-    const items = counts.join(state.lang === 'en' ? ', ' : '、');
-    ask({
-      title:t('刪除「'+name+'」？','删除“'+name+'”？','Delete “'+name+'”?'),
-      text:t('刪除後，後台與玩家端會一併移除這間俱樂部及所屬的 '+items+'。操作紀錄會保留，日後可從「已刪除的俱樂部」一併還原。',
-        '删除后，后台与玩家端会一并移除这间俱乐部及所属的 '+items+'。操作记录会保留，可从“已删除的俱乐部”一并恢复。',
-        'This removes the club from the dashboard and player view, along with '+items+'. The activity log stays available. Restore the club and its records under Deleted clubs.'),
-      action:s('confirmDelete'),danger:true
-    },() => {
-      if (!canManageClubList() || !state.data.clubs.some(item => item.id === id)) return;
-      entry.deletedAt = new Date().toISOString();
-      state.data.deletedClubs = [entry,...deletedClubs()];
-      state.data.clubs = state.data.clubs.filter(item => item.id !== id);
-      for (const key of clubCollections) state.data[key] = state.data[key].filter(item => item.clubId !== id);
-      selectClub(state.data.clubs[0]?.id || '');
-      app.log('deleteClub',id,club.name);
-      app.save();
-      toast(t('已刪除「'+name+'」，可從下方清單還原。','已删除“'+name+'”，可从下方列表恢复。','Deleted “'+name+'”. Restore it from the list below.'));
-    });
-  }
-
-  function restoreClub(id) {
-    if (!canManageClubList()) return;
-    const entry = deletedClubs().find(item => item.club.id === id);
-    if (!entry || state.data.clubs.some(item => item.id === id)) return;
-    state.data.deletedClubs = deletedClubs().filter(item => item.club.id !== id);
-    state.data.clubs.push(entry.club);
-    for (const key of clubCollections) state.data[key].push(...entry[key]);
-    selectClub(id);
-    app.log('restoreClub',id,entry.club.name);
-    app.save();
-    const name = l(entry.club.name);
-    toast(t('已還原「'+name+'」及所屬資料。','已恢复“'+name+'”及所属数据。','Restored “'+name+'” and its records.'));
-  }
-
-  function deletedClubList() {
-    if (!canManageClubList()) return '';
-    const deleted = deletedClubs();
-    if (!deleted.length) return '';
-    const list = deleted.map(({club,deletedAt}) =>
-      '<div class="removed-club"><div>'+cellTitle(l(club.name),l(club.region))+'</div>'+
-      '<time datetime="'+e(deletedAt)+'">'+t('刪除時間','删除时间','Deleted')+' '+e(new Date(deletedAt).toLocaleString(state.lang,{hour12:false}))+'</time>'+
-      verbButton(s('restoreClub'),'history','restore-club',{classes:'ghost',data:{id:club.id}})+'</div>'
-    ).join('');
-    return '<section class="removed-clubs panel"><h2>'+s('deletedClubs')+' ('+deleted.length+')</h2>'+list+'</section>';
-  }
-
-  function noClubs() {
-    if (!canManageClubList()) return panel('','',empty(false,t('尚無俱樂部，請聯絡俱樂部主管。','暂无俱乐部，请联系俱乐部主管。','No clubs available. Contact the club manager.')));
-    return '<section class="panel empty no-clubs">'+icon('building')+'<strong>'+t('尚無俱樂部','暂无俱乐部','No clubs yet')+'</strong>'+
-      '<p>'+t('請先新增俱樂部，再建立賽事、現金桌或新聞。','请先新增俱乐部，再创建赛事、现金桌或新闻。','Add a club to create tournaments, cash tables or news.')+'</p>'+addButton('club',s('createClub'))+
-      (state.page !== 'clubs' && deletedClubs().length ? verbButton(t('查看已刪除的俱樂部','查看已删除的俱乐部','View deleted clubs'),'history','go',{data:{page:'clubs'}}) : '')+'</section>';
-  }
-
   function clubsPage() {
-    const club = state.data.clubs.find(item => item.id === (state.selectedClub || state.club)) || state.data.clubs[0];
-    if (!club) return pageHead(s('clubs'),'')+noClubs()+deletedClubList();
-    const tabs = '<div class="tabs club-tabs" role="group" aria-label="'+e(s('club'))+'">'+state.data.clubs.map(item =>
-      '<button type="button" class="tab '+(item === club ? 'active' : '')+'" aria-pressed="'+(item === club)+'" data-do="club" data-id="'+e(item.id)+'">'+e(l(item.name))+'</button>').join('')+'</div>';
-    const actions = canManageClubList() ? addButton('club',s('createClub')) : '';
+    const club = state.data.clubs[0];
     const editLabel = can('manage',club.id) ? t('編輯俱樂部','编辑俱乐部','Edit club') : s('editClubSlides');
-    const controls = verbButton(s('preview'),'eye','preview',{data:{type:'club',id:club.id,tab:'news'}})+
-      verbButton(editLabel,'edit','edit',{classes:'ghost',data:{type:'club',id:club.id}})+
-      (canManageClubList() ? verbButton(s('deleteClub'),'trash','delete-club',{classes:'danger',data:{id:club.id}}) : '');
+    const controls = verbButton(s('preview'),'eye','preview',{data:{type:'club',id:club.id,tab:'activities'}})+
+      verbButton(editLabel,'edit','edit',{classes:'ghost',data:{type:'club',id:club.id}});
     const facts = [[t('地區','地区','Region'),l(club.region)],[t('電話','电话','Phone'),club.phone],[t('地址','地址','Address'),l(club.address)]];
     const profile = '<article class="panel club-card">'+clubSpotlight(club)+'<div class="club-copy"><h2>'+e(l(club.name))+'</h2>'+
       '<dl class="club-facts">'+facts.map(([key,value]) => '<div><dt>'+e(key)+'</dt><dd>'+e(value || '—')+'</dd></div>').join('')+'</dl></div>'+
       '<footer class="club-controls">'+controls+'</footer></article>';
-    return pageHead(s('clubs'),'',actions)+tabs+profile+deletedClubList();
+    return pageHead(s('clubs'),'')+profile;
   }
 
   function scheduleDates(rows) {
@@ -833,13 +761,13 @@
     const tab = state.tab || 'active';
     const history = tab === 'history';
     const viewOnly = item => history || item.status === 'cancelled' || !can('configure',item.clubId);
-    const events = scoped(state.data.tournaments).filter(item =>
+    const events = state.data.tournaments.filter(item =>
       history === isHistory(item) && (!state.status || eventStatus(item) === state.status) &&
-      (!state.publication || item.publication === state.publication) && matches(item.title,item.venue,clubName(item.clubId)))
+      (!state.publication || item.publication === state.publication) && matches(item.title,item.venue))
       .sort((first,second) => history ? chronological(second,first) : chronological(first,second));
     const results = events.filter(item => !state.date || item.date === state.date);
     const rows = results.map(item => [
-      cellTitle(l(item.title),clubName(item.clubId),viewOnly(item) ? 'view' : 'edit',{type:'tournament',id:item.id}),
+      cellTitle(l(item.title),'',viewOnly(item) ? 'view' : 'edit',{type:'tournament',id:item.id}),
       eventRange(item),
       money(item.pool),
       rosterButton(item),
@@ -868,12 +796,12 @@
   function cashPage() {
     const configure = can('configure');
     const operate = can('operate');
-    const sessions = scoped(state.data.cash).filter(item => (!state.status || state.status === item.status) &&
+    const sessions = state.data.cash.filter(item => (!state.status || state.status === item.status) &&
       (!state.publication || item.publication === state.publication) &&
-      matches(item.title,item.venue,item.blinds,clubName(item.clubId))).sort(chronological);
+      matches(item.title,item.venue,item.blinds)).sort(chronological);
     const results = sessions.filter(item => !state.date || state.date === item.date);
     const rows = results.map(item => [
-      cellTitle(l(item.title),[...new Set([clubName(item.clubId),l(item.venue)].filter(Boolean))].join(' · '),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+cashRoster(item),
+      cellTitle(l(item.title),l(item.venue) === l(state.data.clubs[0].name) ? '' : l(item.venue),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+cashRoster(item),
       cellTitle(item.date,item.time), e(item.blinds), money(item.buyin),seats(item),
       badge(item.status),badge(item.publication),
       rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
@@ -891,20 +819,20 @@
   }
 
   function playersPage() {
-    const events = scoped([...state.data.tournaments,...state.data.cash]).filter(item =>
+    const events = [...state.data.tournaments,...state.data.cash].filter(item =>
       forEvent(item.id).length || (Object.hasOwn(item,'seated') ? item.publication === 'published' && app.registrationOpen(item) : !isHistory(item))
     ).sort(chronological);
     const options = [['',t('所有場次','所有场次','All sessions')],...events.map(item => [item.id,item.date.slice(5).replace('-','/')+'  '+l(item.title)])];
-    const results = scoped(state.data.players).filter(item =>
+    const results = state.data.players.filter(item =>
       (!state.eventId || item.eventId === state.eventId) && (!state.status || item.status === state.status) &&
       (state.status !== 'registered' || !playerReadOnly(item)) &&
-      matches(item.name,item.id,eventTitle(item.eventId),clubName(item.clubId),item.table && item.table+'-'+item.seat));
+      matches(item.name,item.id,eventTitle(item.eventId),item.table && item.table+'-'+item.seat));
     return pageHead(s('players'),'',verbButton(t('待報到','待签到','Awaiting check-in'),'userCheck','pending',{classes:state.status === 'registered' ? 'primary' : 'ghost'}))+
       filterBar(searchField(t('搜尋暱稱、編號或桌號-座號','搜索昵称、编号或桌号-座号','Search nickname, ID or table-seat'))+
         picker(s('eventName'),'eventId',options,state.eventId,'trophy','event-filter')+statusPicker(['registered','checkedIn']),results.length)+
       panel('','',results.length ? table([t('玩家','玩家','Player'),s('eventName'),s('state'),t('桌次','桌次','Table'),t('座位','座位','Seat'),s('action')],results.map(item => [
         cellTitle(item.name,item.id,playerReadOnly(item) ? '' : 'edit',{type:'player',id:item.id}),
-        cellTitle(eventTitle(item.eventId),clubName(item.clubId)),
+        cellTitle(eventTitle(item.eventId)),
         playerReadOnly(item) ? badge(eventStatus(findSession(item.eventId))) : badge(item.status),
         e(item.table || '—'), e(item.seat || '—'),
         playerReadOnly(item) ? '<div class="row-actions"><span class="cell-sub">'+t('報到紀錄唯讀','签到记录只读','Read-only check-in')+'</span></div>' :
@@ -918,11 +846,10 @@
   }
 
   function ordersPage() {
-    const {methodLabel, cancelAction, nextAction} = RiverChipOrders;
-    const orders = scoped(state.data.orders).filter(order =>
+    const {cancelAction, nextAction} = RiverChipOrders;
+    const orders = state.data.orders.filter(order =>
       (!state.date || RiverTiming.today(Date.parse(order.at)) === state.date) &&
-      (!state.category || order.paymentMethods.includes(state.category)) &&
-      matches(order.id,order.playerName,order.playerId,order.clubName,order.eventTitle));
+      matches(order.id,order.playerName,order.playerId,order.eventTitle));
     const results = orders.filter(order => !state.status || order.status === state.status);
     const filters = ['', 'unpaid','fulfilled','cancelled'].map(status => {
       const count = status ? orders.filter(order => order.status === status).length : orders.length;
@@ -930,12 +857,10 @@
       const active = status === state.status;
       return '<button type="button" class="tab '+(active ? 'active' : '')+'" data-do="order-filter" data-status="'+status+'" aria-pressed="'+active+'">'+e(text)+'<span>'+count+'</span></button>';
     }).join('');
-    const methods = [['',t('所有付款方式','所有付款方式','All payment methods')],
-      ...Object.keys(RiverChipData.methods).map(key => [key,methodLabel(app,[key])])];
     const toolbar = searchField(t('搜尋訂單、玩家或場次','搜索订单、玩家或场次','Order, player or session'))+
-      datePicker()+picker(s('paymentMethods'),'category',methods,state.category,'wallet');
+      datePicker();
     const rows = results.map(order => {
-      const {id,playerName,playerId,clubName,eventTitle,at,status} = order;
+      const {id,playerName,playerId,eventTitle,at,status} = order;
       const {date,time} = RiverTiming.venueFields(Date.parse(at));
       const detail = {id};
       const next = nextAction(app,order);
@@ -944,9 +869,9 @@
       return [
         cellTitle(id,date+' '+time,'order-details',detail),
         cellTitle(playerName,playerId || t('現場玩家','现场玩家','Walk-in')),
-        cellTitle(l(eventTitle) || s('counter'),l(clubName)),
+        cellTitle(l(eventTitle) || s('counter')),
         '<strong>'+e(Number(order.chips).toLocaleString('en-US'))+'</strong>',
-        money(RiverMoney.format(order.amount,order.currency))+'<span class="cell-sub">'+e(methodLabel(app,order.paymentMethods))+'</span>',
+        money(RiverMoney.format(order.amount,order.currency)),
         badge(status),rowActions(actions)
       ];
     });
@@ -971,9 +896,9 @@
     const categoryPick = picker(t('分類','分类','Category'),'category',[
       ['',t('所有分類','所有分类','All categories')], ...categoryOptions()
     ],state.category);
-    const results = scoped(state.data.contents).filter(item => (tab === 'all' || item.kind === tab) &&
+    const results = state.data.contents.filter(item => (tab === 'all' || item.kind === tab) &&
       (!state.category || item.category === state.category) && (!state.publication || item.publication === state.publication) &&
-      matches(item.title,item.body,clubName(item.clubId)))
+      matches(item.title,item.body))
       .sort((first,second) => second.date.localeCompare(first.date));
     const tabs = tabBar([['all',t('全部內容','全部内容','All content')],['news',s('news')],['notification',t('通知','通知','Notifications')]],tab);
     const actions = addButton('content',t('新增新聞','新增新闻','New article'))+
@@ -984,7 +909,7 @@
         ? (item.publication === 'published' ? 'unpublish' : 'publish')
         : (item.publication === 'sent' ? '' : 'send');
       return [
-        '<div class="news-cell">'+img+'<div>'+cellTitle(l(item.title),clubName(item.clubId),'edit',{type:'content',id:item.id})+'</div></div>',
+        '<div class="news-cell">'+img+'<div>'+cellTitle(l(item.title),'','edit',{type:'content',id:item.id})+'</div></div>',
         cellTitle(s(item.kind),item.kind === 'notification' ? notificationAudience(item) : ''),category(item.category),e(item.date),badge(item.publication),
         rowActions(previewButton('content',item.id),editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
       ];
@@ -995,52 +920,29 @@
       panel('','',results.length ? table([t('標題','标题','Title'),t('類型與對象','类型与对象','Type & audience'),t('分類','分类','Category'),s('date'),s('publication'),s('action')],rows,'responsive-table content-table') : empty());
   }
 
-  function manageHere(user) {
-    if (!canAccess('accounts') || !A.canManage(state.user,user)) return false;
-    return !user || A.globalManager(state.user) || user.id === state.user.id ||
-      user.clubIds.every(id => can('manage',id));
-  }
-  function assignmentName(id) {
-    if (id === '*') return s('allClubs');
-    return l(master.clubs.find(club => club.id === id)?.name) || t('已移除的俱樂部','已移除的俱乐部','Removed club');
-  }
-  function assignedRoleName(user,id) {
-    const role = A.roleAt(user,id);
-    if (role !== 'manager') return s(role);
-    return id === '*' ? t('全館主管','全馆主管','All-club manager') : t('分館主管','分馆主管','Local manager');
-  }
   function accountsPage() {
     const roleOptions = [['',t('所有角色','所有角色','All roles')],...Object.keys(operators).map(role => [role,s(role)])];
-    const rows = directory.filter(user => manageHere(user) &&
-      (!state.club || A.includes(user,state.club)) &&
-      (!state.category || (state.club ? A.roleAt(user,state.club) === state.category : A.assignedRoles(user).includes(state.category))) &&
+    const rows = directory.filter(user =>
+      (!state.category || user.role === state.category) &&
       (!state.status || state.status === (user.enabled ? 'accountEnabled' : 'accountDisabled')) &&
-      matches(user.name,user.account,user.clubIds.map(clubName).join(' '))).map(user => {
+      matches(user.name,user.account)).map(user => {
       const self = user === state.user;
       const current = self ? `<span class="account-me">${t('目前登入','当前登录','You')}</span>` : '';
       const identity = `<div class="account-person"><span class="avatar" aria-hidden="true">${e(user.initials)}</span>
         <div><div class="account-name">${cellTitle(l(user.name),'','edit-account',{id:user.id})}${current}</div>
         <span class="cell-sub">${e(user.account)}</span></div></div>`;
-      const grants = user.clubIds.map(id => {
-        const role = A.roleAt(user,id);
-        return `<div class="club-assignment"><span class="account-club">${icon('building')}${e(assignmentName(id))}</span>
-          <span class="account-role ${e(role)}">${icon({manager:'account',staff:'userCheck',editor:'edit'}[role])}${e(assignedRoleName(user,id))}</span></div>`;
-      }).join('');
+      const roleTag = `<span class="account-role ${e(user.role)}">${icon({manager:'account',staff:'userCheck',editor:'edit'}[user.role])}${e(s(user.role))}</span>`;
       const edit = verbButton(s('edit'),'edit','edit-account',{data:{id:user.id}});
       const toggle = self ? '' : verbButton(user.enabled ? t('停用','停用','Disable') : t('啟用','启用','Enable'),
         user.enabled ? 'cancel' : 'unlock','toggle-account',{data:{id:user.id},classes:user.enabled ? 'disable-account' : 'enable-account'});
       const status = badge(user.enabled ? 'accountEnabled' : 'accountDisabled');
-      const missing = user.enabled && !A.available(user,master) ? '<span class="cell-sub">'+t('待指派俱樂部','待分配俱乐部','Needs club access')+'</span>' : '';
-      return [identity,`<div class="account-clubs">${grants}</div>`,status+missing,rowActions(edit,toggle)];
+      return [identity,roleTag,status,rowActions(edit,toggle)];
     });
     const filters = searchField(t('搜尋姓名或登入帳號','搜索姓名或登录账号','Search names or usernames'))+
       picker(s('roleLabel'),'category',roleOptions,state.category,'users')+statusPicker(['accountEnabled','accountDisabled']);
-    const scopeHint = A.globalManager(state.user) ? '' : t('可管理本館的現場人員與內容編輯。主管及跨館帳號由全館主管管理。',
-      '可管理本馆的现场人员与内容编辑。主管及跨馆账号由全馆主管管理。',
-      'Manage local floor staff and content editors. All-club managers handle manager and multi-club accounts.');
-    return pageHead(s('accounts'),scopeHint,verbButton(s('newAccount'),'plus','new-account',{classes:'primary'}))+
+    return pageHead(s('accounts'),'',verbButton(s('newAccount'),'plus','new-account',{classes:'primary'}))+
       filterBar(filters,rows.length)+panel('','',rows.length ? table([t('使用者','用户','User'),
-        t('所屬俱樂部與角色權限','所属俱乐部与角色权限','Club and role'),s('state'),s('action')],rows,'responsive-table account-table') : empty());
+        s('roleLabel'),s('state'),s('action')],rows,'responsive-table account-table') : empty());
   }
 
   function loginExists(login,except) {
@@ -1048,26 +950,19 @@
   }
 
   async function storeAccount(actor,previous,next,action) {
-    if (state.user !== actor || !manageHere(previous) || !manageHere(next)) return false;
-    if (!Object.hasOwn(operators,next.role) || !next.clubIds.length || loginExists(next.account,next.id)) return false;
-    if (next.clubIds.some(id => !A.roleAt(next,id)) || (A.globalAccess(next) && next.clubIds.length !== 1)) return false;
+    if (state.user !== actor || !A.canManage(actor)) return false;
+    if (!Object.hasOwn(operators,next.role) || loginExists(next.account,next.id)) return false;
     if (previous && !directory.includes(previous)) return false;
-    if (previous === actor && (!next.enabled || next.role !== actor.role ||
-        JSON.stringify(next.clubIds) !== JSON.stringify(actor.clubIds) ||
-        actor.clubIds.some(id => A.roleAt(next,id) !== A.roleAt(actor,id)))) return false;
-    if (next.clubIds.some(id => id !== '*' && !state.data.clubs.some(club => club.id === id) && !previous?.clubIds.includes(id))) return false;
+    if (previous === actor && (!next.enabled || next.role !== actor.role)) return false;
     const before = directory;
     directory = previous ? directory.map(entry => entry === previous ? next : entry) : [next,...directory];
     const subject = `${l(next.name)} · ${next.account}`;
-    const affected = previous === actor && !A.globalManager(actor) ? state.data.clubs.map(club => club.id) : next.clubIds;
-    app.log(action,affected[0],subject);
+    app.log(action,RiverData.clubId,subject);
     const log = state.data.logs[0];
-    log.clubIds = affected.slice();
-    log.accountRoles = affected.map(id => ({id,role:A.roleAt(next,id)}));
+    log.accountRole = next.role;
     if (!await persist()) {
       directory = before;
       state.data.logs = state.data.logs.filter(row => row !== log);
-      master.logs = master.logs.filter(row => row !== log);
       return false;
     }
     if (state.user !== actor) return false;
@@ -1075,7 +970,6 @@
     try { localStorage.setItem(accountSyncKey,app.uid()); } catch {}
     if (action === 'newAccount' || action === 'editAccount') {
       resetFilters();
-      if (state.club && !A.includes(next,state.club)) state.club = '';
     }
     redraw();
     return true;
@@ -1085,7 +979,7 @@
     if (!canAccess('accounts')) return;
     const actor = state.user;
     const user = directory.find(row => row.id === id);
-    if ((id && !user) || !manageHere(user)) return;
+    if ((id && !user) || !A.canManage(state.user)) return;
     A.open(app,actor,user,operators,loginExists,next =>
       storeAccount(actor,user,next,user ? 'editAccount' : 'newAccount'));
   }
@@ -1093,12 +987,12 @@
   function toggleAccount(id) {
     const actor = state.user;
     const user = directory.find(row => row.id === id);
-    if (!user || user === actor || !manageHere(user)) return;
+    if (!user || user === actor || !A.canManage(state.user)) return;
     const disable = user.enabled;
     const action = disable ? 'disableAccount' : 'enableAccount';
     const description = disable
       ? t('停用後無法登入，既有操作紀錄會保留。','停用后无法登录，原操作记录将保留。','Sign-in will be blocked. Activity history will be kept.')
-      : t('啟用後可依原有角色與所屬俱樂部登入。','启用后可按原角色与所属俱乐部登录。','Sign-in will be restored with the assigned role and clubs.');
+      : t('啟用後可依原有角色登入。','启用后可按原角色登录。','Sign-in will be restored with the assigned role.');
     ask({title:s(action),text:`${l(user.name)} · ${user.account}\n${description}`,action:s(action),danger:disable},async () => {
       const saved = await storeAccount(actor,user,{...user,enabled:!disable},action);
       if (!saved) return toast(t('無法變更帳號狀態。','无法更改账号状态。','Could not update account status.'));
@@ -1107,28 +1001,26 @@
   }
 
   function logsPage() {
-    const entries = scoped(state.data.logs).filter(log => !state.action || state.action === log.action)
+    const entries = state.data.logs.filter(log => !state.action || state.action === log.action)
       .slice().sort(newestLogFirst);
     const dateTime = new Intl.DateTimeFormat(state.lang,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'});
     const types = [['',t('所有操作','所有操作','All actions')],...Object.keys(logsIcon).map(key => [key,s(key)])];
     return pageHead(s('logs'),'')+
       filterBar(picker(t('操作類型','操作类型','Action type'),'action',types,state.action,'filter'),entries.length)+
-      panel('','',entries.length ? table([s('action'),t('項目','项目','Item'),s('club'),t('操作者','操作者','Operator'),s('time')],entries.map(log => [
+      panel('','',entries.length ? table([s('action'),t('項目','项目','Item'),t('操作者','操作者','Operator'),s('time')],entries.map(log => [
         '<div class="news-cell"><span class="activity-icon">'+icon(logsIcon[log.action] || 'history')+'</span>'+e(s(log.action))+'</div>',
-        cellTitle(l(log.subject)),log.accountRoles ? log.accountRoles.map(({id,role}) =>
-          '<span class="account-log">'+e(assignmentName(id))+' · '+e(s(role))+'</span>').join('') :
-          e((log.clubIds || [log.clubId]).map(clubName).join(' / ')),cellTitle(operator(log.actor,log.actorName),s(log.actor)),'<time datetime="'+e(log.at)+'">'+e(dateTime.format(new Date(log.at)))+'</time>'
+        cellTitle(l(log.subject),log.accountRole ? s(log.accountRole) : ''),cellTitle(operator(log.actor,log.actorName),s(log.actor)),
+        '<time datetime="'+e(log.at)+'">'+e(dateTime.format(new Date(log.at)))+'</time>'
       ])) : empty());
   }
 
   const contentByPage = {overview, clubs:clubsPage, tournaments:tournamentsPage, cash:cashPage, players:playersPage, orders:ordersPage, contents:contentPage, accounts:accountsPage, logs:logsPage};
 
   const filterKeys = ['query','date','status','publication','action','eventId','category'];
-  const routeKeys = ['page','tab','club','selectedClub', ...filterKeys];
+  const routeKeys = ['page','tab', ...filterKeys];
   function rememberRoute(push = false) {
     const snapshot = Object.fromEntries(routeKeys.map(key => [key,state[key]]));
     snapshot.userId = state.user?.id;
-    snapshot.contextClub = state.access.club;
     const hash = '#'+state.page;
     if (push) history.pushState(snapshot,'',hash);
     else history.replaceState(snapshot,'',hash);
@@ -1138,18 +1030,15 @@
     state.page = canAccess(page) ? page : homePage();
     resetFilters();
     state.tab = '';
-    if (history.state?.page === state.page && history.state.userId === state.user?.id &&
-        history.state.contextClub === state.access.club) {
+    if (history.state?.page === state.page && history.state.userId === state.user?.id && !history.state.contextClub) {
       for (const key of routeKeys) {
         const value = history.state[key];
         if (typeof value === 'string') state[key] = value;
       }
     }
-    if (state.page === 'orders' && !Object.hasOwn(RiverChipData.methods,state.category)) state.category = '';
+    if (state.page === 'orders') state.category = '';
     if (state.page === 'orders' && state.status === 'paid') state.status = 'fulfilled';
-    if (!state.data.clubs.some(club => club.id === state.club)) state.club = '';
-    if (!state.data.clubs.some(club => club.id === state.selectedClub)) state.selectedClub = state.club;
-    if (!findSession(state.eventId)) state.eventId = '';
+    if (!state.user || !findSession(state.eventId)) state.eventId = '';
     state.navOpen = false;
   }
   function brandMarkup() {
@@ -1157,8 +1046,8 @@
   }
   function showLogin() {
     document.title = s('login')+' · River Room';
-    const accounts = directory.filter(user => !user.credential && operators[user.id]?.account === user.account && A.available(user,master)).map(user =>
-      '<li><strong>'+e(l(user.name))+'</strong><span>'+e(A.assignedRoles(user).map(s).join(' / '))+'</span><code>'+e(user.account)+'</code></li>').join('');
+    const accounts = directory.filter(user => !user.credential && operators[user.id]?.account === user.account && A.available(user)).map(user =>
+      '<li><strong>'+e(l(user.name))+'</strong><span>'+e(s(user.role))+'</span><code>'+e(user.account)+'</code></li>').join('');
     root.innerHTML = '<div class="signed-out">'+
       '<header class="topbar"><div class="brand">'+brandMarkup()+'</div>'+
       '<div class="top-actions">'+languagePicker()+'<button class="btn ghost" type="submit" form="session-form">'+icon('signIn')+s('login')+'</button></div></header>'+
@@ -1174,31 +1063,6 @@
     history.replaceState(null,'','#login');
     root.querySelector('[name="account"]').focus();
   }
-  function setContext(access) {
-    state.access = access;
-    state.data = A.view(master,access.scope);
-    try {
-      if (access.club) sessionStorage.setItem(contextKey,JSON.stringify({userId:state.user.id,club:access.club}));
-      else sessionStorage.removeItem(contextKey);
-    } catch {}
-    selectClub('');
-    state.navOpen = false;
-    state.tab = '';
-  }
-  function switchClub(id) {
-    const access = A.context(state.user,master,id);
-    if (access.club !== id || !access.role) return;
-    if (confirmDialog.open) confirmDialog.close();
-    if (drawer.open) closeDrawer();
-    confirmDialog.replaceChildren();
-    drawer.replaceChildren();
-    document.querySelector('#toast').hidden = true;
-    setContext(access);
-    if (!canAccess(state.page)) state.page = homePage();
-    redraw('club');
-    window.scrollTo(0,0);
-    toast(clubName(id)+' · '+s(state.role));
-  }
   function setSession(user, sync = true) {
     if (confirmDialog.open) confirmDialog.close();
     if (drawer.open) closeDrawer();
@@ -1206,7 +1070,9 @@
     drawer.replaceChildren();
     document.querySelector('#toast').hidden = true;
     state.user = user;
-    setContext(sessionContext(user,!sync));
+    resetFilters();
+    state.navOpen = false;
+    state.tab = '';
     if (sync) {
       try { localStorage.setItem(sessionKey,user?.id || 'signed-out'); } catch {}
     }
@@ -1227,7 +1093,7 @@
     const valid = await A.verify(user,password,initialPassword).catch(() => false);
     if (!form.isConnected) return;
     delete form.dataset.busy;
-    if (valid && directory.includes(user) && A.available(user,master)) {
+    if (valid && directory.includes(user) && A.available(user)) {
       form.reset();
       setSession(user);
       return;
@@ -1236,7 +1102,6 @@
     error.textContent = !account ? t('請輸入帳號。','请输入账号。','Enter your username.') :
       !password ? t('請輸入密碼。','请输入密码。','Enter your password.') :
       valid && !user.enabled ? t('此帳號已停用，請聯絡俱樂部主管。','此账号已停用，请联系俱乐部主管。','Account disabled. Contact the club manager.') :
-      valid ? t('此帳號沒有可使用的俱樂部。','此账号没有可用的俱乐部。','No assigned clubs are available.') :
       t('帳號或密碼有誤。','账号或密码有误。','Incorrect username or password.');
     error.hidden = false;
     const control = !account || !user || valid ? form.elements.account : form.elements.password;
@@ -1248,8 +1113,7 @@
     if (![sessionKey,storageKey,accountSyncKey].includes(event.key)) return;
     const latest = await readStore();
     const directoryChanged = latest.accounts && JSON.stringify(latest.accounts) !== JSON.stringify(directory);
-    const accessChanged = state.user && latest.data && !A.available(state.user,latest.data);
-    if (event.key !== sessionKey && !directoryChanged && !accessChanged) return;
+    if (event.key !== sessionKey && !directoryChanged) return;
     if (latest.accounts) directory = latest.accounts;
     if (latest.data) master = latest.data;
     setSession(readSession(),false);
@@ -1276,16 +1140,15 @@
         'data-do="go" data-page="'+e(page)+'">'+icon(glyph)+e(s(page))+'</button>';
     }).join('');
     const roleInitial = e(state.user.initials);
-    const roleTitle = assignedRoleName(state.user,A.globalAccess(state.user) ? '*' : state.data.clubs[0]?.id);
-    const previewClub = (state.page === 'clubs' ? state.selectedClub : '') || state.club || state.selectedClub || state.data.clubs[0]?.id;
-    const previewTab = {cash:'cash',contents:'news',tournaments:state.tab === 'history' ? 'history' : 'activities',clubs:'info'}[state.page] || (canAccess('contents') ? 'news' : 'activities');
+    const roleTitle = s(state.role);
+    const previewClub = RiverData.clubId;
+    const previewTab = {cash:'cash',contents:'news',tournaments:state.tab === 'history' ? 'history' : 'activities',clubs:'info'}[state.page] || 'activities';
     const preview = previewClub ? '<button type="button" class="btn side-preview" data-do="preview" data-type="club" data-id="'+e(previewClub)+'" data-tab="'+previewTab+'">'+icon('eye')+e(s('preview'))+icon('chevron','last')+'</button>' : '';
     const logout = verbButton(t('登出','退出登录','Sign out'),'signOut','logout',{classes:'ghost logout'});
     const resetText = t('重設系統資料','重置系统数据','Reset system data');
     const reset = canReset() ? '<div class="side-foot"><button type="button" class="nav-link reset-data" data-do="reset">'+icon('history')+e(resetText)+'</button></div>' : '';
-    const switcher = (state.page === 'clubs' && !state.access.club) || !state.data.clubs.length ? '<span class="head-section">'+t('河牌俱樂部','河牌俱乐部','River Room')+'</span>' : clubPicker();
-    const page = !state.data.clubs.length && !['clubs','logs','orders','accounts'].includes(state.page)
-      ? pageHead(s(state.page),'')+noClubs() : contentByPage[state.page]();
+    const studio = '<span class="head-section club-scope">'+icon('building')+e(l(state.data.clubs[0].name))+'</span>';
+    const page = contentByPage[state.page]();
     root.innerHTML = '<div class="shell '+(state.navOpen ? 'menu-open' : '')+'">'+
       '<button type="button" class="mobile-overlay" data-do="menu" aria-label="'+e(t('關閉導覽','关闭导航','Close navigation'))+'"></button>'+
       '<aside class="sidebar" id="sidebar"><button type="button" class="brand" data-do="go" data-page="'+homePage()+'">'+
@@ -1293,7 +1156,7 @@
       '<nav class="nav" aria-label="'+e(t('營運導覽','运营导航','Operations navigation'))+'">'+nav+'</nav>'+
       '<div class="side-bottom">'+preview+reset+'</div></aside>'+
       '<div class="workspace"><header class="topbar"><div class="topbar-left"><button type="button" class="icon-btn mobile-toggle" data-do="menu" aria-controls="sidebar" aria-expanded="'+state.navOpen+'" aria-label="'+e(t('開啟導覽','打开导航','Open navigation'))+'">'+icon('menu')+'</button>'+
-      switcher+'</div><div class="top-actions">'+languagePicker()+
+      studio+'</div><div class="top-actions">'+languagePicker()+
       '<div class="role-control"><span class="avatar" aria-hidden="true">'+roleInitial+'</span><div class="role-name"><strong>'+e(l(state.user.name))+'</strong>'+'<span>'+e(roleTitle)+'</span></div></div>'+logout+'</div></header>'+
       '<main tabindex="-1" id="main" class="main" data-view="'+e(state.page)+'">'+page+'</main></div></div>';
     if (focusFilter) {
@@ -1313,7 +1176,6 @@
     state.tab = '';
     state.eventId = eventId;
     state.navOpen = false;
-    if (state.club && page === 'clubs') state.selectedClub = state.club;
     if (preset === 'today') state.date = app.today;
     if (preset === 'registered') state.status = 'registered';
     if (preset === 'draft') state.publication = 'draft';
@@ -1411,14 +1273,11 @@
     switch (action) {
       case 'logout': setSession(null); break;
       case 'go': go(page,preset); break;
-      case 'club': if (canAccess('clubs')) { selectClub(id); redraw(); } break;
-      case 'delete-club': deleteClub(id); break;
       case 'tournament-menu': toggleStatusMenu(button); break;
       case 'event-status':
         closeStatusMenu(true);
         changeTournamentStatus(id,button.dataset.status);
         break;
-      case 'restore-club': restoreClub(id); break;
       case 'date': {
         state.date = button.dataset.date;
         redraw();
@@ -1463,7 +1322,7 @@
         redraw();
         root.querySelector('.tab.active')?.focus({preventScroll:true});
         break;
-      case 'clear': state.club = ''; resetFilters(); redraw(); break;
+      case 'clear': resetFilters(); redraw(); break;
       case 'reset': {
         if (!canReset()) return;
         state.navOpen = false;
@@ -1471,11 +1330,11 @@
         const defaults = A.defaults(operators);
         // Never turn a reset by a restricted user into a manager session.
         const returning = defaults.find(user => user.id === actor.id && user.account === actor.account &&
-          user.role === state.role && A.globalAccess(actor) && !actor.credential);
+          user.role === state.role && !actor.credential);
         const signInAgain = returning ? '' : t('重設後請重新登入。','重置后请重新登录。',' You will need to sign in again.');
         ask({
           title:t('確定要重設系統資料嗎？','确定要重置系统数据吗？','Reset system data?'),
-          text:t('所有俱樂部的資料、帳號及權限將恢復為初始狀態。新增的帳號會被移除，此操作無法復原。','所有俱乐部的数据、账号及权限将恢复到初始状态。新增的账号会被移除，此操作无法撤销。','All club data, accounts and permissions will return to their initial state. Newly created accounts will be removed. This cannot be undone.')+signInAgain,
+          text:t('本館的資料、帳號及權限將恢復為初始狀態。新增的帳號會被移除，此操作無法復原。','本馆的数据、账号及权限将恢复到初始状态。新增的账号会被移除，此操作无法撤销。','Club data, accounts and permissions will return to their initial state. Newly created accounts will be removed. This cannot be undone.')+signInAgain,
           action:t('確認重設','确认重置','Confirm reset'), danger:true
         },async () => {
           if (!canReset() || state.user !== actor) return;
@@ -1511,16 +1370,8 @@
       }
       return;
     }
-    if (![...filterKeys,'club'].includes(key) || key === 'query') return;
-    if (key === 'club' && state.access.club) {
-      switchClub(event.target.value);
-      return;
-    }
+    if (!filterKeys.includes(key) || key === 'query') return;
     state[key] = event.target.value;
-    if (key === 'club') {
-      state.selectedClub = state.club;
-      state.eventId = state.category = '';
-    }
     redraw(key);
   });
 

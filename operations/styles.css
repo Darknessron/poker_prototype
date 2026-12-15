@@ -45,31 +45,6 @@ svg{display:block;flex:none}
 .workspace{min-width:0}
 .topbar{min-height:69px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 32px;border-bottom:1px solid var(--line-soft);background:#111c2d}
 .topbar-left{display:flex;gap:6px;align-items:center;min-width:0}
-.topbar-left .control{background:#17263b;border-color:#32465f;padding:0 13px}
-.topbar-left .control select{font-weight:620}
-.topbar-left .assigned-picker select{max-width:min(425px,36vw)}
-.topbar-left .assigned-picker{border-color:#385c78}
-.account-table .club-assignment{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,auto);align-items:center;gap:12px}
-.account-table .club-assignment .account-role{color:var(--muted);font-size:13px}
-.account-table .club-assignment .account-role.manager,.account-table .club-assignment .account-role.manager svg{color:var(--ice)}
-.account-table .account-clubs{max-width:445px;gap:9px}
-.account-log{display:block}
-.account-log+.account-log{margin-top:4px}
-@media(min-width:571px){
-  .table-wrap .account-table td:nth-child(2){width:40%}
-  .table-wrap .account-table td:nth-child(3){width:12%}
-}
-@media(max-width:1020px){
-  .account-table .club-assignment{grid-template-columns:minmax(0,1fr);gap:3px}
-  .account-table .club-assignment .account-role{padding-left:24px}
-  .account-table .club-assignment .account-role .ico{display:none}
-}
-@media(max-width:570px){
-  .responsive-table.account-table td:nth-child(2){grid-column:1/-1}
-  .account-table .club-assignment{grid-template-columns:minmax(0,1fr) auto}
-  .account-table .club-assignment .account-role{padding-left:0}
-}
-.topbar-left .control .ico:first-child{color:#9ac5e4}
 .head-section{color:var(--muted)}
 .top-actions{display:flex;align-items:center;gap:16px;flex:none}
 .top-actions .control{min-height:35px;font-size:13px;border-color:transparent;background:transparent}
@@ -152,7 +127,7 @@ button.control:hover{background:#21344a}
 .metric-value{font-size:35px;line-height:1.08;letter-spacing:.015em}
 .metric-label{font-weight:570;color:#bdcbe0;font-size:14px}
 .dash-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(284px,1fr);gap:18px;margin-top:19px;align-items:stretch}
-.club-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:19px}
+.club-strip{display:grid;grid-template-columns:minmax(0,1fr);margin-top:19px}
 .club-tile,.club-artwork{isolation:isolate;position:relative;overflow:hidden;background:#17283e}
 .club-tile{min-height:156px;border-radius:11px;border:1px solid #35516b;display:flex;align-items:center}
 .club-tile:only-child{grid-column:1/-1}
@@ -160,7 +135,6 @@ button.control:hover{background:#21344a}
 .club-tile .club-art{object-position:65% 44%}
 .club-tile:only-child .club-art{left:auto;width:64%}
 .club-tile::before,.club-artwork::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0c192cf5 0%,#101e34df 29%,#13243b75 59%,#09192d08 90%);z-index:-1}
-.club-tile[data-club="river"]::before{background:linear-gradient(90deg,#150f25f7,#21152be3 31%,#34102e70 61%,#240f190d 90%)}
 .club-tile:only-child::before{background:linear-gradient(90deg,#121f33 36%,#121f33aa 54%,#121f3310 86%)}
 .club-tile-copy{padding:19px 22px}
 .club-tile-copy>span{display:flex;align-items:center;gap:5px;font-size:13px;color:#c4d6e9}
@@ -262,18 +236,8 @@ button.cell-title:hover{color:var(--ice);text-decoration:underline}
 .seat-indicator progress::-webkit-progress-bar{background:#33465c}
 .seat-indicator progress::-webkit-progress-value{background:#84b8da;border-radius:6px}
 .seat-indicator progress::-moz-progress-bar{background:#84b8da;border-radius:6px}
-.club-tabs{width:max-content;max-width:100%;flex-wrap:wrap;gap:6px}
-.club-tabs .tab{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .club-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:15px 20px;border-top:1px solid var(--line)}
-.club-controls .danger{margin-left:auto}
-.club-copy,.club-tile-copy,.club-facts dd,.removed-club{overflow-wrap:anywhere}
-.no-clubs .btn+.btn{margin-left:10px}
-.removed-clubs{margin-top:18px;padding:0 18px}
-.removed-clubs h2{padding-block:16px;font-size:16px}
-.removed-club{display:flex;gap:20px;padding:14px 0;border-top:1px solid var(--line-soft);align-items:center;flex-wrap:wrap}
-.removed-club>div{flex:1;min-width:150px}
-.removed-club time{font-size:13px;color:var(--muted)}
-.topbar-left .control{max-width:min(460px,45vw)}
+.club-copy,.club-tile-copy,.club-facts dd{overflow-wrap:anywhere}
 .club-card{overflow:hidden}
 
 .club-card .club-copy{padding:19px 20px 23px}
@@ -439,8 +403,6 @@ td .cell-sub{font-variant-numeric:tabular-nums}
   .club-tile{border-radius:0;min-height:138px}.metrics{grid-template-columns:1fr 1fr;margin-inline:10px}
   .metric{min-height:86px;padding-inline:14px}.metric-icon{display:grid}.metric-value{font-size:27px}
   .role-name strong{display:none}.role-name{display:block}
-  .topbar-left .control{max-width:38vw;padding:0 6px}.topbar-left .control svg:first-child{display:none}
-  .topbar-left .control select{font-size:12px}
   .filters .event-filter select{max-width:70vw}.day-strip{padding-inline:12px}
   .day-chip{font-size:12px;padding-inline:9px}.filters{flex-wrap:wrap}
   .schedule-table td:nth-child(4){text-align:left}.art-caption strong{font-size:18px}.art-caption .gold{font-size:16px}

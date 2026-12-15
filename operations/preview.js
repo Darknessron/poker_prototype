@@ -6,11 +6,10 @@
   const CLUB_TABS = {news:'contents', cash:'cash', activities:'tournaments', history:'tournaments', info:'clubs'};
   const EVENT_TABS = ['main', 'players', 'buyins', 'prizes', 'blinds'];
   const SCHEDULE_TABS = ['cash', 'activities', 'history'];
-  const followedClubs = new Set();
   let previewLanguage = 'zh-Hant';
 
   const labels = {
-    chooseClub:['選擇俱樂部','选择俱乐部','Choose club'], previewLanguage:['預覽語言','预览语言','Preview language'],
+    previewLanguage:['預覽語言','预览语言','Preview language'],
     private:['此內容尚未公開。','此内容尚未公开。','This content is not yet public.'],
     notification:['通知','通知','Notification'],
     news:['新聞','新闻','News'], activities:RiverData.newsCategories.tournaments,
@@ -24,7 +23,6 @@
     directionsNote:['複製地址後，可貼到地圖應用程式查詢路線。','复制地址后，可粘贴到地图应用中查询路线。','Paste the address into a maps app to get directions.'],
     addressCopied:['已複製地址','已复制地址','Address copied'],
     copyManually:['請複製選取的地址。','请复制选中的地址。','Copy the selected address.'],
-    follow:['追蹤','关注','Follow'], following:['已追蹤','已关注','Following'],
     scheduled:['已排定','已排定','Scheduled'], live:['進行中','进行中','In progress'],
     ended:['活動已結束','活动已结束','Event finished'], cancelled:['活動已取消','活动已取消','Event cancelled'],
     open:['開桌中','开桌中','Open'], closed:['已收桌','已收桌','Closed'],
@@ -38,7 +36,7 @@
     name:['名稱','名称','Name'], eventInfo:['活動資訊','活动信息','Event Information'], rules:['活動規則','活动规则','Event Rules'],
     cashBlinds:['盲注','盲注','Blinds'], buyinRange:['買入範圍','买入范围','Buy-in range'], seats:['座位','座位','Seats'],
     entryCost:['買入費用','买入费用','Buy-in'], level:['級別','级别','Level'],
-    payment:['付款方式','付款方式','Payment methods'], reentries:['重新入場上限','重新入场上限','Max re-entries allowed'],
+    reentries:['重新入場上限','重新入场上限','Max re-entries allowed'],
     entry:['入場','入场','Entry'], reentry:['入場與重新入場','入场与重新入场','Entry and re-entry'],
     chips:['籌碼','筹码','Chips'], cost:['費用','费用','Cost'], intoPool:['計入獎池','计入奖池','Into prize pool'],
     fee:['手續費','手续费','Fee'], staffCost:['包含工作人員支出','包含工作人员支出','Includes staff expenses'],
@@ -48,7 +46,7 @@
     table:['桌次','桌次','Table'], country:['國家','国家','Country'], sort:['排序','排序','Sort'],
     searchPlayers:['搜尋參與者或桌次','搜索参与者或桌次','Search players or tables'],
     emptyPlayers:['目前沒有符合條件的參與者','目前没有符合条件的参与者','No matching players'],
-    anonymous:['匿名','匿名','Anonymous'], searchCash:['搜尋現金桌','搜索现金桌','Search cash tables'], searchEvents:['搜尋活動','搜索活动','Search events'],
+    anonymous:['匿名','匿名','Anonymous'], searchCash:['搜尋現金桌','搜索现金桌','Search cash tables'], searchEvents:['搜尋賽事','搜索赛事','Search events'],
     jumpCash:['跳至現金桌日期','跳至现金桌日期','Jump to cash table date'],
     jumpEvent:['跳至活動日期','跳至活动日期','Jump to event date'],
     emptyCash:['沒有符合條件的現金桌。','没有符合条件的现金桌。','No matching cash tables.'],
@@ -83,15 +81,15 @@
   };
 
   function slideDestination(app, hash) {
-    const [route, id, section] = hash.slice(1).split('/');
-    if (route === 'club') {
+    const [route, id, section] = hash === '#lobby' ? ['club', RiverData.clubId] : hash.slice(1).split('/');
+    if (route === 'club' && id === RiverData.clubId) {
       const tab = !section || section === 'events' ? 'activities' : section;
-      if (app.canAccess(CLUB_TABS[tab]) && app.data.clubs.some(club => club.id === id)) return {type:'club', id, tab, clubId:id};
+      if (app.canAccess(CLUB_TABS[tab]) && app.data.clubs.some(club => club.id === id)) return {type:'club', id, tab};
     } else if (route === 'event') {
-      const event = [...app.data.tournaments,...app.data.cash].find(item => item.id === id && item.publication === 'published');
+      const event = [...app.data.tournaments,...app.data.cash].find(item => item.clubId === RiverData.clubId && item.id === id && item.publication === 'published');
       const type = event?.buyins ? 'tournament' : 'cash';
       const tab = {players:'players',participation:'buyins',standings:'prizes',format:'blinds'}[section] || 'main';
-      if (event && app.canAccess(COLLECTIONS[type])) return {type, id, tab, clubId:event.clubId};
+      if (event && app.canAccess(COLLECTIONS[type])) return {type, id, tab};
     }
     app.toast(app.t('無法預覽此連結。','无法预览此链接。','This link is unavailable in preview.'));
     return null;
@@ -101,11 +99,13 @@
     const allowedTabs = Object.keys(CLUB_TABS).filter(tab => app.canAccess(CLUB_TABS[tab]));
     // The club shell also hosts the tournament, cash and news lists.
     if (startType === 'club') {
-      if (!app.canAccess('clubs') && !allowedTabs.includes(initialTab)) return;
+      if (!allowedTabs.length || (startId && startId !== RiverData.clubId)) return;
+      if (!allowedTabs.includes(initialTab)) initialTab = allowedTabs.includes('activities') ? 'activities' : allowedTabs[0];
     } else if (!app.canAccess(COLLECTIONS[startType])) return;
     const esc = app.esc;
     const initialItem = find(startType, startId);
-    const initialClub = startType === 'club' ? initialItem || app.data.clubs[0] : find('club', initialItem?.clubId);
+    const clubId = RiverData.clubId;
+    if (startType !== 'club' && initialItem?.clubId !== clubId) return;
     const backToDetails = readOnly && Boolean(onBack);
     const editableSession = !['tournament','cash'].includes(startType) || (app.can('configure',initialItem?.clubId) &&
       initialItem?.status !== 'cancelled');
@@ -113,8 +113,7 @@
       && !(startType === 'tournament' && isPast(initialItem));
     let lang = previewLanguage;
     let type = startType;
-    let id = startType === 'club' ? initialClub?.id : startId;
-    let clubId = initialClub?.id;
+    let id = startType === 'club' ? clubId : startId;
     let clubTab = allowedTabs.includes(initialTab) ? initialTab : parentTab(type, initialItem);
     let eventTab = EVENT_TABS.includes(initialTab) ? initialTab : 'main';
     let category = 'all';
@@ -221,7 +220,7 @@
         && (!event || featured.id === event.id);
       const cancelled = showFeatured && tournamentStatus(featured) === 'cancelled';
       const guarantee = showFeatured && !cancelled && !isPast(featured) ? guaranteeText(featured.guarantee) : '';
-      return `<div class="pv-banner pv-theme-${esc(club.id)}${title || meta || guarantee || cancelled ? '' : ' rr-no-caption'}">
+      return `<div class="pv-banner${title || meta || guarantee || cancelled ? '' : ' rr-no-caption'}">
         ${image}
         <div class="pv-banner-copy">
           ${title ? `<strong>${emphasize ? `<span>${esc(district)}</span>${esc(title.slice(district.length).trim())}` : esc(title)}</strong>` : ''}
@@ -427,7 +426,7 @@
       const image = picture(item.cover, 'pv-story-image', localized(item.imageAlt) || item.title);
       if (!image) return '';
       const caption = item.poster?.length && item.poster.some((line) => localized(line));
-      return `<div class="pv-poster pv-theme-${esc(item.clubId)}">
+      return `<div class="pv-poster">
         ${image}
         ${caption ? `<div class="pv-poster-copy" aria-hidden="true">
           <span>${money(item.poster[0])}</span><strong>${money(item.poster[1])}</strong><span>${money(item.poster[2])}</span>
@@ -459,10 +458,7 @@
       let controls = '';
       let content;
       if (clubTab === 'info') {
-        content = `<section class="pv-section">${sectionTitle('address')}
-          ${localized(club.address) ? `<div class="pv-address"><div>${paragraphs(club.address)}</div></div>` : ''}
-          ${facts([['phone', club.phone, '', 'phone']])}${directionsButton()}
-        </section>`;
+        content = `<section class="pv-section">${facts([['phone', club.phone, '', 'phone']])}</section>`;
       } else if (clubTab === 'news') {
         controls = tabStrip(['all', ...Object.keys(RiverData.newsCategories)], category, 'category', text('news'), 'pv-categories');
         content = newsList(club);
@@ -472,12 +468,10 @@
         content = `${feature(club)}<div class="pv-schedule" data-pv-schedule>${dayCards(groups)}</div>`;
       }
 
-      const following = followedClubs.has(club.id);
       return `${clubBanner(club)}
         <header class="pv-cover pv-club-heading">
           <div><h2>${esc(localized(club.name))}</h2>
           <p>${icon('map-pin')}${esc(localized(club.region))}</p></div>
-          ${app.canAccess('clubs') ? `<button class="pv-follow" type="button" data-pv-action="follow" aria-pressed="${following}">${label(following ? 'following' : 'follow')}</button>` : ''}
         </header>
         <div class="pv-deck">${tabStrip(allowedTabs, clubTab, 'club-tab', text('navLabel'), 'pv-club-tabs')}${controls}</div>
         <div class="pv-content pv-club-${clubTab}">${content}</div>`;
@@ -594,13 +588,13 @@
         : levelText(b.closingLevel)) : '';
       const until = b.closingBlinds ? locale(`${closes}（${b.closingBlinds}）`, `${closes}（${b.closingBlinds}）`, `${closes} (${b.closingBlinds})`) : closes;
       const breakdown = b.prizePool || b.fee
-        ? `<details class="pv-breakdown"${item.id === 'winter-cup' ? ' open' : ''}>
+        ? `<details class="pv-breakdown">
             <summary>${icon('money')}<span>${label('cost')}</span><strong>${money(b.cost, true)}</strong>${icon('chevron')}</summary>
             ${facts([['intoPool', b.prizePool, 'money'], ['fee', b.fee, 'money', '', 'staffCost']])}
           </details>`
         : facts([['cost', b.cost, 'money', 'money']]);
       return `<section class="pv-section">${sectionTitle('buyins')}
-        ${facts([['payment', b.paymentMethods, '', 'money'], ['reentries', b.reentries, '', 'history']])}
+        ${facts([['reentries', b.reentries, '', 'history']])}
         <h4>${label(entryKey)}</h4>
         ${facts([['chips', b.chips, '', 'layers']])}
         ${breakdown}
@@ -667,12 +661,6 @@
       const item = find(type, id);
       root.lang = lang;
       root.innerHTML = `<div class="pv-tools">
-        <label class="pv-select"><span class="pv-sr-only">${label('chooseClub')}</span>
-          <select data-pv-club aria-label="${label('chooseClub')}"${app.data.clubs.length ? '' : ' disabled'}>
-            ${!clubId && app.data.clubs.length ? `<option value="" disabled selected>${label('chooseClub')}</option>` : ''}
-            ${app.data.clubs.map((entry) => `<option value="${esc(entry.id)}"${entry.id === clubId ? ' selected' : ''}>${esc(localized(entry.name))}</option>`).join('')}
-          </select>
-        </label>
         <label class="pv-select"><span class="pv-sr-only">${label('previewLanguage')}</span>
           <select data-pv-lang aria-label="${label('previewLanguage')}">
             ${LANGUAGES.map(([value, name]) => `<option value="${value}"${lang === value ? ' selected' : ''}>${name}</option>`).join('')}
@@ -793,12 +781,6 @@
       if (target.matches('[data-pv-lang]')) {
         previewLanguage = lang = target.value;
         render({focus:'[data-pv-lang]'});
-      } else if (target.matches('[data-pv-club]')) {
-        clubId = target.value;
-        id = clubId;
-        type = 'club';
-        category = 'all';
-        render({focus:'[data-pv-club]', top:true});
       }
     });
 
@@ -811,7 +793,6 @@
         if (!next) return;
         type = next.type;
         id = next.id;
-        clubId = next.clubId;
         if (type === 'club') clubTab = next.tab;
         else eventTab = next.tab;
         category = 'all';
@@ -865,12 +846,6 @@
         if (pvAction === 'register' && app.canAccess('players') && item?.publication === 'published' && app.registrationOpen(item)) openRegistration(item, club);
         if (pvAction === 'directions') showDirections(club, item);
         if (pvAction === 'share') shareEvent(item, club);
-        if (pvAction === 'follow' && app.canAccess('clubs')) {
-          if (!followedClubs.delete(clubId)) followedClubs.add(clubId);
-          const following = followedClubs.has(clubId);
-          button.setAttribute('aria-pressed', String(following));
-          button.textContent = text(following ? 'following' : 'follow');
-        }
       }
     });
 

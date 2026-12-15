@@ -52,12 +52,11 @@
 #order-form select { text-overflow:ellipsis; cursor:pointer; }
 #order-form select:disabled { appearance:none; background:var(--surface); color:var(--muted); opacity:1; cursor:default; }
 #order-form input:not([type="checkbox"]), #order-form select { min-height:41px; }
-#order-form .payment-options { gap:8px 12px; }
 #order-form .editor-toggle { justify-content:center; flex:1 1 auto; min-height:44px; padding:7px 12px; border:1px solid #354960; border-radius:7px; background:var(--bg); }
 #order-form .editor-toggle:has(:checked) { background:var(--ice-wash); border-color:#5482a4; color:var(--ice); }
 #order-form .editor-toggle:hover { border-color:var(--ice); }
 #order-form .editor-errors button { background:transparent; }
-.order-purchase { grid-template-columns:minmax(0,2fr) minmax(0,3fr); row-gap:6px; }
+.order-purchase { row-gap:6px; }
 .order-player { gap:0; min-width:0; }
 .order-player button { min-height:44px; }
 .order-player button:active:not(:disabled) { background:var(--ice-wash); }

@@ -17,11 +17,11 @@ SLIDES = "/club-slides.json"
 MAX_IMAGE = 2 * 1024 * 1024
 MAX_REQUEST = 32 * 1024 * 1024
 IMAGE_TYPES = {"data:image/" + mime + ";base64" for mime in ("png", "jpeg", "webp", "avif")}
-CLUBS = {"studio", "river"}
+CLUB_ID = "studio"
 LANGUAGES = ("zh-Hant", "zh-Hans", "en")
 CAPTIONS = ("coverTitle", "coverMeta", "imageAlt")
 INTERNAL = re.compile(
-    r"#(?:club/[\w-]+(?:/(?:news|events|cash|history|info))?"
+    rf"#(?:lobby|club/{CLUB_ID}(?:/(?:news|events|cash|history|info))?"
     r"|event/[\w-]+(?:/(?:overview|players|participation|standings|format))?)", re.ASCII
 )
 
@@ -130,7 +130,7 @@ class PreviewHandler(BaseHTTPRequestHandler):
                     self.slides.clear()
             else:
                 club_id, slides = payload.get("id"), payload.get("slides")
-                if not isinstance(club_id, str) or club_id not in CLUBS or not isinstance(slides, list):
+                if club_id != CLUB_ID or not isinstance(slides, list):
                     raise ValueError("Invalid club or slides.")
                 published = [normalized_slide(slide) for slide in slides]
                 with self.slides_lock:

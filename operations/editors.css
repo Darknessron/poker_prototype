@@ -31,12 +31,6 @@
 .money-control input[data-money] { border-radius:0 6px 6px 0; margin-left:-1px; }
 .money-control :focus { position:relative; z-index:1; }
 .editor-field [data-money] { font-variant-numeric:tabular-nums; }
-.editor-field.payment-group { margin:0; padding:0; border:0; min-width:0; }
-.payment-group legend { margin-bottom:4px; padding:0; color:#c6d2e2; font-size:13px; font-weight:620; }
-.payment-options { display:flex; gap:8px 22px; flex-wrap:wrap; }
-.payment-options label { cursor:pointer; }
-.payment-options input { cursor:pointer; }
-.payment-group .editor-error { margin-top:4px; }
 .editor-toggle { display: flex; align-items: center; gap: 9px; min-height: 40px; color: #c6d2e2; font-size: 13px; font-weight: 620; cursor: pointer; }
 .editor-toggle input { width: 18px; height: 18px; margin: 0; accent-color: #95cbf4; }
 .editor-cover-copy { margin-top: 13px; }
