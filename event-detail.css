@@ -1,0 +1,110 @@
+/* Tournament and cash-table details share the player navigation and tab controls. */
+#event { container: event / inline-size; }
+#event .detail-context { padding: var(--rr-12) var(--pad) 0; }
+.event-feature.vellum-card {
+  --rr-amount-fg: var(--rr-on-inverse);
+  display: grid;
+  gap: var(--rr-8);
+  padding: var(--rr-20);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.event-feature-meta, .event-feature-session {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: var(--rr-12);
+}
+.event-feature-meta, .event-feature p, .event-reservation-heading .club-location,
+.event-reservation-status, .event-main-stats .event-main-label {
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+}
+.event-feature-date {
+  color: var(--rr-accent);
+  font-weight: var(--rr-medium);
+}
+.event-feature-figure, .event-feature-figure .rr-amount {
+  color: var(--rr-on-inverse);
+  font: var(--rr-semibold) clamp(1.5rem, 9cqi, var(--rr-figure))/1.2 var(--rr-display);
+  letter-spacing: -.025em;
+}
+.event-feature-session { margin-top: var(--rr-8); }
+.event-feature .event-detail-title {
+  color: inherit;
+  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+}
+.event-feature-session > strong { font-weight: var(--rr-semibold); }
+.event-feature p { color: color-mix(in srgb, currentColor 80%, transparent); }
+
+.event-detail-deck {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--rr-12);
+  background: var(--rr-page);
+}
+.event-detail-deck + .event-detail-content { padding-top: 0; }
+.event-main, .event-detail-content { gap: var(--rr-12); }
+.event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); }
+.event-reservation-heading {
+  justify-content: flex-start;
+  gap: var(--rr-12);
+}
+.event-reservation-heading .vellum-icon .icon { color: var(--rr-accent); }
+.event-reservation-heading .club-location {
+  display: block;
+  margin-top: var(--rr-4);
+  color: var(--rr-subtle);
+}
+.event-reservation-heading h2, .event-main-heading,
+#event .event-detail-section > h2, .buyins-card > h2, .buyins-entry > h3 {
+  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+}
+.event-main-stats .event-main-row { padding-block: var(--rr-8); }
+.event-main-value, .buyins-value, .event-detail-row dd { font-weight: var(--rr-semibold); }
+.event-reservation-status { padding-block: var(--rr-12); }
+
+/* The bottom navigation already owns the device safe area. Keep the action
+   inside the scrolling player viewport and let it flow normally in landscape. */
+.event-entry-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-12);
+  padding: var(--rr-12) var(--pad);
+  border-top: 1px solid var(--rr-line);
+  background: var(--rr-surface);
+}
+.event-entry-cost {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.event-entry-cost small { display: block; color: var(--rr-subtle); }
+.event-entry-cost strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
+.event-entry-bar [data-pre-registration] {
+  flex: 0 1 48%;
+  min-width: min(8rem, 48%);
+  min-height: var(--tap);
+  height: auto;
+  padding: var(--rr-8) var(--rr-12);
+  border-radius: var(--rr-button-radius);
+  white-space: normal;
+}
+.event-entry-confirmed { color: var(--rr-positive); }
+[data-pre-registration]:not([hidden]) + .event-entry-confirmed { display: none; }
+@media (min-height: 30rem) {
+  .event-entry-bar { position: sticky; bottom: 0; z-index: 2; }
+  .app-main:has(#event:not([hidden]) .event-entry-bar) { scroll-padding-bottom: 7rem; }
+}
+@container event (max-width: 25rem) {
+  .event-feature.vellum-card { padding: var(--rr-16); }
+  .event-entry-cost strong { font-size: var(--rr-body); line-height: var(--rr-body-line); }
+}
+@container event (max-width: 19rem) {
+  .event-entry-bar { flex-wrap: wrap; gap: var(--rr-8); }
+  .event-entry-bar [data-pre-registration] { flex-basis: 100%; }
+  .event-feature-session { grid-template-columns: minmax(0,1fr); gap: var(--rr-4); }
+}
+@media (forced-colors: active) {
+  .event-feature, .event-main-section, .event-detail-section, .buyins-card { outline: 1px solid CanvasText; }
+}

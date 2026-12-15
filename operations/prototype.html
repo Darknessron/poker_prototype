@@ -3531,7 +3531,7 @@ window.RIVER_RECORDED = {
         window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
       if (href && validHref(href) && knownEvent) {
         const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
-          ' rel="noopener noreferrer"' + (document.querySelector('meta[name="rr-native"]') ? '' : ' target="_blank"');
+          ' rel="noopener noreferrer" target="_blank"';
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';
       }
       const focusable = !showControls && slides.length > 1 && !href ? ' tabindex="0"' : '';
@@ -3650,7 +3650,6 @@ window.RIVER_RECORDED = {
   // The two standalone documents can share a browser store where file origins permit it.
   // Network previews exchange just the published covers, never the operations snapshot.
   const offline = location.protocol === 'file:';
-  const native = document.querySelector('meta[name="rr-native"]');
   const previewEndpoint = new URL('/club-slides.json', location.href);
   if (location.port === '8000') previewEndpoint.port = '8888';
 
@@ -3685,7 +3684,7 @@ window.RIVER_RECORDED = {
   }
 
   function watch(clubs, changed) {
-    if (native || (!offline && location.port !== '8000')) return;
+    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {
@@ -4128,7 +4127,7 @@ window.RIVER_RECORDED = {
 
 </script>
   <script>
-// Shared by the standalone player, offline WebViews and operations.
+// Shared by the player and operations web pages.
 // The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
@@ -4157,10 +4156,9 @@ window.RIVER_RECORDED = {
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  const native = document.querySelector('meta[name="rr-native"]');
   // Only network previews use the operations service. Never switch to a
   // separate local balance on a temporary network failure.
-  const shared = !native && /^https?:$/.test(location.protocol) &&
+  const shared = /^https?:$/.test(location.protocol) &&
     (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
   const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
   if (endpoint && location.port === '8000') endpoint.port = '8888';
@@ -4323,7 +4321,7 @@ window.RIVER_RECORDED = {
   // Keep the two ports, separate browsers and offline windows in sync.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  if (!native) setInterval(()=>{ if (!document.hidden) refresh(); },3500);
+  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));

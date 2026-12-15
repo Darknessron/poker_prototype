@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-rr-theme="vellum">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1727">
+  <meta name="theme-color" content="#f5f4f2">
   <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
-  <title data-i18n>河牌俱樂部 · 藍色大廳</title>
+  <title data-i18n>河牌俱樂部 · 賽事大廳</title>
   <style>
 /* River Room | UI 翻新規範 v1.0 草案
    共用於玩家端、營運後台與玩家預覽。僅用裝置預設無襯線字型。
@@ -114,6 +114,135 @@
 }
 </style>
   <style>
+/* River Room player · VELLUM. Override the shared tokens only in the standalone player. */
+:root[data-rr-theme="vellum"] {
+  color-scheme: light;
+  /* 01  基礎值 */
+  --rr-yellow: #FFF344;
+  --rr-carbon: #1A1A1A;
+  --rr-paper: #F5F4F2;
+  --rr-white: #FFFFFF;
+  --rr-ash: #61615F;
+  --rr-stone: #838380;
+  --rr-fog: #E4E3E0;
+  --rr-cloud: #EEEDEB;
+  --rr-straw: #FFFBD6;
+  --rr-forest: #146A46;
+  --rr-brick: #AC303A;
+  --rr-lemon-light: #FFF87C;
+  --rr-lemon-deep: #E9DC29;
+  --rr-family: -apple-system, BlinkMacSystemFont, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --rr-display: "SF Pro Display", var(--rr-family);
+  --rr-regular: 400;
+  --rr-medium: 500;
+  --rr-semibold: 600;
+  --rr-bold: var(--rr-semibold);
+  --rr-4: .25rem; --rr-8: .5rem; --rr-12: .75rem;
+  --rr-16: 1rem; --rr-20: 1.25rem; --rr-24: 1.5rem; --rr-32: 2rem;
+  --rr-type-14: .875rem; --rr-type-16: 1rem; --rr-type-20: 1.25rem;
+  --rr-type-28: 1.75rem; --rr-type-36: 2.25rem;
+  --rr-120: 120ms; --rr-200: 200ms;
+  /* 02  依用途分配。原 --rr-action 供文字與線條使用，按鈕填色改用 --rr-accent。 */
+  --rr-page: var(--rr-paper);
+  --rr-surface: var(--rr-white);
+  --rr-inverse: var(--rr-carbon);
+  --rr-on-inverse: var(--rr-white);
+  --rr-text: var(--rr-carbon);
+  --rr-subtle: var(--rr-ash);
+  --rr-line: var(--rr-fog);
+  --rr-outline: var(--rr-stone);
+  --rr-action: var(--rr-carbon);
+  --rr-on-action: var(--rr-white);
+  --rr-accent: var(--rr-yellow);
+  --rr-on-accent: var(--rr-carbon);
+  --rr-brand: var(--rr-carbon);
+  --rr-value: var(--rr-text);
+  --rr-positive: var(--rr-forest);
+  --rr-negative: var(--rr-brick);
+  --rr-focus: var(--rr-carbon);
+  --rr-focus-inverse: var(--rr-yellow);
+  --rr-hover: var(--rr-paper);
+  --rr-pressed: var(--rr-cloud);
+  --rr-selected: var(--rr-straw);
+  --rr-scrim: rgb(26 26 26 / 36%);
+  --rr-light-wash: radial-gradient(ellipse 21rem 17rem at 85% 0%,rgb(255 243 68 / 24%),transparent 100%);
+  --rr-shadow: 0 8px 24px rgb(26 26 26 / 6%);
+  --rr-note: var(--rr-type-14); --rr-note-line: 1.25rem;
+  --rr-body: var(--rr-type-16); --rr-body-line: 1.5rem;
+  --rr-heading: var(--rr-type-20); --rr-heading-line: 1.75rem;
+  --rr-title: var(--rr-type-28); --rr-title-line: 2.25rem;
+  --rr-figure: var(--rr-type-36); --rr-figure-line: 2.75rem;
+  --rr-gutter: var(--rr-16);
+  --rr-control-radius: var(--rr-12);
+  --rr-panel-radius: var(--rr-20);
+  --rr-pill: 999px;
+  --rr-control: 3rem; --rr-compact: 2.5rem;
+  --rr-glyph: var(--rr-20); --rr-stroke: 1.75;
+  --rr-fast: var(--rr-120); --rr-enter: var(--rr-200);
+  /* 03  元件 */
+  --rr-button-bg: var(--rr-accent);
+  --rr-button-fg: var(--rr-on-accent);
+  --rr-button-hover: var(--rr-lemon-light);
+  --rr-button-pressed: var(--rr-lemon-deep);
+  --rr-button-radius: var(--rr-pill);
+  --rr-button-off: var(--rr-cloud);
+  --rr-button-off-fg: var(--rr-subtle);
+  --rr-field-bg: var(--rr-surface);
+  --rr-field-line: var(--rr-outline);
+  --rr-amount-fg: var(--rr-value);
+  --rr-tab-active: var(--rr-action);
+  --rr-chip-selected-bg: var(--rr-inverse);
+  --rr-chip-selected-fg: var(--rr-on-inverse);
+  --rr-dialog-bg: var(--rr-surface);
+  --rr-card-bg: var(--rr-surface);
+  --rr-card-shadow: var(--rr-shadow);
+  --rr-member-bg: var(--rr-inverse);
+  --rr-member-text: var(--rr-on-inverse);
+  --rr-row-selected: var(--rr-selected);
+  --rr-row-min: 3.5rem;
+}
+@media (min-width: 48rem) {
+  :root[data-rr-theme="vellum"] { --rr-gutter: var(--rr-24) }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-rr-theme="vellum"] { --rr-fast: 0ms; --rr-enter: 0ms }
+}
+:root[data-rr-theme="vellum"] .rr-ui {
+  color-scheme: light;
+  --rr-hit: var(--rr-control);
+}
+:root[data-rr-theme="vellum"] .rr-inbox-badge {
+  --rr-action: var(--rr-accent);
+  --rr-on-action: var(--rr-on-accent);
+}
+
+/* Player surfaces. Use the inverted text pair only inside the membership-style panels. */
+.vellum-card {
+  --rr-text: var(--rr-on-inverse);
+  --rr-amount-fg: var(--rr-on-inverse);
+  --rr-subtle: #dededb;
+  --rr-focus: var(--rr-focus-inverse);
+  color: var(--rr-text);
+  border-radius: var(--rr-panel-radius);
+  background:
+    radial-gradient(ellipse 47% 95% at 93% 8%, rgb(255 243 68 / 17%), transparent 67%),
+    linear-gradient(145deg, #292929 0%, #121212 88%);
+}
+.vellum-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  flex: none;
+  border-radius: var(--rr-control-radius);
+  color: var(--rr-accent);
+  background: var(--rr-inverse);
+}
+@media (forced-colors: active) {
+  .vellum-card, .vellum-icon { border: 1px solid CanvasText; }
+}
+</style>
+  <style>
 /* Shared player layout. Dimensions are relative to the player, including on desktop. */
 :root {
   --frame: 100%;
@@ -126,6 +255,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 body { overflow: hidden; }
+body.rr-ui { background: var(--rr-cloud); }
 :where(h1, h2, h3, h4, strong, b) { font-weight: var(--rr-bold); }
 h1 { font-size: var(--rr-title); line-height: var(--rr-title-line); }
 h2, h3 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
@@ -154,12 +284,12 @@ a, button, summary {
   height: var(--rr-glyph);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--rr-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .money-value { font-weight: var(--rr-bold); color: var(--rr-amount-fg); background: none; }
-.rr-ui .money-value { white-space: normal; overflow-wrap: anywhere; }
+.rr-ui .money-value { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .app-frame {
   position: relative;
   display: grid;
@@ -170,17 +300,15 @@ a, button, summary {
   margin: var(--inset) auto 0;
   overflow: hidden;
   isolation: isolate;
-  background: var(--rr-page);
+  background: var(--rr-light-wash), var(--rr-page);
   container: player / inline-size;
 }
 @media (min-width: 48rem) and (min-height: 36rem) and (pointer: fine) {
   :root { --frame: 35rem; --inset: var(--rr-16); }
-  .app-frame { border: 1px solid var(--rr-line); border-radius: var(--rr-panel-radius); }
+  .app-frame { border: 1px solid var(--rr-surface); border-radius: var(--rr-panel-radius); box-shadow: var(--rr-shadow); }
 }
 .app-header {
-  padding: env(safe-area-inset-top, 0px) var(--pad) 0;
-  background: var(--rr-page);
-  border-block-end: 1px solid var(--rr-line);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--rr-4)) var(--pad) var(--rr-4);
 }
 .app-header-inner {
   display: flex;
@@ -207,7 +335,7 @@ a, button, summary {
 .header-club-title { min-width: 0; overflow-wrap: anywhere; }
 .brand { gap: var(--rr-8); color: var(--rr-brand); }
 .brand-mark { width: var(--rr-24); height: var(--rr-24); fill: currentColor; flex: none; }
-.brand-text { white-space: nowrap; }
+.brand-text { white-space: nowrap; font-family: var(--rr-display); letter-spacing: -.03em; }
 .player-balance { display: flex; flex: none; margin-inline-start: auto; }
 .wallet-launch { min-height: var(--tap); min-width: var(--tap); border-radius: var(--rr-control-radius); padding-inline: var(--rr-4); display: flex; align-items: center; gap: var(--rr-8); color: var(--rr-action); }
 .player-balance-copy { display: grid; justify-items: end; color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
@@ -226,6 +354,12 @@ a, button, summary {
   .brand { justify-content: center; }
   .header-club-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
+.app-header .header-back, .app-header .site-share {
+  margin: 0;
+  border-radius: 50%;
+  background: var(--rr-surface);
+}
+.app-header :is(.header-back,.site-share,.wallet-launch,.rr-inbox-launch) { box-shadow: var(--rr-shadow); }
 .app-main {
   overflow-y: auto;
   min-width: 0;
@@ -234,13 +368,13 @@ a, button, summary {
   scrollbar-color: var(--rr-outline) transparent;
   scroll-padding-block: var(--rr-8) var(--rr-16);
 }
-.app-main:focus, .app-view h1[tabindex="-1"]:focus { outline: none; }
+.app-main:focus, .rr-ui :is(h1,h2,h3)[tabindex="-1"]:focus { outline: none; }
 .app-view { min-width: 0; }
 .app-view:not(#club, #event) { padding-bottom: var(--rr-24); }
 .screen-heading h1 { display: flex; gap: var(--rr-8); align-items: center; padding: var(--rr-16) var(--pad); }
 
 /* Club bulletin. Captions stay on a solid panel, never on a photo. */
-[data-club-cover] { width: 100%; padding: 0; }
+[data-club-cover] { width: 100%; padding-inline: var(--pad); }
 /* All slides share the same track. Photos are absolutely positioned, so
    their intrinsic dimensions and decoding order never size the track. */
 .rr-slides {
@@ -252,7 +386,6 @@ a, button, summary {
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--rr-surface);
 }
 .rr-slides [data-slide-index], .rr-slides [data-slide-link] {
   display: grid;
@@ -267,13 +400,13 @@ a, button, summary {
   pointer-events: none;
 }
 .rr-slides .rr-slide-tools { grid-area: 2 / 1; }
+.rr-slides [data-slide-link] { border-radius: var(--rr-panel-radius); --rr-focus: var(--rr-focus-inverse); }
 .rr-slides [data-slide-link]:focus-visible,
 .rr-slide-tools button:focus-visible, .club-tabs > :focus-visible, .schedule-date:focus-visible, .tab-link:focus-visible { outline-offset: -4px; }
 .rr-slide-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--rr-line);
   overflow-x: auto;
   color: var(--rr-action);
 }
@@ -301,14 +434,13 @@ a, button, summary {
   border: 1px solid var(--rr-subtle);
 }
 .rr-slide-dots [aria-pressed="true"]::before { width: var(--rr-24); background: var(--rr-action); border: 0; }
-.rr-slide-tools [data-slide-toggle] { border-inline-start: 1px solid var(--rr-line); border-radius: 0; }
+.rr-slide-tools [data-slide-toggle] { color: var(--rr-subtle); }
 .rr-slides[data-paused="true"] .rr-pause, .rr-slides[data-paused="false"] .rr-play { display: none; }
 .club-cover {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40%;
   grid-template-rows: minmax(8rem, auto);
-  background: var(--rr-surface);
 }
 .club-cover-art {
   position: absolute;
@@ -332,8 +464,49 @@ a, button, summary {
   line-height: var(--rr-note-line);
   overflow-wrap: anywhere;
 }
-.club-cover-prize .money-value { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.club-detail-heading { padding: var(--rr-16) var(--pad) var(--rr-8); }
+/* Editorial covers retain the supplied media. Built-in banners use the club's black card. */
+.club-cover { overflow: hidden; border-radius: var(--rr-panel-radius); }
+.club-cover--branded { display: flex; align-items: stretch; min-height: 9.5rem; isolation: isolate; }
+.club-cover--branded .club-cover-art {
+  grid-area: auto;
+  z-index: -1;
+  filter: grayscale(1);
+  opacity: .18;
+  mask-image: linear-gradient(95deg, transparent 38%, black 100%);
+}
+.club-cover--branded .club-cover-copy {
+  width: 100%;
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+  gap: var(--rr-4);
+  padding: var(--rr-20);
+}
+.cover-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-8);
+  margin-block-end: var(--rr-12);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+  font-weight: var(--rr-medium);
+  letter-spacing: .05em;
+}
+.cover-id > span {
+  padding: var(--rr-4) var(--rr-12);
+  background: var(--rr-accent);
+  color: var(--rr-on-accent);
+  border-radius: var(--rr-pill);
+  letter-spacing: normal;
+}
+.club-cover-title { align-self: end; font-weight: var(--rr-medium); }
+.club-cover-prize .money-value.rr-amount {
+  font: var(--rr-medium) var(--rr-title)/var(--rr-title-line) var(--rr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.02em;
+}
+.club-detail-heading { padding: var(--rr-4) var(--pad) var(--rr-12); }
 .club-detail-heading > div {
   display: flex;
   align-items: center;
@@ -345,7 +518,7 @@ a, button, summary {
 .club-location { display: flex; align-items: center; gap: var(--rr-4); }
 @container player (max-width: 22rem) {
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
-  .club-cover-copy { padding: var(--rr-12); }
+  .club-cover-copy, .club-cover--branded .club-cover-copy { padding: var(--rr-12); }
 }
 @container player (max-width: 18rem) {
   .club-cover { grid-template-columns: minmax(0,1fr); grid-template-rows: 6rem auto; }
@@ -353,12 +526,13 @@ a, button, summary {
   .club-cover-art { grid-area: 1 / 1 / 2 / 2; }
 }
 
-/* Tabs, search and date navigation. The deck can scroll away on short screens. */
+/* Segmented navigation and the separate date selector. */
 .club-control-deck {
   position: sticky;
   top: 0;
   z-index: 2;
   background: var(--rr-page);
+  padding-block: var(--rr-4) var(--rr-8);
 }
 .club-tabs, .schedule-dates {
   display: flex;
@@ -367,33 +541,28 @@ a, button, summary {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  border-bottom: 1px solid var(--rr-line);
+  margin-inline: var(--pad);
 }
+.club-tabs { background: rgb(255 255 255 / 62%); border-radius: var(--rr-pill); padding: var(--rr-4); }
+.club-tabs + .club-tabs { margin-block-start: var(--rr-8); }
 .club-tabs::-webkit-scrollbar, .schedule-dates::-webkit-scrollbar, .rr-slide-dots::-webkit-scrollbar { display: none; }
 .club-tabs > :is(a, button), .schedule-date {
-  position: relative;
   display: grid;
-  justify-items: center;
-  align-content: center;
+  place-content: center;
   flex: 1 0 auto;
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: var(--rr-8);
-  font-size: var(--rr-note);
-  line-height: var(--rr-note-line);
+  padding: var(--rr-4) var(--rr-8);
+  border-radius: var(--rr-pill);
+  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
   color: var(--rr-subtle);
-  font-weight: var(--rr-bold);
   white-space: nowrap;
 }
-.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]),
-.schedule-date[aria-pressed="true"] { color: var(--rr-tab-active); }
-.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"])::after,
-.schedule-date[aria-pressed="true"]::after, .tab-link[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset: auto var(--rr-8) 0;
-  height: 2px;
-  background: var(--rr-tab-active);
+.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--rr-tab-active);
+  background: var(--rr-surface);
+  box-shadow: 0 2px 9px rgb(26 26 26 / 10%);
+  font-weight: var(--rr-semibold);
 }
 .schedule-toolbar { padding-top: var(--rr-12); }
 .schedule-search {
@@ -402,94 +571,115 @@ a, button, summary {
   flex-wrap: wrap;
   gap: var(--rr-8);
   margin-inline: var(--pad);
-  padding: 0 var(--rr-12);
-  border: 1px solid var(--rr-field-line);
-  border-radius: var(--rr-control-radius);
+  padding: 0 var(--rr-16);
+  border-radius: var(--rr-pill);
   background: var(--rr-field-bg);
+  box-shadow: var(--rr-shadow);
   color: var(--rr-subtle);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
 }
-.schedule-search:focus-within { border-color: var(--rr-action); outline: 2px solid var(--rr-focus); outline-offset: 2px; }
+.schedule-search:focus-within { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .schedule-search:focus-within .icon { color: var(--rr-action); }
 .schedule-search input {
   border: none;
   flex: 1 1 5rem;
   min-width: 0;
   min-height: var(--tap);
+  color: var(--rr-text);
   padding: 0;
   background: transparent;
   font-size: var(--rr-body);
   line-height: var(--rr-body-line);
 }
-.schedule-search input:focus-visible { outline: none; }
-/* Date columns keep the same leading edge across cash, tournaments and search results. */
-.schedule-dates {
-  justify-content: flex-start;
-  margin-top: var(--rr-8);
-  padding-inline: calc(var(--pad) - var(--rr-8));
-  scroll-padding-inline: var(--pad);
+.rr-ui .schedule-search input:focus-visible { outline: none; }
+.schedule-dates { gap: var(--rr-8); margin-top: var(--rr-12); }
+.schedule-date { position: relative; flex: 1 0 calc((100% - var(--rr-16)) / 3); min-width: max-content; padding-inline: var(--rr-8); color: var(--rr-text); background: var(--rr-card-bg); }
+.schedule-date strong { font-weight: var(--rr-medium); }
+.schedule-date[aria-pressed="true"] {
+  color: var(--rr-chip-selected-fg);
+  background: var(--rr-chip-selected-bg);
+  --rr-focus: var(--rr-focus-inverse);
 }
-.schedule-date {
-  flex: 0 0 8rem;
-  min-width: max-content;
-  grid-template-rows: repeat(2, var(--rr-note-line));
-  gap: var(--rr-4);
-  justify-items: start;
-  text-align: start;
-  padding: var(--rr-8);
-}
-.schedule-date small { color: var(--rr-subtle); font-weight: var(--rr-regular); }
-.schedule-date .money-value { color: var(--rr-amount-fg); }
-.schedule-date[aria-pressed="true"] { background: var(--rr-surface); border-radius: var(--rr-control-radius) var(--rr-control-radius) 0 0; }
-.club-content { padding: var(--rr-16) var(--pad) var(--rr-24); min-height: var(--club-content-height, 0px); }
+
+.club-content { padding: var(--rr-8) var(--pad) var(--rr-24); min-height: var(--club-content-height, 0px); }
 .schedule-day:last-child { min-height: calc(var(--club-content-height, 0px) - var(--rr-24)); }
 .schedule-day + .schedule-day { margin-block-start: var(--rr-24); }
-.schedule-day-title { margin-bottom: var(--rr-12); font-size: var(--rr-body); line-height: var(--rr-body-line); }
+.schedule-day-title:not(.sr-only) { margin-bottom: var(--rr-12); font-size: var(--rr-body); line-height: var(--rr-body-line); }
 .schedule-day-date { display: flex; align-items: center; gap: var(--rr-8); }
 .schedule-day-date .icon { color: var(--rr-subtle); }
 .schedule-entry, .club-news-link, .club-article { scroll-margin-block-start: calc(var(--club-deck-height, 0px) + var(--rr-8)); }
+/* The title is a stretched link. The registration control stays a separate button. */
 .schedule-entry {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--rr-12);
   padding: var(--rr-16);
-  background: var(--rr-surface);
-  border-radius: var(--rr-panel-radius);
-  font-variant-numeric: tabular-nums;
-}
-.schedule-entry + .schedule-entry { margin-block-start: var(--rr-12); }
-.schedule-entry-top, .schedule-entry-facts > span, .schedule-entry-link, .schedule-entry-cutoff {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rr-4) var(--rr-8);
-  flex-wrap: wrap;
-}
-.schedule-start, .schedule-buyin, .schedule-entry-pool {
-  display: inline-flex;
-  align-items: center;
   gap: var(--rr-8);
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.schedule-start strong, .schedule-buyin strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.schedule-start .icon, .schedule-buyin small, .schedule-status, .schedule-entry-facts small,
-.schedule-entry-cutoff small, .schedule-entry-pool small { color: var(--rr-subtle); font-weight: var(--rr-regular); }
-.schedule-buyin { margin-inline-start: auto; justify-content: end; text-align: end; }
-.schedule-buyin + .schedule-status { width: 100%; }
-.event-status--cancelled { color: var(--rr-negative); }
-.schedule-entry-title { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.schedule-entry-pool { font-weight: var(--rr-regular); }
-.schedule-entry-facts { display: grid; gap: var(--rr-8); }
-.schedule-entry-facts > span, .schedule-entry-link, .schedule-entry-cutoff {
+  background: var(--rr-card-bg);
+  border-radius: var(--rr-panel-radius);
+  box-shadow: var(--rr-card-shadow);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
+  color: var(--rr-subtle);
 }
-.schedule-entry-facts strong, .schedule-entry-cutoff strong { margin-inline-start: auto; text-align: end; }
-.schedule-entry-note, .schedule-entry-link { font-size: var(--rr-note); line-height: var(--rr-note-line); color: var(--rr-subtle); }
-.schedule-entry-reg { display: flex; justify-content: space-between; align-items: center; color: var(--rr-action); font-weight: var(--rr-bold); order: 1; }
-.schedule-entry-reg, .schedule-entry-facts { border-block-start: 1px solid var(--rr-line); padding-top: var(--rr-12); }
+.schedule-entry + .schedule-entry { margin-block-start: var(--rr-12); }
+.schedule-entry-main { display: flex; gap: var(--rr-12); align-items: center; min-height: var(--tap); }
+.schedule-entry-main::after { content: ""; position: absolute; inset: 0; border-radius: var(--rr-panel-radius); }
+.schedule-entry-main:focus-visible { outline: none; }
+.schedule-entry-main:focus-visible::after { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
+.schedule-description { flex: 1; min-width: 0; display: grid; gap: var(--rr-4); }
+.schedule-entry-title {
+  font-size: var(--rr-body);
+  line-height: var(--rr-body-line);
+  color: var(--rr-text);
+  text-wrap: pretty;
+}
+.schedule-start time { color: var(--rr-text); font-weight: var(--rr-semibold); }
+.event-status--cancelled { color: var(--rr-negative); }
+.schedule-entry-facts, .schedule-entry-meta, .schedule-entry-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-4) var(--rr-8);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.schedule-entry-facts > span + span { border-inline-start: 1px solid var(--rr-line); padding-inline-start: var(--rr-8); }
+.schedule-entry-footer {
+  border-top: 1px solid var(--rr-line);
+  padding-top: var(--rr-12);
+  margin-top: var(--rr-4);
+  color: var(--rr-text);
+}
+.schedule-buyin, .schedule-entry-reg { margin-inline-start: auto; }
+.schedule-buyin .money-value { font-size: var(--rr-body); margin-inline-start: var(--rr-4); }
+.schedule-registration-status { color: var(--rr-positive); }
+.schedule-registration-status::before {
+  content: "";
+  display: inline-block;
+  width: .45rem;
+  height: .45rem;
+  margin-inline-end: .4rem;
+  vertical-align: .08em;
+  background: currentColor;
+  border-radius: 50%;
+}
+.schedule-entry-pool { min-width: 0; overflow-wrap: anywhere; }
+.schedule-entry-pool small { display: block; margin-bottom: var(--rr-4); color: var(--rr-subtle); }
+.schedule-entry-pool .money-value {
+  font: var(--rr-semibold) var(--rr-heading)/var(--rr-heading-line) var(--rr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.schedule-entry .schedule-entry-reg {
+  position: relative;
+  padding-inline: var(--rr-20);
+  font-size: var(--rr-body);
+  line-height: var(--rr-body-line);
+}
+@media (hover: hover) {
+  .schedule-entry-main:hover .schedule-entry-title { text-decoration: underline; text-underline-offset: .2em; }
+}
+
 .empty-state { color: var(--rr-subtle); text-align: center; padding-block: var(--rr-24); }
 .search-reset { display: block; margin: var(--rr-8) auto 0; color: var(--rr-action); min-height: var(--tap); min-width: var(--tap); font-weight: var(--rr-bold); }
 
@@ -515,8 +705,9 @@ a, button, summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid var(--rr-line);
-  background: var(--rr-page);
+  border-radius: var(--rr-panel-radius) var(--rr-panel-radius) 0 0;
+  background: var(--rr-surface);
+  box-shadow: 0 -6px 20px rgb(26 26 26 / 5%);
 }
 .tab-link {
   position: relative;
@@ -532,11 +723,20 @@ a, button, summary {
   text-align: center;
 }
 .tab-link[aria-current="page"] { color: var(--rr-tab-active); font-weight: var(--rr-bold); }
-.tab-link[aria-current="page"]::before { inset: 0 25% auto; }
-@media (hover: hover) {
-  :is(.schedule-entry, .club-news-link, .schedule-date, .rr-slide-tools button, .header-back, .club-tabs > *, .tab-link):hover { background-color: var(--rr-hover); }
+.tab-link .tab-icon {
+  max-width: 100%;
+  width: 2.875rem;
+  height: 1.75rem;
+  padding: var(--rr-4);
+  border-radius: var(--rr-pill);
 }
-:is(.schedule-entry, .club-news-link, .schedule-date, .rr-slide-tools button, .header-back, .club-tabs > *, .tab-link):active { background-color: var(--rr-pressed); }
+.tab-link[aria-current="page"] .tab-icon { background: var(--rr-accent); color: var(--rr-on-accent); }
+.tab-link[href="#lobby"] .tab-icon { fill: currentColor; stroke: none; }
+
+@media (hover: hover) {
+  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):hover { background-color: var(--rr-hover); }
+}
+:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):active { background-color: var(--rr-pressed); }
 @media (max-height: 30rem) {
   .tab-link { min-height: var(--tap); display: flex; justify-content: center; align-items: center; gap: var(--rr-8); }
   .app-header-inner { min-height: var(--tap); }
@@ -574,7 +774,7 @@ a, button, summary {
   gap: var(--rr-4);
   padding: var(--rr-16) var(--pad);
 }
-.detail-context > p, .event-main-late small, .buyins-label small, .participant-search,
+.detail-context > p, .buyins-label small, .participant-search,
 .participant-sort-label, .participant-meta, .participant-copy small, .blind-levels small,
 .blind-level-badge, .standing-place .aw-you {
   color: var(--rr-subtle);
@@ -589,46 +789,6 @@ a, button, summary {
   color: var(--rr-text);
   text-wrap: pretty;
 }
-#event .event-detail-deck {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--rr-page);
-  border-block: 1px solid var(--rr-line);
-}
-#event .event-detail-tabs {
-  display: flex;
-  align-items: stretch;
-  overflow-x: auto;
-  padding: var(--rr-4) var(--pad) 0;
-  scroll-padding-inline: var(--pad);
-  scrollbar-width: thin;
-}
-#event .event-detail-tabs > a {
-  display: grid;
-  position: relative;
-  place-items: center;
-  flex: 1 0 auto;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: var(--rr-8) var(--rr-4);
-  color: var(--rr-subtle);
-  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
-  white-space: nowrap;
-}
-#event .event-detail-tabs > a[aria-current="page"] {
-  background: transparent;
-  color: var(--rr-tab-active);
-  font-weight: var(--rr-bold);
-}
-#event .event-detail-tabs > a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset: auto var(--rr-4) 0;
-  height: 2px;
-  background: currentColor;
-}
-#event .event-detail-tabs > a:focus-visible { outline-offset: -2px; }
 .event-detail-content {
   min-height: var(--event-content-height, 0px);
   padding-block: var(--rr-16) var(--rr-24);
@@ -668,7 +828,7 @@ a, button, summary {
 }
 .event-main-copy, .event-main-address { padding-block: var(--rr-16); }
 .event-main-copy p + p, .event-main-address-row + .event-main-address-row { margin-block-start: var(--rr-12); }
-.event-main-status, .event-main-late, .event-main-address-row, .event-main-label,
+.event-main-address-row, .event-main-label,
 .buyins-label, .event-reservation-heading h2 {
   display: flex;
   min-width: 0;
@@ -677,14 +837,6 @@ a, button, summary {
 }
 .event-main :is(.icon, .theme-icon), .buyins-label .icon { color: var(--rr-action); }
 .event-main-address-row .icon { margin-block-start: var(--rr-4); }
-.event-main-status, .event-main-late { align-items: center; padding-block: var(--rr-16); }
-.event-main-status > div, .event-main-late > div { display: grid; min-width: 0; gap: var(--rr-4); }
-.event-main-start { font-weight: var(--rr-bold); }
-.event-main-status :is(.event-status--upcoming, .event-status--finished) {
-  color: var(--rr-subtle);
-  font-weight: var(--rr-regular);
-}
-.event-main-status .event-status--cancelled { color: var(--rr-negative); }
 .event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address,
 .event-main-directions, .event-detail-row + .event-detail-row, .buyins-row + .buyins-row,
 .buyins-meta + .buyins-entry, .buyins-entry > :is(dl, details) + :is(dl, details),
@@ -741,7 +893,33 @@ a, button, summary {
 }
 .event-reservation-heading h2 { align-items: center; }
 
-.event-reservation-copy { display: grid; gap: var(--rr-12); }
+.event-reservation-status { color: var(--rr-subtle); }
+.buyins-cost > summary {
+  min-height: var(--tap);
+  width: 100%;
+  cursor: pointer;
+  color: var(--rr-action);
+}
+.event-main-directions { border-inline: 0; border-bottom: 0; text-align: start; background: transparent; }
+.event-main :is(.event-main-players, .event-main-directions) .event-main-label {
+  color: var(--rr-action);
+  font-weight: var(--rr-bold);
+}
+.event-main-players .event-main-value, .buyins-cost > summary .buyins-value {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--rr-4);
+}
+.event-reservation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-8);
+  padding-block: var(--rr-16);
+}
+.event-reservation-heading h2 { align-items: center; }
+
 .event-reservation-status { color: var(--rr-subtle); }
 .event-reservation-copy > .dialog-button--primary {
   width: 100%;
@@ -924,7 +1102,7 @@ a, button, summary {
   justify-content: center;
   gap: var(--rr-8);
   padding: var(--rr-8) var(--rr-12);
-  border-radius: var(--rr-control-radius);
+  border-radius: var(--rr-button-radius);
   color: var(--rr-action);
   font: var(--rr-bold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
   overflow-wrap: anywhere;
@@ -977,7 +1155,7 @@ a, button, summary {
   justify-items: end;
   max-width: calc(100% - var(--rr-16));
 }
-.shortcut-toggle { border: 1px solid var(--rr-outline); background: var(--rr-surface); }
+.shortcut-toggle { background: var(--rr-surface); box-shadow: var(--rr-shadow); }
 .shortcut-menu {
   display: grid;
   grid-row: 1;
@@ -1088,8 +1266,10 @@ a, button, summary {
   z-index: 1;
   display: flex;
   overflow-x: auto;
+  margin-bottom: var(--rr-12);
+  gap: 0;
   background: var(--rr-page);
-  border-bottom: 1px solid var(--rr-line);
+  scrollbar-width: none;
 }
 .feed-filters > button {
   flex: 1 0 auto;
@@ -1105,7 +1285,6 @@ a, button, summary {
   min-height: var(--rr-hit);
   padding: var(--rr-16) var(--pad);
   border-bottom: 1px solid var(--rr-line);
-  background: transparent;
 }
 .feed-news-list .theme-icon { justify-self: center; color: var(--rr-subtle); }
 .feed-news-list .club-news-thumbnail { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rr-control-radius); }
@@ -1151,8 +1330,31 @@ a, button, summary {
 .news-image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rr-control-radius); }
 .news-image--fallback { display: grid; place-items: center; background: var(--rr-surface); }
 .filters, .notification-tools { display: flex; align-items: center; gap: var(--rr-8); overflow-x: auto; }
-.filter-chip { flex: none; border-radius: 0; border-block-end: 2px solid transparent; color: var(--rr-subtle); }
-.filter-chip[aria-pressed="true"] { color: var(--rr-tab-active); border-color: currentColor; }
+.filter-chip { flex: none; background: var(--rr-surface); color: var(--rr-text); }
+.filter-chip[aria-pressed="true"]:enabled {
+  background: var(--rr-chip-selected-bg);
+  color: var(--rr-chip-selected-fg);
+}
+.feed-news-list, .settings-list, .language-options {
+  margin-inline: var(--pad);
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
+.feed-news-list > .club-news-link:first-child { border-start-start-radius: var(--rr-panel-radius); border-start-end-radius: var(--rr-panel-radius); }
+.feed-news-list > .club-news-link:last-child { border-end-start-radius: var(--rr-panel-radius); border-end-end-radius: var(--rr-panel-radius); border: none; }
+.club-article { background: var(--rr-surface); padding: var(--rr-16); border-radius: var(--rr-panel-radius); box-shadow: var(--rr-shadow); }
+.club-article-image, .club-news-thumbnail { filter: saturate(.55); }
+.feed-news-list > .club-news-link .theme-icon {
+  background: var(--rr-inverse);
+  color: var(--rr-accent);
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: var(--rr-control-radius);
+  padding: .68rem;
+}
+.schedule-day > .club-news-link { padding: var(--rr-12); border-radius: var(--rr-panel-radius); background: var(--rr-card-bg); }
+
 .filter-icon { display: grid; place-items: center; }
 .filter-label, .count-pill { font-size: var(--rr-note); line-height: var(--rr-note-line); }
 .count-pill { font-variant-numeric: tabular-nums; }
@@ -1200,11 +1402,11 @@ a, button, summary {
   background: var(--rr-subtle);
   border-radius: 50%;
 }
-.settings-item--timezone > input:checked + .reference-switch { background: var(--rr-action); border-color: var(--rr-action); }
-.settings-item--timezone > input:checked + .reference-switch::before { margin-inline-start: auto; background: var(--rr-on-action); }
+.settings-item--timezone > input:checked + .reference-switch { background: var(--rr-accent); }
+.settings-item--timezone > input:checked + .reference-switch::before { margin-inline-start: auto; background: var(--rr-on-accent); }
 .settings-footer { padding: var(--rr-24) var(--pad); text-align: center; }
 .settings-footer button { min-width: var(--rr-hit); min-height: var(--rr-hit); color: var(--rr-action); }
-.language-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.language-options { min-width: 0; padding: 0; border: 0; }
 .language-option:has(input:checked) { font-weight: var(--rr-bold); color: var(--rr-action); }
 .language-indicator { display: grid; place-items: center; visibility: hidden; }
 .language-option input:checked ~ .language-indicator { visibility: visible; }
@@ -1224,6 +1426,7 @@ a, button, summary {
 /* Player identity and contact details. */
 #profile { container-type: inline-size; padding-top: 0; }
 .player-identity {
+  margin: 0 var(--pad) var(--rr-16);
   display: grid;
   grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center;
@@ -1243,6 +1446,8 @@ a, button, summary {
 .player-portrait > * { grid-area: 1 / 1; }
 .player-portrait > span { font-size: var(--rr-heading); line-height: var(--rr-heading-line); font-weight: var(--rr-bold); }
 .player-portrait > img, .profile-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+.player-identity .player-portrait { color: var(--rr-carbon); background: var(--rr-accent); border: 0; }
+.player-identity .player-edit { background: var(--rr-surface); border: 0; }
 .player-names, .player-details { display: grid; gap: var(--rr-4); min-width: 0; overflow-wrap: anywhere; }
 .player-names p, .player-details dt {
   display: flex;
@@ -1444,7 +1649,13 @@ a, button, summary {
 .registration-dialog .dialog-inner { padding: var(--rr-16); }
 .registration-panel { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--rr-16); }
 .registration-mark { display: grid; width: fit-content; place-items: center; color: var(--rr-subtle); }
-.registration-summary { display: grid; gap: var(--rr-4); }
+.registration-summary {
+  display: grid;
+  gap: var(--rr-4);
+  background: var(--rr-page);
+  padding: var(--rr-16);
+  border-radius: var(--rr-control-radius);
+}
 .registration-panel p strong { font-weight: var(--rr-bold); }
 .registration-venue { display: grid; gap: var(--rr-4); padding-block-start: var(--rr-16); border-top: 1px solid var(--rr-line); }
 .registration-venue > .dialog-button { justify-self: start; padding-inline: var(--rr-8); background: transparent; color: var(--rr-action); }
@@ -1494,7 +1705,8 @@ a, button, summary {
   .app-header .wallet-launch .icon { display: block; }
   .app-header .brand-mark { width: var(--rr-glyph); height: var(--rr-glyph); }
   .app-header .header-back { margin: 0; }
-  .tab-link { min-height: 64px; }
+  .tab-link { min-height: 64px; min-width: 0; }
+  .tab-link .tab-icon { width: min(52px, 100%); height: 40px; padding: 4px; }
   .rr-slide-tools { --tap: 48px; }
   .app-header-inner .player-balance { max-width: 100%; }
   .tab-link { line-height: var(--rr-note-line); }
@@ -1503,6 +1715,118 @@ a, button, summary {
 @media (max-height: 30rem) {
   .tab-link .tab-icon { display: none; }
   .tab-link > span { position: static; clip-path: none; width: auto; height: auto; white-space: normal; }
+}
+</style>
+  <style>
+/* Tournament and cash-table details share the player navigation and tab controls. */
+#event { container: event / inline-size; }
+#event .detail-context { padding: var(--rr-12) var(--pad) 0; }
+.event-feature.vellum-card {
+  --rr-amount-fg: var(--rr-on-inverse);
+  display: grid;
+  gap: var(--rr-8);
+  padding: var(--rr-20);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.event-feature-meta, .event-feature-session {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: var(--rr-12);
+}
+.event-feature-meta, .event-feature p, .event-reservation-heading .club-location,
+.event-reservation-status, .event-main-stats .event-main-label {
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+}
+.event-feature-date {
+  color: var(--rr-accent);
+  font-weight: var(--rr-medium);
+}
+.event-feature-figure, .event-feature-figure .rr-amount {
+  color: var(--rr-on-inverse);
+  font: var(--rr-semibold) clamp(1.5rem, 9cqi, var(--rr-figure))/1.2 var(--rr-display);
+  letter-spacing: -.025em;
+}
+.event-feature-session { margin-top: var(--rr-8); }
+.event-feature .event-detail-title {
+  color: inherit;
+  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+}
+.event-feature-session > strong { font-weight: var(--rr-semibold); }
+.event-feature p { color: color-mix(in srgb, currentColor 80%, transparent); }
+
+.event-detail-deck {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding-block: var(--rr-12);
+  background: var(--rr-page);
+}
+.event-detail-deck + .event-detail-content { padding-top: 0; }
+.event-main, .event-detail-content { gap: var(--rr-12); }
+.event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); }
+.event-reservation-heading {
+  justify-content: flex-start;
+  gap: var(--rr-12);
+}
+.event-reservation-heading .vellum-icon .icon { color: var(--rr-accent); }
+.event-reservation-heading .club-location {
+  display: block;
+  margin-top: var(--rr-4);
+  color: var(--rr-subtle);
+}
+.event-reservation-heading h2, .event-main-heading,
+#event .event-detail-section > h2, .buyins-card > h2, .buyins-entry > h3 {
+  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+}
+.event-main-stats .event-main-row { padding-block: var(--rr-8); }
+.event-main-value, .buyins-value, .event-detail-row dd { font-weight: var(--rr-semibold); }
+.event-reservation-status { padding-block: var(--rr-12); }
+
+/* The bottom navigation already owns the device safe area. Keep the action
+   inside the scrolling player viewport and let it flow normally in landscape. */
+.event-entry-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-12);
+  padding: var(--rr-12) var(--pad);
+  border-top: 1px solid var(--rr-line);
+  background: var(--rr-surface);
+}
+.event-entry-cost {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.event-entry-cost small { display: block; color: var(--rr-subtle); }
+.event-entry-cost strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
+.event-entry-bar [data-pre-registration] {
+  flex: 0 1 48%;
+  min-width: min(8rem, 48%);
+  min-height: var(--tap);
+  height: auto;
+  padding: var(--rr-8) var(--rr-12);
+  border-radius: var(--rr-button-radius);
+  white-space: normal;
+}
+.event-entry-confirmed { color: var(--rr-positive); }
+[data-pre-registration]:not([hidden]) + .event-entry-confirmed { display: none; }
+@media (min-height: 30rem) {
+  .event-entry-bar { position: sticky; bottom: 0; z-index: 2; }
+  .app-main:has(#event:not([hidden]) .event-entry-bar) { scroll-padding-bottom: 7rem; }
+}
+@container event (max-width: 25rem) {
+  .event-feature.vellum-card { padding: var(--rr-16); }
+  .event-entry-cost strong { font-size: var(--rr-body); line-height: var(--rr-body-line); }
+}
+@container event (max-width: 19rem) {
+  .event-entry-bar { flex-wrap: wrap; gap: var(--rr-8); }
+  .event-entry-bar [data-pre-registration] { flex-basis: 100%; }
+  .event-feature-session { grid-template-columns: minmax(0,1fr); gap: var(--rr-4); }
+}
+@media (forced-colors: active) {
+  .event-feature, .event-main-section, .event-detail-section, .buyins-card { outline: 1px solid CanvasText; }
 }
 </style>
   <style>
@@ -1517,44 +1841,31 @@ rr-inbox-trigger { display: contents; }
   width: var(--rr-hit);
   height: var(--rr-hit);
   padding: 0;
-  border-radius: var(--rr-control-radius);
+  border-radius: 50%;
+  background: var(--rr-surface);
+  box-shadow: var(--rr-shadow);
   color: var(--rr-action);
 }
-.rr-inbox-badge {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline-end: 0;
+.rr-inbox-badge, .rr-inbox-settings > [data-inbox-settings-count] {
   min-width: var(--rr-note-line);
   padding-inline: var(--rr-4);
-  border-radius: var(--rr-panel-radius);
-  color: var(--rr-on-action);
-  background: var(--rr-action);
-  font-size: var(--rr-note);
-  line-height: var(--rr-note-line);
-  font-weight: var(--rr-bold);
+  border-radius: var(--rr-pill);
+  color: var(--rr-on-accent);
+  background: var(--rr-accent);
+  font: var(--rr-semibold) var(--rr-note)/var(--rr-note-line) var(--rr-family);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
-.rr-inbox-launch:has(.rr-inbox-badge:not([hidden])) .icon { transform: translateY(var(--rr-8)); }
-@container player-top (max-width: 18rem) {
-  .rr-inbox-launch:has(.rr-inbox-badge:not([hidden])) {
-    height: auto;
-    min-height: var(--rr-hit);
-    width: max-content;
-    min-width: var(--rr-hit);
-  }
-  .rr-inbox-launch:has(.rr-inbox-badge:not([hidden])) .icon { transform: none; }
-  .rr-inbox-launch .rr-inbox-badge { position: static; order: -1; }
+.rr-inbox-badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--rr-4));
+  inset-inline-end: 0;
 }
+.rr-inbox-launch:has(.rr-inbox-badge:not([hidden])) .icon { transform: translateY(var(--rr-4)); }
 .reference-settings-list > .rr-inbox-settings {
   grid-template-columns: minmax(0, 1fr) auto var(--rr-glyph);
 }
 .rr-inbox-settings > .rr-inbox-icon { grid-column: 3; justify-self: end; color: var(--rr-action); }
-.rr-inbox-settings > [data-inbox-settings-count] {
-  color: var(--rr-action);
-  font-weight: var(--rr-bold);
-  font-variant-numeric: tabular-nums;
-}
 
 .rr-inbox {
   position: fixed;
@@ -1568,7 +1879,8 @@ rr-inbox-trigger { display: contents; }
   margin: 0 auto;
   padding: 0;
   border: 0;
-  background: var(--rr-page);
+  border-radius: min(var(--rr-panel-radius), calc(2 * var(--inset, 0px)));
+  background: var(--rr-light-wash) var(--rr-page);
   color: var(--rr-text);
   container: inbox / inline-size;
   overflow-wrap: anywhere;
@@ -1582,16 +1894,14 @@ rr-inbox-trigger { display: contents; }
   align-items: center;
   flex-wrap: wrap;
   gap: var(--rr-8);
-  padding: calc(var(--rr-8) + env(safe-area-inset-top, 0px)) var(--pad) var(--rr-8);
-  border-bottom: 1px solid var(--rr-line);
-  background: var(--rr-surface);
+  padding: calc(var(--rr-12) + env(safe-area-inset-top, 0px)) var(--pad) var(--rr-8);
 }
 .rr-inbox-header h2 {
   flex: 1 1 max-content;
   min-width: 0;
   font-size: var(--rr-title);
   line-height: var(--rr-title-line);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-semibold);
 }
 .rr-inbox-header .player-balance { margin-inline-start: auto; }
 @container inbox (max-width: 29rem) {
@@ -1602,7 +1912,6 @@ rr-inbox-trigger { display: contents; }
 }
 .rr-inbox-controls {
   padding: var(--rr-8) var(--pad);
-  border-bottom: 1px solid var(--rr-line);
 }
 .rr-inbox-toolbar, .rr-inbox-filters {
   display: flex;
@@ -1611,26 +1920,45 @@ rr-inbox-trigger { display: contents; }
   gap: var(--rr-8);
 }
 .rr-inbox-toolbar { justify-content: space-between; }
+.rr-inbox-filters {
+  gap: 0;
+  padding: var(--rr-4);
+  background: var(--rr-cloud);
+  border-radius: var(--rr-pill);
+}
 .rr-inbox-filters button, .rr-inbox-read-all, .rr-inbox-clear {
   min-width: var(--rr-hit);
   min-height: var(--rr-hit);
   padding: var(--rr-8) var(--rr-12);
+  border-radius: var(--rr-pill);
   color: var(--rr-action);
-  font-weight: var(--rr-bold);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+  font-weight: var(--rr-semibold);
   text-align: center;
 }
-.rr-inbox-filters button { color: var(--rr-subtle); border-bottom: 2px solid transparent; }
+.rr-inbox-filters button { flex: 1 auto; color: var(--rr-subtle); font-weight: var(--rr-regular); }
 .rr-inbox-filters button[aria-pressed="true"] {
   color: var(--rr-tab-active);
-  border-bottom-color: currentColor;
+  background: var(--rr-surface);
+  box-shadow: var(--rr-shadow);
+  font-weight: var(--rr-semibold);
+}
+@media (forced-colors: active) {
+  .rr-inbox-filters button[aria-pressed="true"] { text-decoration: underline; }
+}
+@container inbox (max-width: 18rem) {
+  .rr-inbox-filters, .rr-inbox-read-all { width: 100%; }
+  .rr-inbox-filters { border-radius: var(--rr-panel-radius); }
 }
 .rr-inbox-read-all, .rr-inbox-clear {
-  border: 1px solid var(--rr-outline);
-  border-radius: var(--rr-control-radius);
+  background: var(--rr-surface);
+  box-shadow: var(--rr-shadow);
 }
 .rr-inbox-read-all:disabled {
-  color: var(--rr-subtle);
+  color: var(--rr-button-off-fg);
   background: var(--rr-button-off);
+  box-shadow: none;
   opacity: 1;
   cursor: default;
 }
@@ -1641,7 +1969,7 @@ rr-inbox-trigger { display: contents; }
   grid-row: 3;
   overflow: auto;
   overscroll-behavior: contain;
-  padding: var(--rr-4) var(--pad) calc(var(--rr-8) + env(safe-area-inset-bottom, 0px));
+  padding: var(--rr-8) var(--pad) calc(var(--rr-24) + env(safe-area-inset-bottom, 0px));
   scroll-padding-block: var(--rr-8);
   scrollbar-color: var(--rr-outline) transparent;
   scrollbar-width: thin;
@@ -1651,11 +1979,17 @@ rr-inbox-trigger { display: contents; }
   .rr-inbox[open] { grid-template-rows: auto auto 1fr; }
   .rr-inbox-content { overflow: visible; }
 }
-.rr-inbox-list { margin: 0; padding: 0; list-style: none; }
-.rr-inbox-list > li { border-bottom: 1px solid var(--rr-line); }
+.rr-inbox-list, .rr-inbox-detail, .rr-inbox-empty {
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
+.rr-inbox-list { margin: 0; padding-inline: var(--rr-16); list-style: none; }
+.rr-inbox-list > li + li { border-block-start: 1px solid var(--rr-line); }
 .rr-inbox-message {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   min-height: var(--rr-hit);
   gap: var(--rr-4);
@@ -1680,7 +2014,22 @@ rr-inbox-trigger { display: contents; }
   line-height: var(--rr-note-line);
 }
 .rr-inbox-message-meta time { margin-inline-start: auto; }
-.rr-inbox-unread { color: var(--rr-text); font-weight: var(--rr-bold); }
+.rr-inbox-unread {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rr-4);
+  color: var(--rr-text);
+  font-weight: var(--rr-semibold);
+}
+.rr-inbox-unread::before {
+  content: "";
+  width: var(--rr-8);
+  height: var(--rr-8);
+  border-radius: 50%;
+  background: var(--rr-accent);
+  box-shadow: 0 0 0 1px currentColor;
+}
+.rr-inbox-message-title { font-weight: var(--rr-semibold); }
 .rr-inbox-message[data-read="true"] .rr-inbox-message-title { font-weight: var(--rr-regular); }
 .rr-inbox-message-excerpt {
   display: -webkit-box;
@@ -1691,14 +2040,14 @@ rr-inbox-trigger { display: contents; }
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-.rr-inbox-detail { display: grid; gap: var(--rr-12); padding-block: var(--rr-16); }
+.rr-inbox-detail { display: grid; gap: var(--rr-16); padding: var(--rr-20); }
 .rr-inbox-detail h3 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
 .rr-inbox-session {
   display: grid;
   gap: var(--rr-4);
   padding: var(--rr-12);
-  border-radius: var(--rr-panel-radius);
-  background: var(--rr-surface);
+  border-radius: var(--rr-control-radius);
+  background: var(--rr-page);
 }
 .rr-inbox-session > span { color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
 .rr-inbox-copy { white-space: pre-wrap; }
@@ -1706,10 +2055,19 @@ rr-inbox-trigger { display: contents; }
   display: grid;
   justify-items: center;
   gap: var(--rr-12);
-  padding-block: var(--rr-32);
+  padding: var(--rr-32) var(--rr-16);
   color: var(--rr-subtle);
   text-align: center;
 }
+.rr-inbox-empty > .rr-inbox-icon {
+  width: var(--rr-hit);
+  height: var(--rr-hit);
+  padding: calc((var(--rr-hit) - var(--rr-glyph)) / 2);
+  border-radius: var(--rr-control-radius);
+  background: var(--rr-inverse);
+  color: var(--rr-accent);
+}
+.rr-inbox-clear { border: 1px solid var(--rr-outline); box-shadow: none; }
 .rr-inbox-launch, .rr-inbox button { transition: background-color var(--rr-fast); }
 .rr-inbox-launch:hover, .rr-inbox button:enabled:hover { background-color: var(--rr-hover); }
 .rr-inbox-launch:active, .rr-inbox button:enabled:active { background-color: var(--rr-pressed); }
@@ -1720,19 +2078,21 @@ rr-inbox-trigger { display: contents; }
 .player-id { flex-wrap: wrap; }
 .player-id strong { font-variant-numeric: tabular-nums; user-select: all; }
 .aw-c-detail {
+  margin: var(--rr-12) var(--pad) var(--rr-8);
   padding-inline: var(--pad);
-  background: var(--rr-surface);
-  border-block-start: 1px solid var(--rr-line);
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
 }
 .aw-c-detail summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--rr-hit);
+  min-height: var(--rr-row-min);
   gap: var(--rr-8);
   cursor: pointer;
   list-style: none;
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-semibold);
   color: var(--rr-action);
 }
 .aw-c-detail summary::-webkit-details-marker { display: none; }
@@ -1741,9 +2101,14 @@ rr-inbox-trigger { display: contents; }
 .aw-c-detail .player-details { margin: 0; }
 
 #awards {
-  padding-inline: var(--pad);
-  border-block-start: 1px solid var(--rr-line);
+  padding: 0 var(--pad) var(--rr-24);
   font-variant-numeric: tabular-nums;
+}
+#award-results {
+  padding-inline: var(--rr-16);
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
 }
 .aw-title, .aw-summary {
   display: flex;
@@ -1753,10 +2118,10 @@ rr-inbox-trigger { display: contents; }
   flex-wrap: wrap;
   padding-block: var(--rr-16);
 }
-.aw-title h2, .aw-summary b, .aw-payout b {
+.aw-title h2, .aw-summary b {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-semibold);
 }
 .aw-empty { padding-block: var(--rr-24); text-align: center; color: var(--rr-subtle); }
 .aw-summary, .aw-meta, .aw-payout small, .aw-picker, .aw-rank {
@@ -1764,27 +2129,35 @@ rr-inbox-trigger { display: contents; }
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
-.aw-summary { border-block-start: 1px solid var(--rr-line); }
 .aw-summary > span {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: var(--rr-4);
+  gap: var(--rr-4) var(--rr-8);
 }
+.aw-summary > span:first-child {
+  background: var(--rr-inverse);
+  color: var(--rr-on-inverse);
+  border-radius: var(--rr-pill);
+  padding: var(--rr-4) var(--rr-12);
+}
+.aw-summary > span:last-child { justify-content: end; margin-inline-start: auto; }
 #award-controls { max-width: 100%; }
-.aw-picker { position: relative; display: grid; gap: var(--rr-4); }
+.aw-picker { position: relative; display: flex; align-items: center; gap: var(--rr-8); }
 .aw-picker select {
   appearance: none;
   cursor: pointer;
   padding: var(--rr-8) var(--rr-32) var(--rr-8) var(--rr-12);
-  border: 1px solid var(--rr-field-line);
-  border-radius: var(--rr-control-radius);
+  border: 0;
+  border-radius: var(--rr-pill);
   background: var(--rr-field-bg);
+  box-shadow: var(--rr-shadow);
   color: var(--rr-text);
-  font-size: var(--rr-body);
-  line-height: var(--rr-body-line);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
   min-width: var(--rr-hit);
   min-height: var(--rr-hit);
+  max-width: 100%;
 }
 .aw-picker .icon {
   position: absolute;
@@ -1813,7 +2186,16 @@ rr-inbox-trigger { display: contents; }
 :is(.aw-c-detail summary, .aw-row, .aw-picker select):active { background-color: var(--rr-pressed); }
 .aw-row > .icon { color: var(--rr-action); }
 .aw-rank, .aw-desc, .aw-payout { display: grid; gap: var(--rr-4); min-width: 0; }
-.aw-rank { justify-items: center; text-align: center; font-weight: var(--rr-bold); }
+.aw-rank { justify-items: center; text-align: center; font-weight: var(--rr-semibold); color: var(--rr-text); }
+.aw-rank .icon {
+  width: calc(var(--rr-glyph) + 2 * var(--rr-8));
+  height: calc(var(--rr-glyph) + 2 * var(--rr-8));
+  padding: var(--rr-8);
+  background: var(--rr-inverse);
+  color: var(--rr-accent);
+  border-radius: var(--rr-control-radius);
+}
+.aw-desc strong { font-weight: var(--rr-semibold); }
 .aw-payout { justify-items: end; }
 @container (max-width: 27rem) {
   .aw-row { grid-template-columns: var(--rr-hit) minmax(0, 1fr) var(--rr-glyph); }
@@ -1829,10 +2211,11 @@ rr-inbox-trigger { display: contents; }
 }
 @container (max-width: 19rem) {
   .aw-row { grid-template-columns: minmax(0, 1fr) var(--rr-glyph); }
-  .aw-rank { grid-area: 1 / 1; display: flex; }
+  .aw-rank { grid-area: 1 / 1; display: flex; align-items: center; }
   .aw-row > .icon { grid-area: 1 / 2; }
   .aw-desc, .aw-payout { grid-area: auto / 1 / auto / -1; }
   #awards .rr-amount { white-space: normal; }
+  .aw-picker { display: grid; grid-template-columns: minmax(0,1fr); }
 }
 @container (min-width: 48rem) {
   .aw-c-detail, #awards { --pad: var(--rr-24); }
@@ -1841,6 +2224,23 @@ rr-inbox-trigger { display: contents; }
   <style>
 .wallet-launch, .player-wallet button {
   transition: background-color var(--rr-fast), border-color var(--rr-fast);
+}
+/* Only the number and chip are visible. Keep the localized label in the button name. */
+.wallet-launch {
+  padding-inline: var(--rr-12);
+  border-radius: var(--rr-pill);
+  background: var(--rr-surface);
+}
+.player-balance-copy > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@container player-top (max-width: 23rem) {
+  .wallet-launch { padding-inline: var(--rr-8); gap: var(--rr-4); }
 }
 .wallet-launch:focus-visible { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .wallet-launch:hover, .player-wallet button:enabled:hover { background-color: var(--rr-hover); }
@@ -1858,7 +2258,7 @@ rr-inbox-trigger { display: contents; }
   padding: 0;
   border: 0;
   color: var(--rr-text);
-  background: var(--rr-page);
+  background: var(--rr-light-wash), var(--rr-page);
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
   container: wallet / inline-size;
@@ -1877,23 +2277,22 @@ rr-inbox-trigger { display: contents; }
   color: var(--rr-action);
   scroll-margin-block: var(--rr-8);
 }
-.player-wallet :is(button, input) { border-radius: var(--rr-control-radius); }
+.player-wallet button, .wallet-search input { border-radius: var(--rr-pill); }
+.wallet-amount-form input { border-radius: var(--rr-control-radius); }
 .player-wallet button:disabled { color: var(--rr-subtle); opacity: 1; cursor: default; }
 .wallet-header {
   display: flex;
   align-items: center;
   gap: var(--rr-8);
   padding: calc(var(--rr-8) + env(safe-area-inset-top, 0px)) var(--pad) var(--rr-8);
-  border-bottom: 1px solid var(--rr-line);
-  background: var(--rr-surface);
 }
-.wallet-header h2, .wallet-card .wallet-number {
+.wallet-header h2 {
   min-width: 0;
   font-size: var(--rr-title);
   line-height: var(--rr-title-line);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-semibold);
 }
-.wallet-back { display: grid; place-items: center; padding: 0; }
+.wallet-back { display: grid; place-items: center; padding: 0; background: var(--rr-surface); }
 .wallet-body {
   min-width: 0;
   min-height: 0;
@@ -1907,36 +2306,66 @@ rr-inbox-trigger { display: contents; }
 .wallet-body > :not(:first-child) { margin-block-start: var(--rr-12); }
 .wallet-body > .wallet-recent, .wallet-body > .wallet-amount-form,
 .wallet-body > [data-wallet-results] { margin-block-start: var(--rr-32); }
-.wallet-card, .wallet-identity, .wallet-hero {
+.wallet-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: var(--rr-20);
+  min-height: 11rem;
+  padding: var(--rr-20);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+}
+.wallet-brand { font-weight: var(--rr-medium); letter-spacing: .05em; }
+.wallet-badge {
+  border-radius: var(--rr-pill);
+  background: var(--rr-accent);
+  color: var(--rr-on-accent);
+  padding: var(--rr-4) var(--rr-12);
+}
+.wallet-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--rr-8); }
+.wallet-card .wallet-number.rr-amount {
+  color: inherit;
+  font: var(--rr-medium) var(--rr-figure)/var(--rr-figure-line) var(--rr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.03em;
+  white-space: normal;
+}
+.wallet-identity, .wallet-hero {
   display: grid;
   gap: var(--rr-12);
   padding: var(--rr-16);
-  border-radius: var(--rr-panel-radius);
-  background: var(--rr-surface);
 }
-.wallet-card > div, .wallet-record-main, .wallet-person > span:nth-child(2),
+.wallet-identity, .wallet-hero, .wallet-list, .wallet-facts, .wallet-empty {
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
+.wallet-record-main, .wallet-person > span:nth-child(2),
 .wallet-identity-line > div, [data-wallet-pending] {
   display: grid;
   gap: var(--rr-4);
   min-width: 0;
 }
-.wallet-card span, .wallet-email, .wallet-success {
+.wallet-email, .wallet-success {
   display: flex;
   align-items: center;
   gap: var(--rr-4);
 }
-.wallet-card :is(span, p), .wallet-body :is(small, dt), .wallet-hero > span,
+.wallet-body :is(small, dt), .wallet-hero > span,
 .wallet-empty, .wallet-hint, .wallet-person-email, .wallet-email, .wallet-label,
 .wallet-error, .wallet-projection {
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
+.wallet-card .wallet-figure small { color: inherit; }
 .wallet-body .wallet-error { color: var(--rr-negative); }
 .wallet-button {
   padding: var(--rr-8) var(--rr-12);
   border: 1px solid var(--rr-outline);
-  font-weight: var(--rr-bold);
+  background: var(--rr-surface);
+  font-weight: var(--rr-semibold);
   text-align: center;
 }
 .player-wallet .wallet-primary {
@@ -1946,26 +2375,32 @@ rr-inbox-trigger { display: contents; }
 }
 .player-wallet .wallet-primary:enabled:hover { background-color: var(--rr-button-hover); }
 .player-wallet .wallet-primary:enabled:active { background-color: var(--rr-button-pressed); }
-.player-wallet button.wallet-button:disabled { color: var(--rr-subtle); background: var(--rr-button-off); }
-.wallet-wide { display: block; width: 100%; }
+.player-wallet button.wallet-button:disabled { color: var(--rr-button-off-fg); background: var(--rr-button-off); }
+.wallet-wide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rr-8);
+  width: 100%;
+}
 .wallet-change { margin-inline-start: auto; }
-.wallet-history-link { padding-inline: 0; border-color: transparent; }
+.wallet-history-link { margin-top: var(--rr-8); }
+.player-wallet .wallet-history-link:enabled:hover { background-color: var(--rr-surface); }
 .wallet-body h3, .wallet-hero .wallet-number {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-semibold);
 }
-.wallet-recent-header, .wallet-between, .wallet-facts > div {
+.wallet-between, .wallet-facts > div {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: var(--rr-8);
 }
-.wallet-result-heading, .wallet-recent-header { padding-bottom: var(--rr-8); }
-.wallet-list { padding: 0; list-style: none; }
-.wallet-list > li { border-block-start: 1px solid var(--rr-line); }
-.wallet-list > li:last-child { border-block-end: 1px solid var(--rr-line); }
+.wallet-result-heading, .wallet-recent h3 { padding-bottom: var(--rr-12); }
+.wallet-list, .wallet-facts { padding: var(--rr-4) var(--rr-16); list-style: none; }
+.wallet-list > li + li { border-block-start: 1px solid var(--rr-line); }
 .player-wallet .wallet-list-row {
   display: grid;
   width: 100%;
@@ -1975,10 +2410,11 @@ rr-inbox-trigger { display: contents; }
   padding: var(--rr-12) 0;
   color: var(--rr-text);
   text-align: start;
-  border-radius: 0;
+  border-radius: var(--rr-control-radius);
 }
-.wallet-list-row > .wallet-icon { color: var(--rr-action); }
-.wallet-record-icon { color: var(--rr-subtle); }
+.wallet-list-row > .wallet-icon { color: var(--rr-subtle); }
+.wallet-list-row strong { font-weight: var(--rr-semibold); }
+.wallet-counterparty { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .wallet-record-number { text-align: end; }
 .wallet-avatar {
   display: grid;
@@ -1986,14 +2422,14 @@ rr-inbox-trigger { display: contents; }
   min-width: var(--rr-32);
   height: var(--rr-32);
   border-radius: 50%;
-  background: var(--rr-surface);
+  background: var(--rr-page);
   color: var(--rr-text);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
   font-weight: var(--rr-bold);
 }
 .player-wallet .wallet-person { grid-template-columns: auto minmax(0, 1fr) auto; }
-.wallet-empty { padding-block: var(--rr-16); }
+.wallet-empty { padding: var(--rr-16); }
 .wallet-label { display: block; font-weight: var(--rr-bold); }
 .wallet-body input {
   min-width: var(--rr-hit);
@@ -2026,7 +2462,6 @@ rr-inbox-trigger { display: contents; }
   align-items: center;
   gap: var(--rr-8);
 }
-.wallet-identity-line .wallet-avatar { background: var(--rr-page); }
 .wallet-email span { min-width: 0; }
 .wallet-amount-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rr-12); }
 .wallet-quick button, .wallet-filters button { flex: 1 1 auto; }
@@ -2038,37 +2473,48 @@ rr-inbox-trigger { display: contents; }
 .wallet-facts > div { padding-block: var(--rr-12); }
 .wallet-facts > div + div { border-top: 1px solid var(--rr-line); }
 .wallet-facts dd { margin-inline-start: auto; text-align: end; font-weight: var(--rr-bold); }
+.wallet-filters {
+  padding: var(--rr-4);
+  background: var(--rr-cloud);
+  border-radius: var(--rr-panel-radius);
+  gap: var(--rr-4);
+}
 .player-wallet .wallet-filters button {
   padding: var(--rr-8);
-  border-radius: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--rr-control-radius);
   color: var(--rr-subtle);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-medium);
 }
-.player-wallet .wallet-filters button[aria-pressed="true"] {
+.player-wallet .wallet-filters button:enabled[aria-pressed="true"] {
   color: var(--rr-tab-active);
-  border-block-end-color: currentColor;
+  background: var(--rr-surface);
+  box-shadow: var(--rr-card-shadow);
+  font-weight: var(--rr-semibold);
 }
 @container wallet (min-width: 48rem) {
   .player-wallet > * { --pad: var(--rr-24); }
 }
 @container wallet (max-width: 27rem) {
   .player-wallet .wallet-list-row:not(.wallet-person) {
-    grid-template-columns: var(--rr-glyph) minmax(0, 1fr) var(--rr-glyph);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .wallet-list-row:not(.wallet-person) > .wallet-icon { display: none; }
+}
+@container wallet (max-width: 21rem) {
+  .player-wallet .wallet-list-row:not(.wallet-person) {
+    grid-template-columns: auto minmax(0, 1fr);
     row-gap: var(--rr-4);
   }
-  .wallet-record-number { grid-area: 2 / 2; }
-  .wallet-list-row:not(.wallet-person) > .wallet-icon { grid-area: 1 / 3 / 3; }
+  .wallet-record-number { grid-area: 2 / 2; text-align: start; }
+  .wallet-card .wallet-number.rr-amount { font-size: var(--rr-title); line-height: var(--rr-title-line); }
 }
 @container wallet (max-width: 19rem) {
   .wallet-header { flex-wrap: wrap; }
   .wallet-card, .wallet-hero, .wallet-identity { padding: var(--rr-8); }
-  .wallet-record-icon, .wallet-avatar { display: none; }
-  .player-wallet .wallet-list-row:not(.wallet-person), .player-wallet .wallet-person {
-    grid-template-columns: minmax(0, 1fr) var(--rr-glyph);
-  }
-  .wallet-list-row:not(.wallet-person) > .wallet-icon { grid-area: 1 / 2; }
-  .wallet-record-number { grid-area: 2 / 1 / auto / -1; }
+  .wallet-list-row .wallet-record-icon, .wallet-avatar { display: none; }
+  .player-wallet .wallet-list-row:not(.wallet-person) { grid-template-columns: minmax(0, 1fr); }
+  .player-wallet .wallet-person { grid-template-columns: minmax(0, 1fr) var(--rr-glyph); }
+  .wallet-record-number { grid-area: 2 / 1; }
   .player-wallet .rr-amount { white-space: normal; }
 }
 </style>
@@ -2233,7 +2679,7 @@ rr-inbox-trigger { display: contents; }
 
       <section id="profile" class="app-view" data-view="profile" aria-labelledby="player-title" hidden>
         <h1 class="sr-only" id="player-title" tabindex="-1" data-i18n>個人資料</h1>
-        <div class="player-identity">
+        <div class="player-identity vellum-card">
           <div class="player-portrait" aria-hidden="true">
             <span id="player-initials"></span>
             <img id="player-avatar" width="80" height="80" alt="" hidden>
@@ -2289,8 +2735,8 @@ rr-inbox-trigger { display: contents; }
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </a>
           <button type="button" class="settings-item settings-item--appearance" disabled>
-            <strong data-i18n>深色模式</strong>
-            <span class="setting-value" data-i18n>深色</span>
+            <strong data-i18n>介面外觀</strong>
+            <span class="setting-value" data-i18n>淺色</span>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </button>
           <label class="settings-item settings-item--timezone">
@@ -2314,7 +2760,7 @@ rr-inbox-trigger { display: contents; }
       </section>
 
       <section id="language" class="app-view" data-view="language" aria-labelledby="language-title" hidden>
-        <div class="screen-heading">
+        <div class="sr-only">
           <h1 id="language-title" tabindex="-1" data-i18n>語言</h1>
         </div>
         <fieldset class="language-options">
@@ -3462,7 +3908,7 @@ window.RIVER_RECORDED = {
     ['清除搜尋', 'Clear search', '清除搜索'],
     ['勾選以確認場次與買入金額。', 'Check to confirm the session and buy-in.', '勾选以确认场次与买入金额。'],
     ['確認預先登記', 'Confirm pre-registration', '确认预先登记'],
-    ['河牌俱樂部 · 藍色大廳', 'River Room · Club Lobby', '河牌俱乐部 · 蓝色大厅'],
+    ['河牌俱樂部 · 賽事大廳', 'River Room · Club Lobby', '河牌俱乐部 · 赛事大厅'],
     ['瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。', 'Tournaments, cash tables and news from Hong Kong Poker Studio.', '浏览香港德州扑克体验馆的赛事、现金桌与最新消息。'],
     ['請啟用 JavaScript 以瀏覽活動與新聞。', 'Enable JavaScript to browse events and news.', '请启用 JavaScript 以浏览活动与新闻。'],
     ['河牌俱樂部首頁', 'River Room home', '河牌俱乐部首页'],
@@ -3478,8 +3924,8 @@ window.RIVER_RECORDED = {
     ['設定', 'Settings', '设置'],
     ['語言', 'Language', '语言'],
     ['選擇顯示語言', 'Choose display language', '选择显示语言'],
-    ['深色模式', 'Dark Mode', '深色模式'],
-    ['深色', 'Dark', '深色'],
+    ['介面外觀', 'Appearance', '界面外观'],
+    ['淺色', 'Light', '浅色'],
     ['以我的時區顯示日期', 'Display dates using my timezone', '以我的时区显示日期'],
     ['如果希望以你的時區顯示日期，請開啟此選項。', 'Enable if you want dates to be in your time.', '如果希望以你的时区显示日期，请开启此选项。'],
     ['個人資料', 'Profile', '个人资料'],
@@ -3621,7 +4067,7 @@ window.RIVER_RECORDED = {
     ['連結帳號並預先登記，顯示你的頭像與暱稱', 'Link account & pre-register to display your avatar and nickname', '关联账号并预先登记，显示你的头像与昵称'],
     ['要使用哪個應用程式？', 'Which application would you like to use?', '要使用哪个应用程序？'],
     ['前往 {venue} 的路線', 'Directions to {venue}', '前往 {venue} 的路线'],
-    ['預先登記', 'Pre-registration', '预先登记'],
+    ['預先登記', 'Pre-register', '预先登记'],
     ['請確認你會前往 {club} 參加現場撲克活動。', 'Please confirm that you understand this is an in-person poker event at {club}.', '请确认你会前往 {club} 参加现场扑克牌活动。'],
     ['在地圖開啟', 'Open in Maps', '在地图中打开'],
     ['請在現場確認你的座位。', 'Arrive at the venue to confirm your seat.', '请在现场确认你的座位。'],
@@ -4390,7 +4836,7 @@ window.createPlayerAwards = function createPlayerAwards({
         window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
       if (href && validHref(href) && knownEvent) {
         const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
-          ' rel="noopener noreferrer"' + (document.querySelector('meta[name="rr-native"]') ? '' : ' target="_blank"');
+          ' rel="noopener noreferrer" target="_blank"';
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';
       }
       const focusable = !showControls && slides.length > 1 && !href ? ' tabindex="0"' : '';
@@ -4509,7 +4955,6 @@ window.createPlayerAwards = function createPlayerAwards({
   // The two standalone documents can share a browser store where file origins permit it.
   // Network previews exchange just the published covers, never the operations snapshot.
   const offline = location.protocol === 'file:';
-  const native = document.querySelector('meta[name="rr-native"]');
   const previewEndpoint = new URL('/club-slides.json', location.href);
   if (location.port === '8000') previewEndpoint.port = '8888';
 
@@ -4544,7 +4989,7 @@ window.createPlayerAwards = function createPlayerAwards({
   }
 
   function watch(clubs, changed) {
-    if (native || (!offline && location.port !== '8000')) return;
+    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {
@@ -4578,7 +5023,7 @@ window.createPlayerAwards = function createPlayerAwards({
 
 </script>
 <script>
-// Shared by the standalone player, offline WebViews and operations.
+// Shared by the player and operations web pages.
 // The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
@@ -4607,10 +5052,9 @@ window.createPlayerAwards = function createPlayerAwards({
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  const native = document.querySelector('meta[name="rr-native"]');
   // Only network previews use the operations service. Never switch to a
   // separate local balance on a temporary network failure.
-  const shared = !native && /^https?:$/.test(location.protocol) &&
+  const shared = /^https?:$/.test(location.protocol) &&
     (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
   const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
   if (endpoint && location.port === '8000') endpoint.port = '8888';
@@ -4773,7 +5217,7 @@ window.createPlayerAwards = function createPlayerAwards({
   // Keep the two ports, separate browsers and offline windows in sync.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  if (!native) setInterval(()=>{ if (!document.hidden) refresh(); },3500);
+  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));
@@ -5029,35 +5473,57 @@ const embeddedImageUrls = {
     return localized(item.title);
   }
 
+  // List and detail must agree about blinds, guaranteed prizes and historical pools.
+  function eventFigure(item, past) {
+    const source = item.source ?? {};
+    if (item.kind === 'cash') return { label: '盲注', value: source.blinds };
+    const guarantee = !past && (source.guarantee || (/\sGTD$/i.test(source.pool) && source.pool));
+    return guarantee
+      ? { label: '保證獎池', value: guarantee.replace(/\s+GTD$/i, '') }
+      : { label: '獎池', value: source.pool };
+  }
+
+  function registrationOpen(item) {
+    return item?.preRegistration && !pastEventIds.has(item.id) && item.source?.status !== 'Event cancelled';
+  }
+
   function eventCard(event, past = false) {
     const source = event.source ?? {};
     const cash = event.kind === 'cash';
-    const amount = cash ? source.blinds : past ? source.pool : source.guarantee ?? source.pool;
+    const { label: poolLabel, value: pool } = eventFigure(event, past);
     const elapsed = finishedElapsed(source.status);
     const status = elapsed ? `${t('活動已結束')} ${elapsed}` : t(source.status ?? '');
-    return `
-      <a class="schedule-entry${past ? '' : ' schedule-entry--upcoming'}" data-route href="#event/${escapeHtml(event.id)}">
-        <span class="schedule-entry-top">
-          <span class="schedule-start">${icon('clock')}<strong>${escapeHtml(eventTime(event))}</strong></span>
-          ${!cash && source.buyin ? `<span class="schedule-buyin"><small>${localized('Buy-in')}</small><strong>${moneyText(source.buyin)}</strong></span>` : ''}
-          ${status ? `<small class="schedule-status ${eventStatusClass(source.status)}">${escapeHtml(status)}</small>` : ''}
+    const canRegister = registrationOpen(event);
+    const registered = confirmedRegistrations.has(event.id);
+    const price = source.buyin ? `<span class="schedule-buyin">${localized(cash ? '買入範圍' : 'Buy-in')} <strong>${moneyText(source.buyin)}</strong></span>` : '';
+    const time = escapeHtml(eventTime(event));
+    const info = [
+      source.players && `${localized(cash ? '座位' : '玩家')} ${escapeHtml(source.players)}`,
+      source.level && `${localized('級別')} ${localized(source.level)}`,
+      source.note && localized(source.note),
+      source.chips && escapeHtml(source.chips),
+      source.bigBlinds && localized(source.bigBlinds),
+    ].filter(Boolean);
+    return `<article class="schedule-entry">
+      <a class="schedule-entry-main" data-route href="#event/${escapeHtml(event.id)}">
+        <span class="vellum-icon">${icon(cash ? 'buyin-chip' : 'trophy')}</span>
+        <span class="schedule-description">
+          <strong class="schedule-entry-title">${past ? localized(event.title) : cardTitle(event)}</strong>
+          <small class="schedule-start"><time>${time}</time>${status ? ` · <span class="schedule-status ${eventStatusClass(source.status)}">${escapeHtml(status)}</span>` : ''}</small>
         </span>
-        <strong class="schedule-entry-title">${past ? localized(event.title) : cardTitle(event)}</strong>
-        ${amount ? `<strong class="schedule-entry-pool">${cash ? `<small>${localized('盲注')}</small> ` : ''}${moneyText(amount)}</strong>` : ''}
-        ${(source.players || source.level) ? `<span class="schedule-entry-facts">
-          ${source.players ? `<span><small>${localized(cash ? '座位' : '玩家')}</small><strong>${escapeHtml(source.players)}</strong></span>` : ''}
-          ${source.level ? `<span><small>${localized('級別')}</small><strong>${localized(source.level)}</strong></span>` : ''}
-        </span>` : ''}
-        ${source.note ? `<span class="schedule-entry-note">${localized(source.note)}</span>` : ''}
-        ${((cash && source.buyin) || source.chips || source.bigBlinds) ? `<span class="schedule-entry-link">
-          ${cash ? `<span>${localized('買入範圍')}</span>` : ''}
-          ${cash && source.buyin ? `<strong>${moneyText(source.buyin)}</strong>` : ''}
-          ${source.chips ? `<span>${escapeHtml(source.chips)}</span>` : ''}
-          ${source.bigBlinds ? `<span>${localized(source.bigBlinds)}</span>` : ''}
-        </span>` : ''}
-        ${!past && event.preRegistration ? `<span class="schedule-entry-reg">${localized(confirmedRegistrations.has(event.id) ? '已預先登記' : '預先登記開放')}${icon('chevron')}</span>` : ''}
-        ${source.lateEntry ? `<span class="schedule-entry-cutoff"><small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong></span>` : ''}
-      </a>`;
+        ${!canRegister || registered ? icon('chevron') : ''}
+      </a>
+      ${info.length ? `<div class="schedule-entry-facts">${info.map(value => `<span>${value}</span>`).join('')}</div>` : ''}
+      ${source.lateEntry ? `<small class="schedule-entry-cutoff">${localized('延遲入場截止')} ${localized(source.lateEntry)}</small>` : ''}
+      ${canRegister || price ? `<div class="schedule-entry-meta">
+        ${canRegister ? `<span class="schedule-registration-status" role="status" tabindex="-1">${localized(registered ? '已預先登記' : '預先登記開放')}</span>` : ''}
+        ${price}
+      </div>` : ''}
+      ${pool || (canRegister && !registered) ? `<div class="schedule-entry-footer">
+        ${pool ? `<span class="schedule-entry-pool"><small>${localized(poolLabel)}</small>${moneyText(pool)}</span>` : ''}
+        ${canRegister && !registered ? `<button type="button" class="schedule-entry-reg dialog-button dialog-button--primary" data-register-event="${escapeHtml(event.id)}" aria-haspopup="dialog" aria-label="${localized('預先登記')} · ${cardTitle(event)}">${localized('預先登記')}</button>` : ''}
+      </div>` : ''}
+    </article>`;
   }
 
   function imageUrl(filename) {
@@ -5084,12 +5550,14 @@ const embeddedImageUrls = {
       const title = text(slide.coverTitle) || (captions && !meta && !guarantee ? t(club.name) : '');
       const headline = escapeHtml(title);
       const caption = title || guarantee || meta;
-      return `<div class="${coverClass}${caption ? '' : ' rr-no-caption'}">
+      const builtIn = caption && slide.image && !slide.cover;
+      return `<div class="${coverClass}${caption ? ' vellum-card' : ' rr-no-caption'}${builtIn ? ' club-cover--branded' : ''}">
         <img class="club-cover-art" src="${slideImage(slide)}" width="1200" height="488" draggable="false" alt="${escapeHtml(text(slide.imageAlt) || title || t(club.name))}">
         ${caption ? `<span class="club-cover-copy">
+          ${builtIn ? `<span class="cover-id">RIVER ROOM ${meta ? `<span>${escapeHtml(meta)}</span>` : ''}</span>` : ''}
           ${headline ? `<strong class="club-cover-title">${headline}</strong>` : ''}
           ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
-          ${meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
+          ${!builtIn && meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
         </span>` : ''}
       </div>`;
     }, {lang:language, name:t(club.name), scope:event ? 'event' : 'club', player:true});
@@ -5204,8 +5672,8 @@ const embeddedImageUrls = {
       rail.innerHTML = [...dates].map(([date, [item]]) => {
         const amount = cash ? item.source?.blinds : past ? item.source?.pool : item.source?.guarantee;
         return `<button type="button" class="schedule-date" data-date="${escapeHtml(date)}" aria-controls="schedule-day-${escapeHtml(date)}" aria-pressed="false">
-          <strong>${dateLabel(item)} <span>${weekday(item)}</span></strong>
-          ${amount ? `<small>${moneyText(amount)}</small>` : ''}
+          <strong>${dateLabel(item)} <span>${date === todayDate ? escapeHtml(todayLabel) : weekday(item)}</span></strong>
+          ${amount ? `<small class="sr-only">${moneyText(amount)}</small>` : ''}
         </button>`;
       }).join('');
       rail.scrollLeft = 0;
@@ -5213,7 +5681,7 @@ const embeddedImageUrls = {
         const day = escapeHtml(date);
         const today = date === todayDate;
         return `<section class="schedule-day" id="schedule-day-${day}" data-schedule-day="${day}" aria-labelledby="schedule-title-${day}">
-          <h3 class="schedule-day-title" id="schedule-title-${day}">
+          <h3 class="schedule-day-title${today ? ' sr-only' : ''}" id="schedule-title-${day}">
             <span class="schedule-day-date${today ? ' schedule-day-date--today' : ''}">
               ${icon('calendar')}
               <time datetime="${day}">${today ? escapeHtml(todayLabel) : dayHeading(date)}</time>
@@ -5485,9 +5953,9 @@ const embeddedImageUrls = {
   function eventMainFacts(facts) {
     const rows = facts.filter(([, value]) => value);
     if (!rows.length) return '';
-    return `<dl class="event-main-stats">${rows.map(([label, value, symbol]) => `
+    return `<dl class="event-main-stats">${rows.map(([label, value]) => `
       <div class="event-main-row">
-        <dt class="event-main-label">${icon(symbol)}<span>${localized(label)}</span></dt>
+        <dt class="event-main-label">${localized(label)}</dt>
         <dd class="event-main-value">${moneyText(value)}</dd>
       </div>`).join('')}</dl>`;
   }
@@ -5501,77 +5969,110 @@ const embeddedImageUrls = {
     </section>`;
   }
 
+  function eventFeature(item, past, organizer) {
+    const source = item.source ?? {};
+    const { label, value: figure } = eventFigure(item, past);
+    const dateStyle = { month: 'numeric', day: 'numeric', weekday: 'short' };
+    const instant = useLocalTimezone && eventStartInstant(item);
+    const date = instant ? new Intl.DateTimeFormat(language, dateStyle).format(instant) : formatDate(item.date, dateStyle);
+    return `<div class="detail-context">
+      <div class="event-feature vellum-card">
+        <div class="event-feature-meta">
+          <span>${localized(figure ? label : '場次概覽')}</span>
+          <span class="event-feature-date">${escapeHtml(date)}</span>
+        </div>
+        ${figure ? `<strong class="event-feature-figure">${moneyText(figure)}</strong>` : ''}
+        <div class="event-feature-session">
+          <h1 class="event-detail-title" id="event-title" aria-label="${localized(item.title)}" tabindex="-1">${cardTitle(item)}</h1>
+          <strong>${escapeHtml(eventTime(item))}</strong>
+        </div>
+        ${organizer ? `<p class="club-location">${localized(organizer)}</p>` : ''}
+        ${source.note ? `<p>${localized(source.note)}</p>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function eventEntryBar(item) {
+    const buyin = item.source?.buyin;
+    return `<div class="event-entry-bar">
+      ${buyin ? `<div class="event-entry-cost"><small>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</small>
+        <strong>${moneyText(buyin)}</strong></div>` : ''}
+      <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${confirmedRegistrations.has(item.id) ? ' hidden' : ''}>${localized('預先登記')}</button>
+      <strong class="event-entry-confirmed">${localized('已預先登記')}</strong>
+    </div>`;
+  }
+
   function eventMainStatus(item, past) {
     const source = item.source ?? {};
     if (past && source.status !== 'Event cancelled') {
       const relativeTime = finishedElapsed(source.status);
-      return `<p class="event-status--finished">${localized('活動已結束')}${relativeTime ? ` <strong>${escapeHtml(relativeTime)}</strong>` : ''}</p>`;
+      return `<span class="event-status--finished">${localized('活動已結束')}${relativeTime ? ` ${escapeHtml(relativeTime)}` : ''}</span>`;
     }
+    return source.status ? `<span class="${eventStatusClass(source.status)}">${localized(source.status)}</span>` : '';
+  }
 
-    const instant = (source.startLabel || item.kind === 'cash') && eventStartInstant(item);
+  function renderEventMain(item, path, past, club, registration) {
+    const source = item.source ?? {};
+    const cash = item.kind === 'cash';
+    const instant = eventStartInstant(item);
     const start = instant ? new Intl.DateTimeFormat(language, {
       dateStyle: 'full',
       timeStyle: 'short',
+      hourCycle: useLocalTimezone ? undefined : 'h23',
       timeZone: useLocalTimezone ? undefined : venueTimeZone,
-    }).format(instant) : t(source.startLabel ?? '');
-    if (!start && !source.status) return '';
-    return `<div>
-      ${start ? `<p class="event-main-start">${escapeHtml(start)}</p>` : ''}
-      ${source.status ? `<strong class="${eventStatusClass(source.status)}">${localized(source.status)}</strong>` : ''}
-    </div>`;
-  }
-
-  function renderEventMain(item, path, past) {
-    const source = item.source ?? {};
-    const cash = item.kind === 'cash';
+    }).format(instant) : source.startLabel;
     const registered = confirmedRegistrations.has(item.id);
     const status = eventMainStatus(item, past);
+    const level = source.level?.match(/^(.+?)\s*·\s*(\d+)\s*minutes?$/i);
+    const chips = source.chips ?? item.buyins?.chips;
+    const thousands = chips?.match(/^(\d+(?:\.\d+)?)K$/i);
     const counts = hasEventResults(item) ? eventPanels.playerCounts(item) : null;
     const players = counts
       ? `<a class="event-main-row event-main-players" href="${path}/players" data-route>
         <span class="event-main-label">${icon('event-enter')}<span>${localized('參賽玩家')}</span></span>
         <span class="event-main-value">${counts.active} / ${counts.total}${icon('chevron')}</span>
       </a>` : '';
-    const stats = eventMainFacts(cash ? [
-      ['盲注', source.blinds, 'buyin-chip'],
-      ['買入範圍', source.buyin, 'buyin-payment'],
-      ['座位', source.players, 'event-enter'],
-    ] : [
-      ['獎池', source.pool, 'buyin-payment'],
-      ['平均籌碼', source.averageStack, 'event-stack'],
-      ['籌碼總量', source.totalChips, 'buyin-chip'],
+    const stats = eventMainFacts([
+      [cash ? '時間' : '開賽時間', start],
+      ['延遲入場截止', source.lateEntry],
+      ...(cash ? [
+        ['盲注', source.blinds],
+        ['買入範圍', source.buyin],
+        ['座位', source.players],
+      ] : [
+        ['起始籌碼', thousands ? (Number(thousands[1]) * 1000).toLocaleString(language) : chips],
+        [level ? '盲注' : '級別', level?.[1] ?? source.level],
+        ['每級時間', level && t('{minutes} 分鐘', { minutes: level[2] })],
+        ['獎池', source.pool],
+        ['平均籌碼', source.averageStack],
+        ['籌碼總量', source.totalChips],
+      ]),
     ]);
     const [street = item.location, ...addressArea] = item.address ?? [];
     const area = addressArea.length ? addressArea : [source.city, source.country].filter(Boolean);
 
     return `<div class="event-main${cash ? ' event-main--cash' : ''}">
-      ${!past && item.preRegistration ? `
-        <section class="event-main-section event-reservation" aria-labelledby="event-reservation-title">
-          <div class="event-main-heading event-reservation-heading">
-            <h2 id="event-reservation-title">${icon('registration')}<span>${localized(registered ? '已預先登記' : '預先登記開放')}</span></h2>
+      <section class="event-main-section event-main-summary${registration ? ' event-reservation' : ''}" aria-labelledby="event-reservation-title">
+        <div class="event-reservation-heading">
+          <span class="vellum-icon">${icon(cash ? 'cash-table' : 'trophy')}</span>
+          <div>
+            <h2 id="event-reservation-title">${registration ? `<span>${localized(registered ? '已預先登記' : '預先登記開放')}</span>` : status || localized('場次概覽')}</h2>
+            <p class="club-location">${localized(club.name)}${registration && status ? ` · ${status}` : ''}</p>
           </div>
-          <div class="event-main-copy event-reservation-copy">
-            <p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : cash ? '預先登記不保留座位，請到場後向櫃檯報到。' : '登記會連結帳號，並顯示你的頭像與暱稱。')}</p>
-            <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${registered ? ' hidden' : ''}>${localized('預先登記')}</button>
-          </div>
-        </section>` : ''}
-      ${status || source.lateEntry || players || stats ? `<section class="event-main-section event-main-summary">
-        ${status ? `<div class="event-main-status">${icon('clock')}${status}</div>` : ''}
-        ${source.lateEntry ? `<div class="event-main-late">${icon('hourglass')}<div>
-          <small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong>
-        </div></div>` : ''}
+        </div>
         ${players}${stats}
-      </section>` : ''}
+        ${registration ? `<p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : cash ? '預先登記不保留座位，請到場後向櫃檯報到。' : '登記會連結帳號，並顯示你的頭像與暱稱。')}</p>` : ''}
+      </section>
       ${source.prizeGuarantee ? `<section class="event-main-section" aria-labelledby="event-guarantees-title">
         <h2 class="event-main-heading" id="event-guarantees-title">${localized('保證資訊')}</h2>
         ${eventMainFacts([
-          ['保證獎池', source.prizeGuarantee, 'buyin-payment'],
-          ['保證差額', !past && source.overlay, 'buyin-payment'],
+          ['保證獎池', source.prizeGuarantee],
+          ['保證差額', !past && source.overlay],
         ])}
       </section>` : ''}
       ${item.location ? `<section class="event-main-section" aria-labelledby="event-location-title">
         <h2 class="event-main-heading" id="event-location-title">${localized('活動地點')}</h2>
-        ${eventMainFacts([['名稱', item.location, 'location']])}
+        ${eventMainFacts([['名稱', item.location]])}
         ${street ? `<div class="event-main-address">
           <p class="event-main-address-row">${icon('event-pin')}<span>${localized(street)}</span></p>
           ${area.length ? `<p class="event-main-address-row">${icon('event-globe')}<span>${area.map((line) => localized(line)).join('<br>')}</span></p>` : ''}
@@ -5592,6 +6093,7 @@ const embeddedImageUrls = {
 
   function renderEvent(item, club, panel) {
     const past = pastEventIds.has(item.id);
+    const registration = panel === 'overview' && registrationOpen(item);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
     const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
@@ -5608,15 +6110,10 @@ const embeddedImageUrls = {
         content = renderBuyins(item.buyins ?? demoBuyins(item, past), item.refKey === 'adriatic');
         break;
       default:
-        content = renderEventMain(item, path, past);
+        content = renderEventMain(item, path, past, club, registration);
     }
 
-    eventView.innerHTML = `<div data-club-cover>${clubCover(club, item)}</div>
-      <div class="detail-context">
-        <p class="club-location">${localized(club.name)}</p>
-        <h1 class="event-detail-title" id="event-title" tabindex="-1">${localized(item.title)}</h1>
-        ${item.source?.note ? `<p>${localized(item.source.note)}</p>` : ''}
-      </div>
+    eventView.innerHTML = `${eventFeature(item, past, panel !== 'overview' && club.name)}
       ${item.kind === 'cash' ? '' : `<div class="club-control-deck event-detail-deck">
         <nav class="event-detail-tabs club-tabs${showResults ? '' : ' event-detail-tabs--upcoming'}" aria-label="${localized('賽事詳情導覽')}">
           ${eventTabs.filter(([id]) => showResults || id !== 'players').map(([id, label]) => `<a data-route href="${path}${id === 'overview' ? '' : `/${id}`}"
@@ -5624,7 +6121,11 @@ const embeddedImageUrls = {
         </nav>
         ${panel === 'players' ? eventPanels.playerSearch(panelOptions) : ''}
       </div>`}
-      <div class="event-detail-content">${content}</div>`;
+      <div class="event-detail-content">
+        ${content}
+        <div data-club-cover>${clubCover(club, item)}</div>
+      </div>
+      ${registration ? eventEntryBar(item) : ''}`;
     if (panel === 'players') bindParticipantControls(item.id);
   }
 
@@ -5964,6 +6465,7 @@ const embeddedImageUrls = {
 
   function showRegistration(item, club, trigger) {
     registrationTrigger = trigger;
+    registrationDialog.dataset.eventId = item.id;
     const address = item.address ?? [item.location].filter(Boolean);
     registrationContent.innerHTML = `<div class="registration-panel">
       <h2 class="sr-only" id="registration-title" tabindex="-1">${localized('預先登記')}</h2>
@@ -6094,8 +6596,7 @@ const embeddedImageUrls = {
     }
 
     if (trigger.hasAttribute('data-event-directions')) {
-      const current = resolveRoute(location.hash);
-      const venue = current?.item?.location;
+      const venue = eventById.get(registrationDialog.dataset.eventId)?.location ?? resolveRoute(location.hash)?.item?.location;
       if (venue) showEventDirections(venue, trigger);
       return;
     }
@@ -6105,9 +6606,18 @@ const embeddedImageUrls = {
       return;
     }
 
+    if (trigger.hasAttribute('data-register-event')) {
+      const item = eventById.get(trigger.dataset.registerEvent);
+      const club = resolveRoute(location.hash)?.club;
+      if (club && item?.clubId === club.id && registrationOpen(item) && !confirmedRegistrations.has(item.id)) {
+        showRegistration(item, club, trigger);
+      }
+      return;
+    }
+
     if (trigger.hasAttribute('data-pre-registration')) {
       const current = resolveRoute(location.hash);
-      if (current?.item?.preRegistration) showRegistration(current.item, current.organizer, trigger);
+      if (registrationOpen(current?.item)) showRegistration(current.item, current.organizer, trigger);
       return;
     }
 
@@ -6117,13 +6627,20 @@ const embeddedImageUrls = {
     }
 
     if (trigger.hasAttribute('data-confirm-registration')) {
-      const current = resolveRoute(location.hash);
-      if (!current?.item?.preRegistration || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
-      confirmedRegistrations.add(current.item.id);
-      if (current.item.kind === 'cash') saveState();
-      eventView.querySelector('#event-reservation-title span').textContent = t('已預先登記');
-      eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
-      eventView.querySelector('[data-pre-registration]').hidden = true;
+      const item = eventById.get(registrationDialog.dataset.eventId);
+      if (!registrationOpen(item) || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
+      confirmedRegistrations.add(item.id);
+      if (item.kind === 'cash') saveState();
+      const entry = registrationTrigger?.closest('.schedule-entry');
+      if (entry) {
+        registrationTrigger.hidden = true;
+        registrationTrigger = entry.querySelector('.schedule-registration-status');
+        registrationTrigger.textContent = t('已預先登記');
+      } else {
+        eventView.querySelector('#event-reservation-title span').textContent = t('已預先登記');
+        eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
+        eventView.querySelector('[data-pre-registration]').hidden = true;
+      }
       registrationDialog.close();
       return;
     }
@@ -6157,6 +6674,7 @@ const embeddedImageUrls = {
   });
 
   registrationDialog.addEventListener('close', () => {
+    delete registrationDialog.dataset.eventId;
     const target = registrationTrigger?.hidden ? eventView.querySelector('.event-reservation-status') : registrationTrigger;
     target?.focus({ preventScroll: true });
     registrationTrigger = undefined;
@@ -6245,7 +6763,7 @@ const embeddedImageUrls = {
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = Math.min(crop, 256);
       const context = canvas.getContext('2d');
-      context.fillStyle = '#17243a';
+      context.fillStyle = getComputedStyle(document.body).backgroundColor;
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2,
         crop, crop, 0, 0, canvas.width, canvas.height);
@@ -6324,7 +6842,7 @@ const embeddedImageUrls = {
       this.classList.toggle('is-long', balance >= 1000000);
       if (!this.firstElementChild) {
         this.innerHTML = `<button type="button" class="wallet-launch" data-wallet-launch aria-haspopup="dialog" aria-controls="player-wallet">
-          ${icon('wallet')}<span class="player-balance-copy"><span></span><strong class="rr-amount"></strong></span>
+          ${icon('buyin-chip')}<span class="player-balance-copy"><span></span><strong class="rr-amount"></strong></span>
         </button>`;
       }
       const copy = this.querySelector('.player-balance-copy');
@@ -6778,11 +7296,10 @@ const embeddedImageUrls = {
     history:['我的紀錄','我的记录','My transactions'],
     receipt:['交易詳情','交易详情','Transaction details'],
     back:['返回','返回','Back'],
-    balance:['可用籌碼','可用筹码','Available chips'],
+    balance:['可用餘額','可用余额','Available balance'],
     account:['轉出帳戶','转出账户','Sender'],
     new:['轉移籌碼','转移筹码','Transfer chips'],
     recent:['近期紀錄','近期记录','Recent activity'],
-    allHistory:['全部紀錄','全部记录','All transactions'],
     checkHistory:['查看交易紀錄','查看交易记录','Check transactions'],
     clear:['清除篩選','清除筛选','Clear filter'],
     clearSearch:['清除搜尋','清除搜索','Clear search'],
@@ -6848,7 +7365,7 @@ const embeddedImageUrls = {
     search:'<use href="#i-search"/>',
     check:'<use href="#i-check"/>',
     email:'<use href="#i-envelope"/>',
-    wallet:'<use href="#i-wallet"/>',
+    transfer:'<path d="M4 8h16l-4-4m4 12H4l4 4"/>',
   };
   const icon = (key) => `<svg class="icon wallet-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
@@ -7014,24 +7531,26 @@ const embeddedImageUrls = {
       const incoming = entry.to === me;
       const other = incoming ? entry.from : entry.to;
       return `<li><button type="button" class="wallet-list-row" data-wallet-record data-id="${esc(entry.id)}">
-        <span class="wallet-record-icon">${icon(entry.type === 'buy' ? 'card' : incoming ? 'receive' : 'send')}</span>
+        <span class="wallet-record-icon vellum-icon">${icon(entry.type === 'buy' ? 'card' : incoming ? 'receive' : 'send')}</span>
         <span class="wallet-record-main"><strong>${esc(recordTitle(entry))}</strong>
-          <small>${esc(localTime(entry.at))} · ${esc(player(other)?.id || name(other))}</small></span>
-        <strong class="wallet-record-number rr-amount" data-flow>${incoming ? '+' : '−'}${esc(chipText(entry.amount))}</strong>
+          <small>${esc(localTime(entry.at))} <span class="wallet-counterparty">· ${esc(player(other)?.id || name(other))}</span></small></span>
+        <strong class="wallet-record-number rr-amount" data-flow>${incoming ? '+' : '−'}${esc(format(entry.amount))}<span class="sr-only"> ${text('chips')}</span></strong>
         ${icon('next')}</button></li>`;
     }).join('')}</ul>`;
   }
 
   function homeMarkup() {
-    return `<div class="wallet-card">
-      <div><span>${icon('wallet')}${text('balance')}</span>${amountText(balance())}<p>${esc(account(me))}</p></div>
-      <p class="wallet-hint" data-wallet-status role="status" hidden></p>
-      ${button('transfer', text('new'), 'wallet-primary wallet-wide')}
+    return `<div class="wallet-card vellum-card">
+      <div class="wallet-between"><span class="wallet-brand" lang="en">RIVER ROOM</span><span class="wallet-badge">${text('balance')}</span></div>
+      <div class="wallet-figure"><strong class="wallet-number rr-amount">${esc(format(balance()))}</strong> <small>${text('chips')}</small></div>
+      <div class="wallet-between"><span>${esc(name(me))}</span><span class="rr-num">${esc(me)}</span></div>
     </div>
+    <p class="wallet-hint" data-wallet-status role="status" hidden></p>
+    <button type="button" class="wallet-button wallet-primary wallet-wide" data-wallet-action="transfer">${icon('transfer')}${text('new')}</button>
     <section class="wallet-recent">
-      <header class="wallet-recent-header"><h3>${text('recent')}</h3>
-        ${button('history', text('allHistory'), 'wallet-history-link')}</header>
+      <h3>${text('recent')}</h3>
       <div data-wallet-records>${historyMarkup()}</div>
+      <button type="button" class="wallet-history-link wallet-wide" data-wallet-action="history">${text('checkHistory')}${icon('next')}</button>
     </section>`;
   }
 
@@ -7246,7 +7765,7 @@ const embeddedImageUrls = {
       list.innerHTML = resultMarkup();
       if (selectedId) [...list.querySelectorAll('[data-wallet-recipient]')].find(el => el.dataset.id === selectedId)?.focus({preventScroll:true});
     }
-    if (step === 'home') body.querySelector('.wallet-card .wallet-number').textContent = chipText(balance());
+    if (step === 'home') body.querySelector('.wallet-card .wallet-number').textContent = format(balance());
     if (step === 'home' || step === 'history') {
       const list = body.querySelector('[data-wallet-records]');
       const next = historyMarkup(step === 'history');

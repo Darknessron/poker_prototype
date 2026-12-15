@@ -1,0 +1,127 @@
+/* River Room player · VELLUM. Override the shared tokens only in the standalone player. */
+:root[data-rr-theme="vellum"] {
+  color-scheme: light;
+  /* 01  基礎值 */
+  --rr-yellow: #FFF344;
+  --rr-carbon: #1A1A1A;
+  --rr-paper: #F5F4F2;
+  --rr-white: #FFFFFF;
+  --rr-ash: #61615F;
+  --rr-stone: #838380;
+  --rr-fog: #E4E3E0;
+  --rr-cloud: #EEEDEB;
+  --rr-straw: #FFFBD6;
+  --rr-forest: #146A46;
+  --rr-brick: #AC303A;
+  --rr-lemon-light: #FFF87C;
+  --rr-lemon-deep: #E9DC29;
+  --rr-family: -apple-system, BlinkMacSystemFont, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --rr-display: "SF Pro Display", var(--rr-family);
+  --rr-regular: 400;
+  --rr-medium: 500;
+  --rr-semibold: 600;
+  --rr-bold: var(--rr-semibold);
+  --rr-4: .25rem; --rr-8: .5rem; --rr-12: .75rem;
+  --rr-16: 1rem; --rr-20: 1.25rem; --rr-24: 1.5rem; --rr-32: 2rem;
+  --rr-type-14: .875rem; --rr-type-16: 1rem; --rr-type-20: 1.25rem;
+  --rr-type-28: 1.75rem; --rr-type-36: 2.25rem;
+  --rr-120: 120ms; --rr-200: 200ms;
+  /* 02  依用途分配。原 --rr-action 供文字與線條使用，按鈕填色改用 --rr-accent。 */
+  --rr-page: var(--rr-paper);
+  --rr-surface: var(--rr-white);
+  --rr-inverse: var(--rr-carbon);
+  --rr-on-inverse: var(--rr-white);
+  --rr-text: var(--rr-carbon);
+  --rr-subtle: var(--rr-ash);
+  --rr-line: var(--rr-fog);
+  --rr-outline: var(--rr-stone);
+  --rr-action: var(--rr-carbon);
+  --rr-on-action: var(--rr-white);
+  --rr-accent: var(--rr-yellow);
+  --rr-on-accent: var(--rr-carbon);
+  --rr-brand: var(--rr-carbon);
+  --rr-value: var(--rr-text);
+  --rr-positive: var(--rr-forest);
+  --rr-negative: var(--rr-brick);
+  --rr-focus: var(--rr-carbon);
+  --rr-focus-inverse: var(--rr-yellow);
+  --rr-hover: var(--rr-paper);
+  --rr-pressed: var(--rr-cloud);
+  --rr-selected: var(--rr-straw);
+  --rr-scrim: rgb(26 26 26 / 36%);
+  --rr-light-wash: radial-gradient(ellipse 21rem 17rem at 85% 0%,rgb(255 243 68 / 24%),transparent 100%);
+  --rr-shadow: 0 8px 24px rgb(26 26 26 / 6%);
+  --rr-note: var(--rr-type-14); --rr-note-line: 1.25rem;
+  --rr-body: var(--rr-type-16); --rr-body-line: 1.5rem;
+  --rr-heading: var(--rr-type-20); --rr-heading-line: 1.75rem;
+  --rr-title: var(--rr-type-28); --rr-title-line: 2.25rem;
+  --rr-figure: var(--rr-type-36); --rr-figure-line: 2.75rem;
+  --rr-gutter: var(--rr-16);
+  --rr-control-radius: var(--rr-12);
+  --rr-panel-radius: var(--rr-20);
+  --rr-pill: 999px;
+  --rr-control: 3rem; --rr-compact: 2.5rem;
+  --rr-glyph: var(--rr-20); --rr-stroke: 1.75;
+  --rr-fast: var(--rr-120); --rr-enter: var(--rr-200);
+  /* 03  元件 */
+  --rr-button-bg: var(--rr-accent);
+  --rr-button-fg: var(--rr-on-accent);
+  --rr-button-hover: var(--rr-lemon-light);
+  --rr-button-pressed: var(--rr-lemon-deep);
+  --rr-button-radius: var(--rr-pill);
+  --rr-button-off: var(--rr-cloud);
+  --rr-button-off-fg: var(--rr-subtle);
+  --rr-field-bg: var(--rr-surface);
+  --rr-field-line: var(--rr-outline);
+  --rr-amount-fg: var(--rr-value);
+  --rr-tab-active: var(--rr-action);
+  --rr-chip-selected-bg: var(--rr-inverse);
+  --rr-chip-selected-fg: var(--rr-on-inverse);
+  --rr-dialog-bg: var(--rr-surface);
+  --rr-card-bg: var(--rr-surface);
+  --rr-card-shadow: var(--rr-shadow);
+  --rr-member-bg: var(--rr-inverse);
+  --rr-member-text: var(--rr-on-inverse);
+  --rr-row-selected: var(--rr-selected);
+  --rr-row-min: 3.5rem;
+}
+@media (min-width: 48rem) {
+  :root[data-rr-theme="vellum"] { --rr-gutter: var(--rr-24) }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-rr-theme="vellum"] { --rr-fast: 0ms; --rr-enter: 0ms }
+}
+:root[data-rr-theme="vellum"] .rr-ui {
+  color-scheme: light;
+  --rr-hit: var(--rr-control);
+}
+:root[data-rr-theme="vellum"] .rr-inbox-badge {
+  --rr-action: var(--rr-accent);
+  --rr-on-action: var(--rr-on-accent);
+}
+
+/* Player surfaces. Use the inverted text pair only inside the membership-style panels. */
+.vellum-card {
+  --rr-text: var(--rr-on-inverse);
+  --rr-amount-fg: var(--rr-on-inverse);
+  --rr-subtle: #dededb;
+  --rr-focus: var(--rr-focus-inverse);
+  color: var(--rr-text);
+  border-radius: var(--rr-panel-radius);
+  background:
+    radial-gradient(ellipse 47% 95% at 93% 8%, rgb(255 243 68 / 17%), transparent 67%),
+    linear-gradient(145deg, #292929 0%, #121212 88%);
+}
+.vellum-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  flex: none;
+  border-radius: var(--rr-control-radius);
+  color: var(--rr-accent);
+  background: var(--rr-inverse);
+}
+@media (forced-colors: active) {
+  .vellum-card, .vellum-icon { border: 1px solid CanvasText; }
+}

@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-rr-theme="vellum">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1727">
+  <meta name="theme-color" content="#f5f4f2">
   <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
-  <title data-i18n>河牌俱樂部 · 藍色大廳</title>
+  <title data-i18n>河牌俱樂部 · 賽事大廳</title>
   <link rel="stylesheet" href="ui-tokens.css">
+  <link rel="stylesheet" href="player-theme.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="event-detail.css">
   <link rel="stylesheet" href="notification-center.css">
   <link rel="stylesheet" href="player-awards.css">
   <link rel="stylesheet" href="player-wallet.css">
@@ -182,7 +184,7 @@
 
       <section id="profile" class="app-view" data-view="profile" aria-labelledby="player-title" hidden>
         <h1 class="sr-only" id="player-title" tabindex="-1" data-i18n>個人資料</h1>
-        <div class="player-identity">
+        <div class="player-identity vellum-card">
           <div class="player-portrait" aria-hidden="true">
             <span id="player-initials"></span>
             <img id="player-avatar" width="80" height="80" alt="" hidden>
@@ -238,8 +240,8 @@
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </a>
           <button type="button" class="settings-item settings-item--appearance" disabled>
-            <strong data-i18n>深色模式</strong>
-            <span class="setting-value" data-i18n>深色</span>
+            <strong data-i18n>介面外觀</strong>
+            <span class="setting-value" data-i18n>淺色</span>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </button>
           <label class="settings-item settings-item--timezone">
@@ -263,7 +265,7 @@
       </section>
 
       <section id="language" class="app-view" data-view="language" aria-labelledby="language-title" hidden>
-        <div class="screen-heading">
+        <div class="sr-only">
           <h1 id="language-title" tabindex="-1" data-i18n>語言</h1>
         </div>
         <fieldset class="language-options">

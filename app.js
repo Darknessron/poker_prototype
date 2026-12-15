@@ -203,35 +203,57 @@
     return localized(item.title);
   }
 
+  // List and detail must agree about blinds, guaranteed prizes and historical pools.
+  function eventFigure(item, past) {
+    const source = item.source ?? {};
+    if (item.kind === 'cash') return { label: '盲注', value: source.blinds };
+    const guarantee = !past && (source.guarantee || (/\sGTD$/i.test(source.pool) && source.pool));
+    return guarantee
+      ? { label: '保證獎池', value: guarantee.replace(/\s+GTD$/i, '') }
+      : { label: '獎池', value: source.pool };
+  }
+
+  function registrationOpen(item) {
+    return item?.preRegistration && !pastEventIds.has(item.id) && item.source?.status !== 'Event cancelled';
+  }
+
   function eventCard(event, past = false) {
     const source = event.source ?? {};
     const cash = event.kind === 'cash';
-    const amount = cash ? source.blinds : past ? source.pool : source.guarantee ?? source.pool;
+    const { label: poolLabel, value: pool } = eventFigure(event, past);
     const elapsed = finishedElapsed(source.status);
     const status = elapsed ? `${t('活動已結束')} ${elapsed}` : t(source.status ?? '');
-    return `
-      <a class="schedule-entry${past ? '' : ' schedule-entry--upcoming'}" data-route href="#event/${escapeHtml(event.id)}">
-        <span class="schedule-entry-top">
-          <span class="schedule-start">${icon('clock')}<strong>${escapeHtml(eventTime(event))}</strong></span>
-          ${!cash && source.buyin ? `<span class="schedule-buyin"><small>${localized('Buy-in')}</small><strong>${moneyText(source.buyin)}</strong></span>` : ''}
-          ${status ? `<small class="schedule-status ${eventStatusClass(source.status)}">${escapeHtml(status)}</small>` : ''}
+    const canRegister = registrationOpen(event);
+    const registered = confirmedRegistrations.has(event.id);
+    const price = source.buyin ? `<span class="schedule-buyin">${localized(cash ? '買入範圍' : 'Buy-in')} <strong>${moneyText(source.buyin)}</strong></span>` : '';
+    const time = escapeHtml(eventTime(event));
+    const info = [
+      source.players && `${localized(cash ? '座位' : '玩家')} ${escapeHtml(source.players)}`,
+      source.level && `${localized('級別')} ${localized(source.level)}`,
+      source.note && localized(source.note),
+      source.chips && escapeHtml(source.chips),
+      source.bigBlinds && localized(source.bigBlinds),
+    ].filter(Boolean);
+    return `<article class="schedule-entry">
+      <a class="schedule-entry-main" data-route href="#event/${escapeHtml(event.id)}">
+        <span class="vellum-icon">${icon(cash ? 'buyin-chip' : 'trophy')}</span>
+        <span class="schedule-description">
+          <strong class="schedule-entry-title">${past ? localized(event.title) : cardTitle(event)}</strong>
+          <small class="schedule-start"><time>${time}</time>${status ? ` · <span class="schedule-status ${eventStatusClass(source.status)}">${escapeHtml(status)}</span>` : ''}</small>
         </span>
-        <strong class="schedule-entry-title">${past ? localized(event.title) : cardTitle(event)}</strong>
-        ${amount ? `<strong class="schedule-entry-pool">${cash ? `<small>${localized('盲注')}</small> ` : ''}${moneyText(amount)}</strong>` : ''}
-        ${(source.players || source.level) ? `<span class="schedule-entry-facts">
-          ${source.players ? `<span><small>${localized(cash ? '座位' : '玩家')}</small><strong>${escapeHtml(source.players)}</strong></span>` : ''}
-          ${source.level ? `<span><small>${localized('級別')}</small><strong>${localized(source.level)}</strong></span>` : ''}
-        </span>` : ''}
-        ${source.note ? `<span class="schedule-entry-note">${localized(source.note)}</span>` : ''}
-        ${((cash && source.buyin) || source.chips || source.bigBlinds) ? `<span class="schedule-entry-link">
-          ${cash ? `<span>${localized('買入範圍')}</span>` : ''}
-          ${cash && source.buyin ? `<strong>${moneyText(source.buyin)}</strong>` : ''}
-          ${source.chips ? `<span>${escapeHtml(source.chips)}</span>` : ''}
-          ${source.bigBlinds ? `<span>${localized(source.bigBlinds)}</span>` : ''}
-        </span>` : ''}
-        ${!past && event.preRegistration ? `<span class="schedule-entry-reg">${localized(confirmedRegistrations.has(event.id) ? '已預先登記' : '預先登記開放')}${icon('chevron')}</span>` : ''}
-        ${source.lateEntry ? `<span class="schedule-entry-cutoff"><small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong></span>` : ''}
-      </a>`;
+        ${!canRegister || registered ? icon('chevron') : ''}
+      </a>
+      ${info.length ? `<div class="schedule-entry-facts">${info.map(value => `<span>${value}</span>`).join('')}</div>` : ''}
+      ${source.lateEntry ? `<small class="schedule-entry-cutoff">${localized('延遲入場截止')} ${localized(source.lateEntry)}</small>` : ''}
+      ${canRegister || price ? `<div class="schedule-entry-meta">
+        ${canRegister ? `<span class="schedule-registration-status" role="status" tabindex="-1">${localized(registered ? '已預先登記' : '預先登記開放')}</span>` : ''}
+        ${price}
+      </div>` : ''}
+      ${pool || (canRegister && !registered) ? `<div class="schedule-entry-footer">
+        ${pool ? `<span class="schedule-entry-pool"><small>${localized(poolLabel)}</small>${moneyText(pool)}</span>` : ''}
+        ${canRegister && !registered ? `<button type="button" class="schedule-entry-reg dialog-button dialog-button--primary" data-register-event="${escapeHtml(event.id)}" aria-haspopup="dialog" aria-label="${localized('預先登記')} · ${cardTitle(event)}">${localized('預先登記')}</button>` : ''}
+      </div>` : ''}
+    </article>`;
   }
 
   function imageUrl(filename) {
@@ -258,12 +280,14 @@
       const title = text(slide.coverTitle) || (captions && !meta && !guarantee ? t(club.name) : '');
       const headline = escapeHtml(title);
       const caption = title || guarantee || meta;
-      return `<div class="${coverClass}${caption ? '' : ' rr-no-caption'}">
+      const builtIn = caption && slide.image && !slide.cover;
+      return `<div class="${coverClass}${caption ? ' vellum-card' : ' rr-no-caption'}${builtIn ? ' club-cover--branded' : ''}">
         <img class="club-cover-art" src="${slideImage(slide)}" width="1200" height="488" draggable="false" alt="${escapeHtml(text(slide.imageAlt) || title || t(club.name))}">
         ${caption ? `<span class="club-cover-copy">
+          ${builtIn ? `<span class="cover-id">RIVER ROOM ${meta ? `<span>${escapeHtml(meta)}</span>` : ''}</span>` : ''}
           ${headline ? `<strong class="club-cover-title">${headline}</strong>` : ''}
           ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
-          ${meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
+          ${!builtIn && meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
         </span>` : ''}
       </div>`;
     }, {lang:language, name:t(club.name), scope:event ? 'event' : 'club', player:true});
@@ -378,8 +402,8 @@
       rail.innerHTML = [...dates].map(([date, [item]]) => {
         const amount = cash ? item.source?.blinds : past ? item.source?.pool : item.source?.guarantee;
         return `<button type="button" class="schedule-date" data-date="${escapeHtml(date)}" aria-controls="schedule-day-${escapeHtml(date)}" aria-pressed="false">
-          <strong>${dateLabel(item)} <span>${weekday(item)}</span></strong>
-          ${amount ? `<small>${moneyText(amount)}</small>` : ''}
+          <strong>${dateLabel(item)} <span>${date === todayDate ? escapeHtml(todayLabel) : weekday(item)}</span></strong>
+          ${amount ? `<small class="sr-only">${moneyText(amount)}</small>` : ''}
         </button>`;
       }).join('');
       rail.scrollLeft = 0;
@@ -387,7 +411,7 @@
         const day = escapeHtml(date);
         const today = date === todayDate;
         return `<section class="schedule-day" id="schedule-day-${day}" data-schedule-day="${day}" aria-labelledby="schedule-title-${day}">
-          <h3 class="schedule-day-title" id="schedule-title-${day}">
+          <h3 class="schedule-day-title${today ? ' sr-only' : ''}" id="schedule-title-${day}">
             <span class="schedule-day-date${today ? ' schedule-day-date--today' : ''}">
               ${icon('calendar')}
               <time datetime="${day}">${today ? escapeHtml(todayLabel) : dayHeading(date)}</time>
@@ -659,9 +683,9 @@
   function eventMainFacts(facts) {
     const rows = facts.filter(([, value]) => value);
     if (!rows.length) return '';
-    return `<dl class="event-main-stats">${rows.map(([label, value, symbol]) => `
+    return `<dl class="event-main-stats">${rows.map(([label, value]) => `
       <div class="event-main-row">
-        <dt class="event-main-label">${icon(symbol)}<span>${localized(label)}</span></dt>
+        <dt class="event-main-label">${localized(label)}</dt>
         <dd class="event-main-value">${moneyText(value)}</dd>
       </div>`).join('')}</dl>`;
   }
@@ -675,77 +699,110 @@
     </section>`;
   }
 
+  function eventFeature(item, past, organizer) {
+    const source = item.source ?? {};
+    const { label, value: figure } = eventFigure(item, past);
+    const dateStyle = { month: 'numeric', day: 'numeric', weekday: 'short' };
+    const instant = useLocalTimezone && eventStartInstant(item);
+    const date = instant ? new Intl.DateTimeFormat(language, dateStyle).format(instant) : formatDate(item.date, dateStyle);
+    return `<div class="detail-context">
+      <div class="event-feature vellum-card">
+        <div class="event-feature-meta">
+          <span>${localized(figure ? label : '場次概覽')}</span>
+          <span class="event-feature-date">${escapeHtml(date)}</span>
+        </div>
+        ${figure ? `<strong class="event-feature-figure">${moneyText(figure)}</strong>` : ''}
+        <div class="event-feature-session">
+          <h1 class="event-detail-title" id="event-title" aria-label="${localized(item.title)}" tabindex="-1">${cardTitle(item)}</h1>
+          <strong>${escapeHtml(eventTime(item))}</strong>
+        </div>
+        ${organizer ? `<p class="club-location">${localized(organizer)}</p>` : ''}
+        ${source.note ? `<p>${localized(source.note)}</p>` : ''}
+      </div>
+    </div>`;
+  }
+
+  function eventEntryBar(item) {
+    const buyin = item.source?.buyin;
+    return `<div class="event-entry-bar">
+      ${buyin ? `<div class="event-entry-cost"><small>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</small>
+        <strong>${moneyText(buyin)}</strong></div>` : ''}
+      <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${confirmedRegistrations.has(item.id) ? ' hidden' : ''}>${localized('預先登記')}</button>
+      <strong class="event-entry-confirmed">${localized('已預先登記')}</strong>
+    </div>`;
+  }
+
   function eventMainStatus(item, past) {
     const source = item.source ?? {};
     if (past && source.status !== 'Event cancelled') {
       const relativeTime = finishedElapsed(source.status);
-      return `<p class="event-status--finished">${localized('活動已結束')}${relativeTime ? ` <strong>${escapeHtml(relativeTime)}</strong>` : ''}</p>`;
+      return `<span class="event-status--finished">${localized('活動已結束')}${relativeTime ? ` ${escapeHtml(relativeTime)}` : ''}</span>`;
     }
+    return source.status ? `<span class="${eventStatusClass(source.status)}">${localized(source.status)}</span>` : '';
+  }
 
-    const instant = (source.startLabel || item.kind === 'cash') && eventStartInstant(item);
+  function renderEventMain(item, path, past, club, registration) {
+    const source = item.source ?? {};
+    const cash = item.kind === 'cash';
+    const instant = eventStartInstant(item);
     const start = instant ? new Intl.DateTimeFormat(language, {
       dateStyle: 'full',
       timeStyle: 'short',
+      hourCycle: useLocalTimezone ? undefined : 'h23',
       timeZone: useLocalTimezone ? undefined : venueTimeZone,
-    }).format(instant) : t(source.startLabel ?? '');
-    if (!start && !source.status) return '';
-    return `<div>
-      ${start ? `<p class="event-main-start">${escapeHtml(start)}</p>` : ''}
-      ${source.status ? `<strong class="${eventStatusClass(source.status)}">${localized(source.status)}</strong>` : ''}
-    </div>`;
-  }
-
-  function renderEventMain(item, path, past) {
-    const source = item.source ?? {};
-    const cash = item.kind === 'cash';
+    }).format(instant) : source.startLabel;
     const registered = confirmedRegistrations.has(item.id);
     const status = eventMainStatus(item, past);
+    const level = source.level?.match(/^(.+?)\s*·\s*(\d+)\s*minutes?$/i);
+    const chips = source.chips ?? item.buyins?.chips;
+    const thousands = chips?.match(/^(\d+(?:\.\d+)?)K$/i);
     const counts = hasEventResults(item) ? eventPanels.playerCounts(item) : null;
     const players = counts
       ? `<a class="event-main-row event-main-players" href="${path}/players" data-route>
         <span class="event-main-label">${icon('event-enter')}<span>${localized('參賽玩家')}</span></span>
         <span class="event-main-value">${counts.active} / ${counts.total}${icon('chevron')}</span>
       </a>` : '';
-    const stats = eventMainFacts(cash ? [
-      ['盲注', source.blinds, 'buyin-chip'],
-      ['買入範圍', source.buyin, 'buyin-payment'],
-      ['座位', source.players, 'event-enter'],
-    ] : [
-      ['獎池', source.pool, 'buyin-payment'],
-      ['平均籌碼', source.averageStack, 'event-stack'],
-      ['籌碼總量', source.totalChips, 'buyin-chip'],
+    const stats = eventMainFacts([
+      [cash ? '時間' : '開賽時間', start],
+      ['延遲入場截止', source.lateEntry],
+      ...(cash ? [
+        ['盲注', source.blinds],
+        ['買入範圍', source.buyin],
+        ['座位', source.players],
+      ] : [
+        ['起始籌碼', thousands ? (Number(thousands[1]) * 1000).toLocaleString(language) : chips],
+        [level ? '盲注' : '級別', level?.[1] ?? source.level],
+        ['每級時間', level && t('{minutes} 分鐘', { minutes: level[2] })],
+        ['獎池', source.pool],
+        ['平均籌碼', source.averageStack],
+        ['籌碼總量', source.totalChips],
+      ]),
     ]);
     const [street = item.location, ...addressArea] = item.address ?? [];
     const area = addressArea.length ? addressArea : [source.city, source.country].filter(Boolean);
 
     return `<div class="event-main${cash ? ' event-main--cash' : ''}">
-      ${!past && item.preRegistration ? `
-        <section class="event-main-section event-reservation" aria-labelledby="event-reservation-title">
-          <div class="event-main-heading event-reservation-heading">
-            <h2 id="event-reservation-title">${icon('registration')}<span>${localized(registered ? '已預先登記' : '預先登記開放')}</span></h2>
+      <section class="event-main-section event-main-summary${registration ? ' event-reservation' : ''}" aria-labelledby="event-reservation-title">
+        <div class="event-reservation-heading">
+          <span class="vellum-icon">${icon(cash ? 'cash-table' : 'trophy')}</span>
+          <div>
+            <h2 id="event-reservation-title">${registration ? `<span>${localized(registered ? '已預先登記' : '預先登記開放')}</span>` : status || localized('場次概覽')}</h2>
+            <p class="club-location">${localized(club.name)}${registration && status ? ` · ${status}` : ''}</p>
           </div>
-          <div class="event-main-copy event-reservation-copy">
-            <p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : cash ? '預先登記不保留座位，請到場後向櫃檯報到。' : '登記會連結帳號，並顯示你的頭像與暱稱。')}</p>
-            <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${registered ? ' hidden' : ''}>${localized('預先登記')}</button>
-          </div>
-        </section>` : ''}
-      ${status || source.lateEntry || players || stats ? `<section class="event-main-section event-main-summary">
-        ${status ? `<div class="event-main-status">${icon('clock')}${status}</div>` : ''}
-        ${source.lateEntry ? `<div class="event-main-late">${icon('hourglass')}<div>
-          <small>${localized('延遲入場截止')}</small><strong>${localized(source.lateEntry)}</strong>
-        </div></div>` : ''}
+        </div>
         ${players}${stats}
-      </section>` : ''}
+        ${registration ? `<p class="event-reservation-status" tabindex="-1" role="status">${localized(registered ? '已確認預先登記。' : cash ? '預先登記不保留座位，請到場後向櫃檯報到。' : '登記會連結帳號，並顯示你的頭像與暱稱。')}</p>` : ''}
+      </section>
       ${source.prizeGuarantee ? `<section class="event-main-section" aria-labelledby="event-guarantees-title">
         <h2 class="event-main-heading" id="event-guarantees-title">${localized('保證資訊')}</h2>
         ${eventMainFacts([
-          ['保證獎池', source.prizeGuarantee, 'buyin-payment'],
-          ['保證差額', !past && source.overlay, 'buyin-payment'],
+          ['保證獎池', source.prizeGuarantee],
+          ['保證差額', !past && source.overlay],
         ])}
       </section>` : ''}
       ${item.location ? `<section class="event-main-section" aria-labelledby="event-location-title">
         <h2 class="event-main-heading" id="event-location-title">${localized('活動地點')}</h2>
-        ${eventMainFacts([['名稱', item.location, 'location']])}
+        ${eventMainFacts([['名稱', item.location]])}
         ${street ? `<div class="event-main-address">
           <p class="event-main-address-row">${icon('event-pin')}<span>${localized(street)}</span></p>
           ${area.length ? `<p class="event-main-address-row">${icon('event-globe')}<span>${area.map((line) => localized(line)).join('<br>')}</span></p>` : ''}
@@ -766,6 +823,7 @@
 
   function renderEvent(item, club, panel) {
     const past = pastEventIds.has(item.id);
+    const registration = panel === 'overview' && registrationOpen(item);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
     const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
@@ -782,15 +840,10 @@
         content = renderBuyins(item.buyins ?? demoBuyins(item, past), item.refKey === 'adriatic');
         break;
       default:
-        content = renderEventMain(item, path, past);
+        content = renderEventMain(item, path, past, club, registration);
     }
 
-    eventView.innerHTML = `<div data-club-cover>${clubCover(club, item)}</div>
-      <div class="detail-context">
-        <p class="club-location">${localized(club.name)}</p>
-        <h1 class="event-detail-title" id="event-title" tabindex="-1">${localized(item.title)}</h1>
-        ${item.source?.note ? `<p>${localized(item.source.note)}</p>` : ''}
-      </div>
+    eventView.innerHTML = `${eventFeature(item, past, panel !== 'overview' && club.name)}
       ${item.kind === 'cash' ? '' : `<div class="club-control-deck event-detail-deck">
         <nav class="event-detail-tabs club-tabs${showResults ? '' : ' event-detail-tabs--upcoming'}" aria-label="${localized('賽事詳情導覽')}">
           ${eventTabs.filter(([id]) => showResults || id !== 'players').map(([id, label]) => `<a data-route href="${path}${id === 'overview' ? '' : `/${id}`}"
@@ -798,7 +851,11 @@
         </nav>
         ${panel === 'players' ? eventPanels.playerSearch(panelOptions) : ''}
       </div>`}
-      <div class="event-detail-content">${content}</div>`;
+      <div class="event-detail-content">
+        ${content}
+        <div data-club-cover>${clubCover(club, item)}</div>
+      </div>
+      ${registration ? eventEntryBar(item) : ''}`;
     if (panel === 'players') bindParticipantControls(item.id);
   }
 
@@ -1138,6 +1195,7 @@
 
   function showRegistration(item, club, trigger) {
     registrationTrigger = trigger;
+    registrationDialog.dataset.eventId = item.id;
     const address = item.address ?? [item.location].filter(Boolean);
     registrationContent.innerHTML = `<div class="registration-panel">
       <h2 class="sr-only" id="registration-title" tabindex="-1">${localized('預先登記')}</h2>
@@ -1268,8 +1326,7 @@
     }
 
     if (trigger.hasAttribute('data-event-directions')) {
-      const current = resolveRoute(location.hash);
-      const venue = current?.item?.location;
+      const venue = eventById.get(registrationDialog.dataset.eventId)?.location ?? resolveRoute(location.hash)?.item?.location;
       if (venue) showEventDirections(venue, trigger);
       return;
     }
@@ -1279,9 +1336,18 @@
       return;
     }
 
+    if (trigger.hasAttribute('data-register-event')) {
+      const item = eventById.get(trigger.dataset.registerEvent);
+      const club = resolveRoute(location.hash)?.club;
+      if (club && item?.clubId === club.id && registrationOpen(item) && !confirmedRegistrations.has(item.id)) {
+        showRegistration(item, club, trigger);
+      }
+      return;
+    }
+
     if (trigger.hasAttribute('data-pre-registration')) {
       const current = resolveRoute(location.hash);
-      if (current?.item?.preRegistration) showRegistration(current.item, current.organizer, trigger);
+      if (registrationOpen(current?.item)) showRegistration(current.item, current.organizer, trigger);
       return;
     }
 
@@ -1291,13 +1357,20 @@
     }
 
     if (trigger.hasAttribute('data-confirm-registration')) {
-      const current = resolveRoute(location.hash);
-      if (!current?.item?.preRegistration || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
-      confirmedRegistrations.add(current.item.id);
-      if (current.item.kind === 'cash') saveState();
-      eventView.querySelector('#event-reservation-title span').textContent = t('已預先登記');
-      eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
-      eventView.querySelector('[data-pre-registration]').hidden = true;
+      const item = eventById.get(registrationDialog.dataset.eventId);
+      if (!registrationOpen(item) || !registrationContent.querySelector('[data-registration-check]')?.checked) return;
+      confirmedRegistrations.add(item.id);
+      if (item.kind === 'cash') saveState();
+      const entry = registrationTrigger?.closest('.schedule-entry');
+      if (entry) {
+        registrationTrigger.hidden = true;
+        registrationTrigger = entry.querySelector('.schedule-registration-status');
+        registrationTrigger.textContent = t('已預先登記');
+      } else {
+        eventView.querySelector('#event-reservation-title span').textContent = t('已預先登記');
+        eventView.querySelector('.event-reservation-status').textContent = t('已確認預先登記。');
+        eventView.querySelector('[data-pre-registration]').hidden = true;
+      }
       registrationDialog.close();
       return;
     }
@@ -1331,6 +1404,7 @@
   });
 
   registrationDialog.addEventListener('close', () => {
+    delete registrationDialog.dataset.eventId;
     const target = registrationTrigger?.hidden ? eventView.querySelector('.event-reservation-status') : registrationTrigger;
     target?.focus({ preventScroll: true });
     registrationTrigger = undefined;
@@ -1419,7 +1493,7 @@
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = Math.min(crop, 256);
       const context = canvas.getContext('2d');
-      context.fillStyle = '#17243a';
+      context.fillStyle = getComputedStyle(document.body).backgroundColor;
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, (image.naturalWidth - crop) / 2, (image.naturalHeight - crop) / 2,
         crop, crop, 0, 0, canvas.width, canvas.height);
@@ -1498,7 +1572,7 @@
       this.classList.toggle('is-long', balance >= 1000000);
       if (!this.firstElementChild) {
         this.innerHTML = `<button type="button" class="wallet-launch" data-wallet-launch aria-haspopup="dialog" aria-controls="player-wallet">
-          ${icon('wallet')}<span class="player-balance-copy"><span></span><strong class="rr-amount"></strong></span>
+          ${icon('buyin-chip')}<span class="player-balance-copy"><span></span><strong class="rr-amount"></strong></span>
         </button>`;
       }
       const copy = this.querySelector('.player-balance-copy');

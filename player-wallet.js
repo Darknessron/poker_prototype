@@ -16,11 +16,10 @@
     history:['我的紀錄','我的记录','My transactions'],
     receipt:['交易詳情','交易详情','Transaction details'],
     back:['返回','返回','Back'],
-    balance:['可用籌碼','可用筹码','Available chips'],
+    balance:['可用餘額','可用余额','Available balance'],
     account:['轉出帳戶','转出账户','Sender'],
     new:['轉移籌碼','转移筹码','Transfer chips'],
     recent:['近期紀錄','近期记录','Recent activity'],
-    allHistory:['全部紀錄','全部记录','All transactions'],
     checkHistory:['查看交易紀錄','查看交易记录','Check transactions'],
     clear:['清除篩選','清除筛选','Clear filter'],
     clearSearch:['清除搜尋','清除搜索','Clear search'],
@@ -86,7 +85,7 @@
     search:'<use href="#i-search"/>',
     check:'<use href="#i-check"/>',
     email:'<use href="#i-envelope"/>',
-    wallet:'<use href="#i-wallet"/>',
+    transfer:'<path d="M4 8h16l-4-4m4 12H4l4 4"/>',
   };
   const icon = (key) => `<svg class="icon wallet-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
@@ -252,24 +251,26 @@
       const incoming = entry.to === me;
       const other = incoming ? entry.from : entry.to;
       return `<li><button type="button" class="wallet-list-row" data-wallet-record data-id="${esc(entry.id)}">
-        <span class="wallet-record-icon">${icon(entry.type === 'buy' ? 'card' : incoming ? 'receive' : 'send')}</span>
+        <span class="wallet-record-icon vellum-icon">${icon(entry.type === 'buy' ? 'card' : incoming ? 'receive' : 'send')}</span>
         <span class="wallet-record-main"><strong>${esc(recordTitle(entry))}</strong>
-          <small>${esc(localTime(entry.at))} · ${esc(player(other)?.id || name(other))}</small></span>
-        <strong class="wallet-record-number rr-amount" data-flow>${incoming ? '+' : '−'}${esc(chipText(entry.amount))}</strong>
+          <small>${esc(localTime(entry.at))} <span class="wallet-counterparty">· ${esc(player(other)?.id || name(other))}</span></small></span>
+        <strong class="wallet-record-number rr-amount" data-flow>${incoming ? '+' : '−'}${esc(format(entry.amount))}<span class="sr-only"> ${text('chips')}</span></strong>
         ${icon('next')}</button></li>`;
     }).join('')}</ul>`;
   }
 
   function homeMarkup() {
-    return `<div class="wallet-card">
-      <div><span>${icon('wallet')}${text('balance')}</span>${amountText(balance())}<p>${esc(account(me))}</p></div>
-      <p class="wallet-hint" data-wallet-status role="status" hidden></p>
-      ${button('transfer', text('new'), 'wallet-primary wallet-wide')}
+    return `<div class="wallet-card vellum-card">
+      <div class="wallet-between"><span class="wallet-brand" lang="en">RIVER ROOM</span><span class="wallet-badge">${text('balance')}</span></div>
+      <div class="wallet-figure"><strong class="wallet-number rr-amount">${esc(format(balance()))}</strong> <small>${text('chips')}</small></div>
+      <div class="wallet-between"><span>${esc(name(me))}</span><span class="rr-num">${esc(me)}</span></div>
     </div>
+    <p class="wallet-hint" data-wallet-status role="status" hidden></p>
+    <button type="button" class="wallet-button wallet-primary wallet-wide" data-wallet-action="transfer">${icon('transfer')}${text('new')}</button>
     <section class="wallet-recent">
-      <header class="wallet-recent-header"><h3>${text('recent')}</h3>
-        ${button('history', text('allHistory'), 'wallet-history-link')}</header>
+      <h3>${text('recent')}</h3>
       <div data-wallet-records>${historyMarkup()}</div>
+      <button type="button" class="wallet-history-link wallet-wide" data-wallet-action="history">${text('checkHistory')}${icon('next')}</button>
     </section>`;
   }
 
@@ -484,7 +485,7 @@
       list.innerHTML = resultMarkup();
       if (selectedId) [...list.querySelectorAll('[data-wallet-recipient]')].find(el => el.dataset.id === selectedId)?.focus({preventScroll:true});
     }
-    if (step === 'home') body.querySelector('.wallet-card .wallet-number').textContent = chipText(balance());
+    if (step === 'home') body.querySelector('.wallet-card .wallet-number').textContent = format(balance());
     if (step === 'home' || step === 'history') {
       const list = body.querySelector('[data-wallet-records]');
       const next = historyMarkup(step === 'history');

@@ -53,7 +53,7 @@
         window.RIVER_RECORDED[key].some(entry => entry.id === eventId && entry.clubId === club.id));
       if (href && validHref(href) && knownEvent) {
         const attrs = href.startsWith('#') ? (player ? ' data-route' : '') :
-          ' rel="noopener noreferrer"' + (document.querySelector('meta[name="rr-native"]') ? '' : ' target="_blank"');
+          ' rel="noopener noreferrer" target="_blank"';
         content = '<a data-slide-link href="'+esc(href)+'"'+attrs+' aria-label="'+esc(name)+' · '+tr(lang,'link')+' '+(i+1)+'">'+content+'</a>';
       }
       const focusable = !showControls && slides.length > 1 && !href ? ' tabindex="0"' : '';
@@ -172,7 +172,6 @@
   // The two standalone documents can share a browser store where file origins permit it.
   // Network previews exchange just the published covers, never the operations snapshot.
   const offline = location.protocol === 'file:';
-  const native = document.querySelector('meta[name="rr-native"]');
   const previewEndpoint = new URL('/club-slides.json', location.href);
   if (location.port === '8000') previewEndpoint.port = '8888';
 
@@ -207,7 +206,7 @@
   }
 
   function watch(clubs, changed) {
-    if (native || (!offline && location.port !== '8000')) return;
+    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {

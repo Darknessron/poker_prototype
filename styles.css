@@ -10,6 +10,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, h4, p, dl, dd, figure { margin: 0; }
 body { overflow: hidden; }
+body.rr-ui { background: var(--rr-cloud); }
 :where(h1, h2, h3, h4, strong, b) { font-weight: var(--rr-bold); }
 h1 { font-size: var(--rr-title); line-height: var(--rr-title-line); }
 h2, h3 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
@@ -38,12 +39,12 @@ a, button, summary {
   height: var(--rr-glyph);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: var(--rr-stroke);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .money-value { font-weight: var(--rr-bold); color: var(--rr-amount-fg); background: none; }
-.rr-ui .money-value { white-space: normal; overflow-wrap: anywhere; }
+.rr-ui .money-value { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .app-frame {
   position: relative;
   display: grid;
@@ -54,17 +55,15 @@ a, button, summary {
   margin: var(--inset) auto 0;
   overflow: hidden;
   isolation: isolate;
-  background: var(--rr-page);
+  background: var(--rr-light-wash), var(--rr-page);
   container: player / inline-size;
 }
 @media (min-width: 48rem) and (min-height: 36rem) and (pointer: fine) {
   :root { --frame: 35rem; --inset: var(--rr-16); }
-  .app-frame { border: 1px solid var(--rr-line); border-radius: var(--rr-panel-radius); }
+  .app-frame { border: 1px solid var(--rr-surface); border-radius: var(--rr-panel-radius); box-shadow: var(--rr-shadow); }
 }
 .app-header {
-  padding: env(safe-area-inset-top, 0px) var(--pad) 0;
-  background: var(--rr-page);
-  border-block-end: 1px solid var(--rr-line);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--rr-4)) var(--pad) var(--rr-4);
 }
 .app-header-inner {
   display: flex;
@@ -91,7 +90,7 @@ a, button, summary {
 .header-club-title { min-width: 0; overflow-wrap: anywhere; }
 .brand { gap: var(--rr-8); color: var(--rr-brand); }
 .brand-mark { width: var(--rr-24); height: var(--rr-24); fill: currentColor; flex: none; }
-.brand-text { white-space: nowrap; }
+.brand-text { white-space: nowrap; font-family: var(--rr-display); letter-spacing: -.03em; }
 .player-balance { display: flex; flex: none; margin-inline-start: auto; }
 .wallet-launch { min-height: var(--tap); min-width: var(--tap); border-radius: var(--rr-control-radius); padding-inline: var(--rr-4); display: flex; align-items: center; gap: var(--rr-8); color: var(--rr-action); }
 .player-balance-copy { display: grid; justify-items: end; color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
@@ -110,6 +109,12 @@ a, button, summary {
   .brand { justify-content: center; }
   .header-club-title { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 }
+.app-header .header-back, .app-header .site-share {
+  margin: 0;
+  border-radius: 50%;
+  background: var(--rr-surface);
+}
+.app-header :is(.header-back,.site-share,.wallet-launch,.rr-inbox-launch) { box-shadow: var(--rr-shadow); }
 .app-main {
   overflow-y: auto;
   min-width: 0;
@@ -118,13 +123,13 @@ a, button, summary {
   scrollbar-color: var(--rr-outline) transparent;
   scroll-padding-block: var(--rr-8) var(--rr-16);
 }
-.app-main:focus, .app-view h1[tabindex="-1"]:focus { outline: none; }
+.app-main:focus, .rr-ui :is(h1,h2,h3)[tabindex="-1"]:focus { outline: none; }
 .app-view { min-width: 0; }
 .app-view:not(#club, #event) { padding-bottom: var(--rr-24); }
 .screen-heading h1 { display: flex; gap: var(--rr-8); align-items: center; padding: var(--rr-16) var(--pad); }
 
 /* Club bulletin. Captions stay on a solid panel, never on a photo. */
-[data-club-cover] { width: 100%; padding: 0; }
+[data-club-cover] { width: 100%; padding-inline: var(--pad); }
 /* All slides share the same track. Photos are absolutely positioned, so
    their intrinsic dimensions and decoding order never size the track. */
 .rr-slides {
@@ -136,7 +141,6 @@ a, button, summary {
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
-  background: var(--rr-surface);
 }
 .rr-slides [data-slide-index], .rr-slides [data-slide-link] {
   display: grid;
@@ -151,13 +155,13 @@ a, button, summary {
   pointer-events: none;
 }
 .rr-slides .rr-slide-tools { grid-area: 2 / 1; }
+.rr-slides [data-slide-link] { border-radius: var(--rr-panel-radius); --rr-focus: var(--rr-focus-inverse); }
 .rr-slides [data-slide-link]:focus-visible,
 .rr-slide-tools button:focus-visible, .club-tabs > :focus-visible, .schedule-date:focus-visible, .tab-link:focus-visible { outline-offset: -4px; }
 .rr-slide-tools {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-top: 1px solid var(--rr-line);
   overflow-x: auto;
   color: var(--rr-action);
 }
@@ -185,14 +189,13 @@ a, button, summary {
   border: 1px solid var(--rr-subtle);
 }
 .rr-slide-dots [aria-pressed="true"]::before { width: var(--rr-24); background: var(--rr-action); border: 0; }
-.rr-slide-tools [data-slide-toggle] { border-inline-start: 1px solid var(--rr-line); border-radius: 0; }
+.rr-slide-tools [data-slide-toggle] { color: var(--rr-subtle); }
 .rr-slides[data-paused="true"] .rr-pause, .rr-slides[data-paused="false"] .rr-play { display: none; }
 .club-cover {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40%;
   grid-template-rows: minmax(8rem, auto);
-  background: var(--rr-surface);
 }
 .club-cover-art {
   position: absolute;
@@ -216,8 +219,49 @@ a, button, summary {
   line-height: var(--rr-note-line);
   overflow-wrap: anywhere;
 }
-.club-cover-prize .money-value { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.club-detail-heading { padding: var(--rr-16) var(--pad) var(--rr-8); }
+/* Editorial covers retain the supplied media. Built-in banners use the club's black card. */
+.club-cover { overflow: hidden; border-radius: var(--rr-panel-radius); }
+.club-cover--branded { display: flex; align-items: stretch; min-height: 9.5rem; isolation: isolate; }
+.club-cover--branded .club-cover-art {
+  grid-area: auto;
+  z-index: -1;
+  filter: grayscale(1);
+  opacity: .18;
+  mask-image: linear-gradient(95deg, transparent 38%, black 100%);
+}
+.club-cover--branded .club-cover-copy {
+  width: 100%;
+  align-self: stretch;
+  grid-template-rows: auto 1fr;
+  gap: var(--rr-4);
+  padding: var(--rr-20);
+}
+.cover-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-8);
+  margin-block-end: var(--rr-12);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+  font-weight: var(--rr-medium);
+  letter-spacing: .05em;
+}
+.cover-id > span {
+  padding: var(--rr-4) var(--rr-12);
+  background: var(--rr-accent);
+  color: var(--rr-on-accent);
+  border-radius: var(--rr-pill);
+  letter-spacing: normal;
+}
+.club-cover-title { align-self: end; font-weight: var(--rr-medium); }
+.club-cover-prize .money-value.rr-amount {
+  font: var(--rr-medium) var(--rr-title)/var(--rr-title-line) var(--rr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.02em;
+}
+.club-detail-heading { padding: var(--rr-4) var(--pad) var(--rr-12); }
 .club-detail-heading > div {
   display: flex;
   align-items: center;
@@ -229,7 +273,7 @@ a, button, summary {
 .club-location { display: flex; align-items: center; gap: var(--rr-4); }
 @container player (max-width: 22rem) {
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
-  .club-cover-copy { padding: var(--rr-12); }
+  .club-cover-copy, .club-cover--branded .club-cover-copy { padding: var(--rr-12); }
 }
 @container player (max-width: 18rem) {
   .club-cover { grid-template-columns: minmax(0,1fr); grid-template-rows: 6rem auto; }
@@ -237,12 +281,13 @@ a, button, summary {
   .club-cover-art { grid-area: 1 / 1 / 2 / 2; }
 }
 
-/* Tabs, search and date navigation. The deck can scroll away on short screens. */
+/* Segmented navigation and the separate date selector. */
 .club-control-deck {
   position: sticky;
   top: 0;
   z-index: 2;
   background: var(--rr-page);
+  padding-block: var(--rr-4) var(--rr-8);
 }
 .club-tabs, .schedule-dates {
   display: flex;
@@ -251,33 +296,28 @@ a, button, summary {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   scrollbar-width: none;
-  border-bottom: 1px solid var(--rr-line);
+  margin-inline: var(--pad);
 }
+.club-tabs { background: rgb(255 255 255 / 62%); border-radius: var(--rr-pill); padding: var(--rr-4); }
+.club-tabs + .club-tabs { margin-block-start: var(--rr-8); }
 .club-tabs::-webkit-scrollbar, .schedule-dates::-webkit-scrollbar, .rr-slide-dots::-webkit-scrollbar { display: none; }
 .club-tabs > :is(a, button), .schedule-date {
-  position: relative;
   display: grid;
-  justify-items: center;
-  align-content: center;
+  place-content: center;
   flex: 1 0 auto;
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: var(--rr-8);
-  font-size: var(--rr-note);
-  line-height: var(--rr-note-line);
+  padding: var(--rr-4) var(--rr-8);
+  border-radius: var(--rr-pill);
+  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
   color: var(--rr-subtle);
-  font-weight: var(--rr-bold);
   white-space: nowrap;
 }
-.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]),
-.schedule-date[aria-pressed="true"] { color: var(--rr-tab-active); }
-.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"])::after,
-.schedule-date[aria-pressed="true"]::after, .tab-link[aria-current="page"]::before {
-  content: "";
-  position: absolute;
-  inset: auto var(--rr-8) 0;
-  height: 2px;
-  background: var(--rr-tab-active);
+.club-tabs > :is([aria-current="page"], [aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--rr-tab-active);
+  background: var(--rr-surface);
+  box-shadow: 0 2px 9px rgb(26 26 26 / 10%);
+  font-weight: var(--rr-semibold);
 }
 .schedule-toolbar { padding-top: var(--rr-12); }
 .schedule-search {
@@ -286,94 +326,115 @@ a, button, summary {
   flex-wrap: wrap;
   gap: var(--rr-8);
   margin-inline: var(--pad);
-  padding: 0 var(--rr-12);
-  border: 1px solid var(--rr-field-line);
-  border-radius: var(--rr-control-radius);
+  padding: 0 var(--rr-16);
+  border-radius: var(--rr-pill);
   background: var(--rr-field-bg);
+  box-shadow: var(--rr-shadow);
   color: var(--rr-subtle);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
 }
-.schedule-search:focus-within { border-color: var(--rr-action); outline: 2px solid var(--rr-focus); outline-offset: 2px; }
+.schedule-search:focus-within { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .schedule-search:focus-within .icon { color: var(--rr-action); }
 .schedule-search input {
   border: none;
   flex: 1 1 5rem;
   min-width: 0;
   min-height: var(--tap);
+  color: var(--rr-text);
   padding: 0;
   background: transparent;
   font-size: var(--rr-body);
   line-height: var(--rr-body-line);
 }
-.schedule-search input:focus-visible { outline: none; }
-/* Date columns keep the same leading edge across cash, tournaments and search results. */
-.schedule-dates {
-  justify-content: flex-start;
-  margin-top: var(--rr-8);
-  padding-inline: calc(var(--pad) - var(--rr-8));
-  scroll-padding-inline: var(--pad);
+.rr-ui .schedule-search input:focus-visible { outline: none; }
+.schedule-dates { gap: var(--rr-8); margin-top: var(--rr-12); }
+.schedule-date { position: relative; flex: 1 0 calc((100% - var(--rr-16)) / 3); min-width: max-content; padding-inline: var(--rr-8); color: var(--rr-text); background: var(--rr-card-bg); }
+.schedule-date strong { font-weight: var(--rr-medium); }
+.schedule-date[aria-pressed="true"] {
+  color: var(--rr-chip-selected-fg);
+  background: var(--rr-chip-selected-bg);
+  --rr-focus: var(--rr-focus-inverse);
 }
-.schedule-date {
-  flex: 0 0 8rem;
-  min-width: max-content;
-  grid-template-rows: repeat(2, var(--rr-note-line));
-  gap: var(--rr-4);
-  justify-items: start;
-  text-align: start;
-  padding: var(--rr-8);
-}
-.schedule-date small { color: var(--rr-subtle); font-weight: var(--rr-regular); }
-.schedule-date .money-value { color: var(--rr-amount-fg); }
-.schedule-date[aria-pressed="true"] { background: var(--rr-surface); border-radius: var(--rr-control-radius) var(--rr-control-radius) 0 0; }
-.club-content { padding: var(--rr-16) var(--pad) var(--rr-24); min-height: var(--club-content-height, 0px); }
+
+.club-content { padding: var(--rr-8) var(--pad) var(--rr-24); min-height: var(--club-content-height, 0px); }
 .schedule-day:last-child { min-height: calc(var(--club-content-height, 0px) - var(--rr-24)); }
 .schedule-day + .schedule-day { margin-block-start: var(--rr-24); }
-.schedule-day-title { margin-bottom: var(--rr-12); font-size: var(--rr-body); line-height: var(--rr-body-line); }
+.schedule-day-title:not(.sr-only) { margin-bottom: var(--rr-12); font-size: var(--rr-body); line-height: var(--rr-body-line); }
 .schedule-day-date { display: flex; align-items: center; gap: var(--rr-8); }
 .schedule-day-date .icon { color: var(--rr-subtle); }
 .schedule-entry, .club-news-link, .club-article { scroll-margin-block-start: calc(var(--club-deck-height, 0px) + var(--rr-8)); }
+/* The title is a stretched link. The registration control stays a separate button. */
 .schedule-entry {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--rr-12);
   padding: var(--rr-16);
-  background: var(--rr-surface);
-  border-radius: var(--rr-panel-radius);
-  font-variant-numeric: tabular-nums;
-}
-.schedule-entry + .schedule-entry { margin-block-start: var(--rr-12); }
-.schedule-entry-top, .schedule-entry-facts > span, .schedule-entry-link, .schedule-entry-cutoff {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--rr-4) var(--rr-8);
-  flex-wrap: wrap;
-}
-.schedule-start, .schedule-buyin, .schedule-entry-pool {
-  display: inline-flex;
-  align-items: center;
   gap: var(--rr-8);
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.schedule-start strong, .schedule-buyin strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.schedule-start .icon, .schedule-buyin small, .schedule-status, .schedule-entry-facts small,
-.schedule-entry-cutoff small, .schedule-entry-pool small { color: var(--rr-subtle); font-weight: var(--rr-regular); }
-.schedule-buyin { margin-inline-start: auto; justify-content: end; text-align: end; }
-.schedule-buyin + .schedule-status { width: 100%; }
-.event-status--cancelled { color: var(--rr-negative); }
-.schedule-entry-title { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.schedule-entry-pool { font-weight: var(--rr-regular); }
-.schedule-entry-facts { display: grid; gap: var(--rr-8); }
-.schedule-entry-facts > span, .schedule-entry-link, .schedule-entry-cutoff {
+  background: var(--rr-card-bg);
+  border-radius: var(--rr-panel-radius);
+  box-shadow: var(--rr-card-shadow);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
+  color: var(--rr-subtle);
 }
-.schedule-entry-facts strong, .schedule-entry-cutoff strong { margin-inline-start: auto; text-align: end; }
-.schedule-entry-note, .schedule-entry-link { font-size: var(--rr-note); line-height: var(--rr-note-line); color: var(--rr-subtle); }
-.schedule-entry-reg { display: flex; justify-content: space-between; align-items: center; color: var(--rr-action); font-weight: var(--rr-bold); order: 1; }
-.schedule-entry-reg, .schedule-entry-facts { border-block-start: 1px solid var(--rr-line); padding-top: var(--rr-12); }
+.schedule-entry + .schedule-entry { margin-block-start: var(--rr-12); }
+.schedule-entry-main { display: flex; gap: var(--rr-12); align-items: center; min-height: var(--tap); }
+.schedule-entry-main::after { content: ""; position: absolute; inset: 0; border-radius: var(--rr-panel-radius); }
+.schedule-entry-main:focus-visible { outline: none; }
+.schedule-entry-main:focus-visible::after { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
+.schedule-description { flex: 1; min-width: 0; display: grid; gap: var(--rr-4); }
+.schedule-entry-title {
+  font-size: var(--rr-body);
+  line-height: var(--rr-body-line);
+  color: var(--rr-text);
+  text-wrap: pretty;
+}
+.schedule-start time { color: var(--rr-text); font-weight: var(--rr-semibold); }
+.event-status--cancelled { color: var(--rr-negative); }
+.schedule-entry-facts, .schedule-entry-meta, .schedule-entry-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-4) var(--rr-8);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.schedule-entry-facts > span + span { border-inline-start: 1px solid var(--rr-line); padding-inline-start: var(--rr-8); }
+.schedule-entry-footer {
+  border-top: 1px solid var(--rr-line);
+  padding-top: var(--rr-12);
+  margin-top: var(--rr-4);
+  color: var(--rr-text);
+}
+.schedule-buyin, .schedule-entry-reg { margin-inline-start: auto; }
+.schedule-buyin .money-value { font-size: var(--rr-body); margin-inline-start: var(--rr-4); }
+.schedule-registration-status { color: var(--rr-positive); }
+.schedule-registration-status::before {
+  content: "";
+  display: inline-block;
+  width: .45rem;
+  height: .45rem;
+  margin-inline-end: .4rem;
+  vertical-align: .08em;
+  background: currentColor;
+  border-radius: 50%;
+}
+.schedule-entry-pool { min-width: 0; overflow-wrap: anywhere; }
+.schedule-entry-pool small { display: block; margin-bottom: var(--rr-4); color: var(--rr-subtle); }
+.schedule-entry-pool .money-value {
+  font: var(--rr-semibold) var(--rr-heading)/var(--rr-heading-line) var(--rr-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.schedule-entry .schedule-entry-reg {
+  position: relative;
+  padding-inline: var(--rr-20);
+  font-size: var(--rr-body);
+  line-height: var(--rr-body-line);
+}
+@media (hover: hover) {
+  .schedule-entry-main:hover .schedule-entry-title { text-decoration: underline; text-underline-offset: .2em; }
+}
+
 .empty-state { color: var(--rr-subtle); text-align: center; padding-block: var(--rr-24); }
 .search-reset { display: block; margin: var(--rr-8) auto 0; color: var(--rr-action); min-height: var(--tap); min-width: var(--tap); font-weight: var(--rr-bold); }
 
@@ -399,8 +460,9 @@ a, button, summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  border-top: 1px solid var(--rr-line);
-  background: var(--rr-page);
+  border-radius: var(--rr-panel-radius) var(--rr-panel-radius) 0 0;
+  background: var(--rr-surface);
+  box-shadow: 0 -6px 20px rgb(26 26 26 / 5%);
 }
 .tab-link {
   position: relative;
@@ -416,11 +478,20 @@ a, button, summary {
   text-align: center;
 }
 .tab-link[aria-current="page"] { color: var(--rr-tab-active); font-weight: var(--rr-bold); }
-.tab-link[aria-current="page"]::before { inset: 0 25% auto; }
-@media (hover: hover) {
-  :is(.schedule-entry, .club-news-link, .schedule-date, .rr-slide-tools button, .header-back, .club-tabs > *, .tab-link):hover { background-color: var(--rr-hover); }
+.tab-link .tab-icon {
+  max-width: 100%;
+  width: 2.875rem;
+  height: 1.75rem;
+  padding: var(--rr-4);
+  border-radius: var(--rr-pill);
 }
-:is(.schedule-entry, .club-news-link, .schedule-date, .rr-slide-tools button, .header-back, .club-tabs > *, .tab-link):active { background-color: var(--rr-pressed); }
+.tab-link[aria-current="page"] .tab-icon { background: var(--rr-accent); color: var(--rr-on-accent); }
+.tab-link[href="#lobby"] .tab-icon { fill: currentColor; stroke: none; }
+
+@media (hover: hover) {
+  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):hover { background-color: var(--rr-hover); }
+}
+:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):active { background-color: var(--rr-pressed); }
 @media (max-height: 30rem) {
   .tab-link { min-height: var(--tap); display: flex; justify-content: center; align-items: center; gap: var(--rr-8); }
   .app-header-inner { min-height: var(--tap); }
@@ -458,7 +529,7 @@ a, button, summary {
   gap: var(--rr-4);
   padding: var(--rr-16) var(--pad);
 }
-.detail-context > p, .event-main-late small, .buyins-label small, .participant-search,
+.detail-context > p, .buyins-label small, .participant-search,
 .participant-sort-label, .participant-meta, .participant-copy small, .blind-levels small,
 .blind-level-badge, .standing-place .aw-you {
   color: var(--rr-subtle);
@@ -473,46 +544,6 @@ a, button, summary {
   color: var(--rr-text);
   text-wrap: pretty;
 }
-#event .event-detail-deck {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background: var(--rr-page);
-  border-block: 1px solid var(--rr-line);
-}
-#event .event-detail-tabs {
-  display: flex;
-  align-items: stretch;
-  overflow-x: auto;
-  padding: var(--rr-4) var(--pad) 0;
-  scroll-padding-inline: var(--pad);
-  scrollbar-width: thin;
-}
-#event .event-detail-tabs > a {
-  display: grid;
-  position: relative;
-  place-items: center;
-  flex: 1 0 auto;
-  min-width: var(--tap);
-  min-height: var(--tap);
-  padding: var(--rr-8) var(--rr-4);
-  color: var(--rr-subtle);
-  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
-  white-space: nowrap;
-}
-#event .event-detail-tabs > a[aria-current="page"] {
-  background: transparent;
-  color: var(--rr-tab-active);
-  font-weight: var(--rr-bold);
-}
-#event .event-detail-tabs > a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  inset: auto var(--rr-4) 0;
-  height: 2px;
-  background: currentColor;
-}
-#event .event-detail-tabs > a:focus-visible { outline-offset: -2px; }
 .event-detail-content {
   min-height: var(--event-content-height, 0px);
   padding-block: var(--rr-16) var(--rr-24);
@@ -552,7 +583,7 @@ a, button, summary {
 }
 .event-main-copy, .event-main-address { padding-block: var(--rr-16); }
 .event-main-copy p + p, .event-main-address-row + .event-main-address-row { margin-block-start: var(--rr-12); }
-.event-main-status, .event-main-late, .event-main-address-row, .event-main-label,
+.event-main-address-row, .event-main-label,
 .buyins-label, .event-reservation-heading h2 {
   display: flex;
   min-width: 0;
@@ -561,14 +592,6 @@ a, button, summary {
 }
 .event-main :is(.icon, .theme-icon), .buyins-label .icon { color: var(--rr-action); }
 .event-main-address-row .icon { margin-block-start: var(--rr-4); }
-.event-main-status, .event-main-late { align-items: center; padding-block: var(--rr-16); }
-.event-main-status > div, .event-main-late > div { display: grid; min-width: 0; gap: var(--rr-4); }
-.event-main-start { font-weight: var(--rr-bold); }
-.event-main-status :is(.event-status--upcoming, .event-status--finished) {
-  color: var(--rr-subtle);
-  font-weight: var(--rr-regular);
-}
-.event-main-status .event-status--cancelled { color: var(--rr-negative); }
 .event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address,
 .event-main-directions, .event-detail-row + .event-detail-row, .buyins-row + .buyins-row,
 .buyins-meta + .buyins-entry, .buyins-entry > :is(dl, details) + :is(dl, details),
@@ -625,7 +648,33 @@ a, button, summary {
 }
 .event-reservation-heading h2 { align-items: center; }
 
-.event-reservation-copy { display: grid; gap: var(--rr-12); }
+.event-reservation-status { color: var(--rr-subtle); }
+.buyins-cost > summary {
+  min-height: var(--tap);
+  width: 100%;
+  cursor: pointer;
+  color: var(--rr-action);
+}
+.event-main-directions { border-inline: 0; border-bottom: 0; text-align: start; background: transparent; }
+.event-main :is(.event-main-players, .event-main-directions) .event-main-label {
+  color: var(--rr-action);
+  font-weight: var(--rr-bold);
+}
+.event-main-players .event-main-value, .buyins-cost > summary .buyins-value {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: var(--rr-4);
+}
+.event-reservation-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-8);
+  padding-block: var(--rr-16);
+}
+.event-reservation-heading h2 { align-items: center; }
+
 .event-reservation-status { color: var(--rr-subtle); }
 .event-reservation-copy > .dialog-button--primary {
   width: 100%;
@@ -808,7 +857,7 @@ a, button, summary {
   justify-content: center;
   gap: var(--rr-8);
   padding: var(--rr-8) var(--rr-12);
-  border-radius: var(--rr-control-radius);
+  border-radius: var(--rr-button-radius);
   color: var(--rr-action);
   font: var(--rr-bold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
   overflow-wrap: anywhere;
@@ -861,7 +910,7 @@ a, button, summary {
   justify-items: end;
   max-width: calc(100% - var(--rr-16));
 }
-.shortcut-toggle { border: 1px solid var(--rr-outline); background: var(--rr-surface); }
+.shortcut-toggle { background: var(--rr-surface); box-shadow: var(--rr-shadow); }
 .shortcut-menu {
   display: grid;
   grid-row: 1;
@@ -972,8 +1021,10 @@ a, button, summary {
   z-index: 1;
   display: flex;
   overflow-x: auto;
+  margin-bottom: var(--rr-12);
+  gap: 0;
   background: var(--rr-page);
-  border-bottom: 1px solid var(--rr-line);
+  scrollbar-width: none;
 }
 .feed-filters > button {
   flex: 1 0 auto;
@@ -989,7 +1040,6 @@ a, button, summary {
   min-height: var(--rr-hit);
   padding: var(--rr-16) var(--pad);
   border-bottom: 1px solid var(--rr-line);
-  background: transparent;
 }
 .feed-news-list .theme-icon { justify-self: center; color: var(--rr-subtle); }
 .feed-news-list .club-news-thumbnail { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rr-control-radius); }
@@ -1035,8 +1085,31 @@ a, button, summary {
 .news-image { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rr-control-radius); }
 .news-image--fallback { display: grid; place-items: center; background: var(--rr-surface); }
 .filters, .notification-tools { display: flex; align-items: center; gap: var(--rr-8); overflow-x: auto; }
-.filter-chip { flex: none; border-radius: 0; border-block-end: 2px solid transparent; color: var(--rr-subtle); }
-.filter-chip[aria-pressed="true"] { color: var(--rr-tab-active); border-color: currentColor; }
+.filter-chip { flex: none; background: var(--rr-surface); color: var(--rr-text); }
+.filter-chip[aria-pressed="true"]:enabled {
+  background: var(--rr-chip-selected-bg);
+  color: var(--rr-chip-selected-fg);
+}
+.feed-news-list, .settings-list, .language-options {
+  margin-inline: var(--pad);
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
+.feed-news-list > .club-news-link:first-child { border-start-start-radius: var(--rr-panel-radius); border-start-end-radius: var(--rr-panel-radius); }
+.feed-news-list > .club-news-link:last-child { border-end-start-radius: var(--rr-panel-radius); border-end-end-radius: var(--rr-panel-radius); border: none; }
+.club-article { background: var(--rr-surface); padding: var(--rr-16); border-radius: var(--rr-panel-radius); box-shadow: var(--rr-shadow); }
+.club-article-image, .club-news-thumbnail { filter: saturate(.55); }
+.feed-news-list > .club-news-link .theme-icon {
+  background: var(--rr-inverse);
+  color: var(--rr-accent);
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: var(--rr-control-radius);
+  padding: .68rem;
+}
+.schedule-day > .club-news-link { padding: var(--rr-12); border-radius: var(--rr-panel-radius); background: var(--rr-card-bg); }
+
 .filter-icon { display: grid; place-items: center; }
 .filter-label, .count-pill { font-size: var(--rr-note); line-height: var(--rr-note-line); }
 .count-pill { font-variant-numeric: tabular-nums; }
@@ -1084,11 +1157,11 @@ a, button, summary {
   background: var(--rr-subtle);
   border-radius: 50%;
 }
-.settings-item--timezone > input:checked + .reference-switch { background: var(--rr-action); border-color: var(--rr-action); }
-.settings-item--timezone > input:checked + .reference-switch::before { margin-inline-start: auto; background: var(--rr-on-action); }
+.settings-item--timezone > input:checked + .reference-switch { background: var(--rr-accent); }
+.settings-item--timezone > input:checked + .reference-switch::before { margin-inline-start: auto; background: var(--rr-on-accent); }
 .settings-footer { padding: var(--rr-24) var(--pad); text-align: center; }
 .settings-footer button { min-width: var(--rr-hit); min-height: var(--rr-hit); color: var(--rr-action); }
-.language-options { min-width: 0; margin: 0; padding: 0; border: 0; }
+.language-options { min-width: 0; padding: 0; border: 0; }
 .language-option:has(input:checked) { font-weight: var(--rr-bold); color: var(--rr-action); }
 .language-indicator { display: grid; place-items: center; visibility: hidden; }
 .language-option input:checked ~ .language-indicator { visibility: visible; }
@@ -1108,6 +1181,7 @@ a, button, summary {
 /* Player identity and contact details. */
 #profile { container-type: inline-size; padding-top: 0; }
 .player-identity {
+  margin: 0 var(--pad) var(--rr-16);
   display: grid;
   grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center;
@@ -1127,6 +1201,8 @@ a, button, summary {
 .player-portrait > * { grid-area: 1 / 1; }
 .player-portrait > span { font-size: var(--rr-heading); line-height: var(--rr-heading-line); font-weight: var(--rr-bold); }
 .player-portrait > img, .profile-avatar > img { width: 100%; height: 100%; object-fit: cover; }
+.player-identity .player-portrait { color: var(--rr-carbon); background: var(--rr-accent); border: 0; }
+.player-identity .player-edit { background: var(--rr-surface); border: 0; }
 .player-names, .player-details { display: grid; gap: var(--rr-4); min-width: 0; overflow-wrap: anywhere; }
 .player-names p, .player-details dt {
   display: flex;
@@ -1328,7 +1404,13 @@ a, button, summary {
 .registration-dialog .dialog-inner { padding: var(--rr-16); }
 .registration-panel { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--rr-16); }
 .registration-mark { display: grid; width: fit-content; place-items: center; color: var(--rr-subtle); }
-.registration-summary { display: grid; gap: var(--rr-4); }
+.registration-summary {
+  display: grid;
+  gap: var(--rr-4);
+  background: var(--rr-page);
+  padding: var(--rr-16);
+  border-radius: var(--rr-control-radius);
+}
 .registration-panel p strong { font-weight: var(--rr-bold); }
 .registration-venue { display: grid; gap: var(--rr-4); padding-block-start: var(--rr-16); border-top: 1px solid var(--rr-line); }
 .registration-venue > .dialog-button { justify-self: start; padding-inline: var(--rr-8); background: transparent; color: var(--rr-action); }
@@ -1378,7 +1460,8 @@ a, button, summary {
   .app-header .wallet-launch .icon { display: block; }
   .app-header .brand-mark { width: var(--rr-glyph); height: var(--rr-glyph); }
   .app-header .header-back { margin: 0; }
-  .tab-link { min-height: 64px; }
+  .tab-link { min-height: 64px; min-width: 0; }
+  .tab-link .tab-icon { width: min(52px, 100%); height: 40px; padding: 4px; }
   .rr-slide-tools { --tap: 48px; }
   .app-header-inner .player-balance { max-width: 100%; }
   .tab-link { line-height: var(--rr-note-line); }

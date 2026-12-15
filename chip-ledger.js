@@ -1,4 +1,4 @@
-// Shared by the standalone player, offline WebViews and operations.
+// Shared by the player and operations web pages.
 // The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
@@ -27,10 +27,9 @@
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  const native = document.querySelector('meta[name="rr-native"]');
   // Only network previews use the operations service. Never switch to a
   // separate local balance on a temporary network failure.
-  const shared = !native && /^https?:$/.test(location.protocol) &&
+  const shared = /^https?:$/.test(location.protocol) &&
     (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
   const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
   if (endpoint && location.port === '8000') endpoint.port = '8888';
@@ -193,7 +192,7 @@
   // Keep the two ports, separate browsers and offline windows in sync.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  if (!native) setInterval(()=>{ if (!document.hidden) refresh(); },3500);
+  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));

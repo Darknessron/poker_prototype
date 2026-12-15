@@ -1,5 +1,12 @@
 # River Room 河牌俱樂部｜玩家端與營運後台 Prototype
 
+## 網頁版入口
+
+- [玩家端](prototype.html) 可直接在瀏覽器開啟。開發時編輯根目錄的 [index.html](index.html)、樣式和腳本。
+- [營運後台](operations/prototype.html) 使用 [operations/](operations/) 內的介面與腳本。
+
+手機瀏覽器與 WebView 都載入同一個玩家端網頁。透過區網預覽時，直接開啟下方的玩家端網址即可。只維護一套玩家端原始碼。
+
 ## 俱樂部營運後台
 
 下載後在瀏覽器開啟 [operations/prototype.html](operations/prototype.html)，即可使用獨立後台。也可以在專案根目錄執行以下指令，重新打包並開啟本機服務。
@@ -32,17 +39,9 @@ python3 -B operations/serve.py --bind 127.0.0.1 --bind "$(ipconfig getifaddr en0
 2. 切到「籌碼訂單」，選 Jamie Chan 的 3,000 籌碼待收款訂單並確認收款。這時庫存扣除 3,000，玩家從 12,800 增至 15,800。臨櫃訂單需先指定帳戶才能發放。訂單金額保留原幣別，實際入帳依訂單的籌碼數量計算。
 3. 玩家頁預設為 Jamie Chan（RR-1001）。點頁首餘額，在「我的籌碼」選擇「轉移籌碼」。搜尋 Milo，比對暱稱、編號及 Email，轉給 RR-1142。另開玩家端網址並在根路徑後加上 `?player=RR-1142#wallet` 可查看收款方。雙方及後台都能用同一交易編號核對。
 4. 8888 服務將已結算的訂單摘要、交易和庫存保存於 `operations/.chips.sqlite3`，可用 `--ledger-db` 指定獨立測試檔案。網頁會定期更新。待收款訂單仍保留在建立訂單的瀏覽器。執行後台「重設系統資料」會一併還原共用帳本，影響連線中的所有玩家。
-5. 離線 HTML、iOS 和 Android 以裝置內的帳本運作。瀏覽器是否讓不同本機檔案共用儲存空間依平台而異。跨裝置核對請使用上述區網服務。
+5. 直接開啟離線 HTML 時，帳本儲存在目前瀏覽器。不同本機檔案能否共用儲存空間依瀏覽器而異。跨裝置核對請使用上述區網服務。
 
 在專案根目錄執行 `python3 -B -m unittest discover -s operations -p test_ledger.py` 可檢查餘額、重複請求、取消訂單、並發轉出與重設。
-
-## Android 離線版
-
-用 Android Studio 開啟 [android-player](android-player/) 目錄，選擇手機或模擬器後按 Run。建置 APK、簽署與編輯離線內容的步驟請見 [Android 專案說明](android-player/README.md)。
-
-## iPhone 離線版
-
-用 Xcode 開啟 [ios-player/RiverRoom.xcodeproj](ios-player/RiverRoom.xcodeproj)，選擇 iPhone 模擬器，按 `⌘R` 即可執行。真機簽署與離線素材更新步驟請見 [iOS 專案說明](ios-player/README.md)。
 
 ## 用區網 IP 啟動預覽（macOS）
 
@@ -77,7 +76,9 @@ cd "$HOME/Documents/ChatGPT/Work/river-room/red-room" &&
 python3 build_preview.py
 ```
 
-打包完成後，在手機或電腦重新整理即可，無需重啟伺服器。打包會覆寫 `prototype.html`，請直接修改原始檔。單檔版內嵌圖片、樣式和互動功能，使用裝置系統字體，可離線開啟。玩家端共用的顏色、字級、間距與元件變數定義在 `ui-tokens.css`。修改共用樣式後，請同步更新 iOS 的 `WebSource/` 與 Android 的 `app/src/main/web/`，保留兩端的離線功能與頭像選擇器。
+打包完成後，在手機或電腦重新整理即可，無需重啟伺服器。打包會覆寫 `prototype.html`，請直接修改原始檔。單檔版內嵌圖片、樣式和互動功能，使用裝置系統字體，可離線開啟。
+
+共用的顏色、字級、間距與元件變數定義在 `ui-tokens.css`。玩家端的 VELLUM 主題定義在 `player-theme.css`，賽事詳情樣式位於 `event-detail.css`。若修改兩端共用的樣式或腳本，也要執行 `python3 -B operations/build_preview.py` 更新後台單檔版。
 
 ## 常見問題
 
