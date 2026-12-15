@@ -703,7 +703,7 @@ a, button, summary {
 .tab-bar {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-radius: var(--rr-panel-radius) var(--rr-panel-radius) 0 0;
   background: var(--rr-surface);
@@ -731,14 +731,19 @@ a, button, summary {
   border-radius: var(--rr-pill);
 }
 .tab-link[aria-current="page"] .tab-icon { background: var(--rr-accent); color: var(--rr-on-accent); }
-.tab-link[href="#lobby"] .tab-icon { fill: currentColor; stroke: none; }
+.tab-link .tab-spade { fill: currentColor; stroke: none; }
+@container player (max-width: 23rem) {
+  .tab-link { font-size: .8125rem; padding-inline: 2px; }
+}
 
 @media (hover: hover) {
-  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):hover { background-color: var(--rr-hover); }
+  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):hover,
+  .tab-link:not([aria-current]):hover .tab-icon { background-color: var(--rr-hover); }
 }
-:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):active { background-color: var(--rr-pressed); }
+:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):active,
+.tab-link:not([aria-current]):active .tab-icon { background-color: var(--rr-pressed); }
 @media (max-height: 30rem) {
-  .tab-link { min-height: var(--tap); display: flex; justify-content: center; align-items: center; gap: var(--rr-8); }
+  .tab-link { min-height: var(--tap); padding-block: 2px; gap: 0; }
   .app-header-inner { min-height: var(--tap); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1379,6 +1384,14 @@ a, button, summary {
 .settings-item + .settings-item, .language-option + .language-option { border-top: 1px solid var(--rr-line); }
 .settings-item > span:not(.theme-icon, .reference-switch) { display: grid; min-width: 0; gap: var(--rr-4); }
 .settings-item > .icon { color: inherit; }
+.profile-settings {
+  grid-template-columns: auto 1fr auto;
+  margin-inline: var(--pad);
+  width: auto;
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
 .settings-item:disabled, .settings-footer button:disabled { color: var(--rr-subtle); cursor: not-allowed; }
 .reference-settings-list > :is(.settings-item--language, .settings-item--appearance) {
   grid-template-columns: minmax(0,1fr) minmax(0,auto) var(--rr-glyph);
@@ -1698,23 +1711,17 @@ a, button, summary {
 @container player (max-width: 18rem) {
   .app-header { --pad: 12px; --rr-hit: 48px; --tap: var(--rr-hit); }
   .app-header-inner { flex-wrap: wrap; gap: 4px; padding-block: 4px; }
-  .app-header .player-balance-copy > span, .tab-link > span {
+  .app-header .player-balance-copy > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .app-header .wallet-launch { padding: 0; gap: 4px; }
   .app-header .wallet-launch .icon { display: block; }
   .app-header .brand-mark { width: var(--rr-glyph); height: var(--rr-glyph); }
   .app-header .header-back { margin: 0; }
-  .tab-link { min-height: 64px; min-width: 0; }
-  .tab-link .tab-icon { width: min(52px, 100%); height: 40px; padding: 4px; }
+  .tab-link { font-size: .75rem; overflow-wrap: anywhere; }
   .rr-slide-tools { --tap: 48px; }
   .app-header-inner .player-balance { max-width: 100%; }
-  .tab-link { line-height: var(--rr-note-line); }
   .club-tabs { scroll-padding-inline: var(--rr-8); }
-}
-@media (max-height: 30rem) {
-  .tab-link .tab-icon { display: none; }
-  .tab-link > span { position: static; clip-path: none; width: auto; height: auto; white-space: normal; }
 }
 </style>
   <style>
@@ -2074,7 +2081,7 @@ rr-inbox-trigger { display: contents; }
 </style>
   <style>
 /* Profile disclosure and personal results. The event table owns its row styles. */
-#profile { container-type: inline-size; }
+#records { container-type: inline-size; }
 .player-id { flex-wrap: wrap; }
 .player-id strong { font-variant-numeric: tabular-nums; user-select: all; }
 .aw-c-detail {
@@ -2101,7 +2108,7 @@ rr-inbox-trigger { display: contents; }
 .aw-c-detail .player-details { margin: 0; }
 
 #awards {
-  padding: 0 var(--pad) var(--rr-24);
+  padding-inline: var(--pad);
   font-variant-numeric: tabular-nums;
 }
 #award-results {
@@ -2118,7 +2125,7 @@ rr-inbox-trigger { display: contents; }
   flex-wrap: wrap;
   padding-block: var(--rr-16);
 }
-.aw-title h2, .aw-summary b {
+.aw-title h1, .aw-summary b {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-semibold);
@@ -2521,8 +2528,14 @@ rr-inbox-trigger { display: contents; }
 </head>
 <body class="rr-ui">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 2.5 21 10v9a2 2 0 0 1-2 2h-4.5v-7h-5v7H5a2 2 0 0 1-2-2Z"/>
+    </symbol>
     <symbol id="i-spade" viewBox="0 0 24 24">
       <path d="M12 2C10 5 3 8 3 13a4.5 4.5 0 0 0 8 3c-.1 2.6-1 4.2-2.5 6h7c-1.5-1.8-2.4-3.4-2.5-6a4.5 4.5 0 0 0 8-3C21 8 14 5 12 2Z"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M3 4v5h5M3.5 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"/>
     </symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24">
       <path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 11h-4a3 3 0 0 0 0 6h4"/>
@@ -2717,13 +2730,21 @@ rr-inbox-trigger { display: contents; }
             </div>
           </dl>
         </details>
-        <section id="awards" aria-labelledby="awards-title">
+        <a class="settings-item profile-settings" href="#settings" data-route>
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+          <strong data-i18n>設定</strong>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </a>
+      </section>
+
+      <section id="records" class="app-view" data-view="records" aria-labelledby="awards-title" hidden>
+        <div id="awards">
           <div class="aw-title">
-            <h2 id="awards-title" data-i18n>錦標賽獲獎紀錄</h2>
+            <h1 id="awards-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
             <div id="award-controls"></div>
           </div>
           <div id="award-results"></div>
-        </section>
+        </div>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
@@ -2809,20 +2830,24 @@ rr-inbox-trigger { display: contents; }
 
     <nav class="tab-bar" aria-label="主要導覽" data-i18n-attrs="aria-label">
       <a class="tab-link" data-nav href="#lobby" aria-current="page">
-        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-spade"/></svg>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-home"/></svg>
         <span data-i18n>首頁</span>
       </a>
       <a class="tab-link" data-nav href="#news">
         <svg class="icon tab-icon" aria-hidden="true"><use href="#i-news"/></svg>
-        <span data-i18n>新聞推送</span>
+        <span data-i18n>新聞</span>
+      </a>
+      <a class="tab-link" data-nav href="#events">
+        <svg class="icon tab-icon tab-spade" aria-hidden="true"><use href="#i-spade"/></svg>
+        <span data-i18n data-i18n-en="Events">賽事</span>
+      </a>
+      <a class="tab-link" data-nav href="#records">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-history"/></svg>
+        <span data-i18n>記錄</span>
       </a>
       <a class="tab-link" data-nav href="#profile">
         <svg class="icon tab-icon" aria-hidden="true"><use href="#i-account"/></svg>
-        <span data-i18n>個人資料</span>
-      </a>
-      <a class="tab-link" data-nav href="#settings">
-        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-settings"/></svg>
-        <span data-i18n>設定</span>
+        <span data-i18n>個人</span>
       </a>
     </nav>
     <p class="sr-only" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
@@ -3916,6 +3941,8 @@ window.RIVER_RECORDED = {
     ['河牌俱樂部', 'River Room', '河牌俱乐部'],
     ['主要導覽', 'Main navigation', '主导航'],
     ['首頁', 'Home', '首页'],
+    ['記錄', 'Records', '记录'],
+    ['個人', 'Profile', '个人'],
     ['新聞推送', 'News Feed', '新闻推送'],
     ['推送分類', 'Feed categories', '推送分类'],
     ['目前沒有新的推送', 'No new updates', '目前没有新的推送'],
@@ -5234,7 +5261,6 @@ const embeddedImageUrls = {
   const { clubs, cashTables, news, newsCategories, playerId: recordedPlayerId } = window.RIVER_RECORDED;
   const playerId = window.RiverLedger?.me || recordedPlayerId;
   const [homeClub] = clubs;
-  const homeRoute = `club/${homeClub.id}/events`;
   // The prototype schedule uses the venue's calendar date, independent of the device clock.
   const todayDate = '2026-12-11';
   const tournaments = [...window.RIVER_RECORDED.events, ...window.RIVER_RECORDED.pastEvents];
@@ -5728,7 +5754,7 @@ const embeddedImageUrls = {
       : panel === 'events' && clubNews.find(({ id, category }) => category === 'Tournaments' && id === club.featuredNewsId);
     updateSchedulePosition = undefined;
     clubDetail.innerHTML = `
-      <div data-club-cover>${clubCover(club)}</div>
+      ${activeRoute === 'lobby' || !collection ? `<div data-club-cover>${clubCover(club)}</div>` : ''}
       <div class="club-detail-heading">
         <div>
           <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
@@ -6058,7 +6084,7 @@ const embeddedImageUrls = {
     const registration = panel === 'overview' && registrationOpen(item);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
-    const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
+    const myPlace = eventParents.get(item.id) === 'records' ? awards.placeFor(item.id) : undefined;
     const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language, myPlace };
     let content;
 
@@ -6112,8 +6138,11 @@ const embeddedImageUrls = {
   }
 
   function resolveRoute(hash) {
-    const route = !hash || hash === '#lobby' ? homeRoute
-      : hash === '#profile/awards' ? 'profile' : hash.slice(1);
+    if (!hash || hash === '#lobby') {
+      return { view: clubView, route: 'lobby', club: homeClub, panel: 'events' };
+    }
+    const route = hash === '#events' ? `club/${homeClub.id}/events`
+      : hash === '#profile/awards' ? 'records' : hash.slice(1);
     const segments = route.split('/');
     const [viewName, clubId, requestedClubPanel = 'events'] = segments;
     if (viewName === 'club' && segments.length <= 3) {
@@ -6220,8 +6249,11 @@ const embeddedImageUrls = {
     main.scrollTop += target - main.getBoundingClientRect().top - tabs;
   }
 
-  function isProfileRoute(route) {
-    return route === 'profile';
+  function navigationTab(route) {
+    if (route === 'settings' || route === 'language') return 'profile';
+    if (!route.startsWith('club/')) return route;
+    if (route.endsWith('/news')) return 'news';
+    return route.endsWith('/info') ? 'lobby' : 'events';
   }
 
   function updateView() {
@@ -6243,7 +6275,7 @@ const embeddedImageUrls = {
       <= main.getBoundingClientRect().top + 1;
     const previousScroll = main.scrollTop;
     if (activeRoute) scrollPositions.set(activeRoute, previousScroll);
-    const fromAwards = next.item && isProfileRoute(activeRoute);
+    const fromAwards = next.item && activeRoute === 'records';
     if (next.item && (activeView === clubView || fromAwards)) {
       eventParents.set(next.item.id, activeRoute);
     }
@@ -6268,7 +6300,7 @@ const embeddedImageUrls = {
     });
     headerBrand.hidden = nextView !== clubView;
     headerClubTitle.hidden = nextView === clubView;
-    const pageTitles = { news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' };
+    const pageTitles = { lobby: '首頁', news: '新聞推送', records: '記錄', profile: '個人資料', settings: '設定', language: '語言' };
     headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '賽事詳情') : next.club?.name ?? pageTitles[next.route] ?? '');
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
@@ -6276,14 +6308,15 @@ const embeddedImageUrls = {
 
     const parent = next.item
       ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${cash ? 'cash' : pastEventIds.has(next.item.id) ? 'history' : 'events'}`
-      : 'settings';
-    headerBack.hidden = !next.item && next.route !== 'language';
-    headerBack.href = `#${parent}`;
-    const backLabel = clubTabs.find(([key]) => parent.endsWith('/' + key))?.[1];
-    headerBack.querySelector('span').textContent = t(backLabel || (isProfileRoute(parent) ? '個人資料' : '設定'));
+      : { language: 'settings', settings: 'profile' }[next.route];
+    headerBack.hidden = !parent;
+    if (parent) {
+      headerBack.href = `#${parent}`;
+      const backLabel = clubTabs.find(([key]) => parent.endsWith('/' + key))?.[1];
+      headerBack.querySelector('span').textContent = t(backLabel || pageTitles[parent]);
+    }
 
-    const navView = next.item && isProfileRoute(parent) ? 'profile'
-      : next.club || next.item ? 'lobby' : next.route === 'language' ? 'settings' : next.route;
+    const navView = navigationTab(next.item ? parent : next.route);
     navLinks.forEach((link) => {
       if (link.hash === `#${navView}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -6822,7 +6855,9 @@ const embeddedImageUrls = {
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
-    staticText.forEach(([element, source]) => { element.textContent = t(source); });
+    staticText.forEach(([element, source]) => {
+      element.textContent = language === 'en' && element.dataset.i18nEn ? element.dataset.i18nEn : t(source);
+    });
     staticAttrs.forEach(([element, name, source]) => { element.setAttribute(name, t(source)); });
     languageChoices.forEach((choice) => { choice.checked = choice.value === language; });
     languageCurrent.textContent = languages[language];

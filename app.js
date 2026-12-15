@@ -2,7 +2,6 @@
   const { clubs, cashTables, news, newsCategories, playerId: recordedPlayerId } = window.RIVER_RECORDED;
   const playerId = window.RiverLedger?.me || recordedPlayerId;
   const [homeClub] = clubs;
-  const homeRoute = `club/${homeClub.id}/events`;
   // The prototype schedule uses the venue's calendar date, independent of the device clock.
   const todayDate = '2026-12-11';
   const tournaments = [...window.RIVER_RECORDED.events, ...window.RIVER_RECORDED.pastEvents];
@@ -496,7 +495,7 @@
       : panel === 'events' && clubNews.find(({ id, category }) => category === 'Tournaments' && id === club.featuredNewsId);
     updateSchedulePosition = undefined;
     clubDetail.innerHTML = `
-      <div data-club-cover>${clubCover(club)}</div>
+      ${activeRoute === 'lobby' || !collection ? `<div data-club-cover>${clubCover(club)}</div>` : ''}
       <div class="club-detail-heading">
         <div>
           <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
@@ -826,7 +825,7 @@
     const registration = panel === 'overview' && registrationOpen(item);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
-    const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
+    const myPlace = eventParents.get(item.id) === 'records' ? awards.placeFor(item.id) : undefined;
     const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language, myPlace };
     let content;
 
@@ -880,8 +879,11 @@
   }
 
   function resolveRoute(hash) {
-    const route = !hash || hash === '#lobby' ? homeRoute
-      : hash === '#profile/awards' ? 'profile' : hash.slice(1);
+    if (!hash || hash === '#lobby') {
+      return { view: clubView, route: 'lobby', club: homeClub, panel: 'events' };
+    }
+    const route = hash === '#events' ? `club/${homeClub.id}/events`
+      : hash === '#profile/awards' ? 'records' : hash.slice(1);
     const segments = route.split('/');
     const [viewName, clubId, requestedClubPanel = 'events'] = segments;
     if (viewName === 'club' && segments.length <= 3) {
@@ -988,8 +990,11 @@
     main.scrollTop += target - main.getBoundingClientRect().top - tabs;
   }
 
-  function isProfileRoute(route) {
-    return route === 'profile';
+  function navigationTab(route) {
+    if (route === 'settings' || route === 'language') return 'profile';
+    if (!route.startsWith('club/')) return route;
+    if (route.endsWith('/news')) return 'news';
+    return route.endsWith('/info') ? 'lobby' : 'events';
   }
 
   function updateView() {
@@ -1011,7 +1016,7 @@
       <= main.getBoundingClientRect().top + 1;
     const previousScroll = main.scrollTop;
     if (activeRoute) scrollPositions.set(activeRoute, previousScroll);
-    const fromAwards = next.item && isProfileRoute(activeRoute);
+    const fromAwards = next.item && activeRoute === 'records';
     if (next.item && (activeView === clubView || fromAwards)) {
       eventParents.set(next.item.id, activeRoute);
     }
@@ -1036,7 +1041,7 @@
     });
     headerBrand.hidden = nextView !== clubView;
     headerClubTitle.hidden = nextView === clubView;
-    const pageTitles = { news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' };
+    const pageTitles = { lobby: '首頁', news: '新聞推送', records: '記錄', profile: '個人資料', settings: '設定', language: '語言' };
     headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '賽事詳情') : next.club?.name ?? pageTitles[next.route] ?? '');
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
@@ -1044,14 +1049,15 @@
 
     const parent = next.item
       ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${cash ? 'cash' : pastEventIds.has(next.item.id) ? 'history' : 'events'}`
-      : 'settings';
-    headerBack.hidden = !next.item && next.route !== 'language';
-    headerBack.href = `#${parent}`;
-    const backLabel = clubTabs.find(([key]) => parent.endsWith('/' + key))?.[1];
-    headerBack.querySelector('span').textContent = t(backLabel || (isProfileRoute(parent) ? '個人資料' : '設定'));
+      : { language: 'settings', settings: 'profile' }[next.route];
+    headerBack.hidden = !parent;
+    if (parent) {
+      headerBack.href = `#${parent}`;
+      const backLabel = clubTabs.find(([key]) => parent.endsWith('/' + key))?.[1];
+      headerBack.querySelector('span').textContent = t(backLabel || pageTitles[parent]);
+    }
 
-    const navView = next.item && isProfileRoute(parent) ? 'profile'
-      : next.club || next.item ? 'lobby' : next.route === 'language' ? 'settings' : next.route;
+    const navView = navigationTab(next.item ? parent : next.route);
     navLinks.forEach((link) => {
       if (link.hash === `#${navView}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -1590,7 +1596,9 @@
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
-    staticText.forEach(([element, source]) => { element.textContent = t(source); });
+    staticText.forEach(([element, source]) => {
+      element.textContent = language === 'en' && element.dataset.i18nEn ? element.dataset.i18nEn : t(source);
+    });
     staticAttrs.forEach(([element, name, source]) => { element.setAttribute(name, t(source)); });
     languageChoices.forEach((choice) => { choice.checked = choice.value === language; });
     languageCurrent.textContent = languages[language];

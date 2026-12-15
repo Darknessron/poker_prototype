@@ -458,7 +458,7 @@ a, button, summary {
 .tab-bar {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   border-radius: var(--rr-panel-radius) var(--rr-panel-radius) 0 0;
   background: var(--rr-surface);
@@ -486,14 +486,19 @@ a, button, summary {
   border-radius: var(--rr-pill);
 }
 .tab-link[aria-current="page"] .tab-icon { background: var(--rr-accent); color: var(--rr-on-accent); }
-.tab-link[href="#lobby"] .tab-icon { fill: currentColor; stroke: none; }
+.tab-link .tab-spade { fill: currentColor; stroke: none; }
+@container player (max-width: 23rem) {
+  .tab-link { font-size: .8125rem; padding-inline: 2px; }
+}
 
 @media (hover: hover) {
-  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):hover { background-color: var(--rr-hover); }
+  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):hover,
+  .tab-link:not([aria-current]):hover .tab-icon { background-color: var(--rr-hover); }
 }
-:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"]), .tab-link):active { background-color: var(--rr-pressed); }
+:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):active,
+.tab-link:not([aria-current]):active .tab-icon { background-color: var(--rr-pressed); }
 @media (max-height: 30rem) {
-  .tab-link { min-height: var(--tap); display: flex; justify-content: center; align-items: center; gap: var(--rr-8); }
+  .tab-link { min-height: var(--tap); padding-block: 2px; gap: 0; }
   .app-header-inner { min-height: var(--tap); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1134,6 +1139,14 @@ a, button, summary {
 .settings-item + .settings-item, .language-option + .language-option { border-top: 1px solid var(--rr-line); }
 .settings-item > span:not(.theme-icon, .reference-switch) { display: grid; min-width: 0; gap: var(--rr-4); }
 .settings-item > .icon { color: inherit; }
+.profile-settings {
+  grid-template-columns: auto 1fr auto;
+  margin-inline: var(--pad);
+  width: auto;
+  border-radius: var(--rr-panel-radius);
+  background: var(--rr-card-bg);
+  box-shadow: var(--rr-card-shadow);
+}
 .settings-item:disabled, .settings-footer button:disabled { color: var(--rr-subtle); cursor: not-allowed; }
 .reference-settings-list > :is(.settings-item--language, .settings-item--appearance) {
   grid-template-columns: minmax(0,1fr) minmax(0,auto) var(--rr-glyph);
@@ -1453,21 +1466,15 @@ a, button, summary {
 @container player (max-width: 18rem) {
   .app-header { --pad: 12px; --rr-hit: 48px; --tap: var(--rr-hit); }
   .app-header-inner { flex-wrap: wrap; gap: 4px; padding-block: 4px; }
-  .app-header .player-balance-copy > span, .tab-link > span {
+  .app-header .player-balance-copy > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
   .app-header .wallet-launch { padding: 0; gap: 4px; }
   .app-header .wallet-launch .icon { display: block; }
   .app-header .brand-mark { width: var(--rr-glyph); height: var(--rr-glyph); }
   .app-header .header-back { margin: 0; }
-  .tab-link { min-height: 64px; min-width: 0; }
-  .tab-link .tab-icon { width: min(52px, 100%); height: 40px; padding: 4px; }
+  .tab-link { font-size: .75rem; overflow-wrap: anywhere; }
   .rr-slide-tools { --tap: 48px; }
   .app-header-inner .player-balance { max-width: 100%; }
-  .tab-link { line-height: var(--rr-note-line); }
   .club-tabs { scroll-padding-inline: var(--rr-8); }
-}
-@media (max-height: 30rem) {
-  .tab-link .tab-icon { display: none; }
-  .tab-link > span { position: static; clip-path: none; width: auto; height: auto; white-space: normal; }
 }

@@ -1,5 +1,5 @@
 /* Profile disclosure and personal results. The event table owns its row styles. */
-#profile { container-type: inline-size; }
+#records { container-type: inline-size; }
 .player-id { flex-wrap: wrap; }
 .player-id strong { font-variant-numeric: tabular-nums; user-select: all; }
 .aw-c-detail {
@@ -26,7 +26,7 @@
 .aw-c-detail .player-details { margin: 0; }
 
 #awards {
-  padding: 0 var(--pad) var(--rr-24);
+  padding-inline: var(--pad);
   font-variant-numeric: tabular-nums;
 }
 #award-results {
@@ -43,7 +43,7 @@
   flex-wrap: wrap;
   padding-block: var(--rr-16);
 }
-.aw-title h2, .aw-summary b {
+.aw-title h1, .aw-summary b {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-semibold);

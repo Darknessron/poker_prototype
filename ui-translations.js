@@ -12,6 +12,8 @@
     ['河牌俱樂部', 'River Room', '河牌俱乐部'],
     ['主要導覽', 'Main navigation', '主导航'],
     ['首頁', 'Home', '首页'],
+    ['記錄', 'Records', '记录'],
+    ['個人', 'Profile', '个人'],
     ['新聞推送', 'News Feed', '新闻推送'],
     ['推送分類', 'Feed categories', '推送分类'],
     ['目前沒有新的推送', 'No new updates', '目前没有新的推送'],

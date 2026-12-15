@@ -26,8 +26,14 @@
 </head>
 <body class="rr-ui">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 2.5 21 10v9a2 2 0 0 1-2 2h-4.5v-7h-5v7H5a2 2 0 0 1-2-2Z"/>
+    </symbol>
     <symbol id="i-spade" viewBox="0 0 24 24">
       <path d="M12 2C10 5 3 8 3 13a4.5 4.5 0 0 0 8 3c-.1 2.6-1 4.2-2.5 6h7c-1.5-1.8-2.4-3.4-2.5-6a4.5 4.5 0 0 0 8-3C21 8 14 5 12 2Z"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M3 4v5h5M3.5 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"/>
     </symbol>
     <symbol id="i-wallet" viewBox="0 0 24 24">
       <path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 11h-4a3 3 0 0 0 0 6h4"/>
@@ -222,13 +228,21 @@
             </div>
           </dl>
         </details>
-        <section id="awards" aria-labelledby="awards-title">
+        <a class="settings-item profile-settings" href="#settings" data-route>
+          <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+          <strong data-i18n>設定</strong>
+          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </a>
+      </section>
+
+      <section id="records" class="app-view" data-view="records" aria-labelledby="awards-title" hidden>
+        <div id="awards">
           <div class="aw-title">
-            <h2 id="awards-title" data-i18n>錦標賽獲獎紀錄</h2>
+            <h1 id="awards-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
             <div id="award-controls"></div>
           </div>
           <div id="award-results"></div>
-        </section>
+        </div>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
@@ -314,20 +328,24 @@
 
     <nav class="tab-bar" aria-label="主要導覽" data-i18n-attrs="aria-label">
       <a class="tab-link" data-nav href="#lobby" aria-current="page">
-        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-spade"/></svg>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-home"/></svg>
         <span data-i18n>首頁</span>
       </a>
       <a class="tab-link" data-nav href="#news">
         <svg class="icon tab-icon" aria-hidden="true"><use href="#i-news"/></svg>
-        <span data-i18n>新聞推送</span>
+        <span data-i18n>新聞</span>
+      </a>
+      <a class="tab-link" data-nav href="#events">
+        <svg class="icon tab-icon tab-spade" aria-hidden="true"><use href="#i-spade"/></svg>
+        <span data-i18n data-i18n-en="Events">賽事</span>
+      </a>
+      <a class="tab-link" data-nav href="#records">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-history"/></svg>
+        <span data-i18n>記錄</span>
       </a>
       <a class="tab-link" data-nav href="#profile">
         <svg class="icon tab-icon" aria-hidden="true"><use href="#i-account"/></svg>
-        <span data-i18n>個人資料</span>
-      </a>
-      <a class="tab-link" data-nav href="#settings">
-        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-settings"/></svg>
-        <span data-i18n>設定</span>
+        <span data-i18n>個人</span>
       </a>
     </nav>
     <p class="sr-only" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
