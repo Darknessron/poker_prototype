@@ -92,8 +92,7 @@
     const facts = [
       [s('club'),l(clubName)],
       [s('eventName'),l(eventTitle) || s('counter')],
-      [s('paymentMethods'),methodLabel(app,paymentMethods)],
-      [t('備註','备注','Notes'),note || '—']
+      [s('paymentMethods'),methodLabel(app,paymentMethods)]
     ];
     const body = `<div class="order-detail">
       <section class="order-ticket">
@@ -102,7 +101,9 @@
         <div class="order-values"><div>${s('chipCount')}<strong class="num">${number(order.chips)}</strong></div>
           <div>${s('orderAmount')}<strong>${app.money(money(order))}</strong></div></div>
       </section>
-      <dl class="order-facts">${facts.map(([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>
+      <dl class="order-facts">${facts.map(([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}
+        <div><dt>${t('備註','备注','Notes')}</dt><dd>${RiverRichText.render(order,'note',note) || e(note || '—')}</dd></div>
+      </dl>
       <h3>${t('處理紀錄','处理记录','Order history')}</h3>
       <ol class="order-history">${history.map(entry => `<li>
         <span>${icon(icons[entry.status])}</span><div><strong>${s(actions[entry.status])}</strong>
@@ -137,9 +138,8 @@
     const field = (name,wide = false) => {
       const attrs = `id="order-${name}" name="${name}" aria-describedby="order-error-${name}${name === 'amount' ? ' order-range' : ''}"`;
       const select = ['clubId','eventId','currency'].includes(name);
-      const mandatory = !['note','eventId'].includes(name);
+      const mandatory = name !== 'eventId';
       const input = select ? `<select ${attrs}${mandatory ? ' required' : ''}></select>` :
-        name === 'note' ? `<textarea ${attrs} rows="2" maxlength="300" placeholder="${t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')}"></textarea>` :
         `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} placeholder="0" required>`;
       return `<div class="field editor-field${wide ? ' form-wide' : ''}" data-field="${name}">
         <label for="order-${name}">${e(labels[name])}${mandatory ? required : ''}</label>${input}
@@ -193,7 +193,8 @@
           <legend>${labels.paymentMethods}${required}</legend>
           <div class="payment-options"></div>${errorTag('paymentMethods')}
         </fieldset>
-        ${field('note')}
+        ${RiverRichText.field(app,'note',labels.note,'',{prefix:'order-', limit:RiverChipData.noteLimit,
+          placeholder:t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')})}
       </section>
     </form>`;
     const drawer = app.drawer({
@@ -204,6 +205,8 @@
     });
     drawer.querySelector('[data-dismiss]').addEventListener('click',app.closeDrawer);
     const form = drawer.querySelector('#order-form');
+    RiverRichText.bind(form,null,app);
+    const noteEditor = form.querySelector('[data-rich-editor]');
     const {clubId,eventId,playerId,playerName,currency,amount,chips,note} = form.elements;
     const search = form.querySelector('#order-player-search');
     const range = form.querySelector('#order-range');
@@ -225,6 +228,7 @@
     }
     function validate(name) {
       const control = form.elements[name];
+      if (name === 'note') return noteEditor.getAttribute('aria-invalid') !== 'true';
       if (name === 'playerId') {
         if (playerId.value === 'walk-in' || data.players.some(item => item.id === playerId.value && item.clubId === clubId.value)) return setError(name);
         return setError(name,t('請選取一位玩家，或選擇「現場玩家」。','请选择一位玩家，或选择「现场玩家」。','Select a player or choose Walk-in.'));
@@ -453,7 +457,7 @@
         }
         if (invalid) return setError(target.name,digitsOnly);
       }
-      if (target.getAttribute('aria-invalid') === 'true') validate(target.name);
+      if (target.name && target.getAttribute('aria-invalid') === 'true') validate(target.name);
     });
     form.addEventListener('focusout',({target}) => {
       if (target.matches('input[name]:not([type=checkbox])')) validate(target.name);
@@ -466,7 +470,7 @@
         summary.innerHTML = `<strong>${t('請修正以下欄位','请修正以下字段','Check the following fields')}</strong>`+
           invalid.map(name => `<button type="button" data-focus="${name}">${e(labels[name])}</button>`).join('');
         summary.querySelectorAll('button').forEach(button => button.addEventListener('click',() =>
-          (button.dataset.focus === 'playerId' ? search : form.querySelector(`[name="${button.dataset.focus}"]`))?.focus()));
+          (button.dataset.focus === 'playerId' ? search : button.dataset.focus === 'note' ? noteEditor : form.elements[button.dataset.focus])?.focus()));
         summary.hidden = false;
         summary.focus();
         return;
@@ -482,6 +486,7 @@
         summary.focus();
         return;
       }
+      RiverRichText.collect(form,record);
       logChange(app,record);
       app.save({type:'order',created:true,record});
       app.closeDrawer();

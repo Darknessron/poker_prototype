@@ -6,6 +6,7 @@
     transfer: ['轉帳', '转账', 'Transfer'],
   };
   const methodKeys = Object.keys(methods);
+  const noteLimit = 300;
   const minute = 60_000;
   const fixtures = [
     {clubId:'studio', eventId:'doubleview-single-reentry', playerId:'RR-1042', name:'Milo V.', method:'transfer', status:'unpaid', minutesAgo:5},
@@ -180,7 +181,7 @@
     if (!club || !playerName || (input.playerId && !player) || (input.eventId && !event)
       || !/^[A-Z]{3}$/.test(currency) || (event && currency !== offer.currency)
       || !positiveAmount(amount) || !positiveAmount(chips) || outsideRange || !paymentMethods.length
-      || paymentMethods.some(method => !offer.methods.includes(method))) return null;
+      || paymentMethods.some(method => !offer.methods.includes(method)) || String(input.note ?? '').trim().length > noteLimit) return null;
 
     const orders = ensure(data);
     const now = new Date();
@@ -210,5 +211,5 @@
     return true;
   }
 
-  window.RiverChipData = {prepare, ensure, terms, create, advance, methods};
+  window.RiverChipData = {prepare, ensure, terms, create, advance, methods, noteLimit};
 })();

@@ -255,8 +255,12 @@
       return `<h3 class="pv-section-title">${label(key)}</h3>`;
     }
 
-    function copy(key, value) {
-      return localized(value) ? `<section class="pv-section pv-copy">${sectionTitle(key)}<div>${paragraphs(value)}</div></section>` : '';
+    function formatted(item, field) {
+      return RiverRichText.render(item,field,localized(item[field]),money) || paragraphs(item[field]);
+    }
+
+    function copy(key, item, field) {
+      return localized(item[field]) ? `<section class="pv-section pv-copy">${sectionTitle(key)}<div>${formatted(item,field)}</div></section>` : '';
     }
 
     function directionsButton() {
@@ -440,7 +444,7 @@
         ${poster(item)}
         <div class="pv-article-copy">
           ${localized(item.bodyHeading) ? `<strong>${money(item.bodyHeading)}</strong>` : ''}
-          ${paragraphs(item.body)}
+          ${formatted(item,'body')}
         ${facts((item.details || []).map((row) => [row.label, row.value, 'inline-money']))}
         </div>
       </article>`;
@@ -532,8 +536,8 @@
         </section>
         ${cash ? '' : guaranteeSection(item)}
         ${venueSection(item, club)}
-        ${copy('eventInfo', cash ? item.note : item.info)}
-        ${cash ? '' : copy('rules', item.rules)}`;
+        ${copy('eventInfo', item, cash ? 'note' : 'info')}
+        ${cash ? '' : copy('rules', item, 'rules')}`;
     }
 
     function levelText(value) {

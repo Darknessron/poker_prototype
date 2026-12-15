@@ -734,7 +734,6 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 #order-form select { text-overflow:ellipsis; cursor:pointer; }
 #order-form select:disabled { appearance:none; background:var(--surface); color:var(--muted); opacity:1; cursor:default; }
 #order-form input:not([type="checkbox"]), #order-form select { min-height:41px; }
-#order-form .editor-field textarea { min-height:68px; }
 #order-form .payment-options { gap:8px 12px; }
 #order-form .editor-toggle { justify-content:center; flex:1 1 auto; min-height:44px; padding:7px 12px; border:1px solid #354960; border-radius:7px; background:var(--bg); }
 #order-form .editor-toggle:has(:checked) { background:var(--ice-wash); border-color:#5482a4; color:var(--ice); }
@@ -803,7 +802,7 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 .order-values strong { display:flex; align-items:center; margin-top:4px; min-height:38px; font-size:20px; line-height:1.3; }
 .order-values .num { color:var(--ink); font-size:27px; }
 .order-facts { margin:0; padding:0 3px; }
-.order-facts div { display:grid; gap:14px; grid-template-columns:minmax(85px,24%) 1fr; padding:12px 0; border-bottom:1px solid var(--line); }
+.order-facts > div { display:grid; gap:14px; grid-template-columns:minmax(85px,24%) minmax(0,1fr); padding:12px 0; border-bottom:1px solid var(--line); }
 .order-facts dt,.order-history p,.order-history time { color:var(--muted); }
 .order-facts dd { margin:0; white-space:pre-wrap; }
 .order-history { display:grid; gap:18px; margin:0; padding:0; list-style:none; }
@@ -1551,6 +1550,107 @@ td .cell-sub{font-variant-numeric:tabular-nums}
 }
 @media (forced-colors: active) {
   .pv .pv-money { background: none; -webkit-text-fill-color: currentColor; }
+}
+
+</style>
+  <style>
+.rich-field { min-width:0; gap:6px; }
+.rich-field .field-label { cursor:text; width:fit-content; }
+.rich-box {
+  min-width:0;
+  background:var(--bg);
+  border:1px solid #415875;
+  border-radius:8px;
+  color:var(--ink);
+  overflow:clip;
+}
+.rich-box:focus-within { border-color:var(--ice); box-shadow:0 0 0 2px #9ed7fa24; }
+.rich-box:has(.rich-area[aria-invalid=true]) { border-color:var(--red); }
+.rich-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:4px 6px;
+  color:#c6d2e2;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-raised);
+}
+.rich-group { display:inline-flex; align-items:center; gap:2px; position:relative; }
+.rich-group + .rich-group { margin-left:6px; padding-left:7px; }
+.rich-group + .rich-group::before { content:""; position:absolute; left:0; height:18px; border-left:1px solid #405570; }
+.rich-tools button,.rich-link button {
+  color:inherit;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:5px;
+  padding:0;
+  width:34px;
+  height:34px;
+  flex:none;
+  transition:background-color .14s,color .14s;
+  scroll-margin-block:70px;
+}
+.rich-tools button[aria-pressed=true],.rich-tools button[aria-expanded=true] { background:#285479; color:#e5f6ff; }
+.rich-tools button:hover,.rich-link button:hover { background:#29435f; color:var(--ice); }
+.rich-tools button:active,.rich-link button:active { background:#345978; }
+.rich-tools button:focus-visible,.rich-link button:focus-visible { outline-offset:-2px; }
+.rich-link { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-bottom:1px solid var(--line); }
+.rich-link input[type=url] { flex:1 1 12rem; min-width:0; width:0; color:var(--ink); }
+.rich-link button { font-size:13px; padding:0 9px; color:var(--ice); width:auto; }
+.rich-link [data-rich-apply] { background:var(--ice); color:var(--bg); }
+.rich-link [data-rich-apply]:hover { background:#d6eeff; color:var(--bg); }
+.rich-link small { width:100%; }
+.rich-copy { line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap; text-align:start; min-width:0; }
+.rich-copy :is(ul,ol) { padding-inline-start:1.6em; margin:0; }
+.rich-copy li { display:list-item; }
+.rich-copy :is(li,p,div) { margin:0; }
+.rich-copy :is(h3) { display:block; color:inherit; font-size:1.16em; line-height:1.45; font-weight:720; margin:.5em 0 .2em; }
+.rich-copy h3:first-child { margin-top:0; }
+.rich-copy :is(b,strong) { font-weight:750; }
+.rich-copy a { color:var(--ice); text-decoration:underline; text-underline-offset:3px; }
+.rich-area {
+  min-height:116px;
+  max-height:min(40vh,360px);
+  overflow-y:auto;
+  padding:11px 13px;
+  font-size:15px;
+  font-weight:400;
+  color:var(--ink);
+  cursor:text;
+  caret-color:var(--ice);
+  scroll-margin-block:120px;
+}
+.rich-area:focus { outline:none; }
+.rich-area[contenteditable] a { cursor:text; }
+.rich-area[data-empty=true]::before {
+  content:attr(aria-placeholder);
+  color:var(--muted);
+  float:left;
+  height:0;
+  pointer-events:none;
+}
+.rich-readonly .rich-box { background:var(--surface); border-color:var(--line); }
+.rich-readonly .rich-area { min-height:56px; color:#c6d2e2; }
+.rich-readonly .rich-area[data-empty=true]::before { content:'—'; }
+.rich-count { display:block; font-weight:500; padding:0 12px 6px; font-size:12px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+.rich-box:has(.rich-area[aria-invalid=true]) .rich-count { color:var(--red); }
+#order-form .rich-area { min-height:74px; }
+#order-form .rich-tools button,#order-form .rich-link button { min-height:34px; }
+.pv .rich-copy a { color:var(--pv-active); }
+@media (max-width:620px), (pointer:coarse) {
+  .rich-tools { gap:4px 0; padding:4px; }
+  .rich-group { gap:0; }
+  .rich-group + .rich-group { margin-left:0; padding-left:0; }
+  .rich-group + .rich-group::before { display:none; }
+  .rich-tools button { width:44px; height:44px; }
+  .rich-link button { min-height:44px; }
+  .rich-area,.rich-link input[type=url] { font-size:16px; }
+  .rich-link input[type=url] { flex-basis:100%; min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .rich-tools button,.rich-link button { transition:none; }
 }
 
 </style>
@@ -4072,6 +4172,7 @@ window.RIVER_RECORDED = {
     transfer: ['轉帳', '转账', 'Transfer'],
   };
   const methodKeys = Object.keys(methods);
+  const noteLimit = 300;
   const minute = 60_000;
   const fixtures = [
     {clubId:'studio', eventId:'doubleview-single-reentry', playerId:'RR-1042', name:'Milo V.', method:'transfer', status:'unpaid', minutesAgo:5},
@@ -4246,7 +4347,7 @@ window.RIVER_RECORDED = {
     if (!club || !playerName || (input.playerId && !player) || (input.eventId && !event)
       || !/^[A-Z]{3}$/.test(currency) || (event && currency !== offer.currency)
       || !positiveAmount(amount) || !positiveAmount(chips) || outsideRange || !paymentMethods.length
-      || paymentMethods.some(method => !offer.methods.includes(method))) return null;
+      || paymentMethods.some(method => !offer.methods.includes(method)) || String(input.note ?? '').trim().length > noteLimit) return null;
 
     const orders = ensure(data);
     const now = new Date();
@@ -4276,7 +4377,362 @@ window.RIVER_RECORDED = {
     return true;
   }
 
-  window.RiverChipData = {prepare, ensure, terms, create, advance, methods};
+  window.RiverChipData = {prepare, ensure, terms, create, advance, methods, noteLimit};
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+
+  const labels = {
+    toolbar: ['文字格式','文字格式','Text formatting'],
+    bold: ['粗體','粗体','Bold'], italic: ['斜體','斜体','Italic'], underline: ['底線','下划线','Underline'],
+    heading: ['小標題','小标题','Heading'],
+    insertUnorderedList: ['項目符號清單','项目符号列表','Bulleted list'],
+    insertOrderedList: ['編號清單','编号列表','Numbered list'],
+    createLink: ['插入或編輯連結','插入或编辑链接','Insert or edit link'],
+    removeFormat: ['清除格式','清除格式','Clear formatting'],
+    undo: ['復原','撤销','Undo'], redo: ['重做','重做','Redo'],
+    url: ['連結網址','链接网址','Link URL'], apply: ['套用','应用','Apply'],
+    unlink: ['移除連結','移除链接','Remove link'], cancel: ['取消','取消','Cancel'],
+    invalid: ['請輸入完整的 HTTP 或 HTTPS 網址。','请输入完整的 HTTP 或 HTTPS 网址。','Enter a full HTTP or HTTPS URL.'],
+    placeholder: ['輸入內容…','输入内容…','Write here…'],
+  };
+  const paths = {
+    bold:'M6 4h7a4 4 0 0 1 0 8H6zm0 8h8a4 4 0 0 1 0 8H6z',
+    italic:'M11 4h8M5 20h8M15 4 9 20',
+    underline:'M5 4v6a7 7 0 0 0 14 0V4M4 21h16',
+    heading:'M4 5v14M15 5v14M4 12h11M19 14l2-1v6',
+    insertUnorderedList:'M9 6h12M9 12h12M9 18h12M3 6h.9M3 12h.9M3 18h.9',
+    insertOrderedList:'M10 6h11M10 12h11M10 18h11M3 5l2-1v5m-2 0h4M3 15a2 2 0 1 1 4 0c0 1-4 4-4 4h4',
+    createLink:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+    removeFormat:'M4 6V4h16v2M12 4 8 20M5 20h6M15 14l6 6m0-6-6 6',
+    undo:'M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3',
+    redo:'M15 5l5 5-5 5m5-5H10a6 6 0 0 0-6 6v3',
+  };
+  const groups = [['heading','bold','italic','underline'],['insertUnorderedList','insertOrderedList'],['createLink','removeFormat'],['undo','redo']];
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl = href => {
+    if (!/^https?:\/\/[^/]/i.test(href) || /[\s\\\u0000-\u001f\u007f]/.test(href)) return false;
+    try {
+      const url = new URL(href);
+      return Boolean(url.hostname && !url.username && !url.password);
+    } catch { return false; }
+  };
+  const plain = value => escape(value).replace(/\r?\n/g,'<br>');
+  const aliases = {B:'strong', STRONG:'strong', I:'em', EM:'em', U:'u', A:'a', BR:'br',
+    P:'p', DIV:'div', H1:'h3', H2:'h3', H3:'h3', H4:'h3', UL:'ul', OL:'ol', LI:'li'};
+  const blocks = new Set(['p','div','h3','ul','ol','li']);
+  const omit = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','TEMPLATE','SVG','MATH','NOSCRIPT','FORM','BUTTON','TEXTAREA','SELECT']);
+
+  // Rebuild only supported markup. Never insert clipboard or stored HTML directly.
+  function serialize(root, encode = escape) {
+    function children(parent, depth) {
+      let text = '', html = '', lastBlock = false;
+      for (const child of parent.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const value = child.data.replace(/\u00a0/g,' ').replace(/[\u200b\ufeff]/g,'');
+          if (!value) continue;
+          if (lastBlock && text) text += '\n';
+          lastBlock = false;
+          html += encode(value);
+          text += value;
+          continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE || omit.has(child.tagName) || depth > 32) continue;
+        const tag = aliases[child.tagName];
+        if (tag === 'br') {
+          html += '<br>';
+          if (parent.childNodes.length !== 1) text += '\n';
+          lastBlock = false;
+          continue;
+        }
+        const part = children(child, depth + 1);
+        if (!part.html && !blocks.has(tag)) continue;
+        if ((blocks.has(tag) || lastBlock) && html) text += '\n';
+        lastBlock = blocks.has(tag);
+        text += part.text;
+        let inner = part.html;
+        if (tag === 'a') {
+          const url = (child.getAttribute('href') || '').trim();
+          if (safeUrl(url)) inner = '<a href="'+escape(url)+'" target="_blank" rel="noopener noreferrer">'+inner+'</a>';
+        } else if (tag) {
+          inner = '<'+tag+'>'+inner+'</'+tag+'>';
+        } else if (child.tagName === 'SPAN') {
+          const style = child.style;
+          if (style.fontWeight === 'bold' || Number(style.fontWeight) >= 600) inner = '<strong>'+inner+'</strong>';
+          if (style.fontStyle === 'italic') inner = '<em>'+inner+'</em>';
+          if (style.textDecorationLine.includes('underline')) inner = '<u>'+inner+'</u>';
+        }
+        html += inner;
+      }
+      return {text, html};
+    }
+    const result = children(root,0);
+    result.text = result.text.trim();
+    if (!result.text) result.html = '';
+    return result;
+  }
+
+  function parse(source, encode) {
+    const template = document.createElement('template');
+    template.innerHTML = source;
+    return serialize(template.content, encode);
+  }
+
+  function render(record, name, text, encode = escape) {
+    const html = record.richText?.[name];
+    if (typeof html !== 'string' || !html) return '';
+    const result = parse(html, encode);
+    // Legacy translations may contain different text from the edited language.
+    if (!result.html || result.text !== String(text).trim()) return '';
+    return '<div class="rich-copy">'+result.html+'</div>';
+  }
+
+  function field(app, name, caption, value, {required, disabled, wide, placeholder, help, limit, prefix = ''} = {}) {
+    const e = app.esc;
+    const id = prefix+name;
+    const error = prefix+'error-'+name;
+    const hint = placeholder || app.t(...labels.placeholder);
+    return `<div class="field editor-field rich-field${wide ? ' form-wide' : ''}" data-field="${name}" data-rich-field="${name}">
+      <span class="field-label" id="rich-label-${id}">${e(caption)}${required ? ' <span class="required-mark">*</span>' : ''}</span>
+      <input type="hidden" id="${id}" name="${name}" value="${e(value)}" ${required ? 'required' : ''} ${disabled ? 'disabled' : ''}>
+      <div class="rich-box">
+        <div role="textbox" aria-multiline="true" aria-labelledby="rich-label-${id}" aria-describedby="${error}"
+          aria-required="${Boolean(required)}" aria-placeholder="${e(hint)}" data-rich-editor class="rich-area rich-copy" dir="auto"></div>
+        ${limit ? `<small class="rich-count" data-rich-limit="${limit}"></small>` : ''}
+      </div>
+      ${help ? `<small class="editor-help">${e(help)}</small>` : ''}
+      <small class="field-error editor-error" id="${error}" aria-live="polite" hidden></small>
+    </div>`;
+  }
+
+  function toolbar(t, name) {
+    const controls = groups.map(group => '<span class="rich-group">'+group.map(command =>
+      `<button type="button" data-rich-command="${command}" tabindex="${command === 'heading' ? '0' : '-1'}" aria-label="${t(command)}" title="${t(command)}">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico" fill="none" stroke="currentColor" stroke-width="${command==='bold' ? 2.7 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[command]}"/></svg>
+      </button>`).join('')+'</span>').join('');
+    return `<div class="rich-tools" role="toolbar" aria-label="${t('toolbar')}">${controls}</div>
+      <div class="rich-link" hidden>
+        <input type="url" data-rich-url aria-label="${t('url')}" aria-describedby="rich-url-error-${name}" autocomplete="off" placeholder="https://">
+        <button type="button" data-rich-apply>${t('apply')}</button>
+        <button type="button" data-rich-unlink>${t('unlink')}</button>
+        <button type="button" data-rich-cancel>${t('cancel')}</button>
+        <small class="field-error" id="rich-url-error-${name}" role="alert" hidden>${t('invalid')}</small>
+      </div>`;
+  }
+
+  function bind(form, record, app) {
+    const t = key => app.t(...labels[key]);
+    for (const field of form.querySelectorAll('[data-rich-field]')) {
+      const name = field.dataset.richField;
+      const control = form.elements[name];
+      const area = field.querySelector('[data-rich-editor]');
+      const count = field.querySelector('[data-rich-limit]');
+      const saved = record?.richText?.[name];
+      const rich = saved && typeof saved === 'string' && parse(saved);
+      const valid = rich && rich.text === control.value.trim();
+      area.innerHTML = valid ? rich.html : plain(control.value);
+      area.dataset.empty = String(!control.value.trim());
+      if (control.matches(':disabled')) {
+        area.setAttribute('aria-readonly','true');
+        area.tabIndex = 0;
+        field.classList.add('rich-readonly');
+        continue;
+      }
+      area.contentEditable = 'true';
+      const meta = document.createElement('input');
+      meta.type = 'hidden';
+      meta.name = 'rich:'+name;
+      meta.value = valid ? rich.html : '';
+      field.append(meta);
+      area.insertAdjacentHTML('beforebegin',toolbar(t,name));
+      const tools = field.querySelector('.rich-tools');
+      const buttons = [...tools.querySelectorAll('button')];
+      const panel = field.querySelector('.rich-link');
+      const url = panel.querySelector('[data-rich-url]');
+      const invalid = panel.querySelector('.field-error');
+      const linkButton = tools.querySelector('[data-rich-command="createLink"]');
+      linkButton.setAttribute('aria-expanded','false');
+      const selection = () => window.getSelection();
+      let range = null;
+
+      function remember() {
+        const sel = selection();
+        if (sel?.rangeCount && area.contains(sel.anchorNode) && area.contains(sel.focusNode)) {
+          range = sel.getRangeAt(0).cloneRange();
+        }
+      }
+      function restore() {
+        const savedRange = range?.cloneRange();
+        area.focus({preventScroll:true});
+        if (!savedRange || !area.contains(savedRange.commonAncestorContainer)) return;
+        const sel = selection();
+        sel.removeAllRanges();
+        sel.addRange(savedRange);
+        range = savedRange;
+      }
+      function activeLink() {
+        const node = range?.startContainer;
+        const link = (node?.nodeType === 1 ? node : node?.parentElement)?.closest('a');
+        return link && area.contains(link) ? link : null;
+      }
+      function indicators() {
+        remember();
+        for (const button of buttons) {
+          const command = button.dataset.richCommand;
+          if (['undo','redo','removeFormat'].includes(command)) continue;
+          const active = command === 'heading' ? document.queryCommandValue('formatBlock') === 'h3' :
+            command === 'createLink' ? Boolean(activeLink()) : document.queryCommandState(command);
+          button.setAttribute('aria-pressed',String(Boolean(active)));
+        }
+      }
+      function updateCount() {
+        if (!count) return;
+        const max = Number(count.dataset.richLimit);
+        const length = control.value.length;
+        const message = length > max ? app.t(`最多可輸入 ${max} 個字。`,`最多可输入 ${max} 个字。`,`Use up to ${max} characters.`) : '';
+        count.textContent = length + ' / ' + max;
+        const error = field.querySelector('.editor-error');
+        error.hidden = !message;
+        error.textContent = message;
+        area.setAttribute('aria-invalid',String(Boolean(message)));
+      }
+      function sync() {
+        const value = serialize(area);
+        control.value = value.text;
+        meta.value = value.html;
+        area.dataset.empty = String(!value.text);
+        control.dispatchEvent(new Event('input',{bubbles:true}));
+        updateCount();
+        indicators();
+      }
+
+      // Use native editing transactions for keyboard shortcuts, IME and browser undo/redo.
+      function exec(command, value = null) {
+        document.execCommand(command, false, value);
+      }
+      function closeLink() {
+        panel.hidden = true;
+        linkButton.setAttribute('aria-expanded','false');
+        invalid.hidden = true;
+        url.removeAttribute('aria-invalid');
+        restore();
+      }
+      function showLink() {
+        if (!panel.hidden) return closeLink();
+        remember();
+        restore();
+        remember();
+        const link = activeLink();
+        if (link) range.selectNodeContents(link);
+        url.value = link?.getAttribute('href') || '';
+        panel.querySelector('[data-rich-unlink]').hidden = !link;
+        panel.hidden = false;
+        linkButton.setAttribute('aria-expanded','true');
+        url.focus();
+        url.select();
+      }
+      function applyLink() {
+        const href = url.value.trim();
+        if (!safeUrl(href)) {
+          url.setAttribute('aria-invalid','true');
+          invalid.hidden = false;
+          url.focus();
+          return;
+        }
+        const link = activeLink();
+        closeLink();
+        if (link || !selection().isCollapsed) exec('createLink', href);
+        else exec('insertHTML', '<a href="'+escape(href)+'">'+escape(href)+'</a>');
+        sync();
+      }
+      function run(command) {
+        if (command === 'createLink') return showLink();
+        if (!panel.hidden) closeLink();
+        else restore();
+        if (command === 'heading') {
+          exec('formatBlock', document.queryCommandValue('formatBlock') === 'h3' ? 'p' : 'h3');
+        } else if (command === 'removeFormat') {
+          exec('unlink');
+          exec('removeFormat');
+          if (document.queryCommandValue('formatBlock') === 'h3') exec('formatBlock','p');
+          for (const list of ['insertOrderedList','insertUnorderedList']) {
+            if (document.queryCommandState(list)) exec(list);
+          }
+        } else exec(command);
+        sync();
+      }
+      field.querySelector('.field-label').addEventListener('click', () => area.focus());
+      area.addEventListener('focus',indicators);
+      area.addEventListener('blur',() => { if (panel.hidden) remember(); });
+      area.addEventListener('keyup',indicators);
+      area.addEventListener('pointerup',indicators);
+      area.addEventListener('input',sync);
+      area.addEventListener('click',event => { if (event.target.closest('a')) event.preventDefault(); });
+      area.addEventListener('keydown',event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          showLink();
+        }
+      });
+      area.addEventListener('drop',event => event.preventDefault());
+      area.addEventListener('paste',event => {
+        event.preventDefault();
+        const data = event.clipboardData;
+        if (!data) return;
+        const html = data.getData('text/html');
+        if (html) exec('insertHTML',parse(html).html);
+        else exec('insertText',data.getData('text/plain'));
+      });
+      tools.addEventListener('mousedown',event => {
+        if (event.target.closest('button')) { remember(); event.preventDefault(); }
+      });
+      tools.addEventListener('click',event => {
+        const button = event.target.closest('[data-rich-command]');
+        if (button) run(button.dataset.richCommand);
+      });
+      tools.addEventListener('keydown',event => {
+        const offset = {ArrowLeft:-1, ArrowRight:1, Home:0, End:0}[event.key];
+        if (offset == null) return;
+        event.preventDefault();
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length-1 :
+          (buttons.indexOf(event.target) + offset + buttons.length) % buttons.length;
+        buttons.forEach((btn,i) => {btn.tabIndex = i === index ? 0 : -1;});
+        buttons[index].focus();
+      });
+      panel.addEventListener('click',event => {
+        if (event.target.closest('[data-rich-apply]')) applyLink();
+        if (event.target.closest('[data-rich-cancel]')) closeLink();
+        if (event.target.closest('[data-rich-unlink]')) { closeLink(); exec('unlink'); sync(); }
+      });
+      panel.addEventListener('keydown',event => {
+        if (event.key === 'Escape' || (event.key === 'Enter' && event.target === url)) {
+          event.preventDefault();
+          if (event.key === 'Escape') closeLink();
+          else applyLink();
+        }
+      });
+      url.addEventListener('input',() => { invalid.hidden = true; url.removeAttribute('aria-invalid'); });
+      updateCount();
+    }
+  }
+
+  function collect(form, record) {
+    const richText = {...record.richText};
+    for (const control of form.querySelectorAll('[name^="rich:"]')) {
+      const key = control.name.slice(5);
+      if (control.value) richText[key] = control.value;
+      else delete richText[key];
+    }
+    if (Object.keys(richText).length) record.richText = richText;
+    else delete record.richText;
+    return record;
+  }
+
+  window.RiverRichText = {field, bind, collect, render};
 })();
 
 </script>
@@ -4375,8 +4831,7 @@ window.RIVER_RECORDED = {
     const facts = [
       [s('club'),l(clubName)],
       [s('eventName'),l(eventTitle) || s('counter')],
-      [s('paymentMethods'),methodLabel(app,paymentMethods)],
-      [t('備註','备注','Notes'),note || '—']
+      [s('paymentMethods'),methodLabel(app,paymentMethods)]
     ];
     const body = `<div class="order-detail">
       <section class="order-ticket">
@@ -4385,7 +4840,9 @@ window.RIVER_RECORDED = {
         <div class="order-values"><div>${s('chipCount')}<strong class="num">${number(order.chips)}</strong></div>
           <div>${s('orderAmount')}<strong>${app.money(money(order))}</strong></div></div>
       </section>
-      <dl class="order-facts">${facts.map(([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>
+      <dl class="order-facts">${facts.map(([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}
+        <div><dt>${t('備註','备注','Notes')}</dt><dd>${RiverRichText.render(order,'note',note) || e(note || '—')}</dd></div>
+      </dl>
       <h3>${t('處理紀錄','处理记录','Order history')}</h3>
       <ol class="order-history">${history.map(entry => `<li>
         <span>${icon(icons[entry.status])}</span><div><strong>${s(actions[entry.status])}</strong>
@@ -4420,9 +4877,8 @@ window.RIVER_RECORDED = {
     const field = (name,wide = false) => {
       const attrs = `id="order-${name}" name="${name}" aria-describedby="order-error-${name}${name === 'amount' ? ' order-range' : ''}"`;
       const select = ['clubId','eventId','currency'].includes(name);
-      const mandatory = !['note','eventId'].includes(name);
+      const mandatory = name !== 'eventId';
       const input = select ? `<select ${attrs}${mandatory ? ' required' : ''}></select>` :
-        name === 'note' ? `<textarea ${attrs} rows="2" maxlength="300" placeholder="${t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')}"></textarea>` :
         `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} placeholder="0" required>`;
       return `<div class="field editor-field${wide ? ' form-wide' : ''}" data-field="${name}">
         <label for="order-${name}">${e(labels[name])}${mandatory ? required : ''}</label>${input}
@@ -4476,7 +4932,8 @@ window.RIVER_RECORDED = {
           <legend>${labels.paymentMethods}${required}</legend>
           <div class="payment-options"></div>${errorTag('paymentMethods')}
         </fieldset>
-        ${field('note')}
+        ${RiverRichText.field(app,'note',labels.note,'',{prefix:'order-', limit:RiverChipData.noteLimit,
+          placeholder:t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')})}
       </section>
     </form>`;
     const drawer = app.drawer({
@@ -4487,6 +4944,8 @@ window.RIVER_RECORDED = {
     });
     drawer.querySelector('[data-dismiss]').addEventListener('click',app.closeDrawer);
     const form = drawer.querySelector('#order-form');
+    RiverRichText.bind(form,null,app);
+    const noteEditor = form.querySelector('[data-rich-editor]');
     const {clubId,eventId,playerId,playerName,currency,amount,chips,note} = form.elements;
     const search = form.querySelector('#order-player-search');
     const range = form.querySelector('#order-range');
@@ -4508,6 +4967,7 @@ window.RIVER_RECORDED = {
     }
     function validate(name) {
       const control = form.elements[name];
+      if (name === 'note') return noteEditor.getAttribute('aria-invalid') !== 'true';
       if (name === 'playerId') {
         if (playerId.value === 'walk-in' || data.players.some(item => item.id === playerId.value && item.clubId === clubId.value)) return setError(name);
         return setError(name,t('請選取一位玩家，或選擇「現場玩家」。','请选择一位玩家，或选择「现场玩家」。','Select a player or choose Walk-in.'));
@@ -4736,7 +5196,7 @@ window.RIVER_RECORDED = {
         }
         if (invalid) return setError(target.name,digitsOnly);
       }
-      if (target.getAttribute('aria-invalid') === 'true') validate(target.name);
+      if (target.name && target.getAttribute('aria-invalid') === 'true') validate(target.name);
     });
     form.addEventListener('focusout',({target}) => {
       if (target.matches('input[name]:not([type=checkbox])')) validate(target.name);
@@ -4749,7 +5209,7 @@ window.RIVER_RECORDED = {
         summary.innerHTML = `<strong>${t('請修正以下欄位','请修正以下字段','Check the following fields')}</strong>`+
           invalid.map(name => `<button type="button" data-focus="${name}">${e(labels[name])}</button>`).join('');
         summary.querySelectorAll('button').forEach(button => button.addEventListener('click',() =>
-          (button.dataset.focus === 'playerId' ? search : form.querySelector(`[name="${button.dataset.focus}"]`))?.focus()));
+          (button.dataset.focus === 'playerId' ? search : button.dataset.focus === 'note' ? noteEditor : form.elements[button.dataset.focus])?.focus()));
         summary.hidden = false;
         summary.focus();
         return;
@@ -4765,6 +5225,7 @@ window.RIVER_RECORDED = {
         summary.focus();
         return;
       }
+      RiverRichText.collect(form,record);
       logChange(app,record);
       app.save({type:'order',created:true,record});
       app.closeDrawer();
@@ -5251,7 +5712,9 @@ window.RIVER_RECORDED = {
       (source.title?.['zh-Hans'] ?? editorText(source.title)) + '（副本）',
       (source.title?.en ?? editorText(source.title)) + ' (copy)');
     const date = source.date < app.today ? app.today : source.date;
-    return {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+    const basics = {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+    if (source.richText) basics.richText = {...source.richText};
+    return basics;
   }
 
   function duplicateCash(app, source) {
@@ -5340,8 +5803,8 @@ window.RIVER_RECORDED = {
     const input = (name, caption, value, options = {}) => {
       const {required = false, disabled = false, wide = false, multiline = false, type = 'text', placeholder = '', help = '', min, max, attr = ''} = options;
       const attrs = `name="${e(name)}" aria-describedby="error-${e(name)}" ${required ? 'required' : ''} ${disabled ? 'disabled' : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''} ${placeholder ? `placeholder="${e(placeholder)}"` : ''} ${attr}`;
-      return field(caption, name, multiline ? `<textarea rows="4" ${attrs}>${e(value)}</textarea>` :
-        `<input type="${e(type)}" ${attrs} value="${e(value)}">`, required, wide, help);
+      if (multiline) return RiverRichText.field(app, name, caption, value, options);
+      return field(caption, name, `<input type="${e(type)}" ${attrs} value="${e(value)}">`, required, wide, help);
     };
     const select = (name, caption, value, list, options = {}) => {
       const {required = false, disabled = false, wide = false, help = ''} = options;
@@ -5782,7 +6245,8 @@ window.RIVER_RECORDED = {
 
     function errorAt(form, name, message = '') {
       const group = form.elements.namedItem(name);
-      const control = group instanceof RadioNodeList ? group[0] : group;
+      const source = group instanceof RadioNodeList ? group[0] : group;
+      const control = source?.closest('[data-rich-field]')?.querySelector('[data-rich-editor]') || source;
       const error = control?.closest('.editor-field')?.querySelector('.editor-error');
       if (!error) return null;
       control.toggleAttribute('aria-invalid', Boolean(message));
@@ -6096,7 +6560,7 @@ window.RIVER_RECORDED = {
       const venue = (name, property) => value(name) ? copy(name) : clubDefault?.[property] ?? emptyText();
 
       for (const control of form.elements) {
-        if (!control.name || !control.closest('.editor-field') || control.matches(':disabled')) continue;
+        if (!control.name || control.name.startsWith('rich:') || !control.closest('.editor-field') || control.matches(':disabled')) continue;
         errorAt(form, control.name);
         const bad = control.validity.badInput || control.validity.rangeUnderflow || control.validity.rangeOverflow || control.validity.stepMismatch;
         if (control.required && !value(control.name)) {
@@ -6294,7 +6758,7 @@ window.RIVER_RECORDED = {
         return null;
       }
       if (type !== 'club' && updated.cover !== initial.cover) delete updated.imageAlt;
-      return updated;
+      return RiverRichText.collect(form,updated);
     }
 
     function bind(form, dialog, initial, type) {
@@ -6576,6 +7040,7 @@ window.RIVER_RECORDED = {
           control.disabled = true;
         }
       }
+      RiverRichText.bind(form,initial,app);
       if (!readonly) syncUnits(form);
       if (!readonly) bind(form, dialog, initial, type);
       else if (type === 'content') refreshAudience(form);
@@ -6955,8 +7420,12 @@ window.RIVER_RECORDED = {
       return `<h3 class="pv-section-title">${label(key)}</h3>`;
     }
 
-    function copy(key, value) {
-      return localized(value) ? `<section class="pv-section pv-copy">${sectionTitle(key)}<div>${paragraphs(value)}</div></section>` : '';
+    function formatted(item, field) {
+      return RiverRichText.render(item,field,localized(item[field]),money) || paragraphs(item[field]);
+    }
+
+    function copy(key, item, field) {
+      return localized(item[field]) ? `<section class="pv-section pv-copy">${sectionTitle(key)}<div>${formatted(item,field)}</div></section>` : '';
     }
 
     function directionsButton() {
@@ -7140,7 +7609,7 @@ window.RIVER_RECORDED = {
         ${poster(item)}
         <div class="pv-article-copy">
           ${localized(item.bodyHeading) ? `<strong>${money(item.bodyHeading)}</strong>` : ''}
-          ${paragraphs(item.body)}
+          ${formatted(item,'body')}
         ${facts((item.details || []).map((row) => [row.label, row.value, 'inline-money']))}
         </div>
       </article>`;
@@ -7232,8 +7701,8 @@ window.RIVER_RECORDED = {
         </section>
         ${cash ? '' : guaranteeSection(item)}
         ${venueSection(item, club)}
-        ${copy('eventInfo', cash ? item.note : item.info)}
-        ${cash ? '' : copy('rules', item.rules)}`;
+        ${copy('eventInfo', item, cash ? 'note' : 'info')}
+        ${cash ? '' : copy('rules', item, 'rules')}`;
     }
 
     function levelText(value) {

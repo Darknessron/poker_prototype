@@ -1,0 +1,98 @@
+.rich-field { min-width:0; gap:6px; }
+.rich-field .field-label { cursor:text; width:fit-content; }
+.rich-box {
+  min-width:0;
+  background:var(--bg);
+  border:1px solid #415875;
+  border-radius:8px;
+  color:var(--ink);
+  overflow:clip;
+}
+.rich-box:focus-within { border-color:var(--ice); box-shadow:0 0 0 2px #9ed7fa24; }
+.rich-box:has(.rich-area[aria-invalid=true]) { border-color:var(--red); }
+.rich-tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:4px 6px;
+  color:#c6d2e2;
+  border-bottom:1px solid var(--line);
+  background:var(--surface-raised);
+}
+.rich-group { display:inline-flex; align-items:center; gap:2px; position:relative; }
+.rich-group + .rich-group { margin-left:6px; padding-left:7px; }
+.rich-group + .rich-group::before { content:""; position:absolute; left:0; height:18px; border-left:1px solid #405570; }
+.rich-tools button,.rich-link button {
+  color:inherit;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:5px;
+  padding:0;
+  width:34px;
+  height:34px;
+  flex:none;
+  transition:background-color .14s,color .14s;
+  scroll-margin-block:70px;
+}
+.rich-tools button[aria-pressed=true],.rich-tools button[aria-expanded=true] { background:#285479; color:#e5f6ff; }
+.rich-tools button:hover,.rich-link button:hover { background:#29435f; color:var(--ice); }
+.rich-tools button:active,.rich-link button:active { background:#345978; }
+.rich-tools button:focus-visible,.rich-link button:focus-visible { outline-offset:-2px; }
+.rich-link { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-bottom:1px solid var(--line); }
+.rich-link input[type=url] { flex:1 1 12rem; min-width:0; width:0; color:var(--ink); }
+.rich-link button { font-size:13px; padding:0 9px; color:var(--ice); width:auto; }
+.rich-link [data-rich-apply] { background:var(--ice); color:var(--bg); }
+.rich-link [data-rich-apply]:hover { background:#d6eeff; color:var(--bg); }
+.rich-link small { width:100%; }
+.rich-copy { line-height:1.65; overflow-wrap:anywhere; white-space:pre-wrap; text-align:start; min-width:0; }
+.rich-copy :is(ul,ol) { padding-inline-start:1.6em; margin:0; }
+.rich-copy li { display:list-item; }
+.rich-copy :is(li,p,div) { margin:0; }
+.rich-copy :is(h3) { display:block; color:inherit; font-size:1.16em; line-height:1.45; font-weight:720; margin:.5em 0 .2em; }
+.rich-copy h3:first-child { margin-top:0; }
+.rich-copy :is(b,strong) { font-weight:750; }
+.rich-copy a { color:var(--ice); text-decoration:underline; text-underline-offset:3px; }
+.rich-area {
+  min-height:116px;
+  max-height:min(40vh,360px);
+  overflow-y:auto;
+  padding:11px 13px;
+  font-size:15px;
+  font-weight:400;
+  color:var(--ink);
+  cursor:text;
+  caret-color:var(--ice);
+  scroll-margin-block:120px;
+}
+.rich-area:focus { outline:none; }
+.rich-area[contenteditable] a { cursor:text; }
+.rich-area[data-empty=true]::before {
+  content:attr(aria-placeholder);
+  color:var(--muted);
+  float:left;
+  height:0;
+  pointer-events:none;
+}
+.rich-readonly .rich-box { background:var(--surface); border-color:var(--line); }
+.rich-readonly .rich-area { min-height:56px; color:#c6d2e2; }
+.rich-readonly .rich-area[data-empty=true]::before { content:'—'; }
+.rich-count { display:block; font-weight:500; padding:0 12px 6px; font-size:12px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; }
+.rich-box:has(.rich-area[aria-invalid=true]) .rich-count { color:var(--red); }
+#order-form .rich-area { min-height:74px; }
+#order-form .rich-tools button,#order-form .rich-link button { min-height:34px; }
+.pv .rich-copy a { color:var(--pv-active); }
+@media (max-width:620px), (pointer:coarse) {
+  .rich-tools { gap:4px 0; padding:4px; }
+  .rich-group { gap:0; }
+  .rich-group + .rich-group { margin-left:0; padding-left:0; }
+  .rich-group + .rich-group::before { display:none; }
+  .rich-tools button { width:44px; height:44px; }
+  .rich-link button { min-height:44px; }
+  .rich-area,.rich-link input[type=url] { font-size:16px; }
+  .rich-link input[type=url] { flex-basis:100%; min-height:44px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .rich-tools button,.rich-link button { transition:none; }
+}

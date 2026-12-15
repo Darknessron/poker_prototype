@@ -139,7 +139,9 @@
       (source.title?.['zh-Hans'] ?? editorText(source.title)) + '（副本）',
       (source.title?.en ?? editorText(source.title)) + ' (copy)');
     const date = source.date < app.today ? app.today : source.date;
-    return {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+    const basics = {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+    if (source.richText) basics.richText = {...source.richText};
+    return basics;
   }
 
   function duplicateCash(app, source) {
@@ -228,8 +230,8 @@
     const input = (name, caption, value, options = {}) => {
       const {required = false, disabled = false, wide = false, multiline = false, type = 'text', placeholder = '', help = '', min, max, attr = ''} = options;
       const attrs = `name="${e(name)}" aria-describedby="error-${e(name)}" ${required ? 'required' : ''} ${disabled ? 'disabled' : ''} ${min != null ? `min="${min}"` : ''} ${max != null ? `max="${max}"` : ''} ${placeholder ? `placeholder="${e(placeholder)}"` : ''} ${attr}`;
-      return field(caption, name, multiline ? `<textarea rows="4" ${attrs}>${e(value)}</textarea>` :
-        `<input type="${e(type)}" ${attrs} value="${e(value)}">`, required, wide, help);
+      if (multiline) return RiverRichText.field(app, name, caption, value, options);
+      return field(caption, name, `<input type="${e(type)}" ${attrs} value="${e(value)}">`, required, wide, help);
     };
     const select = (name, caption, value, list, options = {}) => {
       const {required = false, disabled = false, wide = false, help = ''} = options;
@@ -670,7 +672,8 @@
 
     function errorAt(form, name, message = '') {
       const group = form.elements.namedItem(name);
-      const control = group instanceof RadioNodeList ? group[0] : group;
+      const source = group instanceof RadioNodeList ? group[0] : group;
+      const control = source?.closest('[data-rich-field]')?.querySelector('[data-rich-editor]') || source;
       const error = control?.closest('.editor-field')?.querySelector('.editor-error');
       if (!error) return null;
       control.toggleAttribute('aria-invalid', Boolean(message));
@@ -984,7 +987,7 @@
       const venue = (name, property) => value(name) ? copy(name) : clubDefault?.[property] ?? emptyText();
 
       for (const control of form.elements) {
-        if (!control.name || !control.closest('.editor-field') || control.matches(':disabled')) continue;
+        if (!control.name || control.name.startsWith('rich:') || !control.closest('.editor-field') || control.matches(':disabled')) continue;
         errorAt(form, control.name);
         const bad = control.validity.badInput || control.validity.rangeUnderflow || control.validity.rangeOverflow || control.validity.stepMismatch;
         if (control.required && !value(control.name)) {
@@ -1182,7 +1185,7 @@
         return null;
       }
       if (type !== 'club' && updated.cover !== initial.cover) delete updated.imageAlt;
-      return updated;
+      return RiverRichText.collect(form,updated);
     }
 
     function bind(form, dialog, initial, type) {
@@ -1464,6 +1467,7 @@
           control.disabled = true;
         }
       }
+      RiverRichText.bind(form,initial,app);
       if (!readonly) syncUnits(form);
       if (!readonly) bind(form, dialog, initial, type);
       else if (type === 'content') refreshAudience(form);
