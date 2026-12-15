@@ -3648,12 +3648,7 @@ window.RIVER_RECORDED = {
   });
 
   // The two standalone documents can share a browser store where file origins permit it.
-  // Network previews exchange just the published covers, never the operations snapshot.
-  const offline = location.protocol === 'file:';
-  const previewEndpoint = new URL('/club-slides.json', location.href);
-  if (location.port === '8000') previewEndpoint.port = '8888';
-
-  function offlineCovers(update) {
+  function localCovers(update) {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open('river-room-club-slides', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
@@ -3675,26 +3670,17 @@ window.RIVER_RECORDED = {
   async function publish(club) {
     if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
     const data = club ? {id:club.id, slides:items(club)} : {reset:true};
-    if (offline) return offlineCovers(data);
-    if (location.port !== '8888') return;
-    const response = await fetch(previewEndpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Slide preview unavailable');
+    return localCovers(data);
   }
 
   function watch(clubs, changed) {
-    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {
       if (loading) return;
       loading = true;
       try {
-        const data = offline ? await offlineCovers() : await fetch(previewEndpoint, {cache:'no-store', credentials:'omit'}).then(response => {
-          if (!response.ok) throw new Error('No preview server');
-          return response.json();
-        });
+        const data = await localCovers();
         let updated = false;
         for (const club of clubs) {
           const custom = data[club.id];
@@ -3706,7 +3692,7 @@ window.RIVER_RECORDED = {
           updated = true;
         }
         if (updated) changed();
-      } catch { /* The built-in covers work without a running admin preview. */ }
+      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
       finally { loading = false; }
     }
     window.addEventListener('focus', load);
@@ -4128,7 +4114,6 @@ window.RIVER_RECORDED = {
 </script>
   <script>
 // Shared by the player and operations web pages.
-// The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
   const fixtures = {
@@ -4156,12 +4141,6 @@ window.RIVER_RECORDED = {
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  // Only network previews use the operations service. Never switch to a
-  // separate local balance on a temporary network failure.
-  const shared = /^https?:$/.test(location.protocol) &&
-    (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
-  const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
-  if (endpoint && location.port === '8000') endpoint.port = '8888';
   const query = new URLSearchParams(location.search);
   const people = fixtures.players.map(([id,name,email]) => ({id,name,email}));
   const me = people.find(p => p.id === query.get('player'))?.id || 'RR-1001';
@@ -4189,22 +4168,21 @@ window.RIVER_RECORDED = {
     for (const entry of snapshot.events) {
       const {type,from,to,amount,orderId} = entry;
       if (orderId) settled.set(orderId,entry);
-      if (!admin && from !== me && to !== me && shared) continue;
       if (type === 'cancel') continue;
       const fromBefore = balances.get(from) || 0, toBefore = balances.get(to) || 0;
-      const fromAfter = type === 'issue' || (shared && !admin && from !== me) ? 0 : fromBefore-amount;
-      const toAfter = shared && !admin && to !== me ? 0 : toBefore+amount;
+      const fromAfter = type === 'issue' ? 0 : fromBefore-amount;
+      const toAfter = toBefore+amount;
       balances.set(from,fromAfter);
       balances.set(to,toAfter);
       records.push({ ...entry,fromBefore,fromAfter,toBefore,toAfter });
     }
     return {balances,players:people,records:records.reverse(),settled};
   }
-  let snapshot = opening(), view = project(snapshot), online = !shared, loaded = false;
+  let snapshot = opening(), view = project(snapshot), available = true, loaded = false;
   const balance = id => view.balances.get(id) || 0;
   function apply(data,local=false) {
-    const changed = !online || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
-    loaded = online = true;
+    const changed = !available || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
+    loaded = available = true;
     if (!changed) return;
     snapshot = data;
     view = project(snapshot);
@@ -4250,7 +4228,7 @@ window.RIVER_RECORDED = {
       } catch { resolve(null); }
     });
   }
-  async function offline(command) {
+  async function localJournal(command) {
     const database = await db();
     if (!database) {
       const stored = localStorage.getItem(storage);
@@ -4272,35 +4250,20 @@ window.RIVER_RECORDED = {
       tx.onabort = () => reject(new Error('offline'));
     });
   }
-  async function request(command) {
-    const url = new URL(endpoint);
-    if (!admin) url.searchParams.set('player',me);
-    if (loaded && !command) url.searchParams.set('since',snapshot.epoch+':'+snapshot.events.length);
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(),5000);
-    try {
-      const response = await fetch(url,{cache:'no-store', signal:controller.signal, ...(command ? {
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)
-      } : {})});
-      const result = await response.json();
-      if (!response.ok) fail(result.error || 'offline');
-      return result.unchanged ? snapshot : result;
-    } finally { clearTimeout(timeout); }
-  }
   let queue = Promise.resolve();
   function run(command) {
     const action = async ()=>{
       let data;
       try {
-        data = await (shared ? request(command) : offline(command));
+        data = await localJournal(command);
         if (!data?.epoch || !Array.isArray(data.events)) fail('offline');
       } catch(error) {
         if (['duplicate','stale','invalid','funds'].includes(error.message)) {
           refresh();
           throw error;
         }
-        if (online) {
-          online=false;
+        if (available) {
+          available=false;
           for(const fn of listeners) fn({local:false});
         }
         fail('offline');
@@ -4318,10 +4281,9 @@ window.RIVER_RECORDED = {
   }
   const refresh = () => run().catch(()=>{});
   const ready = refresh();
-  // Keep the two ports, separate browsers and offline windows in sync.
+  // Re-read the browser journal when returning from another tab.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));
@@ -4337,7 +4299,7 @@ window.RIVER_RECORDED = {
   }
   window.RiverLedger = {
     me,ready,key,refresh,balance,
-    get online(){return online;},
+    get available(){return available;},
     get players(){return view.players;},
     get records(){return admin ? view.records : view.records.filter(row=>row.from===me||row.to===me);},
     get stock(){return balance('studio');},
@@ -4537,7 +4499,7 @@ window.RIVER_RECORDED = {
   // Reconcile settlements from another terminal, including a local save interrupted
   // after the journal committed. Replaying a receipt never issues chips again.
   function sync(data) {
-    if (!RiverLedger.online) return;
+    if (!RiverLedger.available) return;
     if (data.chipEpoch && data.chipEpoch !== RiverLedger.epoch) {
       delete data.orders;
       ensure(data);
@@ -5130,7 +5092,7 @@ window.RIVER_RECORDED = {
     const {t} = app;
     return {
       funds:t('館內庫存不足，請確認庫存後再試。','馆内库存不足，请确认库存后重试。','Club inventory is insufficient. Check inventory before trying again.'),
-      offline:t('目前無法連線至籌碼帳本。','目前无法连接到筹码账本。','The chip ledger is offline.'),
+      offline:t('目前無法讀寫本機籌碼紀錄。','目前无法读写本地筹码记录。','Local chip records are unavailable.'),
       invalid:t('請確認玩家帳戶、訂單及籌碼數量。','请确认玩家账户、订单及筹码数量。','Check the player account, order, and chip amount.'),
       stale:t('訂單或庫存已更新，請重新開啟並核對。','订单或库存已更新，请重新打开并核对。','The order or inventory has changed. Reopen it to review.'),
       duplicate:t('這筆訂單已發放籌碼。','这笔订单已发放筹码。','Chips have already been issued for this order.'),
@@ -5210,7 +5172,7 @@ window.RIVER_RECORDED = {
     const action = payment ? t('確認收款並發放','确认收款并发放','Confirm and issue chips') : s(actions[status]);
     function guard() {
       if (!canManage(app) || app.actor.actorId !== actor.actorId || !app.data.orders.includes(order) || order.status !== 'unpaid') return 'stale';
-      if (!RiverLedger.online) return 'offline';
+      if (!RiverLedger.available) return 'offline';
       if (duplicate()) return 'duplicate';
       if (payment && (!account(recipient.id) || !Number.isSafeInteger(quantity) || quantity <= 0)) return 'invalid';
       if (payment && RiverLedger.stock < quantity) return 'funds';
@@ -8752,9 +8714,9 @@ window.RIVER_RECORDED = {
       if (persisted && change?.type === 'club') {
         try { await RiverSlides.publish(change.record); }
         catch {
-          window.setTimeout(() => toast(t('已儲存。玩家端輪播尚未同步，請確認預覽服務後再儲存。',
-            '已保存。玩家端轮播尚未同步，请确认预览服务后再保存。',
-            'Saved locally. Check the preview server and save again to update player slides.')), 250);
+          window.setTimeout(() => toast(t('後台已儲存。玩家端輪播尚未更新，請檢查瀏覽器儲存權限。',
+            '后台已保存。玩家端轮播尚未更新，请检查浏览器存储权限。',
+            'Saved in operations. Check browser storage permissions to update the player slides.')), 250);
         }
       }
       if (!persisted) window.setTimeout(() => toast(t('無法儲存變更。請先保留此頁面，再檢查瀏覽器的儲存空間。','无法保存更改。请先保留此页面，再检查浏览器的存储空间。','Could not save changes. Keep this tab open and check browser storage.')), 200);

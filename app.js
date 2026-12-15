@@ -1171,7 +1171,7 @@
         if (input.isConnected) shareFeedback('連結已複製。');
         return;
       } catch {
-        // Fall back to selection for previews served on the local network.
+        // Allow manual selection if clipboard access is blocked.
       }
     }
     if (!input.isConnected || !dialog.open) return;

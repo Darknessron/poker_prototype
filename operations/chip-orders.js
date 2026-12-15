@@ -47,7 +47,7 @@
     const {t} = app;
     return {
       funds:t('館內庫存不足，請確認庫存後再試。','馆内库存不足，请确认库存后重试。','Club inventory is insufficient. Check inventory before trying again.'),
-      offline:t('目前無法連線至籌碼帳本。','目前无法连接到筹码账本。','The chip ledger is offline.'),
+      offline:t('目前無法讀寫本機籌碼紀錄。','目前无法读写本地筹码记录。','Local chip records are unavailable.'),
       invalid:t('請確認玩家帳戶、訂單及籌碼數量。','请确认玩家账户、订单及筹码数量。','Check the player account, order, and chip amount.'),
       stale:t('訂單或庫存已更新，請重新開啟並核對。','订单或库存已更新，请重新打开并核对。','The order or inventory has changed. Reopen it to review.'),
       duplicate:t('這筆訂單已發放籌碼。','这笔订单已发放筹码。','Chips have already been issued for this order.'),
@@ -127,7 +127,7 @@
     const action = payment ? t('確認收款並發放','确认收款并发放','Confirm and issue chips') : s(actions[status]);
     function guard() {
       if (!canManage(app) || app.actor.actorId !== actor.actorId || !app.data.orders.includes(order) || order.status !== 'unpaid') return 'stale';
-      if (!RiverLedger.online) return 'offline';
+      if (!RiverLedger.available) return 'offline';
       if (duplicate()) return 'duplicate';
       if (payment && (!account(recipient.id) || !Number.isSafeInteger(quantity) || quantity <= 0)) return 'invalid';
       if (payment && RiverLedger.stock < quantity) return 'funds';

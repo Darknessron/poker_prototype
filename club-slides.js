@@ -170,12 +170,7 @@
   });
 
   // The two standalone documents can share a browser store where file origins permit it.
-  // Network previews exchange just the published covers, never the operations snapshot.
-  const offline = location.protocol === 'file:';
-  const previewEndpoint = new URL('/club-slides.json', location.href);
-  if (location.port === '8000') previewEndpoint.port = '8888';
-
-  function offlineCovers(update) {
+  function localCovers(update) {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open('river-room-club-slides', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
@@ -197,26 +192,17 @@
   async function publish(club) {
     if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
     const data = club ? {id:club.id, slides:items(club)} : {reset:true};
-    if (offline) return offlineCovers(data);
-    if (location.port !== '8888') return;
-    const response = await fetch(previewEndpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Slide preview unavailable');
+    return localCovers(data);
   }
 
   function watch(clubs, changed) {
-    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {
       if (loading) return;
       loading = true;
       try {
-        const data = offline ? await offlineCovers() : await fetch(previewEndpoint, {cache:'no-store', credentials:'omit'}).then(response => {
-          if (!response.ok) throw new Error('No preview server');
-          return response.json();
-        });
+        const data = await localCovers();
         let updated = false;
         for (const club of clubs) {
           const custom = data[club.id];
@@ -228,7 +214,7 @@
           updated = true;
         }
         if (updated) changed();
-      } catch { /* The built-in covers work without a running admin preview. */ }
+      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
       finally { loading = false; }
     }
     window.addEventListener('focus', load);

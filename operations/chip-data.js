@@ -178,7 +178,7 @@
   // Reconcile settlements from another terminal, including a local save interrupted
   // after the journal committed. Replaying a receipt never issues chips again.
   function sync(data) {
-    if (!RiverLedger.online) return;
+    if (!RiverLedger.available) return;
     if (data.chipEpoch && data.chipEpoch !== RiverLedger.epoch) {
       delete data.orders;
       ensure(data);

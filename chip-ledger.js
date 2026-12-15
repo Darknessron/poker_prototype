@@ -1,5 +1,4 @@
 // Shared by the player and operations web pages.
-// The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
   const fixtures = {
@@ -27,12 +26,6 @@
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  // Only network previews use the operations service. Never switch to a
-  // separate local balance on a temporary network failure.
-  const shared = /^https?:$/.test(location.protocol) &&
-    (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
-  const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
-  if (endpoint && location.port === '8000') endpoint.port = '8888';
   const query = new URLSearchParams(location.search);
   const people = fixtures.players.map(([id,name,email]) => ({id,name,email}));
   const me = people.find(p => p.id === query.get('player'))?.id || 'RR-1001';
@@ -60,22 +53,21 @@
     for (const entry of snapshot.events) {
       const {type,from,to,amount,orderId} = entry;
       if (orderId) settled.set(orderId,entry);
-      if (!admin && from !== me && to !== me && shared) continue;
       if (type === 'cancel') continue;
       const fromBefore = balances.get(from) || 0, toBefore = balances.get(to) || 0;
-      const fromAfter = type === 'issue' || (shared && !admin && from !== me) ? 0 : fromBefore-amount;
-      const toAfter = shared && !admin && to !== me ? 0 : toBefore+amount;
+      const fromAfter = type === 'issue' ? 0 : fromBefore-amount;
+      const toAfter = toBefore+amount;
       balances.set(from,fromAfter);
       balances.set(to,toAfter);
       records.push({ ...entry,fromBefore,fromAfter,toBefore,toAfter });
     }
     return {balances,players:people,records:records.reverse(),settled};
   }
-  let snapshot = opening(), view = project(snapshot), online = !shared, loaded = false;
+  let snapshot = opening(), view = project(snapshot), available = true, loaded = false;
   const balance = id => view.balances.get(id) || 0;
   function apply(data,local=false) {
-    const changed = !online || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
-    loaded = online = true;
+    const changed = !available || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
+    loaded = available = true;
     if (!changed) return;
     snapshot = data;
     view = project(snapshot);
@@ -121,7 +113,7 @@
       } catch { resolve(null); }
     });
   }
-  async function offline(command) {
+  async function localJournal(command) {
     const database = await db();
     if (!database) {
       const stored = localStorage.getItem(storage);
@@ -143,35 +135,20 @@
       tx.onabort = () => reject(new Error('offline'));
     });
   }
-  async function request(command) {
-    const url = new URL(endpoint);
-    if (!admin) url.searchParams.set('player',me);
-    if (loaded && !command) url.searchParams.set('since',snapshot.epoch+':'+snapshot.events.length);
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(),5000);
-    try {
-      const response = await fetch(url,{cache:'no-store', signal:controller.signal, ...(command ? {
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)
-      } : {})});
-      const result = await response.json();
-      if (!response.ok) fail(result.error || 'offline');
-      return result.unchanged ? snapshot : result;
-    } finally { clearTimeout(timeout); }
-  }
   let queue = Promise.resolve();
   function run(command) {
     const action = async ()=>{
       let data;
       try {
-        data = await (shared ? request(command) : offline(command));
+        data = await localJournal(command);
         if (!data?.epoch || !Array.isArray(data.events)) fail('offline');
       } catch(error) {
         if (['duplicate','stale','invalid','funds'].includes(error.message)) {
           refresh();
           throw error;
         }
-        if (online) {
-          online=false;
+        if (available) {
+          available=false;
           for(const fn of listeners) fn({local:false});
         }
         fail('offline');
@@ -189,10 +166,9 @@
   }
   const refresh = () => run().catch(()=>{});
   const ready = refresh();
-  // Keep the two ports, separate browsers and offline windows in sync.
+  // Re-read the browser journal when returning from another tab.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));
@@ -208,7 +184,7 @@
   }
   window.RiverLedger = {
     me,ready,key,refresh,balance,
-    get online(){return online;},
+    get available(){return available;},
     get players(){return view.players;},
     get records(){return admin ? view.records : view.records.filter(row=>row.from===me||row.to===me);},
     get stock(){return balance('studio');},

@@ -368,9 +368,9 @@
       if (persisted && change?.type === 'club') {
         try { await RiverSlides.publish(change.record); }
         catch {
-          window.setTimeout(() => toast(t('已儲存。玩家端輪播尚未同步，請確認預覽服務後再儲存。',
-            '已保存。玩家端轮播尚未同步，请确认预览服务后再保存。',
-            'Saved locally. Check the preview server and save again to update player slides.')), 250);
+          window.setTimeout(() => toast(t('後台已儲存。玩家端輪播尚未更新，請檢查瀏覽器儲存權限。',
+            '后台已保存。玩家端轮播尚未更新，请检查浏览器存储权限。',
+            'Saved in operations. Check browser storage permissions to update the player slides.')), 250);
         }
       }
       if (!persisted) window.setTimeout(() => toast(t('無法儲存變更。請先保留此頁面，再檢查瀏覽器的儲存空間。','无法保存更改。请先保留此页面，再检查浏览器的存储空间。','Could not save changes. Keep this tab open and check browser storage.')), 200);

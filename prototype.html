@@ -4953,12 +4953,7 @@ window.createPlayerAwards = function createPlayerAwards({
   });
 
   // The two standalone documents can share a browser store where file origins permit it.
-  // Network previews exchange just the published covers, never the operations snapshot.
-  const offline = location.protocol === 'file:';
-  const previewEndpoint = new URL('/club-slides.json', location.href);
-  if (location.port === '8000') previewEndpoint.port = '8888';
-
-  function offlineCovers(update) {
+  function localCovers(update) {
     return new Promise((resolve, reject) => {
       const request = indexedDB.open('river-room-club-slides', 1);
       request.onupgradeneeded = () => request.result.createObjectStore('covers', {keyPath:'id'});
@@ -4980,26 +4975,17 @@ window.createPlayerAwards = function createPlayerAwards({
   async function publish(club) {
     if (club && !window.RIVER_RECORDED.clubs.some(item => item.id === club.id)) return;
     const data = club ? {id:club.id, slides:items(club)} : {reset:true};
-    if (offline) return offlineCovers(data);
-    if (location.port !== '8888') return;
-    const response = await fetch(previewEndpoint, {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
-    });
-    if (!response.ok) throw new Error('Slide preview unavailable');
+    return localCovers(data);
   }
 
   function watch(clubs, changed) {
-    if (!offline && location.port !== '8000') return;
     const original = new Map(clubs.map(club => [club.id,club.slides]));
     let loading = false;
     async function load() {
       if (loading) return;
       loading = true;
       try {
-        const data = offline ? await offlineCovers() : await fetch(previewEndpoint, {cache:'no-store', credentials:'omit'}).then(response => {
-          if (!response.ok) throw new Error('No preview server');
-          return response.json();
-        });
+        const data = await localCovers();
         let updated = false;
         for (const club of clubs) {
           const custom = data[club.id];
@@ -5011,7 +4997,7 @@ window.createPlayerAwards = function createPlayerAwards({
           updated = true;
         }
         if (updated) changed();
-      } catch { /* The built-in covers work without a running admin preview. */ }
+      } catch { /* Keep the built-in slides if browser storage is unavailable. */ }
       finally { loading = false; }
     }
     window.addEventListener('focus', load);
@@ -5024,7 +5010,6 @@ window.createPlayerAwards = function createPlayerAwards({
 </script>
 <script>
 // Shared by the player and operations web pages.
-// The preview server reads this JSON literal for the same players and opening entries.
 (() => {
   'use strict';
   const fixtures = {
@@ -5052,12 +5037,6 @@ window.createPlayerAwards = function createPlayerAwards({
     ]
   };
   const admin = Boolean(document.querySelector('#drawer') && document.querySelector('#confirm'));
-  // Only network previews use the operations service. Never switch to a
-  // separate local balance on a temporary network failure.
-  const shared = /^https?:$/.test(location.protocol) &&
-    (location.port === '8000' || location.port === '8888' || (admin && location.pathname === '/'));
-  const endpoint = shared ? new URL('/chip-ledger.json', location.href) : null;
-  if (endpoint && location.port === '8000') endpoint.port = '8888';
   const query = new URLSearchParams(location.search);
   const people = fixtures.players.map(([id,name,email]) => ({id,name,email}));
   const me = people.find(p => p.id === query.get('player'))?.id || 'RR-1001';
@@ -5085,22 +5064,21 @@ window.createPlayerAwards = function createPlayerAwards({
     for (const entry of snapshot.events) {
       const {type,from,to,amount,orderId} = entry;
       if (orderId) settled.set(orderId,entry);
-      if (!admin && from !== me && to !== me && shared) continue;
       if (type === 'cancel') continue;
       const fromBefore = balances.get(from) || 0, toBefore = balances.get(to) || 0;
-      const fromAfter = type === 'issue' || (shared && !admin && from !== me) ? 0 : fromBefore-amount;
-      const toAfter = shared && !admin && to !== me ? 0 : toBefore+amount;
+      const fromAfter = type === 'issue' ? 0 : fromBefore-amount;
+      const toAfter = toBefore+amount;
       balances.set(from,fromAfter);
       balances.set(to,toAfter);
       records.push({ ...entry,fromBefore,fromAfter,toBefore,toAfter });
     }
     return {balances,players:people,records:records.reverse(),settled};
   }
-  let snapshot = opening(), view = project(snapshot), online = !shared, loaded = false;
+  let snapshot = opening(), view = project(snapshot), available = true, loaded = false;
   const balance = id => view.balances.get(id) || 0;
   function apply(data,local=false) {
-    const changed = !online || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
-    loaded = online = true;
+    const changed = !available || !loaded || data.epoch !== snapshot.epoch || data.events.length !== snapshot.events.length;
+    loaded = available = true;
     if (!changed) return;
     snapshot = data;
     view = project(snapshot);
@@ -5146,7 +5124,7 @@ window.createPlayerAwards = function createPlayerAwards({
       } catch { resolve(null); }
     });
   }
-  async function offline(command) {
+  async function localJournal(command) {
     const database = await db();
     if (!database) {
       const stored = localStorage.getItem(storage);
@@ -5168,35 +5146,20 @@ window.createPlayerAwards = function createPlayerAwards({
       tx.onabort = () => reject(new Error('offline'));
     });
   }
-  async function request(command) {
-    const url = new URL(endpoint);
-    if (!admin) url.searchParams.set('player',me);
-    if (loaded && !command) url.searchParams.set('since',snapshot.epoch+':'+snapshot.events.length);
-    const controller = new AbortController();
-    const timeout = setTimeout(()=>controller.abort(),5000);
-    try {
-      const response = await fetch(url,{cache:'no-store', signal:controller.signal, ...(command ? {
-        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command)
-      } : {})});
-      const result = await response.json();
-      if (!response.ok) fail(result.error || 'offline');
-      return result.unchanged ? snapshot : result;
-    } finally { clearTimeout(timeout); }
-  }
   let queue = Promise.resolve();
   function run(command) {
     const action = async ()=>{
       let data;
       try {
-        data = await (shared ? request(command) : offline(command));
+        data = await localJournal(command);
         if (!data?.epoch || !Array.isArray(data.events)) fail('offline');
       } catch(error) {
         if (['duplicate','stale','invalid','funds'].includes(error.message)) {
           refresh();
           throw error;
         }
-        if (online) {
-          online=false;
+        if (available) {
+          available=false;
           for(const fn of listeners) fn({local:false});
         }
         fail('offline');
@@ -5214,10 +5177,9 @@ window.createPlayerAwards = function createPlayerAwards({
   }
   const refresh = () => run().catch(()=>{});
   const ready = refresh();
-  // Keep the two ports, separate browsers and offline windows in sync.
+  // Re-read the browser journal when returning from another tab.
   document.addEventListener('visibilitychange',()=>{ if (!document.hidden) refresh(); });
   window.addEventListener('focus',refresh);
-  setInterval(()=>{ if (!document.hidden) refresh(); },3500);
 
   function settle(type,order,actor,to) {
     if (!admin || order.clubId !== 'studio' || order.status !== 'unpaid') return Promise.reject(new Error('invalid'));
@@ -5233,7 +5195,7 @@ window.createPlayerAwards = function createPlayerAwards({
   }
   window.RiverLedger = {
     me,ready,key,refresh,balance,
-    get online(){return online;},
+    get available(){return available;},
     get players(){return view.players;},
     get records(){return admin ? view.records : view.records.filter(row=>row.from===me||row.to===me);},
     get stock(){return balance('studio');},
@@ -6441,7 +6403,7 @@ const embeddedImageUrls = {
         if (input.isConnected) shareFeedback('連結已複製。');
         return;
       } catch {
-        // Fall back to selection for previews served on the local network.
+        // Allow manual selection if clipboard access is blocked.
       }
     }
     if (!input.isConnected || !dialog.open) return;
@@ -7351,7 +7313,7 @@ const embeddedImageUrls = {
     keepChecking:['繼續核對','继续核对','Keep reviewing'],
     missing:['尚未查到這筆轉移。請先核對紀錄及餘額。','尚未查到这笔转移。请先核对记录及余额。','Transfer not found yet. Check your transactions and balance.'],
     disabledQuick:['超過可用餘額的選項已停用。','超过可用余额的选项已停用。','Amounts above your balance are unavailable.'],
-    offline:['目前無法轉移籌碼。請確認連線後重試。','目前无法转移筹码。请确认网络连接后重试。','Chip transfers are unavailable. Check your connection and retry.'],
+    offline:['目前無法轉移籌碼。請檢查瀏覽器儲存權限。','目前无法转移筹码。请检查浏览器存储权限。','Chip transfers are unavailable. Check browser storage permissions.'],
     invalid:['轉移資料無效。請核對收款人及數量。','转移资料无效。请核对收款人及数量。','Check the recipient and amount, then try again.'],
     stale:['籌碼資料已更新。請返回核對後再試。','筹码数据已更新。请返回核对后重试。','The chip details changed. Review them and try again.'],
   };
@@ -7409,7 +7371,7 @@ const embeddedImageUrls = {
   }
 
   function canResolvePending() {
-    return pending && verifiedMissing && ledger.online && ledger.epoch === pending.epoch && !checking && !sending;
+    return pending && verifiedMissing && ledger.available && ledger.epoch === pending.epoch && !checking && !sending;
   }
 
   const dialog = document.createElement('dialog');
@@ -7676,7 +7638,7 @@ const embeddedImageUrls = {
     ]);
     const status = body.querySelector('[data-wallet-error]');
     const locked = Boolean(pending && !verifiedMissing);
-    const issue = sending || locked ? '' : error || (confirmation.epoch !== ledger.epoch ? 'stale' : ledger.online === false ? 'offline' :
+    const issue = sending || locked ? '' : error || (confirmation.epoch !== ledger.epoch ? 'stale' : ledger.available === false ? 'offline' :
       balance() < confirmation.amount ? 'funds' : '');
     status.textContent = text(issue);
     status.hidden = !issue;
@@ -7696,7 +7658,7 @@ const embeddedImageUrls = {
     const status = body.querySelector('[data-wallet-status]');
     if (!status) return;
     const state = sending ? 'sending' : checking ? 'loading' : pending ? verifiedMissing ? 'missing' : 'pending'
-      : ledger.online === false ? 'offline' : confirmedAfterCheck ? 'done' : '';
+      : ledger.available === false ? 'offline' : confirmedAfterCheck ? 'done' : '';
     const label = text(state);
     if (status.textContent !== label) status.textContent = label;
     status.dataset.state = state;
@@ -7738,7 +7700,7 @@ const embeddedImageUrls = {
 
   function updateLedger() {
     document.querySelectorAll('rr-chip-balance').forEach((widget) => widget.render?.());
-    if (pending && !sending && ledger.online && ready) {
+    if (pending && !sending && ledger.available && ready) {
       const match = ledger.epoch === pending.epoch && records().find(row => row.requestId === pending.requestId &&
         row.from === me && row.to === pending.to && row.amount === pending.amount);
       if (match || ledger.epoch !== pending.epoch) {
@@ -7794,7 +7756,7 @@ const embeddedImageUrls = {
       updateLedger();
       return;
     }
-    if (ledger.online === false || error || balance() < confirmation.amount ||
+    if (ledger.available === false || error || balance() < confirmation.amount ||
         (pending && (!canResolvePending() || pending.requestId !== confirmation.requestId))) return;
     sending = true;
     rememberPending(confirmation);
@@ -7830,7 +7792,7 @@ const embeddedImageUrls = {
       await ledger.refresh();
       updateLedger();
       // Only an explicit fresh read can offer another review, using the exact same idempotency key.
-      verifiedMissing = Boolean(pending && ledger.online && pending.epoch === ledger.epoch);
+      verifiedMissing = Boolean(pending && ledger.available && pending.epoch === ledger.epoch);
     } catch {
       verifiedMissing = false;
     } finally {

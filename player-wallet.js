@@ -71,7 +71,7 @@
     keepChecking:['繼續核對','继续核对','Keep reviewing'],
     missing:['尚未查到這筆轉移。請先核對紀錄及餘額。','尚未查到这笔转移。请先核对记录及余额。','Transfer not found yet. Check your transactions and balance.'],
     disabledQuick:['超過可用餘額的選項已停用。','超过可用余额的选项已停用。','Amounts above your balance are unavailable.'],
-    offline:['目前無法轉移籌碼。請確認連線後重試。','目前无法转移筹码。请确认网络连接后重试。','Chip transfers are unavailable. Check your connection and retry.'],
+    offline:['目前無法轉移籌碼。請檢查瀏覽器儲存權限。','目前无法转移筹码。请检查浏览器存储权限。','Chip transfers are unavailable. Check browser storage permissions.'],
     invalid:['轉移資料無效。請核對收款人及數量。','转移资料无效。请核对收款人及数量。','Check the recipient and amount, then try again.'],
     stale:['籌碼資料已更新。請返回核對後再試。','筹码数据已更新。请返回核对后重试。','The chip details changed. Review them and try again.'],
   };
@@ -129,7 +129,7 @@
   }
 
   function canResolvePending() {
-    return pending && verifiedMissing && ledger.online && ledger.epoch === pending.epoch && !checking && !sending;
+    return pending && verifiedMissing && ledger.available && ledger.epoch === pending.epoch && !checking && !sending;
   }
 
   const dialog = document.createElement('dialog');
@@ -396,7 +396,7 @@
     ]);
     const status = body.querySelector('[data-wallet-error]');
     const locked = Boolean(pending && !verifiedMissing);
-    const issue = sending || locked ? '' : error || (confirmation.epoch !== ledger.epoch ? 'stale' : ledger.online === false ? 'offline' :
+    const issue = sending || locked ? '' : error || (confirmation.epoch !== ledger.epoch ? 'stale' : ledger.available === false ? 'offline' :
       balance() < confirmation.amount ? 'funds' : '');
     status.textContent = text(issue);
     status.hidden = !issue;
@@ -416,7 +416,7 @@
     const status = body.querySelector('[data-wallet-status]');
     if (!status) return;
     const state = sending ? 'sending' : checking ? 'loading' : pending ? verifiedMissing ? 'missing' : 'pending'
-      : ledger.online === false ? 'offline' : confirmedAfterCheck ? 'done' : '';
+      : ledger.available === false ? 'offline' : confirmedAfterCheck ? 'done' : '';
     const label = text(state);
     if (status.textContent !== label) status.textContent = label;
     status.dataset.state = state;
@@ -458,7 +458,7 @@
 
   function updateLedger() {
     document.querySelectorAll('rr-chip-balance').forEach((widget) => widget.render?.());
-    if (pending && !sending && ledger.online && ready) {
+    if (pending && !sending && ledger.available && ready) {
       const match = ledger.epoch === pending.epoch && records().find(row => row.requestId === pending.requestId &&
         row.from === me && row.to === pending.to && row.amount === pending.amount);
       if (match || ledger.epoch !== pending.epoch) {
@@ -514,7 +514,7 @@
       updateLedger();
       return;
     }
-    if (ledger.online === false || error || balance() < confirmation.amount ||
+    if (ledger.available === false || error || balance() < confirmation.amount ||
         (pending && (!canResolvePending() || pending.requestId !== confirmation.requestId))) return;
     sending = true;
     rememberPending(confirmation);
@@ -550,7 +550,7 @@
       await ledger.refresh();
       updateLedger();
       // Only an explicit fresh read can offer another review, using the exact same idempotency key.
-      verifiedMissing = Boolean(pending && ledger.online && pending.epoch === ledger.epoch);
+      verifiedMissing = Boolean(pending && ledger.available && pending.epoch === ledger.epoch);
     } catch {
       verifiedMissing = false;
     } finally {
