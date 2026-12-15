@@ -45,12 +45,12 @@
   color: var(--rr-chip-selected-fg);
   background: var(--rr-chip-selected-bg);
 }
-.rich-link > label { flex-basis: 100%; font: var(--rr-bold) var(--rr-note)/var(--rr-note-line) var(--rr-family); }
+.rich-link > label { flex-basis: 100%; font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family); }
 .rich-link input[type="url"] { flex: 1 1 12rem; }
 .rich-link button {
   padding: var(--rr-8) var(--rr-12);
   border-color: var(--rr-outline);
-  font: var(--rr-bold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+  font: var(--rr-medium) var(--rr-body)/var(--rr-body-line) var(--rr-family);
 }
 .rich-link [data-rich-apply] { border-color: transparent; color: var(--rr-button-fg); background: var(--rr-button-bg); }
 .rich-link [data-rich-apply]:hover { background: var(--rr-button-hover); }

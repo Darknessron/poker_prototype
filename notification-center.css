@@ -9,8 +9,6 @@ rr-inbox-trigger { display: contents; }
   height: var(--rr-hit);
   padding: 0;
   border-radius: 50%;
-  background: var(--rr-surface);
-  box-shadow: var(--rr-shadow);
   color: var(--rr-action);
 }
 .rr-inbox-badge {
@@ -19,16 +17,13 @@ rr-inbox-trigger { display: contents; }
   border-radius: var(--rr-pill);
   color: var(--rr-on-accent);
   background: var(--rr-accent);
-  font: var(--rr-semibold) var(--rr-note)/var(--rr-note-line) var(--rr-family);
+  font: var(--rr-medium) var(--rr-note)/var(--rr-note-line) var(--rr-family);
   font-variant-numeric: tabular-nums;
   text-align: center;
-}
-.rr-inbox-badge {
   position: absolute;
-  inset-block-start: calc(-1 * var(--rr-4));
+  inset-block-start: 0;
   inset-inline-end: 0;
 }
-.rr-inbox-launch:has(.rr-inbox-badge:not([hidden])) .icon { transform: translateY(var(--rr-4)); }
 .rr-inbox {
   grid-template-rows: auto minmax(var(--rr-hit), 1fr);
   grid-template-columns: minmax(0, 1fr);
@@ -58,7 +53,7 @@ rr-inbox-trigger { display: contents; }
 }
 .rr-inbox-filters {
   gap: 0;
-  padding: var(--rr-4);
+  padding-inline: var(--rr-4);
   background: var(--rr-cloud);
   border-radius: var(--rr-pill);
 }
@@ -76,8 +71,6 @@ rr-inbox-trigger { display: contents; }
 .rr-inbox-filters button { flex: 1 auto; color: var(--rr-subtle); font-weight: var(--rr-regular); }
 .rr-inbox-filters button[aria-pressed="true"] {
   color: var(--rr-tab-active);
-  background: var(--rr-surface);
-  box-shadow: var(--rr-shadow);
   font-weight: var(--rr-semibold);
 }
 @media (forced-colors: active) {
@@ -94,17 +87,27 @@ rr-inbox-trigger { display: contents; }
   .rr-inbox-read-all .icon { display: block; }
   .rr-inbox-read-all span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
-.rr-inbox-read-all, .rr-inbox-clear {
+.rr-inbox-header button, .rr-inbox-clear { position: relative; isolation: isolate; }
+.rr-inbox-header button::before, .rr-inbox-clear::before {
+  content: "";
+  position: absolute;
+  inset: var(--surface-inset) 0;
+  border-radius: inherit;
+  z-index: -1;
+  pointer-events: none;
+  transition: background-color var(--rr-fast);
+}
+.rr-inbox .rr-inbox-back::before { inset-inline: var(--surface-inset); }
+.rr-inbox-back::before, .rr-inbox-filters button[aria-pressed="true"]::before, .rr-inbox-read-all::before {
   background: var(--rr-surface);
   box-shadow: var(--rr-shadow);
 }
 .rr-inbox-read-all:disabled {
   color: var(--rr-button-off-fg);
-  background: var(--rr-button-off);
-  box-shadow: none;
   opacity: 1;
   cursor: default;
 }
+.rr-inbox-read-all:disabled::before { background: var(--rr-button-off); box-shadow: none; }
 
 .rr-inbox-content {
   min-width: 0;
@@ -172,7 +175,7 @@ rr-inbox-trigger { display: contents; }
   background: var(--rr-accent);
   box-shadow: 0 0 0 1px currentColor;
 }
-.rr-inbox-message-title { font-weight: var(--rr-semibold); }
+.rr-inbox-message-title { font-weight: var(--rr-medium); }
 .rr-inbox-message[data-read="true"] .rr-inbox-message-title { font-weight: var(--rr-regular); }
 .rr-inbox-message-excerpt {
   display: -webkit-box;
@@ -215,7 +218,11 @@ rr-inbox-trigger { display: contents; }
   background: var(--rr-inverse);
   color: var(--rr-accent);
 }
-.rr-inbox-clear { border: 1px solid var(--rr-outline); box-shadow: none; }
-.rr-inbox-launch, .rr-inbox button { transition: background-color var(--rr-fast); }
-.rr-inbox-launch:hover, .rr-inbox button:enabled:hover { background-color: var(--rr-hover); }
-.rr-inbox-launch:active, .rr-inbox button:enabled:active { background-color: var(--rr-pressed); }
+.rr-inbox-clear { border: 1px solid transparent; }
+.rr-inbox .rr-inbox-clear::before {
+  inset: calc(var(--surface-inset) - 1px) -1px;
+  border: 1px solid var(--rr-outline);
+}
+.rr-inbox-message { transition: background-color var(--rr-fast); }
+.rr-inbox-header button:enabled:hover::before, .rr-inbox-clear:hover::before, .rr-inbox-message:hover { background-color: var(--rr-hover); }
+.rr-inbox-header button:enabled:active::before, .rr-inbox-clear:active::before, .rr-inbox-message:active { background-color: var(--rr-pressed); }

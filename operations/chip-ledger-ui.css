@@ -12,7 +12,7 @@
 }
 .ledger-stock h2, .ledger-detail-head .ledger-amount {
   margin: 0;
-  font: var(--rr-semibold) var(--rr-heading)/var(--rr-heading-line) var(--rr-family);
+  font: var(--rr-medium) var(--rr-heading)/var(--rr-heading-line) var(--rr-family);
 }
 .ledger-stock h2 .ico {
   width: calc(var(--rr-glyph) + var(--rr-24));

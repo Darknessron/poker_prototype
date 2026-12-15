@@ -12,7 +12,7 @@
 .editor-section > h3, .editor-disclosure summary h3, .editor-slides-header h3 {
   margin: 0;
   color: var(--rr-text);
-  font: var(--rr-bold) var(--rr-heading)/var(--rr-heading-line) var(--rr-family);
+  font: var(--rr-medium) var(--rr-heading)/var(--rr-heading-line) var(--rr-family);
 }
 .editor-section:not(.editor-club-slides) > h3 { margin-block-end: var(--rr-16); }
 .editor-section > .editor-help { margin: 0 0 var(--rr-12); }
@@ -96,7 +96,7 @@
   color: var(--rr-subtle);
 }
 .editor-field { gap: var(--rr-8); }
-.editor-field > :is(.field-label, label) { color: var(--rr-text); font-weight: var(--rr-medium); }
+.editor-field > :is(.field-label, label) { color: var(--rr-text); font-weight: var(--rr-regular); }
 .editor-help, .editor-record-info { margin: 0; }
 .editor-errors {
   display: flex;
@@ -141,7 +141,7 @@
   border-radius: var(--rr-control-radius) 0 0 var(--rr-control-radius);
   background: var(--rr-page);
   color: var(--rr-subtle);
-  font: var(--rr-bold) var(--rr-note)/var(--rr-note-line) var(--rr-family);
+  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
 }
 .editor-field .money-control input[data-money] {
   border-inline-start: 0;
@@ -149,11 +149,11 @@
   text-align: end;
 }
 .money-control:has([aria-invalid="true"]) [data-money-unit] { border-color: var(--rr-negative); }
-.editor-field select[name="currency"]:enabled { color: var(--rr-action); font-weight: var(--rr-bold); cursor: pointer; }
+.editor-field select[name="currency"]:enabled { color: var(--rr-action); font-weight: var(--rr-medium); cursor: pointer; }
 .editor-field :is([data-money], input[type="number"]) { font-variant-numeric: lining-nums tabular-nums; }
 .editor-field .money-control input[data-money]:enabled {
   color: var(--rr-amount-fg);
-  font-weight: var(--rr-bold);
+  font-weight: var(--rr-medium);
 }
 .editor-toggle {
   display: flex;
@@ -268,7 +268,7 @@
 .editor-club-slides > .editor-help { margin: 0; }
 .editor-slide { min-width: 0; border-block-start: 1px solid var(--rr-line); }
 .editor-slide-header { padding-block: var(--rr-12); }
-.editor-slide-header strong { color: var(--rr-text); font-weight: var(--rr-bold); white-space: nowrap; }
+.editor-slide-header strong { color: var(--rr-text); font-weight: var(--rr-medium); white-space: nowrap; }
 .editor-slide-header [data-slide-caption] { flex: 1; min-width: 0; color: var(--rr-subtle); overflow-wrap: anywhere; }
 .editor-slide-actions { justify-content: end; margin-block-end: var(--rr-8); }
 .editor-slide-fields select { max-width: 100%; text-overflow: ellipsis; }
@@ -329,7 +329,7 @@
 .editor-facts dd {
   margin: var(--rr-4) 0 0;
   color: var(--rr-text);
-  font-weight: var(--rr-semibold);
+  font-weight: var(--rr-medium);
   font-variant-numeric: tabular-nums;
 }
 .editor-values { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }

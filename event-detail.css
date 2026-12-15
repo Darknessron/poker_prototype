@@ -12,7 +12,8 @@
   padding: 0 var(--pad) var(--rr-8);
 }
 .event-detail-deck .header-back { padding-inline: 0; }
-.event-detail-deck:has(nav) .header-back {
+.event-detail-deck:has(nav) .header-back::before {
+  inset-inline: var(--surface-inset);
   border-radius: 50%;
   background: var(--rr-surface);
 }
@@ -54,7 +55,7 @@
   color: var(--rr-subtle);
 }
 .event-main-stats .event-main-row { padding-block: var(--rr-8); }
-.event-main-value, .buyins-value, .event-detail-row dd { font-weight: var(--rr-semibold); }
+.event-main-value, .buyins-value, .event-detail-row dd { font-weight: var(--rr-medium); }
 .event-more summary, .event-main-players {
   display: flex;
   align-items: center;
@@ -63,13 +64,32 @@
   padding-block: var(--rr-8);
   cursor: pointer;
   list-style: none;
-  font-weight: var(--rr-semibold);
+  font-weight: var(--rr-regular);
 }
 .event-more summary::-webkit-details-marker { display:none; }
 .event-more[open] summary .icon { transform:rotate(90deg); }
 .event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
 .event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
 .event-main-summary .event-more { padding:0; margin:0; border-radius:0; box-shadow:none; }
+.event-main > .event-more:not([open]) {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  box-shadow: none;
+  margin-block: calc(-1 * var(--rr-4));
+}
+.event-main > .event-more:not([open])::before {
+  content: "";
+  position: absolute;
+  inset: var(--surface-inset) 0;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--rr-surface);
+  border-radius: var(--rr-control-radius);
+  box-shadow: var(--rr-card-shadow);
+}
+.event-main > .event-more:not([open]) summary:hover { background: transparent; }
+.event-main > .event-more:not([open]):hover::before { background: var(--rr-hover); }
 .event-main .event-cancelled { margin-inline: var(--pad); padding: var(--rr-12); }
 .roster-tools {
   display:flex;
@@ -86,11 +106,35 @@
   color:var(--rr-text);
   background:var(--rr-surface);
 }
-.roster-tools .participant-search { flex:1 1 9rem; display:flex; align-items:center; gap:var(--rr-4); }
-.roster-tools .participant-search:focus-within { outline:2px solid var(--rr-focus); }
+.roster-tools .participant-search {
+  position: relative;
+  flex: 1 1 9rem;
+  display: flex;
+  align-items: center;
+  gap: var(--rr-4);
+  border-color: transparent;
+}
+.roster-tools .participant-search::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--surface-inset) - 1px) -1px;
+  border: 1px solid var(--rr-field-line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.roster-tools .participant-search:focus-within::before { outline:2px solid var(--rr-focus); }
 .roster-tools input { width:100%; min-width:0; height:100%; border:0; padding:0; color:inherit; background:transparent; }
-.roster-tools select { flex:auto; font-size:var(--rr-note); max-width:100%; }
+.roster-tools select {
+  flex: auto;
+  font-size: var(--rr-note);
+  max-width: 100%;
+  border-color: transparent;
+  border-block-width: var(--surface-inset);
+  background-clip: padding-box;
+  box-shadow: inset 0 0 0 1px var(--rr-field-line);
+}
 .blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-note); line-height:var(--rr-note-line); }
+.blind-table th { font-weight:var(--rr-medium); }
 .blind-table :is(th,td) { padding:var(--rr-12) var(--rr-4); text-align:end; overflow-wrap:anywhere; }
 .blind-table :is(th,td):first-child { text-align:start; }
 .blind-table tbody tr { border-top:1px solid var(--rr-line); }
@@ -107,7 +151,7 @@
   display: flex;
   align-items: center;
   gap: var(--rr-12);
-  padding: var(--rr-8) var(--pad);
+  padding: var(--rr-4) var(--pad);
   margin-top: auto;
   border-top: 1px solid var(--rr-line);
   background: var(--rr-surface);
