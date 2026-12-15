@@ -14,6 +14,7 @@
   const venueTimeZone = 'Asia/Hong_Kong';
   const showClubShortcuts = false;
   const clubPanels = { news: '新聞', cash: '現金桌', events: '賽事', history: '歷史賽事', info: '俱樂部資訊' };
+  const scheduleTabs = [['cash', '現金桌'], ['events', '賽事'], ['history', '歷史']];
   const eventTabs = [
     ['overview', '主要資訊'],
     ['players', '玩家'],
@@ -491,13 +492,16 @@
     clubDetail.innerHTML = `
       ${activeRoute === 'lobby' || !collection ? `<div data-club-cover>${clubCover(club)}</div>` : ''}
       <div class="club-detail-heading">
-        <h1 id="club-title" tabindex="-1">
-          <button type="button" data-club-menu aria-haspopup="dialog" aria-controls="detail-dialog"
-            aria-label="${localized(club.name)} · ${localized('俱樂部導覽')}">${localized(club.name)}${icon('chevron')}</button>
-        </h1>
+        <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
         <p class="club-location">${icon('location')}${localized(club.location)}</p>
       </div>
-      ${collection ? '<div id="club-schedule" class="club-control-deck"></div>' : ''}
+      ${collection ? `<div class="club-control-deck schedule-controls">
+        ${activeRoute === 'lobby' ? '' : `<nav class="schedule-tabs" aria-label="${localized('賽程分類')}">
+          ${scheduleTabs.map(([key, label]) => `<a data-route href="#club/${escapeHtml(club.id)}/${key}"
+            ${key === panel ? 'aria-current="page"' : ''}>${localized(label)}</a>`).join('')}
+        </nav>`}
+        <div id="club-schedule"></div>
+      </div>` : ''}
       ${panel === 'news' ? `<div class="club-control-deck">
         <div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
           ${[['', '全部'], ...Object.entries(newsCategories)].map(([value, label], index) => `<button type="button"
@@ -999,6 +1003,8 @@
     }
     const nextView = next.view;
     const moveFocus = Boolean(activeView);
+    const switchingSchedules = next.club && activeView === clubView && clubDetail.querySelector('.schedule-tabs');
+    const schedulePinned = switchingSchedules && isClubHeaderPinned();
     const cash = next.item?.kind === 'cash';
     const switchingEventTabs = next.item && !cash && activeRoute?.split('/')[1] === next.item.id && activeView === eventView;
     const eventTabsPinned = switchingEventTabs && eventView.querySelector('.detail-context').getBoundingClientRect().bottom
@@ -1052,6 +1058,7 @@
     });
 
     sizeClubContent();
+    const scheduleTab = switchingSchedules && clubDetail.querySelector('.schedule-tabs [aria-current]');
     // Reveal the current tab without moving the list or losing its saved scroll position.
     const activeTab = nextView.querySelector('.event-detail-tabs [aria-current="page"]');
     if (activeTab) {
@@ -1065,6 +1072,9 @@
     const prizeRow = fromAwards && eventView.querySelector('.aw-mine');
     if (prizeRow) {
       scrollToAward(prizeRow);
+    } else if (scheduleTab) {
+      main.scrollTop = 0;
+      if (schedulePinned) pinClubHeader();
     } else if (eventTabsPinned) {
       main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
         - main.getBoundingClientRect().top + 1;
@@ -1076,23 +1086,10 @@
     syncClubScroll();
     if (moveFocus) {
       const heading = nextView.querySelector('h1');
-      const focusTarget = prizeRow || (switchingEventTabs ? activeTab
+      const focusTarget = prizeRow || scheduleTab || (switchingEventTabs ? activeTab
         : main.scrollTop > 0 ? main : heading ?? main);
       focusTarget.focus({ preventScroll: true });
     }
-  }
-
-  function showClubMenu(trigger) {
-    const { club, panel } = resolveRoute(location.hash) ?? resolveRoute('#lobby');
-    detailTrigger = trigger;
-    dialogContent.innerHTML = `
-      <h2 class="dialog-heading" id="dialog-title" tabindex="-1">${localized(club.name)}</h2>
-      ${[['cash', 'cash-table'], ['history', 'history'], ['info', 'location']].map(([key, glyph]) =>
-        `<a class="club-menu-link" data-route href="#club/${escapeHtml(club.id)}/${key}"${key === panel ? ' aria-current="page"' : ''}>
-          ${icon(glyph)}${localized(clubPanels[key])}${icon(key === panel ? 'check' : 'chevron')}
-        </a>`).join('')}`;
-    dialog.showModal();
-    document.getElementById('dialog-title').focus({ preventScroll: true });
   }
 
   function shareEvent(trigger = shareButton) {
@@ -1294,7 +1291,6 @@
       if (next) {
         event.preventDefault();
         if (next.route === activeRoute) {
-          if (dialog.contains(link)) dialog.close();
           if (link.hasAttribute('data-nav') || link.hash === '#lobby') main.scrollTop = 0;
         } else {
           history.pushState(null, '', link.hash);
@@ -1315,11 +1311,6 @@
 
     const trigger = event.target.closest('button');
     if (!trigger) return;
-
-    if (trigger.hasAttribute('data-club-menu')) {
-      showClubMenu(trigger);
-      return;
-    }
 
     if (trigger.hasAttribute('data-close-dialog')) {
       dialog.close();

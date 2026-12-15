@@ -402,7 +402,7 @@ a, button, summary {
 .rr-slides .rr-slide-tools { grid-area: 2 / 1; }
 .rr-slides [data-slide-link] { border-radius: var(--rr-panel-radius); --rr-focus: var(--rr-focus-inverse); }
 .rr-slides [data-slide-link]:focus-visible,
-.rr-slide-tools button:focus-visible, .club-tabs > :focus-visible, .schedule-date:focus-visible, .tab-link:focus-visible { outline-offset: -4px; }
+.rr-slide-tools button:focus-visible, .club-tabs > :focus-visible, .tab-link:focus-visible { outline-offset: -4px; }
 .rr-slide-tools {
   display: flex;
   align-items: center;
@@ -507,34 +507,15 @@ a, button, summary {
   letter-spacing: -.02em;
 }
 .club-detail-heading {
-  padding-inline: var(--pad);
+  min-height: var(--rr-control);
+  padding: var(--rr-8) var(--pad);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  column-gap: var(--rr-8);
+  gap: var(--rr-4) var(--rr-8);
 }
 .club-detail-heading h1 { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.club-detail-heading button {
-  display: flex;
-  align-items: center;
-  gap: var(--rr-4);
-  min-height: var(--tap);
-  text-align: start;
-}
-.club-detail-heading button .icon { transform: rotate(90deg); }
-.club-menu-link {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--rr-12);
-  padding: var(--rr-12);
-  min-height: var(--tap);
-  border-radius: var(--rr-control-radius);
-  font-weight: var(--rr-semibold);
-}
-.club-menu-link:hover { background: var(--rr-hover); }
-.club-menu-link[aria-current] { background: var(--rr-selected); }
 .club-location { display: flex; align-items: center; gap: var(--rr-4); }
 @container player (max-width: 22rem) {
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
@@ -583,6 +564,46 @@ a, button, summary {
   box-shadow: 0 2px 9px rgb(26 26 26 / 10%);
   font-weight: var(--rr-semibold);
 }
+.schedule-controls {
+  --schedule-inset: calc((var(--tap) - var(--rr-compact)) / 2);
+  padding-block: 0 var(--rr-4);
+}
+.schedule-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0 var(--pad) var(--rr-4);
+}
+.schedule-tabs a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--tap);
+  font-size: var(--rr-note);
+  color: var(--rr-subtle);
+  border-radius: var(--rr-control-radius);
+}
+.schedule-tabs a:focus-visible { outline-offset: -2px; }
+.schedule-tabs a:hover, .schedule-tabs a[aria-current] { color: var(--rr-tab-active); }
+.schedule-tabs a[aria-current] { font-weight: var(--rr-bold); }
+.schedule-tabs a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: var(--rr-4);
+  width: var(--rr-24);
+  height: 3px;
+  border-radius: var(--rr-pill);
+  background: currentColor;
+}
+/* Keep the full touch target while drawing a more compact pill. */
+.schedule-search, .schedule-date { position: relative; isolation: isolate; }
+.schedule-search::before, .schedule-date::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--schedule-inset) 0;
+  border-radius: var(--rr-pill);
+  pointer-events: none;
+}
 .schedule-search {
   display: flex;
   align-items: center;
@@ -590,14 +611,12 @@ a, button, summary {
   gap: var(--rr-8);
   margin-inline: var(--pad);
   padding: 0 var(--rr-16);
-  border-radius: var(--rr-pill);
-  background: var(--rr-field-bg);
-  box-shadow: var(--rr-shadow);
   color: var(--rr-subtle);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
 }
-.schedule-search:focus-within { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
+.schedule-search::before { background: var(--rr-field-bg); box-shadow: var(--rr-shadow); }
+.schedule-search:focus-within::before { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .schedule-search:focus-within .icon { color: var(--rr-action); }
 .schedule-search input {
   border: none;
@@ -611,14 +630,16 @@ a, button, summary {
   line-height: var(--rr-body-line);
 }
 .rr-ui .schedule-search input:focus-visible { outline: none; }
-.schedule-dates { gap: var(--rr-8); margin-top: var(--rr-12); }
-.schedule-date { position: relative; flex: 1 0 calc((100% - var(--rr-16)) / 3); min-width: max-content; padding-inline: var(--rr-8); color: var(--rr-text); background: var(--rr-card-bg); }
+.schedule-dates { gap: var(--rr-8); margin-top: var(--rr-4); }
+.schedule-date { flex: 1 0 calc((100% - var(--rr-16)) / 3); min-width: max-content; color: var(--rr-text); }
+.schedule-date::before { background: var(--rr-card-bg); transition: background-color var(--rr-fast); }
+.schedule-date:focus-visible { outline-offset: calc(-1 * (var(--schedule-inset) + var(--rr-4))); }
 .schedule-date strong { font-weight: var(--rr-medium); }
 .schedule-date[aria-pressed="true"] {
   color: var(--rr-chip-selected-fg);
-  background: var(--rr-chip-selected-bg);
   --rr-focus: var(--rr-focus-inverse);
 }
+.schedule-date[aria-pressed="true"]::before { background: var(--rr-chip-selected-bg); }
 
 .club-content { padding: var(--rr-8) var(--pad) var(--rr-24); min-height: var(--club-content-height, 0px); }
 .schedule-day:last-child { min-height: calc(var(--club-content-height, 0px) - var(--rr-24)); }
@@ -755,10 +776,12 @@ a, button, summary {
 }
 
 @media (hover: hover) {
-  :is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):hover,
+  .schedule-date[aria-pressed="false"]:hover::before,
+  :is(.club-news-link, .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):hover,
   .tab-link:not([aria-current]):hover .tab-icon { background-color: var(--rr-hover); }
 }
-:is(.club-news-link, .schedule-date[aria-pressed="false"], .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):active,
+.schedule-date[aria-pressed="false"]:active::before,
+:is(.club-news-link, .rr-slide-tools button, .header-back, .club-tabs > :not([aria-current],[aria-pressed="true"])):active,
 .tab-link:not([aria-current]):active .tab-icon { background-color: var(--rr-pressed); }
 @media (max-height: 30rem) {
   .tab-link { min-height: var(--tap); padding-block: 2px; gap: 0; }
@@ -4045,7 +4068,6 @@ window.RIVER_RECORDED = {
     ['在此輸入訊息…', 'Type message here…', '在此输入消息…'],
     ['輸入訊息', 'Enter a message', '输入消息'],
     ['傳送訊息', 'Send message', '发送消息'],
-    ['俱樂部導覽', 'Club navigation', '俱乐部导航'],
     ['俱樂部新聞分類', 'Club news categories', '俱乐部新闻分类'],
     ['新聞', 'News', '新闻'],
     ['現金桌', 'Cash', '现金桌'],
@@ -4061,6 +4083,8 @@ window.RIVER_RECORDED = {
     ['練習桌', 'Practice', '练习桌'],
     ['活動', 'Events', '活动'],
     ['賽事', 'Tournaments', '赛事'],
+    ['賽程分類', 'Schedule categories', '赛程分类'],
+    ['歷史', 'History', '历史'],
     ['歷史賽事', 'Past tournaments', '历史赛事'],
     ['簡介', 'About', '简介'],
     ['近期活動', 'Upcoming events', '近期活动'],
@@ -4071,7 +4095,7 @@ window.RIVER_RECORDED = {
     ['下一場活動', 'Next event', '下一场活动'],
     ['活動公告', 'Event notice', '活动公告'],
     ['活動日程', 'Event schedule', '活动日程'],
-    ['搜尋歷史賽事', 'Search past tournaments', '搜索历史赛事'],
+    ['搜尋歷史賽事', 'Search past events', '搜索历史赛事'],
     ['搜尋賽事', 'Search tournaments', '搜索赛事'],
     ['搜尋現金桌', 'Search cash tables', '搜索现金桌'],
     ['現金桌場次', 'Cash table schedule', '现金桌场次'],
@@ -5298,6 +5322,7 @@ const embeddedImageUrls = {
   const venueTimeZone = 'Asia/Hong_Kong';
   const showClubShortcuts = false;
   const clubPanels = { news: '新聞', cash: '現金桌', events: '賽事', history: '歷史賽事', info: '俱樂部資訊' };
+  const scheduleTabs = [['cash', '現金桌'], ['events', '賽事'], ['history', '歷史']];
   const eventTabs = [
     ['overview', '主要資訊'],
     ['players', '玩家'],
@@ -5775,13 +5800,16 @@ const embeddedImageUrls = {
     clubDetail.innerHTML = `
       ${activeRoute === 'lobby' || !collection ? `<div data-club-cover>${clubCover(club)}</div>` : ''}
       <div class="club-detail-heading">
-        <h1 id="club-title" tabindex="-1">
-          <button type="button" data-club-menu aria-haspopup="dialog" aria-controls="detail-dialog"
-            aria-label="${localized(club.name)} · ${localized('俱樂部導覽')}">${localized(club.name)}${icon('chevron')}</button>
-        </h1>
+        <h1 id="club-title" tabindex="-1">${localized(club.name)}</h1>
         <p class="club-location">${icon('location')}${localized(club.location)}</p>
       </div>
-      ${collection ? '<div id="club-schedule" class="club-control-deck"></div>' : ''}
+      ${collection ? `<div class="club-control-deck schedule-controls">
+        ${activeRoute === 'lobby' ? '' : `<nav class="schedule-tabs" aria-label="${localized('賽程分類')}">
+          ${scheduleTabs.map(([key, label]) => `<a data-route href="#club/${escapeHtml(club.id)}/${key}"
+            ${key === panel ? 'aria-current="page"' : ''}>${localized(label)}</a>`).join('')}
+        </nav>`}
+        <div id="club-schedule"></div>
+      </div>` : ''}
       ${panel === 'news' ? `<div class="club-control-deck">
         <div class="club-tabs club-news-filters" role="group" aria-label="${localized('俱樂部新聞分類')}">
           ${[['', '全部'], ...Object.entries(newsCategories)].map(([value, label], index) => `<button type="button"
@@ -6283,6 +6311,8 @@ const embeddedImageUrls = {
     }
     const nextView = next.view;
     const moveFocus = Boolean(activeView);
+    const switchingSchedules = next.club && activeView === clubView && clubDetail.querySelector('.schedule-tabs');
+    const schedulePinned = switchingSchedules && isClubHeaderPinned();
     const cash = next.item?.kind === 'cash';
     const switchingEventTabs = next.item && !cash && activeRoute?.split('/')[1] === next.item.id && activeView === eventView;
     const eventTabsPinned = switchingEventTabs && eventView.querySelector('.detail-context').getBoundingClientRect().bottom
@@ -6336,6 +6366,7 @@ const embeddedImageUrls = {
     });
 
     sizeClubContent();
+    const scheduleTab = switchingSchedules && clubDetail.querySelector('.schedule-tabs [aria-current]');
     // Reveal the current tab without moving the list or losing its saved scroll position.
     const activeTab = nextView.querySelector('.event-detail-tabs [aria-current="page"]');
     if (activeTab) {
@@ -6349,6 +6380,9 @@ const embeddedImageUrls = {
     const prizeRow = fromAwards && eventView.querySelector('.aw-mine');
     if (prizeRow) {
       scrollToAward(prizeRow);
+    } else if (scheduleTab) {
+      main.scrollTop = 0;
+      if (schedulePinned) pinClubHeader();
     } else if (eventTabsPinned) {
       main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
         - main.getBoundingClientRect().top + 1;
@@ -6360,23 +6394,10 @@ const embeddedImageUrls = {
     syncClubScroll();
     if (moveFocus) {
       const heading = nextView.querySelector('h1');
-      const focusTarget = prizeRow || (switchingEventTabs ? activeTab
+      const focusTarget = prizeRow || scheduleTab || (switchingEventTabs ? activeTab
         : main.scrollTop > 0 ? main : heading ?? main);
       focusTarget.focus({ preventScroll: true });
     }
-  }
-
-  function showClubMenu(trigger) {
-    const { club, panel } = resolveRoute(location.hash) ?? resolveRoute('#lobby');
-    detailTrigger = trigger;
-    dialogContent.innerHTML = `
-      <h2 class="dialog-heading" id="dialog-title" tabindex="-1">${localized(club.name)}</h2>
-      ${[['cash', 'cash-table'], ['history', 'history'], ['info', 'location']].map(([key, glyph]) =>
-        `<a class="club-menu-link" data-route href="#club/${escapeHtml(club.id)}/${key}"${key === panel ? ' aria-current="page"' : ''}>
-          ${icon(glyph)}${localized(clubPanels[key])}${icon(key === panel ? 'check' : 'chevron')}
-        </a>`).join('')}`;
-    dialog.showModal();
-    document.getElementById('dialog-title').focus({ preventScroll: true });
   }
 
   function shareEvent(trigger = shareButton) {
@@ -6578,7 +6599,6 @@ const embeddedImageUrls = {
       if (next) {
         event.preventDefault();
         if (next.route === activeRoute) {
-          if (dialog.contains(link)) dialog.close();
           if (link.hasAttribute('data-nav') || link.hash === '#lobby') main.scrollTop = 0;
         } else {
           history.pushState(null, '', link.hash);
@@ -6599,11 +6619,6 @@ const embeddedImageUrls = {
 
     const trigger = event.target.closest('button');
     if (!trigger) return;
-
-    if (trigger.hasAttribute('data-club-menu')) {
-      showClubMenu(trigger);
-      return;
-    }
 
     if (trigger.hasAttribute('data-close-dialog')) {
       dialog.close();
