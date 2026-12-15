@@ -1,5 +1,9 @@
 (() => {
   const entries = [
+    ['登記會連結帳號，並顯示你的頭像與暱稱。', 'Pre-registration links your account and displays your avatar and nickname.', '登记会关联账号，并显示你的头像与昵称。'],
+    ['清除搜尋', 'Clear search', '清除搜索'],
+    ['勾選以確認場次與買入金額。', 'Check to confirm the session and buy-in.', '勾选以确认场次与买入金额。'],
+    ['確認預先登記', 'Confirm pre-registration', '确认预先登记'],
     ['河牌俱樂部 · 藍色大廳', 'River Room · Club Lobby', '河牌俱乐部 · 蓝色大厅'],
     ['瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。', 'Tournaments, cash tables and news from Hong Kong Poker Studio.', '浏览香港德州扑克体验馆的赛事、现金桌与最新消息。'],
     ['請啟用 JavaScript 以瀏覽活動與新聞。', 'Enable JavaScript to browse events and news.', '请启用 JavaScript 以浏览活动与新闻。'],

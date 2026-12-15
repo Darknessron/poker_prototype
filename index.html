@@ -6,21 +6,36 @@
   <meta name="theme-color" content="#0e1727">
   <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
   <title data-i18n>河牌俱樂部 · 藍色大廳</title>
+  <link rel="stylesheet" href="ui-tokens.css">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="club-slides.css">
   <link rel="stylesheet" href="notification-center.css">
   <link rel="stylesheet" href="player-awards.css">
+  <link rel="stylesheet" href="player-wallet.css">
   <script defer src="recorded-content.js"></script>
   <script defer src="ui-translations.js"></script>
   <script defer src="recorded-translations.js"></script>
   <script defer src="event-panels.js"></script>
   <script defer src="player-awards.js"></script>
   <script defer src="club-slides.js"></script>
+  <script defer src="chip-ledger.js"></script>
   <script defer src="app.js"></script>
   <script defer src="notification-center.js"></script>
+  <script defer src="player-wallet.js"></script>
 </head>
-<body>
+<body class="rr-ui">
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-spade" viewBox="0 0 24 24">
+      <path d="M12 2C10 5 3 8 3 13a4.5 4.5 0 0 0 8 3c-.1 2.6-1 4.2-2.5 6h7c-1.5-1.8-2.4-3.4-2.5-6a4.5 4.5 0 0 0 8-3C21 8 14 5 12 2Z"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 11h-4a3 3 0 0 0 0 6h4"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M7 3h10v6c0 8-10 8-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="m9.6 2.5-.5 2.1-2.1 1.2-2.1-.6-2.4 4.1 1.7 1.5v2.4l-1.7 1.5 2.4 4.1 2.1-.6 2.1 1.2.5 2.1h4.8l.5-2.1 2.1-1.2 2.1.6 2.4-4.1-1.7-1.5v-2.4l1.7-1.5-2.4-4.1-2.1.6-2.1-1.2-.5-2.1Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
     <symbol id="i-account" viewBox="0 0 24 24">
       <circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6V21"/>
     </symbol>
@@ -140,8 +155,8 @@
           <span class="sr-only" data-i18n>首頁</span>
         </a>
         <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部首頁" data-i18n-attrs="aria-label">
-          <span class="brand-mark"><span class="theme-icon theme-icon--spade" aria-hidden="true"></span></span>
-          <span class="brand-text"><strong>RIVER ROOM</strong><span data-i18n>河牌俱樂部</span></span>
+          <svg class="brand-mark" aria-hidden="true"><use href="#i-spade"/></svg>
+          <strong class="brand-text">River Room</strong>
         </a>
         <span class="header-club-title" aria-hidden="true" hidden></span>
         <rr-chip-balance class="player-balance"></rr-chip-balance>
@@ -297,39 +312,19 @@
 
     <nav class="tab-bar" aria-label="主要導覽" data-i18n-attrs="aria-label">
       <a class="tab-link" data-nav href="#lobby" aria-current="page">
-        <span class="tab-icon"><span class="theme-icon theme-icon--spade" aria-hidden="true"></span></span>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-spade"/></svg>
         <span data-i18n>首頁</span>
       </a>
       <a class="tab-link" data-nav href="#news">
-        <span class="tab-icon">
-          <span class="theme-icon theme-icon--feed" aria-hidden="true"></span>
-        </span>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-news"/></svg>
         <span data-i18n>新聞推送</span>
       </a>
       <a class="tab-link" data-nav href="#profile">
-        <span class="tab-icon">
-          <svg class="theme-icon player-nav-icon" viewBox="0 0 32 32" aria-hidden="true">
-            <defs>
-              <radialGradient id="player-glass" cx=".29" cy=".17" r=".88">
-                <stop stop-color="#63dfff"/><stop offset=".35" stop-color="#1971ee"/>
-                <stop offset=".8" stop-color="#07318e"/><stop offset="1" stop-color="#031746"/>
-              </radialGradient>
-              <linearGradient id="player-rim" x2=".85" y2="1">
-                <stop stop-color="#e0fdff"/><stop offset=".28" stop-color="#28bdff"/>
-                <stop offset=".58" stop-color="#405595"/><stop offset=".9" stop-color="#3766bd"/><stop offset="1" stop-color="#94ebff"/>
-              </linearGradient>
-            </defs>
-            <g fill="url(#player-glass)" stroke="url(#player-rim)" stroke-width="1.1">
-              <circle cx="16" cy="9" r="7.2"/>
-              <path d="M3.5 26c.8-5.2 4.4-8.1 8.3-9.2a10 10 0 0 0 8.4 0c3.9 1.1 7.5 4 8.3 9.2.7 5.3-25.7 5.3-25 0Z"/>
-            </g>
-            <path d="M10.5 8a6 6 0 0 1 4.8-4.6M5.2 25a10 10 0 0 1 5.1-6.1" fill="none" stroke="#ccfbff" stroke-linecap="round"/>
-          </svg>
-        </span>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-account"/></svg>
         <span data-i18n>個人資料</span>
       </a>
       <a class="tab-link" data-nav href="#settings">
-        <span class="tab-icon"><span class="theme-icon theme-icon--settings" aria-hidden="true"></span></span>
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-settings"/></svg>
         <span data-i18n>設定</span>
       </a>
     </nav>

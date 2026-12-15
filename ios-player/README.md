@@ -21,7 +21,7 @@
 - `Player.swift` 管理 App、手機安全區、離線載入和導覽限制。
 - `Info.plist` 與 `Assets.xcassets` 包含啟動設定、配色及 App 圖示。
 - `prototype.html` 是 App 隨附的完整離線頁面，開箱即可執行。
-- `WebSource/` 是可編輯的分檔原始碼。`index.html` 和 `styles.css` 管理排版，`app.js` 及 `event-panels.js` 負責互動。活動、新聞及語系資料位於 `recorded-content.js`、`recorded-translations.js` 和 `ui-translations.js`。`assets/` 含圖片、字型和授權文件。
+- `WebSource/` 是可編輯的分檔原始碼。`index.html`、`ui-tokens.css` 和 `styles.css` 管理排版，`app.js` 及 `event-panels.js` 負責互動。活動、新聞及語系資料位於 `recorded-content.js`、`recorded-translations.js` 和 `ui-translations.js`。`assets/` 包含離線圖片。介面使用系統字體，不載入字型檔。
 
 只有修改 WebSource 時，才需要在本檔所在的目錄執行下列指令。腳本使用 Python 3 標準函式庫，會覆寫 `prototype.html`。重新在 Xcode 按 ⌘R 即可看到變更。
 

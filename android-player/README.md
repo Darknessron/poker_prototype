@@ -1,6 +1,6 @@
 # River Room 玩家端｜Android 1.0.1
 
-這個目錄是完整的 Android Studio 專案，可以單獨複製到另一台電腦。App 使用 Java 和 Android WebView，所有網頁、圖片與字型隨 APK 提供，啟動後不需要區網伺服器。
+這個目錄是完整的 Android Studio 專案，可以單獨複製到另一台電腦。App 使用 Java 和 Android WebView，網頁與圖片隨 APK 提供，全程使用系統字體，啟動後不需要區網伺服器。
 
 ## 在 Android Studio 執行
 

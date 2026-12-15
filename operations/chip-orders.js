@@ -14,10 +14,19 @@
     const {date,time} = RiverTiming.venueFields(Date.parse(iso));
     return date+' '+time;
   };
+  const processing = new Set();
+  const account = id => RiverLedger.players.find(player=>player.id===id);
+  function players(app) {
+    const directory = new Map(RiverLedger.players.map(player=>[player.id,{...player,clubId:RiverData.clubId}]));
+    for (const player of app.data.players) {
+      if (player.clubId === RiverData.clubId) directory.set(player.id,{...directory.get(player.id),...player});
+    }
+    return [...directory.values()];
+  }
 
-  function actionButton(app,id,status,style) {
+  function actionButton(app,id,status,style,label = app.status(actions[status])) {
     return `<button type="button" class="btn ${style}" data-do="order-action" data-id="${app.esc(id)}" data-status="${status}">
-      ${app.icon(icons[status])}${app.esc(app.status(actions[status]))}</button>`;
+      ${app.icon(icons[status])}${app.esc(label)}</button>`;
   }
 
   function cancelAction(app,order) {
@@ -26,19 +35,83 @@
 
   function nextAction(app,order,inDrawer = false) {
     if (!canManage(app) || order.status !== 'unpaid') return '';
-    return actionButton(app,order.id,'paid',inDrawer ? 'primary' : 'order-next');
+    const label = account(order.playerId) ? app.status('payOrder') : app.t('綁定玩家','绑定玩家','Link player');
+    return actionButton(app,order.id,'paid',inDrawer ? 'primary' : 'order-next',label);
   }
 
   function logChange(app,order,status = order.status) {
     app.log(actions[status],order.clubId,[order.id,order.playerName,money(order)].join(' · '));
   }
 
-  function advance(app,id,status) {
+  function ledgerError(app,code) {
+    const {t} = app;
+    return {
+      funds:t('館內庫存不足，請確認庫存後再試。','馆内库存不足，请确认库存后重试。','Club inventory is insufficient. Check inventory before trying again.'),
+      offline:t('目前無法連線至籌碼帳本。','目前无法连接到筹码账本。','The chip ledger is offline.'),
+      invalid:t('請確認玩家帳戶、訂單及籌碼數量。','请确认玩家账户、订单及筹码数量。','Check the player account, order, and chip amount.'),
+      stale:t('訂單或庫存已更新，請重新開啟並核對。','订单或库存已更新，请重新打开并核对。','The order or inventory has changed. Reopen it to review.'),
+      duplicate:t('這筆訂單已發放籌碼。','这笔订单已发放筹码。','Chips have already been issued for this order.'),
+    }[code] || t('未能更新籌碼帳本，請稍後再試。','未能更新筹码账本，请稍后重试。','Could not update the chip ledger. Try again later.');
+  }
+
+  function bindRecipient(app,order) {
+    const {t,esc:e} = app;
+    const drawer = app.drawer({
+      title:t('綁定玩家帳戶','绑定玩家账户','Link a player account'),
+      subtitle:order.id+' · '+order.playerName,
+      body:`<section class="order-detail ledger-recipient">
+        <p>${e(t('請選擇實際領取籌碼的玩家帳戶。','请选择实际领取筹码的玩家账户。','Select the player account receiving the chips.'))}</p>
+        <label class="field"><span>${e(t('搜尋玩家','搜索玩家','Search players'))}</span>
+          <input type="search" data-order-bind-search placeholder="${e(t('玩家編號、暱稱或電子郵件','玩家编号、昵称或电子邮件','Player ID, nickname or email'))}" autocomplete="off"></label>
+        <div class="ledger-recipients" data-order-bind-list></div>
+      </section>`,
+      footer:`<button type="button" class="btn ghost" data-order-bind-back>${e(t('返回訂單','返回订单','Back to order'))}</button>`,
+    });
+    const search = drawer.querySelector('[data-order-bind-search]');
+    const results = drawer.querySelector('[data-order-bind-list]');
+    const normalize = value => String(value ?? '').normalize('NFKC').toLowerCase().replace(/[\s-]+/g,'');
+    function render() {
+      const term = normalize(search.value);
+      const accounts = RiverLedger.players.filter(player =>
+        [player.id,player.name,player.email].some(value=>normalize(value).includes(term))).slice(0,6);
+      results.innerHTML = accounts.length ? accounts.map(player=>`<button type="button" class="ledger-recipient-option"
+        data-order-bind-player="${e(player.id)}"><strong>${e(player.name)}</strong>
+        <small>${e([player.id,player.email].filter(Boolean).join(' · '))}</small>${app.icon('chevron')}</button>`).join('') :
+        '<p role="status">'+e(t('找不到符合的玩家帳戶。','找不到符合的玩家账户。','No matching player accounts.'))+'</p>'+
+        (search.value ? '<button type="button" class="btn ghost" data-clear-bind-search>'+e(t('清除搜尋','清除搜索','Clear search'))+'</button>' : '');
+    }
+    search.addEventListener('input',render);
+    results.addEventListener('click',event=>{
+      if (event.target.closest('[data-clear-bind-search]')) {
+        search.value = '';
+        render();
+        search.focus();
+        return;
+      }
+      const choice = event.target.closest('[data-order-bind-player]');
+      if (choice) advance(app,order.id,'paid',choice.dataset.orderBindPlayer);
+    });
+    drawer.querySelector('[data-order-bind-back]').addEventListener('click',()=>details(app,order.id));
+    render();
+    search.focus();
+  }
+
+  function advance(app,id,status,selectedId) {
     const {t,status:s} = app;
     const order = app.data.orders.find(row => row.id === id);
-    if (order?.status !== 'unpaid' || !canManage(app) || !['paid','cancelled'].includes(status)) return;
+    if (order?.status !== 'unpaid' || !canManage(app) || processing.has(id) || !['paid','cancelled'].includes(status)) return;
+    const payment = status === 'paid';
+    const recipient = payment ? account(selectedId || order.playerId) : null;
+    const duplicate = () => RiverLedger.records.some(record=>record.orderId === (order.ledgerOrderId || id) && record.type === 'buy');
+    if (duplicate()) return app.toast(ledgerError(app,'duplicate'));
+    if (payment && !recipient) return bindRecipient(app,order);
     const amount = money(order), chips = number(order.chips);
-    const who = order.playerName+(order.playerId ? ' · '+order.playerId : '');
+    const who = recipient ? recipient.name+' · '+recipient.id : [order.playerName,order.playerId].filter(Boolean).join(' · ');
+    const before = RiverLedger.stock;
+    const quantity = Number(order.chips);
+    const actor = app.actor;
+    const actorName = app.l(actor.actorName) || app.operator(actor.actor);
+    const sourcePanel = document.querySelector('#drawer .order-detail');
     const copy = {
       paid: [
         t(`確認收款 ${amount} 並發放 ${chips} 籌碼？`,`确认收款 ${amount} 并发放 ${chips} 筹码？`,`Confirm payment of ${amount} and issue ${chips} chips?`),
@@ -51,17 +124,72 @@
         t('訂單已取消。','订单已取消。','Order cancelled.')
       ]
     }[status];
-    const action = status === 'paid' ? t('確認收款並發放','确认收款并发放','Confirm and issue chips') : s(actions[status]);
-    app.confirm({title:copy[0],text:`${id} · ${who}\n${copy[1]}`,action,danger:status === 'cancelled'},() => {
-      if (!canManage(app) || !app.data.orders.includes(order) || !RiverChipData.advance(order,status,app.actor)) return;
-      if (status === 'paid') logChange(app,order,'paid');
-      logChange(app,order);
-      app.save();
-      app.closeDrawer();
-      const row = [...document.querySelectorAll('#main .cell-title[data-do="order-details"]')].find(button => button.dataset.id === id);
-      (row || document.querySelector('.order-tabs .active'))?.focus({preventScroll:true});
-      app.toast(id+' · '+copy[2]);
+    const action = payment ? t('確認收款並發放','确认收款并发放','Confirm and issue chips') : s(actions[status]);
+    function guard() {
+      if (!canManage(app) || app.actor.actorId !== actor.actorId || !app.data.orders.includes(order) || order.status !== 'unpaid') return 'stale';
+      if (!RiverLedger.online) return 'offline';
+      if (duplicate()) return 'duplicate';
+      if (payment && (!account(recipient.id) || !Number.isSafeInteger(quantity) || quantity <= 0)) return 'invalid';
+      if (payment && RiverLedger.stock < quantity) return 'funds';
+      if (payment && RiverLedger.stock !== before) return 'stale';
+      return '';
+    }
+    const dialog = app.confirm({title:copy[0],text:`${id} · ${who}\n${copy[1]}`,action,danger:status === 'cancelled'},async () => {
+      const error = guard();
+      if (error) return app.toast(ledgerError(app,error));
+      if (processing.has(id)) return;
+      processing.add(id);
+      const busy = [...document.querySelectorAll('[data-do="order-action"]')]
+        .filter(button => button.dataset.id === id && !button.disabled)
+        .map(button => ({button,label:[...button.childNodes]}));
+      try {
+        for (const {button} of busy) {
+          button.disabled = true;
+          if (button.dataset.status === status) {
+            button.setAttribute('aria-busy','true');
+            button.textContent = t('處理中…','处理中…','Processing…');
+          }
+        }
+        let receipt;
+        if (payment) {
+          receipt = await RiverLedger.issue(order,actorName,recipient.id);
+        } else {
+          receipt = await RiverLedger.cancel(order,actorName);
+        }
+        if (!app.data?.orders.includes(order) || app.actor.actorId !== actor.actorId) {
+          void RiverLedger.refresh();
+          return;
+        }
+        if (payment) {
+          order.playerId = recipient.id;
+          order.playerName = recipient.name;
+        }
+        if (RiverChipData.advance(order,status,actor,receipt?.at)) {
+          if (payment) logChange(app,order,'paid');
+          logChange(app,order);
+          await app.save();
+        }
+        if (sourcePanel?.isConnected) app.closeDrawer();
+        app.toast(id+' · '+copy[2]);
+      } catch(error) {
+        app.toast(ledgerError(app,error?.message));
+        void RiverLedger.refresh();
+      } finally {
+        processing.delete(id);
+        for (const {button,label} of busy) {
+          button.removeAttribute('aria-busy');
+          button.replaceChildren(...label);
+          button.disabled = false;
+        }
+      }
     });
+    const error = guard();
+    const actionsRow = dialog.querySelector('.confirm-actions');
+    if (payment && !error) actionsRow.insertAdjacentHTML('beforebegin',RiverLedgerUI.balanceChange(app,RiverLedgerUI.stockLabel(app),before,before-quantity));
+    if (error) {
+      dialog.querySelector('[data-yes]').disabled = true;
+      actionsRow.insertAdjacentHTML('beforebegin',`<p class="ledger-confirm-error" role="alert">${app.esc(ledgerError(app,error))}</p>`);
+    }
   }
 
   function details(app,id) {
@@ -73,6 +201,8 @@
     const facts = [
       [s('eventName'),l(eventTitle) || s('counter')]
     ];
+    const ledgerEntry = RiverLedgerUI.canView(app) ? RiverLedger.records.find(item=>
+      item.orderId===(order.ledgerOrderId || id) && item.type==='buy') : null;
     const body = `<div class="order-detail">
       <section class="order-ticket">
         <div class="order-holder"><span class="order-symbol">${icon('chips')}</span>
@@ -81,8 +211,11 @@
           <div>${s('orderAmount')}<strong>${app.money(money(order))}</strong></div></div>
       </section>
       <dl class="order-facts">${facts.map(([label,value]) => `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}
+        ${ledgerEntry ? `<div><dt>${e(t('關聯轉移','关联转移','Related transfer'))}</dt>
+          <dd><button type="button" class="text-button" data-order-transfer data-do="ledger-details" data-id="${e(ledgerEntry.id)}">${e(ledgerEntry.id)}${icon('chevron')}</button></dd></div>` : ''}
         <div><dt>${t('備註','备注','Notes')}</dt><dd>${RiverRichText.render(order,'note',note) || e(note || '—')}</dd></div>
       </dl>
+      ${status==='unpaid' && !account(playerId) ? `<p class="editor-help">${e(t('發放前請先綁定領取籌碼的玩家帳戶。','发放前请先绑定领取筹码的玩家账户。','Link the receiving player account before issuing chips.'))}</p>` : ''}
       <h3>${t('處理紀錄','处理记录','Order history')}</h3>
       <ol class="order-history">${history.map(entry => `<li>
         <span>${icon(icons[entry.status])}</span><div><strong>${s(actions[entry.status])}</strong>
@@ -94,6 +227,7 @@
       footer:cancel+`<button type="button" class="btn ghost" data-dismiss>${t('關閉','关闭','Close')}</button>`+nextAction(app,order,true)
     });
     drawer.querySelector('[data-dismiss]').addEventListener('click',app.closeDrawer);
+    drawer.querySelector('[data-order-transfer]')?.addEventListener('click',()=>RiverLedgerUI.details(app,ledgerEntry.id));
     drawer.querySelectorAll('[data-do="order-action"]').forEach(button => {
       button.addEventListener('click',() => advance(app,id,button.dataset.status));
     });
@@ -115,14 +249,15 @@
     const option = (value,text,selected) => `<option value="${e(value)}"${value === selected ? ' selected' : ''}>${e(text)}</option>`;
     const errorTag = name => `<small class="field-error editor-error" id="order-error-${name}" aria-live="polite" hidden></small>`;
     const field = (name,wide = false) => {
-      const attrs = `id="order-${name}" name="${name}" aria-describedby="order-error-${name}${name === 'amount' ? ' order-range' : ''}"`;
+      const attrs = `id="order-${name}" name="${name}" aria-describedby="order-error-${name}${name === 'amount' ? ' order-range' : name === 'currency' ? ' order-currency-help' : ''}"`;
       const select = ['eventId','currency'].includes(name);
       const mandatory = name !== 'eventId';
       const input = select ? `<select ${attrs}${mandatory ? ' required' : ''}></select>` :
         `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} placeholder="0" required>`;
       return `<div class="field editor-field${wide ? ' form-wide' : ''}" data-field="${name}">
         <label for="order-${name}">${e(labels[name])}${mandatory ? required : ''}</label>${input}
-        ${name === 'amount' ? '<small class="editor-help" id="order-range" hidden></small>' : ''}${errorTag(name)}</div>`;
+        ${name === 'amount' ? '<small class="editor-help" id="order-range" hidden></small>' : ''}
+        ${name === 'currency' ? '<small class="editor-help" id="order-currency-help" hidden>'+e(t('依場次設定','依场次设置','Set by session'))+'</small>' : ''}${errorTag(name)}</div>`;
     };
     const playerPicker = `<div class="field editor-field form-wide order-player" data-field="playerId">
       <input type="hidden" name="playerId" id="order-playerId">
@@ -174,7 +309,7 @@
     </form>`;
     const drawer = app.drawer({
       title:t('新增籌碼訂單','新增筹码订单','New chip order'),body,
-      footer:`<div class="order-total">${t('應收金額','应收金额','Amount due')}<output form="order-form" for="order-amount order-currency"></output></div>
+      footer:`<div class="order-total">${t('應收金額','应收金额','Amount due')}<output class="rr-amount" form="order-form" for="order-amount order-currency"></output></div>
         <button type="button" class="btn ghost" data-dismiss>${t('返回','返回','Back')}</button>
         <button class="btn primary" form="order-form" type="submit">${icon('receipt')}${s('createOrder')}</button>`
     });
@@ -204,7 +339,7 @@
       const control = form.elements[name];
       if (name === 'note') return noteEditor.getAttribute('aria-invalid') !== 'true';
       if (name === 'playerId') {
-        if (playerId.value === 'walk-in' || data.players.some(item => item.id === playerId.value && item.clubId === clubId)) return setError(name);
+        if (playerId.value === 'walk-in' || players(app).some(item => item.id === playerId.value)) return setError(name);
         return setError(name,t('請選取一位玩家，或選擇「現場玩家」。','请选择一位玩家，或选择「现场玩家」。','Select a player or choose Walk-in.'));
       }
       if (control.disabled) return setError(name);
@@ -245,7 +380,7 @@
       function identity(item) {
         const seat = item.table && item.seat
           ? t(`第 ${item.table} 桌 · ${item.seat} 號`,`第 ${item.table} 桌 · ${item.seat} 号`,`Table ${item.table} · Seat ${item.seat}`)
-          : s(item.status);
+          : item.status ? s(item.status) : '';
         return `<span class="order-player-identity"><strong>${e(item.name)}</strong><span>${e(item.id)}</span></span><span class="order-player-seat">${e(seat)}</span>`;
       }
       function renderPage(start) {
@@ -275,7 +410,7 @@
           return;
         }
         const query = normalize(search.value);
-        matches = query ? roster.filter(row => row.id.includes(query) || row.alias.includes(query)) : roster;
+        matches = query ? roster.filter(row => row.id.includes(query) || row.alias.includes(query) || row.email.includes(query)) : roster;
         if (query) {
           // Put a complete number first, even if it also occurs in longer IDs.
           const exact = matches.findIndex(row => row.id === query || row.id === 'rr'+query);
@@ -355,8 +490,7 @@
         }
       });
       return preferred => {
-        roster = data.players.filter(item => item.clubId === clubId)
-          .map(item => ({item, id:normalize(item.id), alias:normalize(item.name)}));
+        roster = players(app).map(item => ({item,id:normalize(item.id),alias:normalize(item.name),email:normalize(item.email)}));
         choose(preferred,false);
       };
     }
@@ -367,6 +501,7 @@
       const codes = event ? [terms.currency] : RiverMoney.codes;
       currency.innerHTML = codes.map(code => option(code,code,terms.currency)).join('');
       currency.disabled = Boolean(event);
+      form.querySelector('#order-currency-help').hidden = !event;
       amount.value = terms.amount;
       chips.value = terms.chips;
       amount.setCustomValidity('');

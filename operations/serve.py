@@ -1,4 +1,4 @@
-"""Serve the operations preview and share cover slides on explicitly bound addresses."""
+"""Serve the operations preview and share cover slides and the chip journal on explicitly bound addresses."""
 
 import argparse
 import base64
@@ -6,13 +6,18 @@ from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
+import sqlite3
+from pathlib import Path
 from socket import AF_INET6
 from threading import Lock, Thread
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+from ledger import Ledger, Conflict
 
 from build_preview import TARGET, build
 
 
+CHIPS = "/chip-ledger.json"
 SLIDES = "/club-slides.json"
 MAX_IMAGE = 2 * 1024 * 1024
 MAX_REQUEST = 32 * 1024 * 1024
@@ -64,6 +69,14 @@ class PreviewHandler(BaseHTTPRequestHandler):
     slides_lock = Lock()
     timeout = 15
 
+    def log_request(self, code="-", size="-"):
+        # Skip periodic balance checks and keep player IDs out of request logs.
+        if getattr(self, "path", "").partition("?")[0] == CHIPS:
+            if self.command != "GET" or code != 200:
+                self.log_message("%s %s %s", self.command, CHIPS, code)
+        else:
+            super().log_request(code, size)
+
     def send_payload(self, status, body, content_type, *, include_body=True, origin=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
@@ -85,7 +98,66 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.send_preview(include_body=False)
 
+    def chip_origin(self):
+        host = self.headers.get("Host", "")
+        origin = self.headers.get("Origin")
+        if not host or (self.command != "GET" and not origin):
+            raise PermissionError
+        if not origin or origin == "http://" + host:
+            return origin, False
+        hostname = urlsplit("http://" + host).hostname
+        if hostname and ":" in hostname:
+            hostname = "[" + hostname + "]"
+        if hostname and origin == "http://" + hostname + ":8000":
+            return origin, True
+        raise PermissionError
+
+    def do_OPTIONS(self):
+        if urlsplit(self.path).path != CHIPS:
+            self.send_error(404)
+            return
+        try:
+            origin, _ = self.chip_origin()
+        except (ValueError, PermissionError):
+            self.send_error(403)
+            return
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
+
+    def chip_request(self):
+        origin = None
+        try:
+            origin, cross_origin = self.chip_origin()
+            args = parse_qs(urlsplit(self.path).query)
+            player = args.get("player", [""])[0]
+            if cross_origin and not player:
+                raise PermissionError
+            command = None
+            if self.command == "POST":
+                size = int(self.headers.get("Content-Length", "0"))
+                if self.headers.get_content_type() != "application/json" or not 0 < size <= 32768:
+                    raise ValueError
+                command = json.loads(self.rfile.read(size))
+                if not isinstance(command, dict):
+                    raise ValueError
+            result = self.ledger.request(player, args.get("since", [""])[0], command)
+            self.send_json(200, result, origin)
+        except PermissionError:
+            self.send_json(403, {"error": "invalid"})
+        except Conflict as exc:
+            self.send_json(409, {"error": str(exc)}, origin)
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            self.send_json(400, {"error": "invalid"}, origin)
+        except (sqlite3.Error, TimeoutError):
+            self.send_json(503, {"error": "offline"}, origin)
+
     def do_GET(self):
+        if self.path.partition("?")[0] == CHIPS:
+            return self.chip_request()
         if self.path.partition("?")[0] != SLIDES:
             self.send_preview()
             return
@@ -105,6 +177,8 @@ class PreviewHandler(BaseHTTPRequestHandler):
         self.send_json(200, snapshot, origin)
 
     def do_POST(self):
+        if self.path.partition("?")[0] == CHIPS:
+            return self.chip_request()
         if self.path.partition("?")[0] != SLIDES:
             self.send_error(404)
             return
@@ -159,7 +233,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8888)
     parser.add_argument("--bind", action="append", help="Bind address; repeat for more than one (default: 127.0.0.1).")
+    parser.add_argument("--ledger-db", type=Path, default=Path(__file__).with_name(".chips.sqlite3"))
     args = parser.parse_args()
+    PreviewHandler.ledger = Ledger(args.ledger_db)
     build()
     with ExitStack() as stack:
         servers = []

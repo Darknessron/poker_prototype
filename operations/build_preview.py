@@ -44,9 +44,8 @@ def build():
     page = (SOURCE / "index.html").read_text()
     page = STYLESHEET.sub(inline_css, page)
     page = SCRIPT.sub(inline_script, page)
-    license_text = (ASSETS / "barlow-ofl.txt").read_text().replace("--", "—")
-    license_text = "\n".join(line.rstrip() for line in license_text.split("\n"))
-    page = page.replace("</body>", f"<!-- Bundled Barlow Semi Condensed font\n{license_text}\n-->\n</body>")
+    if any(value in page for value in ('<script src=', '<link rel="stylesheet"', '@font-face', 'data:font/')):
+        raise ValueError("Operations must be self-contained and use only system fonts.")
     temporary = TARGET.with_suffix(".html.new")
     temporary.write_text(page, encoding="utf-8")
     temporary.replace(TARGET)

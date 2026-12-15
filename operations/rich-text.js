@@ -128,11 +128,12 @@
   function toolbar(t, name) {
     const controls = groups.map(group => '<span class="rich-group">'+group.map(command =>
       `<button type="button" data-rich-command="${command}" tabindex="${command === 'heading' ? '0' : '-1'}" aria-label="${t(command)}" title="${t(command)}">
-        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico" fill="none" stroke="currentColor" stroke-width="${command==='bold' ? 2.7 : 1.8}" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[command]}"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="ico" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[command]}"/></svg>
       </button>`).join('')+'</span>').join('');
     return `<div class="rich-tools" role="toolbar" aria-label="${t('toolbar')}">${controls}</div>
       <div class="rich-link" hidden>
-        <input type="url" data-rich-url aria-label="${t('url')}" aria-describedby="rich-url-error-${name}" autocomplete="off" placeholder="https://">
+        <label for="rich-url-${name}">${t('url')}</label>
+        <input type="url" id="rich-url-${name}" data-rich-url aria-describedby="rich-url-error-${name}" autocomplete="off" placeholder="https://">
         <button type="button" data-rich-apply>${t('apply')}</button>
         <button type="button" data-rich-unlink>${t('unlink')}</button>
         <button type="button" data-rich-cancel>${t('cancel')}</button>

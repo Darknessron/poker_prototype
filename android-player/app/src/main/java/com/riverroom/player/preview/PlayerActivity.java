@@ -70,6 +70,8 @@ public final class PlayerActivity extends Activity {
     private void back() {
         web.evaluateJavascript("(()=>{const menu=document.querySelector('.shortcut-toggle[aria-expanded=true]');"
                 + "if(menu){menu.click();return true;}"
+                + "const walletBack=document.querySelector('#player-wallet[open] [data-wallet-action=back]');"
+                + "if(walletBack){walletBack.click();return true;}"
                 + "const inboxBack=document.querySelector('#notification-center[open] [data-inbox-back]');"
                 + "if(inboxBack){inboxBack.click();return true;}"
                 + "const sheet=document.querySelector('dialog[open]');"

@@ -245,7 +245,7 @@
       const attrs = key ? ` data-editor-section="${e(key)}"` : '';
       const body = `${help ? `<p class="editor-help">${e(help)}</p>` : ''}${contents}`;
       return collapsible ? `<details class="editor-section editor-disclosure"${attrs}${open ? ' open' : ''}>
-        <summary>${heading}</summary><div class="editor-section-body">${body}</div></details>` :
+        <summary>${heading}${icon('down')}</summary><div class="editor-section-body">${body}</div></details>` :
         `<section class="editor-section"${attrs}>${heading}${body}</section>`;
     };
     const sectionLinks = (sections) => `<nav class="editor-section-links" aria-label="${e(t('表單區段', '表单区段', 'Form sections'))}">
@@ -293,15 +293,15 @@
       const target = t('連結', '链接', 'Link');
       const upload = image ? t('更換圖片','更换图片','Replace image') : l.upload;
       const order = [
-        ['up','↑',t('上移投影片','上移幻灯片','Move slide up')],
-        ['down','↓',t('下移投影片','下移幻灯片','Move slide down')],
+        ['up',t('上移投影片','上移幻灯片','Move slide up')],
+        ['down',t('下移投影片','下移幻灯片','Move slide down')],
       ];
       return `<article class="editor-slide" data-club-slide="${key}">
         <header class="editor-slide-header">
           <strong data-club-slide-position>${e(slidePosition(key + 1))}</strong>
           <div class="editor-slide-actions">
-            ${order.map(([direction, mark, label]) => `<button type="button" class="btn ghost editor-slide-move"
-              data-club-slide-move="${direction}" aria-label="${e(label)}" title="${e(label)}">${mark}</button>`).join('')}
+            ${order.map(([direction, label]) => `<button type="button" class="btn ghost editor-slide-move"
+              data-club-slide-move="${direction}" aria-label="${e(label)}" title="${e(label)}">${icon('down')}</button>`).join('')}
             <button type="button" class="btn ghost editor-slide-remove" data-club-slide-remove>${e(l.remove)}</button>
           </div>
         </header>
@@ -525,9 +525,9 @@
       const occupied = `<div class="field editor-field" data-field="seated">
         <label class="field-label" for="editor-seated">${e(l.seated)}${mark(operating)}</label>
         <div class="editor-stepper">
-          <button class="btn ghost" type="button" data-editor-step="-1" aria-label="${e(t('減少一個座位', '减少一个座位', 'Decrease occupied seats by one'))}"${disabled}>−</button>
+          <button class="btn ghost" type="button" data-editor-step="-1" aria-label="${e(t('減少一個座位', '减少一个座位', 'Decrease occupied seats by one'))}"${disabled}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
           <input id="editor-seated" type="number" inputmode="numeric" name="seated" min="0" value="${e(initial.seated)}" required aria-describedby="error-seated"${disabled}>
-          <button class="btn ghost" type="button" data-editor-step="1" aria-label="${e(t('增加一個座位', '增加一个座位', 'Increase occupied seats by one'))}"${disabled}>+</button>
+          <button class="btn ghost" type="button" data-editor-step="1" aria-label="${e(t('增加一個座位', '增加一个座位', 'Increase occupied seats by one'))}"${disabled}>${icon('plus')}</button>
         </div><small class="field-error editor-error" id="error-seated" aria-live="polite" hidden></small>
       </div>`;
       const seats = grid(occupied + input('total', l.total, initial.total,
@@ -593,7 +593,7 @@
           imageCopy.push([property, t(`封面圖文字第 ${line} 行`, `封面图文字第 ${line} 行`, `Poster line ${line}`), {}]);
         }
       }
-      const imageText = imageCopy.length ? `<details class="editor-cover-copy"><summary>${e(t('封面文字', '封面文字', 'Poster text'))}</summary>
+      const imageText = imageCopy.length ? `<details class="editor-cover-copy"><summary>${e(t('封面文字', '封面文字', 'Poster text'))}${icon('down')}</summary>
         ${copyFields({...initial, ...poster}, imageCopy)}</details>` : '';
       const copy = section(l.copy, copyFields(initial, mainCopy) + imageText);
       let delivery = '';

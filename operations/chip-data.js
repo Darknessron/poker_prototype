@@ -4,6 +4,7 @@
   const noteLimit = 300;
   const minute = 60_000;
   const fixtures = [
+    {playerId:'RR-1001', name:'Jamie Chan', amount:'3000', status:'unpaid', minutesAgo:3},
     {eventId:'doubleview-single-reentry', playerId:'RR-1042', name:'Milo V.', status:'unpaid', minutesAgo:5},
     {eventId:'hk-studio-monday-lunch', playerId:'RR-L103', name:'Sean M.', status:'unpaid', minutesAgo:11},
     {eventId:'doubleview-single-reentry', playerId:'RR-1057', name:'Tessa H.', status:'fulfilled', minutesAgo:18},
@@ -109,19 +110,20 @@
 
   function ensure(data) {
     if (Array.isArray(data.orders)) return data.orders;
-    const now = Date.now();
+    const now = window.RiverLedger?.started || Date.now();
     const club = data.clubs.find(item => item.id === RiverData.clubId);
     if (!club) return [];
     data.orders = fixtures.map((fixture,index) => {
-      const player = data.players.find(item => item.id === fixture.playerId && item.clubId === club.id);
+      const player = data.players.find(item => item.id === fixture.playerId && item.clubId === club.id)
+        || window.RiverLedger?.players.find(item => item.id === fixture.playerId);
       const candidate = findEvent(data,club.id,fixture.eventId);
       const offer = terms(candidate);
       const event = positiveAmount(offer.amount) && positiveAmount(offer.chips) ? candidate : undefined;
       const started = now - fixture.minutesAgo * minute;
       const order = orderRecord({
         club, event, playerId:player?.id || '', playerName:player?.name || fixture.name,
-        currency:event ? offer.currency : 'HKD', amount:event ? offer.amount : '500',
-        chips:event ? offer.chips : '500', note:'',
+        currency:event ? offer.currency : 'HKD', amount:event ? offer.amount : fixture.amount || '500',
+        chips:event ? offer.chips : fixture.amount || '500', note:'',
       },dayPrefix(started)+String(fixtures.length - index).padStart(3,'0'), new Date(started).toISOString(),'staff');
       if (fixture.status !== 'unpaid') {
         advance(order, fixture.status === 'fulfilled' ? 'paid' : 'cancelled', 'staff', new Date(started + minute).toISOString());
@@ -131,10 +133,11 @@
     return data.orders;
   }
 
-  function create(data, input, role, allOrders) {
+  function create(data, input, role) {
     if (input.clubId !== RiverData.clubId) return null;
     const club = data.clubs.find(item => item.id === input.clubId);
-    const player = input.playerId && data.players.find(item => item.id === input.playerId && item.clubId === input.clubId);
+    const player = input.playerId && (data.players.find(item => item.id === input.playerId && item.clubId === input.clubId)
+      || window.RiverLedger?.players.find(item => item.id === input.playerId));
     const playerName = String(player?.name || input.playerName || '').trim();
     const event = findEvent(data,input.clubId,input.eventId);
     const currency = String(input.currency || '').trim().toUpperCase();
@@ -151,12 +154,8 @@
     const orders = ensure(data);
     const now = new Date();
     const prefix = dayPrefix(now.getTime());
-    const sequence = (allOrders || orders).reduce((largest,order) => {
-      if (!order.id?.startsWith(prefix)) return largest;
-      const suffix = digits(order.id.slice(prefix.length));
-      return suffix ? Math.max(largest,Number(suffix)) : largest;
-    },0)+1;
-    const id = prefix+String(sequence).padStart(3,'0');
+    // Counters on separate devices can create orders on the same day.
+    const id = prefix + RiverLedger.key().slice(0,8).toUpperCase();
     const order = orderRecord({
       club, event, playerId:player?.id || '', playerName, currency, amount, chips,
       note:String(input.note ?? '').trim(),
@@ -176,5 +175,43 @@
     return true;
   }
 
-  window.RiverChipData = {prepare, ensure, terms, create, advance, noteLimit};
+  // Reconcile settlements from another terminal, including a local save interrupted
+  // after the journal committed. Replaying a receipt never issues chips again.
+  function sync(data) {
+    if (!RiverLedger.online) return;
+    if (data.chipEpoch && data.chipEpoch !== RiverLedger.epoch) {
+      delete data.orders;
+      ensure(data);
+    }
+    if (!data.chipEpoch) {
+      // Legacy browsers may have generated the same example orders on an older day.
+      const initial = ensure({...data, orders:undefined});
+      for (const sample of initial) {
+        if (data.orders.some(order => order.id === sample.id)) continue;
+        const earlier = data.orders.find(order => order.id.endsWith(sample.id.slice(-4))
+          && order.playerId === sample.playerId && order.history?.[0]?.actor === 'staff'
+          && !order.history[0].actorId && order.status === sample.status);
+        if (earlier && sample.status === 'fulfilled') earlier.ledgerOrderId = sample.id;
+        else if (!earlier && sample.status !== 'cancelled') data.orders.push(sample);
+      }
+    }
+    data.chipEpoch = RiverLedger.epoch;
+    const orders = new Map(data.orders.map(order => [order.ledgerOrderId || order.id,order]));
+    for (const [id,entry] of RiverLedger.settled) {
+      let order = orders.get(id);
+      if (!order && entry.order) {
+        order = {...entry.order, history:[...entry.order.history], status:'unpaid', note:''};
+        data.orders.unshift(order);
+      }
+      if (!order || order.status !== 'unpaid') continue;
+      if (entry.type === 'buy') {
+        order.playerId = entry.to;
+        order.playerName = entry.playerName || order.playerName;
+      }
+      advance(order,entry.type === 'buy' ? 'paid' : 'cancelled',
+        {actor:entry.role || 'staff',actorName:entry.actor},entry.at);
+    }
+  }
+
+  window.RiverChipData = {prepare, ensure, terms, create, advance, sync, noteLimit};
 })();

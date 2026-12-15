@@ -1,55 +1,79 @@
-[data-view="accounts"] .filters { flex:1 1 auto; }
-[data-view="accounts"] .search { width:282px; max-width:100%; min-width:0; }
-.club-scope,.account-person,.account-name,.account-role,#account-form h3 {
-  display:flex; align-items:center; gap:8px;
+/* Directory and role assignments */
+[data-view="accounts"] .filters { flex: 1 1 auto; }
+[data-view="accounts"] .search { flex: 1 1 16rem; min-width: 0; max-width: 100%; }
+.club-scope, .account-person, .account-name, .account-role, #account-form h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--rr-8);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-.club-scope { color:var(--ink); font-weight:600; font-size:14px; min-width:0; overflow-wrap:anywhere; line-height:1.35; }
-.club-scope svg { color:var(--ice); flex:none; }
-.account-person { gap:12px; }
-.account-person .avatar { width:38px; height:38px; flex:none; font-size:13px; }
-.account-name { flex-wrap:wrap; }
-.account-me { font-size:12px; padding:2px 7px; color:var(--ice); background:var(--ice-wash); border-radius:5px; }
-.account-person .cell-sub { font-size:13px; }
-.account-table .account-role { white-space:nowrap; font-weight:560; }
-.account-table .account-role svg { width:16px; height:16px; color:var(--quiet); }
-.account-table .account-role.manager, .account-table .account-role.manager svg { color:var(--ice); }
-.account-person>div { overflow-wrap:anywhere; min-width:0; }
-.account-table .row-actions { gap:8px; }
-.account-table .row-actions .btn { min-height:35px; padding-inline:12px; }
-.account-table .disable-account { color:var(--red); background:transparent; }
-.account-table .disable-account:hover { border-color:#895264; background:#402b3c; }
-.account-table .enable-account { color:var(--ice); background:var(--ice-wash); }
-.account-table .enable-account:hover { border-color:#5482a4; }
-.badge.accountEnabled { color:var(--green); background:#1e3839; border-color:#31534f; }
-#account-form .editor-section { min-width:0; gap:15px; }
-#account-form h3 { margin:0; }
-#account-form h3 svg { color:var(--ice); }
-#account-form .field :is(input,select) { min-height:42px; }
-#account-form .field select { cursor:pointer; }
-#account-form :disabled { cursor:default; opacity:.8; }
-#account-form .account-password { position:relative; }
-#account-form .account-password input { padding-right:46px; }
-#account-form .account-password button { position:absolute; right:4px; top:4px; }
-#account-form .account-password button[aria-pressed=true] { color:var(--ice); background:var(--ice-wash); }
-.permission-summary { background:#142237; border:1px solid #30465f; border-radius:8px; padding:10px 12px; }
-.permission-summary ul { display:grid; gap:4px; margin:0; padding-inline-start:17px; }
-.permission-summary li { color:#c2d2e7; font-size:13px; line-height:1.55; }
-.login-panel:not(:has(.login-credentials)) { grid-template-columns:minmax(0,1fr); max-width:460px; }
-.login-credentials strong { overflow-wrap:anywhere; }
-.role-name strong { max-width:160px; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-@media(min-width:571px) {
-  .account-table td:first-child { width:27%; }
-  .account-table .row-actions { min-width:152px; }
-  .table-wrap .account-table td { padding-block:17px; }
+.club-scope, .account-role { font-weight: var(--rr-bold); }
+.club-scope .ico, #account-form h3 .ico { color: var(--rr-action); }
+.account-person { gap: var(--rr-12); }
+.account-person .avatar { flex: none; }
+.account-person > div { min-width: 0; }
+.account-name { flex-wrap: wrap; gap: var(--rr-4) var(--rr-8); }
+.account-name button.cell-title {
+  min-width: var(--rr-hit);
+  min-height: var(--rr-hit);
+  max-width: 100%;
+  color: var(--rr-action);
+  white-space: normal;
 }
-@media(max-width:960px) {
-  .account-table .row-actions svg { display:none; }
-  .account-table .row-actions { min-width:auto; }
-  .account-table .row-actions .btn { padding-inline:8px; }
+.account-me {
+  padding: var(--rr-4) var(--rr-8);
+  color: var(--rr-text);
+  background: var(--rr-page);
+  border-radius: var(--rr-control-radius);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
 }
-@media(max-width:570px) {
-  .club-scope { max-width:32vw; font-size:12px; overflow-wrap:anywhere; }
-  .club-scope svg { display:none; }
-  .account-table .row-actions .btn { min-height:44px; }
-  #account-form .form-grid { grid-template-columns:minmax(0,1fr); }
+.account-role .ico { color: var(--rr-subtle); }
+.account-table .row-actions {
+  flex-wrap: wrap;
+  gap: var(--rr-8);
 }
+.account-table .row-actions .btn { min-height: var(--rr-hit); white-space: normal; }
+.account-table .disable-account { color: var(--rr-negative); }
+.account-table .enable-account { color: var(--rr-action); }
+.badge.accountEnabled { color: var(--rr-positive); }
+.badge.accountDisabled { color: var(--rr-subtle); }
+
+/* Keep the password explanation visible while typing. */
+#account-form .editor-section { min-width: 0; gap: var(--rr-16); }
+#account-form h3 { margin: 0; }
+#account-form .account-password { position: relative; }
+#account-form .account-password input {
+  padding-inline-end: calc(var(--rr-hit) + var(--rr-12));
+  min-height: calc(var(--rr-hit) + var(--rr-8));
+}
+#account-form .account-password button {
+  position: absolute;
+  inset-inline-end: var(--rr-4);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--rr-hit);
+  height: var(--rr-hit);
+}
+#account-form .account-password button[aria-pressed="true"] {
+  background: var(--rr-pressed);
+  color: var(--rr-action);
+}
+.permission-summary { border-block-start: 1px solid var(--rr-line); padding-block-start: var(--rr-16); }
+.permission-summary ul {
+  display: grid;
+  gap: var(--rr-8);
+  margin: 0;
+  padding-inline-start: var(--rr-24);
+}
+.permission-summary li {
+  color: var(--rr-subtle);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+  overflow-wrap: anywhere;
+}
+.login-panel:not(:has(.login-credentials)) { grid-template-columns: minmax(0, 1fr); max-width: 30rem; }
+.login-credentials strong, .role-name strong { overflow-wrap: anywhere; }
+.account-table td:first-child { width: 32%; }
+.account-table td:last-child { width: 28%; }

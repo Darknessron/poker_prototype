@@ -55,6 +55,7 @@
     const passwordHelp = user ? t('留空則保留原密碼','留空则保留原密码','Leave blank to keep the current password')
       : t('至少 6 個字元','至少 6 个字符','At least 6 characters');
     const body = `<form id="account-form" class="editor-form" novalidate autocomplete="off">
+      <div class="editor-errors" tabindex="-1" role="alert" hidden></div>
       <section class="editor-section form-grid">
         <h3 class="form-wide">${icon('user')}${t('帳號資料','账号信息','Account details')}</h3>
         ${input('name',s('displayName'),l(user?.name),'maxlength="48"')}
@@ -62,8 +63,9 @@
         <div class="field editor-field form-wide">
           <label for="account-password">${user ? t('新密碼','新密码','New password') : s('password')}${user ? '' : mark}</label>
           <div class="account-password"><input type="password" name="password" id="account-password" autocomplete="new-password"
-            placeholder="${e(passwordHelp)}" maxlength="128" aria-describedby="account-err-password"${user ? '' : ' required'}>
+            maxlength="128" aria-describedby="account-password-help account-err-password"${user ? '' : ' required'}>
             <button type="button" class="icon-btn" data-reveal aria-pressed="false" aria-label="${t('顯示密碼','显示密码','Show password')}">${icon('eye')}</button></div>
+          <p class="editor-help" id="account-password-help">${e(passwordHelp)}</p>
           ${error('password')}
         </div>
         <div class="field editor-field form-wide">
@@ -82,10 +84,28 @@
     const save = drawer.querySelector('button[form=account-form]');
     const {account,name,password,role:roleSelect} = form.elements;
     const reveal = form.querySelector('[data-reveal]');
+    const summary = form.querySelector('.editor-errors');
+    const fields = {name,account,password,role:roleSelect};
+    function summarizeErrors() {
+      const invalid = Object.values(fields).filter(field => field.getAttribute('aria-invalid') === 'true');
+      summary.hidden = !invalid.length;
+      summary.replaceChildren();
+      if (!invalid.length) return;
+      const title = document.createElement('strong');
+      title.textContent = t('請修正以下欄位','请修正以下字段','Check the following fields');
+      summary.append(title);
+      for (const field of invalid) {
+        const link = document.createElement('button');
+        link.type = 'button';
+        link.textContent = field.labels[0].firstChild.textContent;
+        link.addEventListener('click',() => field.focus());
+        summary.append(link);
+      }
+    }
     const permissionLines = {
       manager: [
         t('管理俱樂部設定、帳號與權限，查看操作紀錄。','管理俱乐部设置、账号与权限，查看操作记录。','Manage club settings, accounts and permissions, and view activity logs.'),
-        t('管理賽事、現金桌、報到、籌碼訂單、新聞與通知。','管理赛事、现金桌、签到、筹码订单、新闻与通知。','Manage tournaments, cash tables, check-in, chip orders, news, and notifications.'),
+        t('管理賽事、現金桌、報到、籌碼訂單、新聞與通知，查看館內庫存和轉移紀錄。','管理赛事、现金桌、签到、筹码订单、新闻与通知，查看馆内库存和转移记录。','Manage tournaments, cash tables, check-in, chip orders, news, and notifications. View chip inventory and transfers.'),
       ],
       staff: [
         t('查看賽事與歷史，調整排定、進行或結束狀態，開關現金桌與更新入座。','查看赛事与历史，调整排定、进行或结束状态，开关现金桌与更新入座。','View tournaments and history, change tournament operating status, and open, close, or update cash table occupancy.'),
@@ -124,7 +144,9 @@
       const hint = form.querySelector('#account-err-'+key);
       hint.textContent = message;
       hint.hidden = !message;
-      form.elements[key].setAttribute('aria-invalid',String(Boolean(message)));
+      const changed = (fields[key].getAttribute('aria-invalid') === 'true') !== Boolean(message);
+      fields[key].setAttribute('aria-invalid',String(Boolean(message)));
+      if (changed && !summary.hidden) summarizeErrors();
       return !message;
     }
     roleSelect.addEventListener('change',() => {
@@ -140,9 +162,15 @@
     form.addEventListener('submit',async event => {
       event.preventDefault();
       if (save.disabled || !canManage(actor,user)) return;
-      const invalid = ['name','account','password','role'].filter(key => !validate(key));
+      const invalid = Object.keys(fields).filter(key => !validate(key));
       if (invalid.length) {
-        form.querySelector('[aria-invalid=true]')?.focus();
+        if (invalid.length > 1) {
+          summarizeErrors();
+          summary.focus();
+        } else {
+          summary.hidden = true;
+          fields[invalid[0]].focus();
+        }
         return;
       }
       const display = name.value.trim();
@@ -150,7 +178,10 @@
       const record = {...user,id:user?.id || app.uid(),account:account.value.trim().toLowerCase(),
         name:sameDisplay ? user.name : display,initials:sameDisplay ? user.initials : initials(display),enabled:user?.enabled ?? true};
       record.role = self ? user.role : roleSelect.value;
+      const savedLabel = [...save.childNodes];
       save.disabled = true;
+      save.setAttribute('aria-busy','true');
+      save.textContent = t('儲存中…','保存中…','Saving…');
       try {
         if (password.value) record.credential = await credential(password.value);
         if (!form.isConnected || !drawer.open) return;
@@ -162,7 +193,11 @@
         app.toast(t(user ? '已更新帳號 ' : '已建立帳號 ',user ? '已更新账号 ' : '已创建账号 ',user ? 'Account updated · ' : 'Account created · ')+record.account);
       } catch {
         app.toast(t('無法儲存帳號，請使用支援安全連線的瀏覽器再試。','无法保存账号，请使用支持安全连接的浏览器重试。','Could not save the account. Try again in a browser with a secure connection.'));
-      } finally { save.disabled = false; }
+      } finally {
+        save.replaceChildren(...savedLabel);
+        save.removeAttribute('aria-busy');
+        save.disabled = false;
+      }
     });
   }
 

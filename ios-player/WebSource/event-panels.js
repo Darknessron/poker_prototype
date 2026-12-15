@@ -1,7 +1,7 @@
 (() => {
   const sorting = [['chips', '籌碼'], ['table', '桌次'], ['country', '國家']];
   const upcomingExchange = { lateEntryLevel: 9, levelMinutes: 15, breakAfter: 7, breakMinutes: 30 };
-  const demoCountries = [['香港', '🇭🇰'], ['日本', '🇯🇵'], ['新加坡', '🇸🇬']];
+  const demoCountries = ['香港', '日本', '新加坡'];
   const deepFreezeNames = ['Milo V.', 'Tessa H.', 'Rowan C.'];
   const blindPair = /([\d.,]+K?)\s*\/\s*([\d.,]+K?)/i;
 
@@ -95,19 +95,21 @@
   function playerSearch({ past, localized, icon }) {
     if (!past) return '';
     return `<label class="participant-search">
-      ${icon('search')}
-      <span class="sr-only">${localized('搜尋參與者或桌次')}</span>
-      <input type="search" placeholder="${localized('搜尋參與者或桌次')}" autocomplete="off" aria-controls="participant-list">
+      <span>${localized('搜尋參與者或桌次')}</span>
+      <span class="participant-input">
+        ${icon('search')}
+        <input type="search" autocomplete="off" aria-controls="participant-list">
+      </span>
     </label>`;
   }
 
-  function players({ item, past, t, localized, moneyText = localized, language }) {
+  function players({ item, past, t, localized, moneyText = localized, language, icon }) {
     if (!past) return '';
     const roster = demoPlayers(item);
     const days = item.source?.status?.match(/\b(\d+) days ago\b/i)?.[1];
     const elapsed = days ? t('{days} 天前', { days }) : t('一週前');
     const clock = new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
-    const avatar = '<span class="participant-avatar" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2Z"/></svg></span>';
+    const avatar = `<span class="participant-avatar" aria-hidden="true">${icon('account')}</span>`;
     return `<section class="event-detail-section" aria-label="${localized('玩家')}">
       <div class="participant-sort" role="group" aria-label="${localized('排序')}">
         <span class="participant-sort-label" aria-hidden="true">${localized('排序')}</span>
@@ -116,12 +118,12 @@
             aria-pressed="${key === 'chips'}">${localized(label)}</button>`).join('')}
         </div>
       </div>
-      <ul class="participant-list" id="participant-list">
+      <ul class="participant-list" id="participant-list" role="list">
         ${roster.map(({ id, name, table, seat, eliminatedAt, prize, chips, country }, index) => `<li class="participant-row" data-participant-row
-          data-rank="${index + 1}" data-chips="${chips ?? ''}" data-country="${localized(country[0])}" data-table="${table ?? ''}" data-seat="${seat ?? ''}">
+          data-rank="${index + 1}" data-chips="${chips ?? ''}" data-country="${localized(country)}" data-table="${table ?? ''}" data-seat="${seat ?? ''}">
           ${avatar}
           <span class="participant-copy">
-            <span class="participant-meta"><span role="img" aria-label="${localized(country[0])}">${country[1]}</span> <span>${index + 1}.</span> <span>#${id}</span></span>
+            <span class="participant-meta"><span>${index + 1}.</span> <span>#${id}</span> <span>${localized(country)}</span></span>
             <strong>${localized(name ?? '匿名')}</strong>
             <small>${table ? localized('第 {table} 桌，第 {seat} 座', { table, seat })
             : localized('淘汰於 {time}（{elapsed}）', { time: clock.format(Date.UTC(2000, 0, 1, 0, eliminatedAt)), elapsed })}</small>
@@ -129,7 +131,10 @@
           ${prize ? `<strong class="participant-chips">${moneyText(prize)}</strong>` : ''}
         </li>`).join('')}
       </ul>
-      <p class="empty-state" data-participant-empty role="status"${roster.length ? ' hidden' : ''}>${localized('目前沒有符合條件的參與者')}</p>
+      <div data-participant-empty${roster.length ? ' hidden' : ''}>
+        <p role="status">${localized('目前沒有符合條件的參與者')}</p>
+        ${roster.length ? `<button type="button" data-participant-clear>${localized('清除搜尋')}</button>` : ''}
+      </div>
     </section>`;
   }
 
@@ -144,7 +149,7 @@
     </section>`;
   }
 
-  function standings({ item, past, localized, moneyText = localized, myPlace }) {
+  function standings({ item, past, localized, moneyText = localized, myPlace, themeIcon }) {
     const prize = prizeData(item, past);
     const podium = ['gold', 'silver', 'bronze'];
     return `${renderPrizeSummary(prize, localized, moneyText)}
@@ -156,7 +161,7 @@
         <ol class="standings-list" role="list">
           ${prize.payouts.map((amount, index) => `<li class="standing-row${myPlace === index + 1 ? ' aw-mine' : ''}"${myPlace === index + 1 ? ' tabindex="-1"' : ''}>
             <span class="standing-place">
-              ${podium[index] ? `<span class="theme-icon theme-icon--trophy standing-trophy standing-trophy--${podium[index]}" aria-hidden="true"></span>` : ''}
+              ${podium[index] ? `<span class="standing-trophy standing-trophy--${podium[index]}" aria-hidden="true">${themeIcon('trophy')}</span>` : ''}
               <span class="standing-number">${index + 1}.</span>
               ${myPlace === index + 1 ? `<span class="aw-you">${localized('我的名次')}</span>` : ''}
             </span><strong>${moneyText(amount)}</strong>

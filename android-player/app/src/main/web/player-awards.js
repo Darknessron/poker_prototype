@@ -5,7 +5,6 @@ window.createPlayerAwards = function createPlayerAwards({
   const controls = document.getElementById('award-controls');
   const results = document.getElementById('award-results');
   const ranks = [null, '冠軍', '亞軍', '季軍'];
-  const medals = [null, 'gold', 'silver', 'bronze'];
   const { playerAwards } = window.RIVER_RECORDED;
   const finishes = new Map(playerAwards.map(({ eventId, place }) => [eventId, place]));
 
@@ -23,8 +22,7 @@ window.createPlayerAwards = function createPlayerAwards({
     .slice(0, limit);
   let order = 'latest';
 
-  const cup = place => `<span aria-hidden="true" class="theme-icon standing-trophy--${medals[place]}"></span>`;
-  const money = amount => `<b class="money-value">${eventPanels.formatPrize(amount)}</b>`;
+  const money = amount => `<b class="rr-amount">${escapeHtml(eventPanels.formatPrize(amount))}</b>`;
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
 
   function renderRow({ item, amount, place, total }) {
@@ -33,7 +31,7 @@ window.createPlayerAwards = function createPlayerAwards({
     const rank = ranks[place] ? localized(ranks[place]) : localized('第 {place} 名', { place });
     return `<li><a class="aw-row" data-route data-award="${escapeHtml(item.id)}"
         href="#event/${escapeHtml(item.id)}/standings">
-      <span class="aw-rank aw-${medals[place] || 'lower'}">${medals[place] ? cup(place) : ''}${rank}</span>
+      <span class="aw-rank rr-num">${ranks[place] ? icon('trophy') : ''}${rank}</span>
       <span class="aw-desc"><strong>${escapeHtml(title)}</strong>
         <span class="aw-meta"><time datetime="${escapeHtml(item.date)}">${formatDate(item.date, { year: 'numeric', month: 'short', day: 'numeric' })}</time></span>
       </span>
@@ -58,11 +56,11 @@ window.createPlayerAwards = function createPlayerAwards({
   function render() {
     controls.hidden = records.length < 2;
     if (!records.length) {
-      results.innerHTML = `<p class="aw-empty">${localized('尚未有獲獎紀錄')}</p>`;
+      results.innerHTML = `<p class="aw-empty" role="status">${localized('尚未有獲獎紀錄')}</p>`;
       return;
     }
-    controls.innerHTML = `<label class="aw-picker">
-      <select data-picker="order" aria-label="${localized('排序')}" aria-controls="award-results">
+    controls.innerHTML = `<label class="aw-picker">${localized('排序')}
+      <select data-picker="order" aria-controls="award-results">
         <option value="latest">${localized('最新優先')}</option>
         <option value="best">${localized('名次優先')}</option>
       </select>${icon('chevron')}

@@ -1,5 +1,6 @@
 (() => {
   const entries = [
+    ["Cheung Sha Wan Friday Mystery Bounty", "長沙灣週五神秘賞金賽", "长沙湾周五神秘赏金赛"],
     ["Cheung Sha Wan Lunch Deep Stack", "長沙灣午間深籌碼賽", "长沙湾午间深筹码赛"],
     ["Monday, 14 December 2026 11:00", "2026 年 12 月 14 日（週一）11:00", "2026 年 12 月 14 日（周一）11:00"],
     ["Level 8 (1K/2K) @ 13:00", "第 8 級（1K/2K）13:00", "第 8 级（1K/2K）13:00"],

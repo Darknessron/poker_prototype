@@ -15,6 +15,7 @@
   }[c]));
   const selected = new Map();
   const delay = 10_000;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function validHref(value) {
     const href = String(value ?? '').trim();
@@ -42,7 +43,7 @@
     const key = scope + '/' + club.id;
     const saved = selected.get(key);
     const current = saved?.index < slides.length ? saved.index : 0;
-    const paused = saved?.paused ?? !autoplay;
+    const paused = reducedMotion.matches || (saved?.paused ?? !autoplay);
     const label = tr(lang, 'slides');
     const pages = slides.map((slide, i) => {
       const href = String(slide.href ?? '').trim();
@@ -62,7 +63,7 @@
     const button = (action, icon) => '<button type="button" data-slide-'+action+' aria-label="'+tr(lang,action === 'toggle' ? paused ? 'play' : 'pause' : action)+'">'+icon+'</button>';
     const controls = showControls && slides.length > 1 ?
       '<div class="rr-slide-tools">'+button('prev',arrow)+'<div class="rr-slide-dots">'+buttons+'</div>'+button('next',arrow)+button('toggle',playback)+'</div>' : '';
-    return '<rr-club-slides class="rr-slides" data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
+    return '<rr-club-slides class="rr-slides" '+(player ? 'data-player-slides ' : '')+'data-rr-slides="'+esc(key)+'" data-paused="'+paused+'" lang="'+esc(lang)+'" role="group" aria-label="'+esc(name)+' · '+label+'">'+pages+controls+'</rr-club-slides>';
   }
 
   function select(box, index, paused = box.dataset.paused === 'true') {
@@ -88,7 +89,10 @@
     if (!button) return;
     const box = button.closest('[data-rr-slides]');
     const i = current(box);
-    if (button.hasAttribute('data-slide-toggle')) select(box, i, box.dataset.paused !== 'true');
+    if (button.hasAttribute('data-slide-toggle')) {
+      if (reducedMotion.matches) return;
+      select(box, i, box.dataset.paused !== 'true');
+    }
     else if (button.hasAttribute('data-slide-dot')) select(box, Number(button.dataset.slideDot));
     else select(box, i + (button.hasAttribute('data-slide-next') ? 1 : -1));
   });
@@ -130,21 +134,35 @@
   });
   // Each visible slide gets a full interval, including after a swipe or a button click.
   customElements.define('rr-club-slides', class extends HTMLElement {
-    connectedCallback() { this.restartTimer(); }
+    connectedCallback() {
+      const toggle = this.querySelector('[data-slide-toggle]');
+      if (toggle) toggle.hidden = reducedMotion.matches;
+      this.restartTimer();
+    }
     disconnectedCallback() { clearTimeout(this.timer); }
 
     restartTimer() {
       clearTimeout(this.timer);
+      if (reducedMotion.matches) return;
       if (document.hidden || !this.isConnected || this.dataset.paused === 'true' || !hasMultiple(this)) return;
       this.timer = setTimeout(() => {
         const rect = this.getBoundingClientRect();
-        if (drag?.box === this || this.querySelector('[data-slide-index]:focus-visible, [data-slide-link]:focus-visible') ||
+        const focused = this.hasAttribute('data-player-slides')
+          ? this.matches(':focus-within') : this.querySelector(':focus-visible');
+        if (focused || drag?.box === this ||
             !rect.width || rect.bottom <= 0 || rect.top >= innerHeight) {
           this.restartTimer();
           return;
         }
         select(this, current(this) + 1);
       }, delay);
+    }
+  });
+  reducedMotion.addEventListener('change', () => {
+    for (const box of document.querySelectorAll('rr-club-slides')) {
+      const toggle = box.querySelector('[data-slide-toggle]');
+      if (toggle) toggle.hidden = reducedMotion.matches;
+      if (reducedMotion.matches && hasMultiple(box)) select(box, current(box), true);
     }
   });
   document.addEventListener('visibilitychange', () => {

@@ -15,6 +15,8 @@
     all:['全部','全部','All'],
     unread:['未讀','未读','Unread'],
     readAll:['全部標為已讀','全部标为已读','Mark all as read'],
+    allRead:['已全部讀取','已全部读取','All read'],
+    clear:['清除篩選','清除筛选','Clear filter'],
     noMessages:['目前沒有通知','目前没有通知','No notifications'],
     noUnread:['目前沒有未讀通知','目前没有未读通知','No unread notifications'],
     announcement:['公告','公告','Announcements'],
@@ -27,7 +29,7 @@
   const bellIcon = '<path d="M18 8a6 6 0 1 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8Zm-8 12a2 2 0 0 0 4 0"/>';
   const backIcon = '<path d="m15 18-6-6 6-6"/>';
   const rightIcon = '<path d="m9 18 6-6-6-6"/>';
-  const icon = (path) => `<svg class="rr-inbox-icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
+  const icon = (path) => `<svg class="icon rr-inbox-icon" viewBox="0 0 24 24" aria-hidden="true">${path}</svg>`;
   const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
@@ -58,7 +60,7 @@
   let detail = null;
   let opener = null;
   let returnRoute = '#lobby';
-  let listScroll = 0;
+  let listScroll = {page:0, list:0};
   let renderedList = '';
 
   let settingsButton;
@@ -86,13 +88,14 @@
     <div class="rr-inbox-controls" data-inbox-controls>
       <div class="rr-inbox-toolbar">
         <div class="rr-inbox-filters" role="group" data-inbox-filters>
-          <button type="button" data-inbox-filter="all" aria-pressed="true"></button>
-          <button type="button" data-inbox-filter="unread" aria-pressed="false"></button>
+          <button type="button" data-inbox-filter="all" aria-controls="rr-inbox-list" aria-pressed="true"></button>
+          <button type="button" data-inbox-filter="unread" aria-controls="rr-inbox-list" aria-pressed="false"></button>
         </div>
         <button type="button" class="rr-inbox-read-all" data-inbox-read-all></button>
       </div>
     </div>
-    <div class="rr-inbox-content" data-inbox-content></div>`;
+    <p class="sr-only" role="status" data-inbox-status></p>
+    <div id="rr-inbox-list" class="rr-inbox-content" data-inbox-content></div>`;
   document.body.append(dialog);
 
   const heading = dialog.querySelector('#notification-center-title');
@@ -102,6 +105,13 @@
   const filterButtons = [...filterGroup.querySelectorAll('[data-inbox-filter]')];
   const markAll = dialog.querySelector('[data-inbox-read-all]');
   const content = dialog.querySelector('[data-inbox-content]');
+  const status = dialog.querySelector('[data-inbox-status]');
+
+  // On short landscape screens the dialog scrolls as one page.
+  function restorePosition({page = 0, list = 0} = {}) {
+    dialog.scrollTop = page;
+    content.scrollTop = list;
+  }
 
   function language() {
     const value = document.documentElement.lang.toLowerCase();
@@ -166,7 +176,7 @@
 
   function timeMarkup(message) {
     const formatted = formatTime(message.sentAt);
-    return formatted ? `<time datetime="${escape(message.sentAt)}">${escape(formatted)}</time>` : '';
+    return formatted ? `<time class="rr-num" datetime="${escape(message.sentAt)}">${escape(formatted)}</time>` : '';
   }
 
   function categoryMarkup(message) {
@@ -189,15 +199,16 @@
   function listMarkup(messages) {
     if (!messages.length) {
       const title = text(filter === 'unread' ? 'noUnread' : 'noMessages');
-      return `<p class="rr-inbox-empty" data-inbox-empty>${icon(bellIcon)}<span>${escape(title)}</span></p>`;
+      return `<div class="rr-inbox-empty" data-inbox-empty>${icon(bellIcon)}<p role="status">${escape(title)}</p>
+        ${filter === 'unread' ? `<button class="rr-inbox-clear" type="button" data-inbox-clear>${escape(text('clear'))}</button>` : ''}</div>`;
     }
     return `<ul class="rr-inbox-list">${messages.map((message) => {
       const messageTitle = localize(message.title);
 
       return `<li><button type="button" class="rr-inbox-message" data-inbox-message="${escape(message.id)}" data-read="${Boolean(message.read)}">
-        <span class="rr-inbox-message-meta">${categoryMarkup(message)}${timeMarkup(message)}</span>
+        <span class="rr-inbox-message-meta">${categoryMarkup(message)}
+          ${message.read ? '' : `<span class="rr-inbox-unread">${escape(text('unread'))}</span>`}${timeMarkup(message)}</span>
         <strong class="rr-inbox-message-title">
-          ${message.read ? '' : `<span class="rr-inbox-unread-dot" aria-hidden="true"></span><span class="sr-only">${escape(text('unread'))}: </span>`}
           ${escape(messageTitle)}
         </strong>
 
@@ -221,7 +232,7 @@
     back.querySelector('span').textContent = text('back');
     controls.hidden = Boolean(detail);
     filterGroup.setAttribute('aria-label', text('filters'));
-    markAll.textContent = text('readAll');
+    markAll.textContent = text(unread ? 'readAll' : messages.length ? 'allRead' : 'noMessages');
     markAll.disabled = !unread;
     for (const button of filterButtons) {
       button.textContent = text(button.dataset.inboxFilter);
@@ -243,11 +254,11 @@
   function openMessage(id) {
     const message = messages.find((item) => String(item.id) === id);
     if (!message) return;
-    listScroll = content.scrollTop;
+    listScroll = {page:dialog.scrollTop, list:content.scrollTop};
     detail = message;
     if (message.read) render();
     else markRead([message]);
-    content.scrollTop = 0;
+    restorePosition();
     heading.focus({preventScroll:true});
   }
 
@@ -255,7 +266,7 @@
     const previousId = String(detail.id);
     detail = null;
     render();
-    content.scrollTop = listScroll;
+    restorePosition(listScroll);
     (focusMessage(previousId) || filterButtons.find((button) => button.dataset.inboxFilter === filter))
       ?.focus({preventScroll:true});
   }
@@ -268,9 +279,10 @@
     if (dialog.open) return;
     filter = 'all';
     detail = null;
-    listScroll = 0;
+    listScroll = {page:0, list:0};
+    status.textContent = '';
     dialog.showModal();
-    content.scrollTop = 0;
+    restorePosition();
     render();
     heading.focus({preventScroll:true});
   }
@@ -326,15 +338,24 @@
   });
   settingsButton?.addEventListener('click', () => launchFrom(settingsButton));
   back.addEventListener('click', cancel);
-  markAll.addEventListener('click', () => markRead(messages));
+  markAll.addEventListener('click', () => {
+    markRead(messages);
+    status.textContent = text('allRead');
+    filterButtons.find(button => button.dataset.inboxFilter === filter)?.focus();
+  });
   filterGroup.addEventListener('click', (event) => {
     const button = event.target.closest('[data-inbox-filter]');
     if (!button) return;
     filter = button.dataset.inboxFilter;
-    content.scrollTop = 0;
+    restorePosition();
     render();
   });
   content.addEventListener('click', (event) => {
+    if (event.target.closest('[data-inbox-clear]')) {
+      filterButtons[0].click();
+      filterButtons[0].focus();
+      return;
+    }
     const message = event.target.closest('[data-inbox-message]');
     if (message) openMessage(message.dataset.inboxMessage);
   });

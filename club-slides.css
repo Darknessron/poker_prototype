@@ -1,79 +1,117 @@
+/* All slides share the same track. Photos are absolutely positioned, so
+   their intrinsic dimensions and decoding order never size the track. */
 .rr-slides {
-  display: block;
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
   min-width: 0;
-  isolation: isolate;
   overflow: hidden;
-  background: #101929;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
+  background: var(--rr-surface);
 }
-.rr-slides [data-slide-index][hidden] { display: none !important; }
-.rr-slides [data-slide-link] { display: block; padding: 0; color: inherit; text-decoration: none; }
-.rr-slides [data-slide-link]:focus-visible { outline: 3px solid #8ed7ff; outline-offset: -3px; }
+.rr-slides [data-slide-index], .rr-slides [data-slide-link] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.rr-slides [data-slide-index] { grid-area: 1 / 1; }
+/* Reserve the tallest caption even when it is not the active slide. */
+.rr-slides [data-slide-index][hidden] {
+  display: grid !important;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rr-slides .rr-slide-tools { grid-area: 2 / 1; }
+.rr-slides [data-slide-link]:focus-visible,
+.rr-slide-tools button:focus-visible { outline-offset: -4px; }
 .rr-slide-tools {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
   display: flex;
   align-items: center;
-  max-width: min(calc(100% - 20px), 48%);
-  padding: 0 2px;
-  border: 1px solid #eaf6ff42;
-  border-radius: 99px;
-  color: #fff;
-  background: #071427c7;
-  box-shadow: 0 2px 7px #02112830;
-  backdrop-filter: blur(8px);
+  justify-content: space-between;
+  border-top: 1px solid var(--rr-line);
+  overflow-x: auto;
+  color: var(--rr-action);
 }
 .rr-slide-tools button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  min-width: 0;
-  height: 34px;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: var(--rr-control-radius);
 }
-.rr-slide-tools button:hover { background: #fff2; }
-.rr-slide-tools button:focus-visible { outline: 2px solid #91d9ff; outline-offset: -3px; }
-.rr-slide-tools svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; width: 17px; height: 17px; }
 .rr-slide-tools [data-slide-prev] svg { transform: rotate(180deg); }
 .rr-slide-dots {
   position: relative;
   display: flex;
   overflow-x: auto;
-  padding: 0 2px;
   scrollbar-width: none;
+  min-width: var(--tap);
 }
-.rr-slide-dots::-webkit-scrollbar { display: none; }
-.rr-slide-dots button { width: 24px; }
-.rr-slide-dots button::before { content: ""; width: 6px; height: 6px; background: #ffffffa8; border-radius: 99px; }
-.rr-slide-dots [aria-pressed="true"]::before { width: 17px; background: #9ee4ff; }
-.rr-slide-tools [data-slide-toggle] { position: relative; }
-.rr-slide-tools [data-slide-toggle]::before { content: ""; position: absolute; left: 0; height: 14px; border-left: 1px solid #fff4; }
-.rr-slide-tools [data-slide-toggle] svg { width: 14px; stroke-width: 3; }
+.rr-slide-dots button::before {
+  content: "";
+  width: var(--rr-8);
+  height: var(--rr-8);
+  border-radius: var(--rr-8);
+  border: 1px solid var(--rr-subtle);
+}
+.rr-slide-dots [aria-pressed="true"]::before { width: var(--rr-24); background: var(--rr-action); border: 0; }
+.rr-slide-tools [data-slide-toggle] { border-inline-start: 1px solid var(--rr-line); border-radius: 0; }
 .rr-slides[data-paused="true"] .rr-pause, .rr-slides[data-paused="false"] .rr-play { display: none; }
-.rr-slides[data-paused="true"] .rr-play { fill: currentColor; stroke-width: 1.4; }
-.rr-slides .rr-no-caption::before { display: none; }
-.rr-slides .club-cover-copy, .rr-slides .pv-banner-copy { min-width: 0; }
-.rr-slides :is(.club-cover-title,.pv-banner-copy > strong,.art-caption strong,.club-cover-meta,.pv-banner-meta) {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+.club-cover {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  grid-template-rows: minmax(8rem, auto);
+  background: var(--rr-surface);
 }
-.rr-slides :is(.club-cover-meta,.pv-banner-meta) { -webkit-line-clamp: 1; }
-@media(max-width: 370px) {
-  .rr-slide-tools { right: 6px; bottom: 6px; }
-  .rr-slide-tools button:not([data-slide-dot]) { width: 26px; }
-  .rr-slide-dots button { width: 20px; }
+.club-cover-art {
+  position: absolute;
+  inset: 0;
+  grid-area: 1 / 2 / 2 / 3;
+  object-fit: cover;
+  object-position: 76% center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-self: stretch;
+  aspect-ratio: auto;
 }
-@media (prefers-reduced-motion:no-preference) {
-  .rr-slides [data-slide-index]:not([hidden]) { animation: rr-slide-in .25s ease-out; }
-  @keyframes rr-slide-in { from { opacity: .65; } to { opacity: 1; } }
+.club-cover.rr-no-caption { display: block; width: 100%; aspect-ratio: 1200/488; }
+.rr-no-caption .club-cover-art { grid-area: auto; object-position: center; }
+.club-cover-copy { grid-area: 1 / 1; align-self: center; display: grid; gap: var(--rr-8); padding: var(--rr-16) var(--pad); }
+.club-cover-title { font-size: var(--rr-heading); line-height: var(--rr-heading-line); text-wrap: balance; }
+.club-cover-prize, .club-cover-meta {
+  color: var(--rr-subtle);
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
+  overflow-wrap: anywhere;
 }
+.club-cover-prize .money-value { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
+@container player (max-width: 22rem) {
+  .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
+  .club-cover-copy { padding: var(--rr-12); }
+}
+@container player (max-width: 18rem) {
+  .club-cover { grid-template-columns: minmax(0,1fr); grid-template-rows: 6rem auto; }
+  .club-cover-copy { grid-area: 2 / 1; }
+  .club-cover-art { grid-area: 1 / 1 / 2 / 2; }
+}
+
+@container player (max-width: 18rem) {
+  .rr-slide-tools { --tap: 48px; }
+}
+.rr-slides .rr-slide-tools svg {
+  width: var(--rr-glyph);
+  height: var(--rr-glyph);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rr-slides [data-slide-link] { color: inherit; text-decoration: none; }
+@media (hover: hover) { .rr-slide-tools button:hover { background: var(--rr-hover); } }
+.rr-slide-tools button:active { background: var(--rr-pressed); }
