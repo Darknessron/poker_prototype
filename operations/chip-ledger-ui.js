@@ -52,7 +52,7 @@
   }
 
   function hero(app) {
-    return `<section class="ledger-stock panel">
+    return `<section class="ledger-stock vellum-card">
       <h2>${app.icon('chips')}${app.esc(stockLabel(app))}</h2>
       <div class="ledger-balance"><strong class="rr-amount" data-ledger-stock aria-live="polite">${app.esc(amount(app,stock()))}</strong>
         <span>${app.esc(unit(app))}</span></div>
@@ -70,7 +70,7 @@
     const badge = pending ? '<span class="ledger-unpaid-pill">'+e(app.t(pending+' 待收款',pending+' 待收款',pending+' unpaid'))+'</span>' : '';
     return `<div class="tabs ledger-tabs" role="group" aria-label="${e(label)}">
       ${[['ledger',app.status('chipLedger')],['orders',app.status('orders')]].map(([key,name])=>
-        `<button type="button" class="tab ${key===selected ? 'active' : ''}" data-do="tab" data-tab="${key}" aria-pressed="${key===selected}">${e(name)}${key==='orders' ? badge : ''}</button>`).join('')}
+        `<button type="button" class="tab" data-do="tab" data-tab="${key}" aria-pressed="${key===selected}">${e(name)}${key==='orders' ? badge : ''}</button>`).join('')}
     </div>`;
   }
 
@@ -93,7 +93,7 @@
     function identity(value){return `<span class="ledger-party"><strong>${e(value.name)}</strong>${value.id ? '<small>'+e(value.id)+'</small>' : ''}</span>`;}
     return [
       `<strong class="num">${e([at.date.slice(5).replace('-','/'),at.time].filter(Boolean).join(' '))}</strong><small class="cell-sub">${e(record.id)}</small>`,
-      `<span class="ledger-kind ledger-kind-${e(record.type)}">${e(kind(app,record.type))}</span>`,
+      `<span class="ledger-kind">${e(kind(app,record.type))}</span>`,
       `<div class="ledger-flow">${identity(from)}<span aria-hidden="true">→</span>${identity(to)}</div>`,
       movement(app,record),
       e(record.orderId || '—'),
@@ -131,7 +131,7 @@
       title:t('交易詳情','交易详情','Transaction details'),
       subtitle:record.id,
       body:`<div class="order-detail ledger-detail">
-        <div class="ledger-detail-head"><span class="ledger-kind ledger-kind-${e(record.type)}">${e(kind(app,record.type))}</span>
+        <div class="ledger-detail-head"><span class="ledger-kind">${e(kind(app,record.type))}</span>
           ${movement(app,record,true)}</div>
         <dl class="order-facts">${facts.map(([key,value])=>`<div><dt>${e(key)}</dt><dd>${value}</dd></div>`).join('')}</dl>
         ${inventory}</div>`,

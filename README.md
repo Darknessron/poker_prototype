@@ -2,6 +2,8 @@
 
 直接在瀏覽器開啟 [玩家端](prototype.html) 或 [營運後台](operations/prototype.html)。兩個單檔都包含所需的樣式、腳本和圖片，可以各自複製到其他位置開啟。手機瀏覽器與 WebView 使用同一份玩家網頁。
 
+營運後台採桌機版面，建議使用 1280 px 以上的瀏覽器視窗。較窄的桌機視窗仍保留側欄，寬表格可在表格區內左右捲動。後台的「玩家端預覽」可在抽屜內核對玩家畫面。
+
 ## 示範資料
 
 - 首頁預設開啟香港德州撲克體驗館的賽程。原型的「今天」固定為 2026 年 12 月 11 日，較早的賽事列在「歷史」。
@@ -13,7 +15,7 @@
 
 編輯玩家端 [index.html](index.html) 或後台 [operations/index.html](operations/index.html) 及其引用的 CSS、JavaScript 與圖片，重新整理相應的 `index.html` 即可預覽。
 
-共用樣式變數在 `ui-tokens.css`，玩家端的 VELLUM 主題在 `player-theme.css`，賽事詳情在 `event-detail.css`。兩端使用 `recorded-content.js` 與 `recorded-translations.js` 的範例內容。
+兩端共用 `ui-tokens.css` 的基本樣式和 `player-theme.css` 的 VELLUM 主題。玩家賽事詳情在 `event-detail.css`。後台主要版面在 `operations/styles.css`，編輯器和玩家預覽分別在 `operations/editors.css`、`operations/preview.css`。兩端使用 `recorded-content.js` 與 `recorded-translations.js` 的範例內容。
 
 只在需要更新兩個獨立單檔時，於專案根目錄執行下列匯出指令。使用 Node.js 內建模組，無須安裝套件。
 

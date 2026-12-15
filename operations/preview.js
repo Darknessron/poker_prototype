@@ -225,13 +225,15 @@
         const showCancelled = slide.featured && cancelled && !event;
         const title = localized(slide.coverTitle) || (captions && !meta && !prize ? localized(club.name) : '');
         const caption = title || meta || prize || showCancelled;
-        return `<div class="pv-banner club-cover${caption ? '' : ' rr-no-caption'}">
+        const builtIn = caption && slide.cover && Object.values(RiverData.media).includes(slide.cover);
+        return `<div class="club-cover${caption ? ' vellum-card' : ' rr-no-caption'}${builtIn ? ' pv-branded-cover' : ''}">
           ${picture(slide.cover, 'pv-banner-img club-cover-art', localized(slide.imageAlt) || title || club.name)}
-          ${caption ? `<span class="pv-banner-copy club-cover-copy">
+          ${caption ? `<span class="club-cover-copy">
+            ${builtIn ? `<span class="pv-cover-id">RIVER ROOM ${meta ? `<span>${esc(meta)}</span>` : ''}</span>` : ''}
             ${title ? `<strong class="club-cover-title">${esc(title)}</strong>` : ''}
             ${prize ? `<span class="pv-banner-prize club-cover-prize">${money(prize, true)}</span>` : ''}
             ${showCancelled ? `<span class="pv-cancelled-label">${label('cancelled')}</span>` : ''}
-            ${meta ? `<span class="pv-banner-meta club-cover-meta">${esc(meta)}</span>` : ''}
+            ${!builtIn && meta ? `<span class="club-cover-meta">${esc(meta)}</span>` : ''}
           </span>` : ''}
         </div>`;
       }, {lang, name:localized(club.name), scope:event ? 'preview-detail' : 'preview', player:false});
@@ -334,11 +336,12 @@
       return String(localized(value)).replace(/\bGTD\b/i, locale('保證', '保证', 'GTD'));
     }
 
-    function scheduleAmount(item) {
-      if (clubTab === 'cash') return item.blinds;
-      if (tournamentStatus(item) === 'cancelled') return '';
-      if (clubTab === 'history') return item.pool;
-      return guaranteeText(item.guarantee) || item.pool;
+    function eventFigure(item, cash) {
+      if (cash) return {key:'cashBlinds', value:item.blinds};
+      if (tournamentStatus(item) === 'cancelled') return {};
+      const pool = String(localized(item.pool));
+      const guarantee = !isPast(item) && (localized(item.guarantee) || (/\sGTD$/i.test(pool) && pool));
+      return guarantee ? {key:'guarantee', value:String(guarantee).replace(/\s+GTD$/i, '')} : {key:'pool', value:pool};
     }
 
     function searchBox(attribute, name, value) {
@@ -348,7 +351,7 @@
       </label>`;
     }
 
-    function scheduleToolbar(club, groups) {
+    function scheduleToolbar(groups) {
       const cash = clubTab === 'cash';
       return `<div class="pv-schedule-tools">
         ${searchBox('data-pv-schedule-search', cash ? 'searchCash' : 'searchEvents', scheduleState().query)}
@@ -359,13 +362,11 @@
     function dateButtons(groups) {
       const state = scheduleState();
       if (!groups.has(state.date)) state.date = groups.keys().next().value || '';
-      return [...groups].map(([day, items]) => {
+      return [...groups.keys()].map(day => {
         const date = dateLabel(day, {month:lang === 'en' ? 'short' : 'numeric', day:'numeric'});
-        const weekday = dateLabel(day, {weekday:'short'});
-        const amount = items.map(scheduleAmount).find(Boolean);
+        const weekday = day === app.today ? text('today') : dateLabel(day, {weekday:'short'});
         return `<button type="button" data-pv-date="${esc(day)}" aria-pressed="${day === state.date}" aria-controls="pv-day-${esc(day)}">
-          <span><strong>${esc(day === app.today ? text('today') : date)}</strong> ${esc(weekday)}</span>
-          ${amount ? `<small>${money(amount)}</small>` : ''}
+          <span>${esc(date)} ${esc(weekday)}</span>
         </button>`;
       }).join('');
     }
@@ -377,31 +378,36 @@
       const firstLevel = item.blinds?.[0];
       const level = !cancelled && (item.level || (!cash && firstLevel ? `${firstLevel.sb} / ${firstLevel.bb} · ${minutesText(firstLevel.minutes)}` : ''));
       const seats = !cancelled && (cash ? `${item.seated} / ${item.total}` : item.playerCount);
-      const buyin = !cash && !cancelled ? item.buyinLabel || item.buyins?.cost : '';
-      const amount = scheduleAmount(item);
+      const buyin = cancelled ? '' : cash ? item.buyin : item.buyinLabel || item.buyins?.cost;
+      const figure = eventFigure(item, cash);
+      const open = app.registrationOpen(item);
       const kind = cash ? 'cash' : 'tournament';
       const late = !cash && !cancelled && !isPast(item) ? item.lateEntryLabel || item.lateEntry : '';
       return `<button type="button" class="pv-schedule-card" data-pv-item="${kind}" data-id="${esc(item.id)}" data-status="${esc(status)}">
         <span class="pv-schedule-top">
-          <span class="pv-card-time">${icon('clock')}<strong>${esc(item.time)}</strong></span>
-          ${buyin ? `<span class="pv-card-entry"><small>${label('entryCost')}</small><strong>${money(buyin, true)}</strong></span>` : ''}
-          <small class="pv-card-status" data-status="${esc(status)}">${esc(statusLabel(item, cash, status))}</small>
+          <span class="vellum-icon">${icon(cash ? 'chips' : 'trophy')}</span>
+          <span>
+            <strong class="pv-card-title">${cancelled ? esc(localized(item.title)) : money(item.title)}</strong>
+            <small class="pv-card-status" data-status="${esc(status)}"><time>${esc(item.time)}</time> · ${esc(statusLabel(item, cash, status))}</small>
+          </span>
+          ${icon('chevron')}
         </span>
-        <strong class="pv-card-title">${cancelled ? esc(localized(item.title)) : money(item.title)}</strong>
-        ${amount ? `<strong class="pv-card-amount">${cash ? `<small>${label('cashBlinds')} </small>` : ''}${money(amount)}</strong>` : ''}
         ${seats || level ? `<span class="pv-card-facts">
           ${seats ? scheduleField(cash ? 'seats' : 'players', seats) : ''}
           ${level ? scheduleField('level', level) : ''}
         </span>` : ''}
         ${localized(item.note) ? `<small class="pv-card-note">${cancelled ? esc(localized(item.note)) : money(item.note)}</small>` : ''}
-        ${cash && item.buyin ? scheduleField('buyinRange', item.buyin, true) : ''}
-        ${app.registrationOpen(item) ? `<span class="pv-card-prereg">${label(app.previewRegistration?.(item.id) ? 'preregistered' : 'preregOpen')}${icon('chevron')}</span>` : ''}
         ${localized(late) ? scheduleField('lateEntry', late) : ''}
+        ${open || buyin ? `<span class="pv-card-meta">
+          ${open ? `<span class="pv-card-prereg">${label(app.previewRegistration?.(item.id) ? 'preregistered' : 'preregOpen')}</span>` : ''}
+          ${buyin ? `<span class="pv-card-entry"><small>${label(cash ? 'buyinRange' : 'entryCost')}</small> ${money(buyin, true)}</span>` : ''}
+        </span>` : ''}
+        ${figure.value ? `<span class="pv-card-amount"><small>${label(figure.key)}</small>${money(figure.value, true)}</span>` : ''}
       </button>`;
     }
 
-    function scheduleField(key, value, amount = false) {
-      return `<span class="pv-card-field"><small>${label(key)}</small><strong>${amount ? money(value, true) : esc(localized(value))}</strong></span>`;
+    function scheduleField(key, value) {
+      return `<span class="pv-card-field">${label(key)} ${esc(localized(value))}</span>`;
     }
 
     function dayCards(groups, club) {
@@ -475,7 +481,7 @@
         content = newsList(club);
       } else {
         const groups = scheduleGroups(club);
-        controls = scheduleToolbar(club, groups);
+        controls = scheduleToolbar(groups);
         content = `<div class="pv-schedule" data-pv-schedule>${dayCards(groups, club)}</div>`;
       }
 
@@ -498,21 +504,26 @@
       ])}</section>`;
     }
 
-    function preregistration(item) {
+    function registrationState(item) {
       const cash = type === 'cash';
-      if (!app.registrationOpen(item) || (!cash && !app.canAccess('players'))) return '';
+      if (!app.registrationOpen(item) || (!cash && !app.canAccess('players'))) return null;
       const registered = app.previewRegistration?.(item.id);
       const canRegister = app.canAccess('players') && item.publication === 'published' && app.registerPreview && !registered;
-      return `<section class="pv-section">
-        ${sectionTitle(registered ? 'preregistered' : 'preregOpen')}
-        <div class="pv-registration">
-          <p class="pv-registration-state" role="status" tabindex="-1" data-registered="${Boolean(registered)}">${label(registered ? 'preregDone' : !canRegister ? 'preregUnavailable' : cash ? 'cashPreregSeat' : 'preregWaiting')}</p>
-          ${registered ? '' : `<button class="pv-primary" type="button" data-pv-action="register"${canRegister ? '' : ' disabled'}>${label('preregStart')}</button>`}
-        </div>
-      </section>`;
+      const note = registered ? 'preregDone' : !canRegister ? 'preregUnavailable' : cash ? 'cashPreregSeat' : 'preregWaiting';
+      return {canRegister, registered:Boolean(registered), note};
     }
 
-    function eventMain(item, club) {
+    function entryBar(item, registration) {
+      const cash = type === 'cash';
+      const buyin = cash ? item.buyin : item.buyinLabel || item.buyins?.cost;
+      return `<div class="pv-registration">
+        ${buyin ? `<span><small>${label(cash ? 'buyinRange' : 'entryCost')}</small>${money(buyin, true)}</span>` : ''}
+        ${registration.registered ? `<strong>${label('preregistered')}</strong>` :
+          `<button class="pv-primary" type="button" data-pv-action="register"${registration.canRegister ? '' : ' disabled'}>${label('preregStart')}</button>`}
+      </div>`;
+    }
+
+    function eventMain(item, club, registration) {
       const cash = type === 'cash';
       const status = cash ? item.status : tournamentStatus(item);
       const cancelled = status === 'cancelled';
@@ -521,8 +532,12 @@
       const statusText = cancelled ? '' : statusLabel(item, cash, status);
       const plannedEnd = !cash && app.endFields?.(item);
       const count = item.playerCount || (item.participants?.length ? `${item.participants.filter(({table}) => table).length} / ${item.participants.length}` : '');
-      return `${preregistration(item)}
-        <section class="pv-section pv-event-facts">
+      return `<section class="pv-section pv-event-facts">
+          ${registration ? `<div class="pv-session">
+            <span class="vellum-icon">${icon(cash ? 'chips' : 'trophy')}</span>
+            <div><h3>${label(registration.registered ? 'preregistered' : 'preregOpen')}</h3>
+            <small>${esc(localized(club.name))}</small></div>
+          </div>` : ''}
           <div class="pv-start">${icon('clock')}<div>
             <time datetime="${esc(item.date)}T${esc(item.time)}+08:00">${esc(dateLabel(item.date, {dateStyle:'full', timeStyle:'short'}, item.time))}</time>
             ${statusText ? `<strong data-status="${esc(status)}">${esc(statusText)}</strong>` : ''}
@@ -538,6 +553,7 @@
           ${facts(cash
             ? [['cashBlinds', item.blinds, 'money', 'layers'], ['buyinRange', item.buyin, 'money', 'money'], ['seats', `${item.seated} / ${item.total}`, '', 'seat']]
             : [['pool', item.pool, 'money', 'money'], ['averageStack', item.averageStack, '', 'layers'], ['totalChips', item.totalChips, '', 'layers']])}
+          ${registration ? `<p class="pv-registration-state" role="status" tabindex="-1" data-registered="${registration.registered}">${label(registration.note)}</p>` : ''}
         </section>
         ${cash ? '' : guaranteeSection(item)}
         ${venueSection(item, club)}
@@ -652,19 +668,28 @@
 
       const tabs = type === 'tournament' && hasResults(item) ? EVENT_TABS : EVENT_TABS.filter((name) => name !== 'players');
       if (!tabs.includes(eventTab)) eventTab = 'main';
-      const panel = {main:eventMain, players:playersPanel, buyins, prizes, blinds:blindLevels}[eventTab] ?? eventMain;
-      return `${context}${privateNote}<div data-club-cover>${clubBanner(club, item)}</div>
-        <header class="pv-cover pv-event-heading" data-status="${esc(status)}">
-          <p>${esc(localized(club.name))}</p>
-          <h2>${money(item.title)}</h2>
-          ${cancelled ? `<span class="pv-cancelled-label">${label('cancelled')}</span>` : ''}
+      const panel = type === 'cash' ? eventMain : {players:playersPanel, buyins, prizes, blinds:blindLevels}[eventTab] ?? eventMain;
+      const registration = panel === eventMain ? registrationState(item) : null;
+      const figure = eventFigure(item, type === 'cash');
+      const day = dateLabel(item.date, {month:'numeric', day:'numeric', weekday:'short'});
+      return `${context}${privateNote}
+        <header class="pv-event-heading vellum-card" data-status="${esc(status)}">
+          <div class="pv-session-meta">
+            <span>${cancelled ? label('cancelled') : figure.value ? label(figure.key) : esc(localized(club.name))}</span>
+            <time>${esc(day)}</time>
+          </div>
+          ${figure.value ? `<strong class="pv-figure">${money(figure.value, true)}</strong>` : ''}
+          <div class="pv-session-meta"><h2>${money(item.title)}</h2><strong>${esc(item.time)}</strong></div>
+          ${!registration && (figure.value || cancelled) ? `<p>${esc(localized(club.name))}</p>` : ''}
           ${localized(item.note) && type === 'tournament' ? `<p>${money(item.note)}</p>` : ''}
         </header>
         ${type === 'tournament' ? `<div class="pv-deck">
           ${tabStrip(tabs, eventTab, 'event-tab', text('detailNav'))}
           ${eventTab === 'players' ? searchBox('data-pv-player-search', 'searchPlayers', playerQuery) : ''}
         </div>` : ''}
-        <div class="pv-content pv-event-content" data-status="${esc(status)}">${type === 'tournament' ? panel(item, club) : eventMain(item, club)}</div>`;
+        <div class="pv-content pv-event-content" data-status="${esc(status)}">${panel(item, club, registration)}</div>
+        <div data-club-cover>${clubBanner(club, item)}</div>
+        ${registration ? entryBar(item, registration) : ''}`;
     }
 
     function render({focus, top = false} = {}) {

@@ -114,7 +114,7 @@
     const sourcePanel = document.querySelector('#drawer .order-detail');
     const copy = {
       paid: [
-        t(`確認收款 ${amount} 並發放 ${chips} 籌碼？`,`确认收款 ${amount} 并发放 ${chips} 筹码？`,`Confirm payment of ${amount} and issue ${chips} chips?`),
+        t('確認收款與發放','确认收款与发放','Confirm payment and chip issuance'),
         t('請核對領取人，確認後將立即發放籌碼並完成訂單。','请核对领取人，确认后将立即发放筹码并完成订单。','Verify the recipient. Confirming issues the chips immediately and completes the order.'),
         t(`已收款並發放 ${chips} 籌碼，訂單已完成。`,`已收款并发放 ${chips} 筹码，订单已完成。`,`Payment confirmed and ${chips} chips issued. Order complete.`)
       ],
@@ -134,7 +134,8 @@
       if (payment && RiverLedger.stock !== before) return 'stale';
       return '';
     }
-    const dialog = app.confirm({title:copy[0],text:`${id} · ${who}\n${copy[1]}`,action,danger:status === 'cancelled'},async () => {
+    const text = payment ? copy[1] : `${id} · ${who}\n${copy[1]}`;
+    const dialog = app.confirm({title:copy[0],text,action,danger:status === 'cancelled'},async () => {
       const error = guard();
       if (error) return app.toast(ledgerError(app,error));
       if (processing.has(id)) return;
@@ -185,7 +186,18 @@
     });
     const error = guard();
     const actionsRow = dialog.querySelector('.confirm-actions');
-    if (payment && !error) actionsRow.insertAdjacentHTML('beforebegin',RiverLedgerUI.balanceChange(app,RiverLedgerUI.stockLabel(app),before,before-quantity));
+    if (payment) {
+      const fields = [
+        [s('orderNumber'),id],
+        [t('領取人','领取人','Recipient'),who],
+        [s('orderAmount'),amount],
+        [t('發放數量','发放数量','Chips to issue'),t(`${chips} 籌碼`,`${chips} 筹码`,`${chips} chips`)]
+      ];
+      dialog.querySelector('#confirm-title').insertAdjacentHTML('afterend',
+        `<dl class="order-facts order-confirm-facts">${fields.map(([label,value]) =>
+          `<div><dt>${app.esc(label)}</dt><dd>${app.esc(value)}</dd></div>`).join('')}</dl>`);
+      if (!error) actionsRow.insertAdjacentHTML('beforebegin',RiverLedgerUI.balanceChange(app,RiverLedgerUI.stockLabel(app),before,before-quantity));
+    }
     if (error) {
       dialog.querySelector('[data-yes]').disabled = true;
       actionsRow.insertAdjacentHTML('beforebegin',`<p class="ledger-confirm-error" role="alert">${app.esc(ledgerError(app,error))}</p>`);
@@ -205,7 +217,7 @@
       item.orderId===(order.ledgerOrderId || id) && item.type==='buy') : null;
     const body = `<div class="order-detail">
       <section class="order-ticket">
-        <div class="order-holder"><span class="order-symbol">${icon('chips')}</span>
+        <div class="order-holder"><span class="vellum-icon">${icon('chips')}</span>
           <div><h3>${e(playerName)}</h3><span>${e(playerId || t('現場玩家','现场玩家','Walk-in'))}</span></div>${app.badge(status)}</div>
         <div class="order-values"><div>${s('chipCount')}<strong class="num">${number(order.chips)}</strong></div>
           <div>${s('orderAmount')}<strong>${app.money(money(order))}</strong></div></div>

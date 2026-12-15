@@ -22,7 +22,6 @@
     down: '<path d="m6 9 6 6 6-6"/>',
     'arrow-right': '<path d="M5 12h14m-6-6 6 6-6 6"/>',
     'arrow-left': '<path d="M19 12H5m6-6-6 6 6 6"/>',
-    external: '<path d="M13 5h6v6m0-6-8 8m6 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/>',
     filter: '<path d="M4 6h16M7 12h10m-7 6h4"/>',
@@ -396,17 +395,20 @@
     return '<button type="button" class="text-button" data-do="'+e(action)+'"'+attributes+'>'+e(text)+icon('chevron')+'</button>';
   }
   function picker(label, key, options, current, glyph = '', extra = '') {
-    return '<label class="control '+extra+'"><span class="'+(key === 'lang' ? 'sr-only' : 'filter-label')+'">'+e(label)+'</span><span class="control-box">'+(glyph ? icon(glyph) : '')+'<select data-filter="'+key+'" aria-label="'+e(label)+'">'+options.map(([value,text]) =>
+    return '<label class="control '+extra+'"><span class="control-box">'+(glyph ? icon(glyph) : '')+'<select data-filter="'+key+'" aria-label="'+e(label)+'">'+options.map(([value,text]) =>
       '<option value="'+e(value)+'"'+(value === current ? ' selected' : '')+'>'+e(text)+'</option>').join('')+'</select>'+icon('down')+'</span></label>';
   }
   function languagePicker() {
-    return picker(t('介面語言','界面语言','Interface language'),'lang',Object.entries(localeNames),state.lang,'globe','lang-control');
+    return picker(t('介面語言','界面语言','Interface language'),'lang',Object.entries(localeNames),state.lang,'globe');
   }
   function datePicker() {
-    return '<label class="control date-control"><span class="filter-label">'+e(s('date'))+'</span><span class="control-box"><input type="date" aria-label="'+e(s('date'))+'" data-filter="date" value="'+e(state.date)+'"></span></label>';
+    const label = e(s('date'));
+    return '<label class="control date-control"><span class="control-box">'+
+      '<input type="date" aria-label="'+label+'" data-filter="date" value="'+e(state.date)+'">'+
+      '<span class="date-prompt" aria-hidden="true">'+icon('calendar')+label+icon('down')+'</span></span></label>';
   }
   function searchField(placeholder) {
-    return '<label class="control search"><span class="filter-label">'+t('搜尋','搜索','Search')+'</span><span class="control-box">'+icon('search')+'<input type="search" autocomplete="off" data-filter="query" aria-label="'+e(placeholder)+'" placeholder="'+e(placeholder)+'" value="'+e(state.query)+'"></span></label>';
+    return '<label class="control search"><span class="control-box">'+icon('search')+'<input type="search" autocomplete="off" data-filter="query" aria-label="'+e(placeholder)+'" placeholder="'+e(placeholder)+'" value="'+e(state.query)+'"></span></label>';
   }
   function statusPicker(keys, filter = 'status', empty = t('所有狀態','所有状态','All statuses')) {
     const statusLabel = ['tournaments','cash'].includes(state.page) ? s('ops') : s('state');
@@ -421,7 +423,10 @@
     return new Intl.DateTimeFormat(state.lang, {hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Taipei'}).format(new Date(value));
   }
   function newestLogFirst(first, second) { return Date.parse(second.at) - Date.parse(first.at); }
-  function badge(key) { return '<span class="badge '+e(key)+'">'+e(s(key))+'</span>'; }
+  function badge(key) {
+    const mark = key === 'published' || key === 'sent' ? icon('check') : '';
+    return '<span class="badge '+e(key)+'">'+mark+e(s(key))+'</span>';
+  }
   function categoryOptions() {
     return Object.entries(RiverData.newsCategories).map(([key,labels]) => [key,t(...labels)]);
   }
@@ -456,7 +461,8 @@
     return title+(subtitle ? '<span class="cell-sub">'+e(subtitle)+'</span>' : '');
   }
   function rowActions(...buttons) { return '<div class="row-actions">'+buttons.join('')+'</div>'; }
-  function editButton(type,id,label = s('edit'),mode = '',glyph = 'edit') {
+  function editButton(type,id,label,mode = '',glyph = 'edit') {
+    if (!label) return iconButton(s('edit'),'edit','edit',{type,id});
     return verbButton(label,glyph,'edit',{data:{type,id,mode}});
   }
   function addButton(type,label,mode = 'new') {
@@ -474,9 +480,10 @@
   function panel(title, action, content, extra = '') {
     return '<section class="panel '+extra+'">'+(title ? '<header class="panel-head"><h2>'+e(title)+'</h2>'+(action || '')+'</header>' : '')+content+'</section>';
   }
-  function filterBar(controls, count) {
+  function filterBar(controls, count, tabs = '') {
     const clear = hasFilters() ? verbButton(t('清除篩選','清除筛选','Clear filters'),'x','clear',{classes:'ghost reset-filter'}) : '';
-    return '<div class="filterbar"><div class="filters">'+controls+clear+'</div><div class="result-count" aria-live="polite">'+e(displayCount(count))+'</div></div>';
+    return '<div class="filterbar">'+tabs+'<div class="filters">'+controls+'</div><div class="filter-results">'+
+      clear+'<span class="result-count" aria-live="polite">'+e(displayCount(count))+'</span></div></div>';
   }
   function hasFilters() {
     return state.query || state.date || state.status || state.publication || state.action || state.eventId || state.category;
@@ -488,8 +495,8 @@
   }
 
   function tabBar(options, current) {
-    return '<div class="tabs" role="group">'+options.map(([key,label]) =>
-      '<button type="button" class="tab '+(key === current ? 'active' : '')+'" data-do="tab" data-tab="'+e(key)+'" aria-pressed="'+(key === current)+'">'+e(label)+'</button>').join('')+'</div>';
+    return '<div class="tabs" role="group" aria-label="'+e(s(state.page))+'">'+options.map(([key,label]) =>
+      '<button type="button" class="tab" data-do="tab" data-tab="'+e(key)+'" aria-pressed="'+(key === current)+'">'+e(label)+'</button>').join('')+'</div>';
   }
 
   function eventStatus(item) {
@@ -536,7 +543,8 @@
       const prize = slide.featured && (mainEvent?.guarantee || mainEvent?.pool);
       const meta = l(slide.coverMeta);
       const headline = l(slide.coverTitle) || (hasText && !meta && !prize ? l(club.name) : '');
-      return '<div class="club-cover'+(hasText ? '' : ' rr-no-caption')+'">'+clubArtwork(slide,'club-cover-art')+
+      const builtIn = hasText && Object.values(RiverData.media).includes(slide.cover);
+      return '<div class="club-cover'+(builtIn ? ' branded-cover vellum-card' : hasText ? '' : ' rr-no-caption')+'">'+clubArtwork(slide,'club-cover-art')+
         (hasText ? '<div class="club-cover-copy">'+
           (headline ? '<strong class="club-cover-title">'+e(headline)+'</strong>' : '')+
           (prize ? '<span class="club-cover-prize">'+money(l(prize))+'</span>' : '')+
@@ -557,7 +565,7 @@
       [t('待發布內容','待发布内容','Content drafts'),drafts.length,'newspaper','contents','draft']
     ];
     const metricMarkup = metrics.map(([label,count,glyph,target,filter]) =>
-      '<button type="button" class="metric" data-do="go" data-page="'+target+'" data-preset="'+filter+'"><span class="metric-icon">'+icon(glyph)+'</span>'+
+      '<button type="button" class="metric" data-do="go" data-page="'+target+'" data-preset="'+filter+'"><span class="metric-icon vellum-icon">'+icon(glyph)+'</span>'+
       '<span class="metric-data"><span class="metric-label">'+e(label)+'</span><strong class="metric-value num">'+count+'</strong></span>'+icon('chevron','metric-arrow')+'</button>').join('');
     const schedule = [...tournaments.map(item => [item,'tournament']), ...sessions.map(item => [item,'cash'])].sort(([first],[second]) => chronological(first,second));
     const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('ops'),s('publication'),t('報到 / 入座','签到 / 入座','Attendance / seats'),s('action')],schedule.map(([item,type]) => [
@@ -575,7 +583,7 @@
       cellTitle(s(log.action)+' · '+l(log.subject),operator(log.actor,log.actorName))+'</div><time datetime="'+e(log.at)+'">'+e(activityTime(log.at))+'</time></li>').join('')+'</ul>' : empty(false);
     const club = state.data.clubs[0];
     const banner =
-      '<article class="club-tile" data-club="'+e(club.id)+'">'+clubArtwork(club)+
+      '<article class="club-tile vellum-card" data-club="'+e(club.id)+'">'+clubArtwork(club)+
       '<div class="club-tile-copy"><span>'+icon('map-pin')+e(l(club.region))+'</span><h2>'+e(l(club.name))+'</h2>'+
       '<div>'+textButton(t('編輯俱樂部','编辑俱乐部','Edit club'),'edit',{type:'club',id:club.id})+
       textButton(s('preview'),'preview',{type:'club',id:club.id,tab:'activities'})+'</div></div></article>';
@@ -637,10 +645,15 @@
         choice('cancelled',s('cancel'),t('玩家端保留並顯示已取消','玩家端保留并显示已取消','Players will see it as cancelled'),'cancel') : '')+
       (canTransition(item,'delete') ? choice('delete',s('deleteTournament'),t('移除沒有玩家登記的草稿','移除没有玩家登记的草稿','Remove draft without registrations'),'trash') : '')+'</div>';
   }
+  function sessionDate(date) {
+    const short = date.slice(0,4) === app.today.slice(0,4) ? date.slice(5).replace('-','/') : date;
+    return '<time datetime="'+e(date)+'" title="'+e(date)+'">'+e(short)+'</time>';
+  }
   function eventRange(item) {
     const end = app.endFields(item);
-    const endDate = end.date === item.date ? '' : end.date.slice(5).replace('-','/')+' ';
-    return cellTitle(item.date,item.time+' – '+endDate+end.time);
+    const nextDay = end.date === item.date ? '' : sessionDate(end.date)+' ';
+    return '<span class="event-range">'+sessionDate(item.date)+
+      '<span>'+e(item.time)+' – '+nextDay+e(end.time)+'</span></span>';
   }
 
   let openStatusButton;
@@ -791,11 +804,12 @@
       viewOnly(item) ? rowActions(previewButton('tournament',item.id),verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type:'tournament',id:item.id}})) :
         rowActions(previewButton('tournament',item.id),iconButton(s('copy'),'copy','edit',{type:'tournament',id:item.id,mode:'duplicate'}),editButton('tournament',item.id))
     ]);
+    const tabs = tabBar([['active',t('賽事列表','赛事列表','Tournament list')],['history',t('歷史賽事','历史赛事','Tournament history')]],tab);
     const bar = filterBar(searchField(t('搜尋賽事或場地','搜索赛事或场地','Search events or venues'))+datePicker()+
-      statusPicker(history ? ['ended','cancelled'] : ['scheduled','live','cancelled'],'status',t('所有營運狀態','所有运营状态','All statuses'))+
-      statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','All statuses')),results.length);
+      statusPicker(history ? ['ended','cancelled'] : ['scheduled','live','cancelled'],'status',t('所有營運狀態','所有运营状态','Event status'))+
+      statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','Publication')),results.length,tabs);
     return pageHead(s('tournaments'),history ? t('歷史賽事僅供查閱。','历史赛事仅供查阅。','Tournament history is read-only.') : '',history || !can('configure') ? '' : addButton('tournament',t('新增賽事','新增赛事','New tournament')))+
-      tabBar([['active',t('賽事列表','赛事列表','Tournament list')],['history',t('歷史賽事','历史赛事','Tournament history')]],tab)+bar+scheduleDates(events)+
+      bar+scheduleDates(events)+
       panel('','',results.length ? table([t('賽事名稱','赛事名称','Tournament'),t('起訖時間（香港）','起止时间（香港）','Start – end (HKT)'),t('獎池','奖池','Prize pool'),history ? t('賽果','赛果','Results') : t('報到 / 登記','签到 / 登记','Checked in / registered'),s('ops'),s('publication'),s('action')],rows,'tournament-table') : empty());
   }
 
@@ -817,7 +831,7 @@
     const results = sessions.filter(item => !state.date || state.date === item.date);
     const rows = results.map(item => [
       cellTitle(l(item.title),l(item.venue) === l(state.data.clubs[0].name) ? '' : l(item.venue),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+cashRoster(item),
-      cellTitle(item.date,item.time), money(item.blinds), money(item.buyin),seats(item),
+      sessionDate(item.date)+'<span class="cell-sub">'+e(item.time)+'</span>', money(item.blinds), money(item.buyin),seats(item),
       badge(item.status),badge(item.publication),
       rowActions(previewButton('cash',item.id),orderShortcut('cash',item),
         configure ? iconButton(s('copy'),'copy','edit',{type:'cash',id:item.id,mode:'duplicate'}) : '',
@@ -827,8 +841,8 @@
     ]);
     return pageHead(s('cash'),'',configure ? addButton('cash',t('新增場次','新增场次','New session')) : '')+
       filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+datePicker()+
-        statusPicker(['scheduled','open','closed'],'status',t('所有開桌狀態','所有开桌状态','All statuses'))+
-        statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','All statuses')),results.length)+
+        statusPicker(['scheduled','open','closed'],'status',t('所有開桌狀態','所有开桌状态','Table status'))+
+        statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','Publication')),results.length)+
       scheduleDates(sessions)+panel('','',results.length ? table([s('eventName'),t('開桌時間','开桌时间','Opening time'),t('盲注','盲注','Blinds'),t('買入範圍','买入范围','Buy-in range'),
         t('座位','座位','Seats'),t('開桌狀態','开桌状态','Table status'),s('publication'),s('action')],rows,'cash-table') : empty());
   }
@@ -864,8 +878,9 @@
     const ledger = RiverLedgerUI;
     const includeLedger = ledger.canView(app);
     const ledgerTab = includeLedger && state.tab !== 'orders';
-    const prefix = includeLedger ? pageHead(s('chipManagement'),'')+ledger.hero(app)+
-      ledger.tabs(app,ledgerTab ? 'ledger' : 'orders',state.data.orders.filter(item=>item.status==='unpaid').length) : '';
+    const create = !ledgerTab && state.data.clubs.length ? verbButton(t('新增訂單','新增订单','New order'),'plus','new-order',{classes:'primary'}) : '';
+    const prefix = pageHead(s(includeLedger ? 'chipManagement' : 'orders'),'',create)+(includeLedger ? ledger.hero(app)+
+      ledger.tabs(app,ledgerTab ? 'ledger' : 'orders',state.data.orders.filter(item=>item.status==='unpaid').length) : '');
     if (ledgerTab) {
       const type = t('類型','类型','Type');
       const rows = ledger.query(app,state);
@@ -885,7 +900,7 @@
       const count = status ? orders.filter(order => order.status === status).length : orders.length;
       const text = status ? s(status) : t('全部訂單','全部订单','All orders');
       const active = status === state.status;
-      return '<button type="button" class="tab '+(active ? 'active' : '')+'" data-do="order-filter" data-status="'+status+'" aria-pressed="'+active+'">'+e(text)+'<span>'+count+'</span></button>';
+      return '<button type="button" class="tab" data-do="order-filter" data-status="'+status+'" aria-pressed="'+active+'">'+e(text)+'<span>'+count+'</span></button>';
     }).join('');
     const toolbar = searchField(t('搜尋訂單、玩家或場次','搜索订单、玩家或场次','Order, player or session'))+
       datePicker();
@@ -905,8 +920,7 @@
         badge(status),rowActions(actions)
       ];
     });
-    const create = state.data.clubs.length ? verbButton(t('新增訂單','新增订单','New order'),'plus','new-order',{classes:'primary'}) : '';
-    return (includeLedger ? prefix+'<div class="ledger-order-actions">'+create+'</div>' : pageHead(s('orders'),'',create))+
+    return prefix+
       '<div class="tabs order-tabs" role="group" aria-label="'+e(s('state'))+'">'+filters+'</div>'+
       filterBar(toolbar,results.length)+panel('','',rows.length ? table([s('orderNumber'),s('player'),s('eventName'),s('chipCount'),s('orderAmount'),s('state'),s('action')],rows,'order-table') : empty());
   }
@@ -944,9 +958,9 @@
         rowActions(previewButton('content',item.id),editButton('content',item.id),visibilityAction ? quick('content',item.id,visibilityAction) : '')
       ];
     });
-    return pageHead(s('contents'),'',actions)+tabs+
+    return pageHead(s('contents'),'',actions)+
       filterBar(searchField(t('搜尋標題或正文','搜索标题或正文','Search title or text'))+categoryPick+
-        statusPicker(tab === 'news' ? ['draft','published','unpublished'] : tab === 'notification' ? ['draft','sent'] : ['draft','published','unpublished','sent'],'publication'),results.length)+
+        statusPicker(tab === 'news' ? ['draft','published','unpublished'] : tab === 'notification' ? ['draft','sent'] : ['draft','published','unpublished','sent'],'publication'),results.length,tabs)+
       panel('','',results.length ? table([t('標題','标题','Title'),t('類型與對象','类型与对象','Type & audience'),t('分類','分类','Category'),s('date'),s('publication'),s('action')],rows,'content-table') : empty());
   }
 
@@ -1072,7 +1086,7 @@
     if (!state.user || !findSession(state.eventId)) state.eventId = '';
   }
   function brandMarkup() {
-    return icon('brand','brand-mark')+'<span><span class="brand-name">River Room</span><span class="brand-label">'+t('營運後台','运营后台','Club operations')+'</span></span>';
+    return icon('brand','brand-mark')+'<span class="brand-name">River Room</span><span class="sr-only">'+t('營運後台','运营后台','Club operations')+'</span>';
   }
   function showLogin() {
     document.title = s('login')+' · River Room';
@@ -1080,7 +1094,7 @@
       '<li><strong>'+e(l(user.name))+'</strong><span>'+e(s(user.role))+'</span><code>'+e(user.account)+'</code></li>').join('');
     root.innerHTML = '<div class="signed-out">'+
       '<header class="topbar"><div class="brand">'+brandMarkup()+'</div>'+
-      '<div class="top-actions">'+languagePicker()+'<button class="btn ghost" type="submit" form="session-form">'+icon('signIn')+s('login')+'</button></div></header>'+
+      '<div class="top-actions">'+languagePicker()+'</div></header>'+
       '<main class="login-main" id="main" tabindex="-1">'+
       '<section class="login-panel panel"><form id="session-form" novalidate autocomplete="off">'+
       '<h1>'+t('登入營運後台','登录运营后台','Sign in to River Room')+'</h1><p>'+t('請輸入登入帳號與密碼。','请输入登录账号与密码。','Enter your username and password.')+'</p>'+
@@ -1088,7 +1102,7 @@
       '<label class="field">'+t('密碼','密码','Password')+'<input name="password" type="password" autocomplete="current-password" required aria-describedby="login-error"></label>'+
       '<div id="login-error" class="field-error" role="alert" hidden></div>'+
       '<button type="submit" class="btn primary">'+icon('signIn')+t('登入後台','登录后台','Sign in to dashboard')+'</button></form>'+
-      (accounts ? '<aside class="login-credentials"><h2>'+t('登入帳號','登录账号','Sign-in accounts')+'</h2><ul>'+accounts+'</ul>'+
+      (accounts ? '<aside class="login-credentials vellum-card"><h2>'+t('登入帳號','登录账号','Sign-in accounts')+'</h2><ul>'+accounts+'</ul>'+
       '<p>'+t('共用密碼','共用密码','Shared password')+' <code>'+initialPassword+'</code></p></aside>' : '')+'</section></main></div>';
     history.replaceState(null,'','#login');
     root.querySelector('[name="account"]').focus();
@@ -1165,26 +1179,25 @@
       const group = index === 0 ? t('俱樂部營運','俱乐部运营','Operations') :
         page === 'contents' ? (canAccess('accounts') ? t('內容與管理','内容与管理','Content & administration') : t('內容管理','内容管理','Content')) : '';
       return (group ? '<div class="nav-label">'+e(group)+'</div>' : '')+
-        '<button type="button" class="nav-link '+(state.page === page ? 'active' : '')+'" '+(state.page === page ? 'aria-current="page" ' : '')+
+        '<button type="button" class="nav-link" '+(state.page === page ? 'aria-current="page" ' : '')+
         'data-do="go" data-page="'+e(page)+'">'+icon(glyph)+e(s(page === 'orders' ? 'chipManagement' : page))+'</button>';
     }).join('');
     const roleInitial = e(state.user.initials);
     const roleTitle = s(state.role);
     const previewClub = RiverData.clubId;
     const previewTab = {cash:'cash',contents:'news',tournaments:state.tab === 'history' ? 'history' : 'activities',clubs:'info'}[state.page] || 'activities';
-    const preview = previewClub ? '<button type="button" class="btn side-preview" data-do="preview" data-type="club" data-id="'+e(previewClub)+'" data-tab="'+previewTab+'">'+icon('eye')+e(s('preview'))+icon('chevron','last')+'</button>' : '';
+    const preview = '<button type="button" class="btn side-preview" data-do="preview" data-type="club" data-id="'+e(previewClub)+'" data-tab="'+previewTab+'">'+icon('eye')+e(s('preview'))+icon('chevron','last')+'</button>';
     const logout = verbButton(t('登出','退出登录','Sign out'),'signOut','logout',{classes:'ghost logout'});
     const resetText = t('重設系統資料','重置系统数据','Reset system data');
     const reset = canReset() ? '<div class="side-foot"><button type="button" class="nav-link reset-data" data-do="reset">'+icon('history')+e(resetText)+'</button></div>' : '';
-    const studio = '<span class="head-section club-scope">'+icon('building')+e(l(state.data.clubs[0].name))+'</span>';
+    const studio = '<span class="head-section">'+e(l(state.data.clubs[0].name))+'</span>';
     const page = contentByPage[state.page]();
     root.innerHTML = '<div class="shell">'+
-      '<aside class="sidebar" id="sidebar"><div class="side-head"><button type="button" class="brand" data-do="go" data-page="'+homePage()+'">'+
+      '<aside class="sidebar"><div class="side-head"><button type="button" class="brand" data-do="go" data-page="'+homePage()+'">'+
       brandMarkup()+'</button></div>'+
       '<nav class="nav" aria-label="'+e(t('營運導覽','运营导航','Operations navigation'))+'">'+nav+'</nav>'+
       '<div class="side-bottom">'+preview+reset+'</div></aside>'+
-      '<div class="workspace"><header class="topbar"><div class="topbar-left">'+
-      studio+'</div><div class="top-actions">'+languagePicker()+
+      '<div class="workspace"><header class="topbar">'+studio+'<div class="top-actions">'+languagePicker()+
       '<div class="role-control"><span class="avatar" aria-hidden="true">'+roleInitial+'</span><div class="role-name"><strong>'+e(l(state.user.name))+'</strong>'+'<span>'+e(roleTitle)+'</span></div></div>'+logout+'</div></header>'+
       '<main tabindex="-1" id="main" class="main" data-view="'+e(state.page)+'">'+page+'</main></div></div>';
     syncTableFocus();
@@ -1328,7 +1341,7 @@
       case 'order-filter':
         state.status = button.dataset.status;
         redraw();
-        root.querySelector('.order-tabs .active')?.focus({preventScroll:true});
+        root.querySelector('.order-tabs [aria-pressed=true]')?.focus({preventScroll:true});
         break;
       case 'pending':
         state.status = state.status === 'registered' ? '' : 'registered';
@@ -1351,7 +1364,7 @@
         state.status = state.publication = state.category = state.date = '';
         rememberRoute(true);
         redraw();
-        root.querySelector('.tab.active')?.focus({preventScroll:true});
+        root.querySelector('.tab[data-do=tab][aria-pressed=true]')?.focus({preventScroll:true});
         break;
       case 'clear':
         resetFilters();

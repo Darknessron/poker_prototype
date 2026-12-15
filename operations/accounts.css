@@ -1,17 +1,24 @@
 /* Directory and role assignments */
 [data-view="accounts"] .filters { flex: 1 1 auto; }
 [data-view="accounts"] .search { flex: 1 1 16rem; min-width: 0; max-width: 100%; }
-.club-scope, .account-person, .account-name, .account-role, #account-form h3 {
+.account-person, .account-name, .account-role, #account-form h3 {
   display: flex;
   align-items: center;
   gap: var(--rr-8);
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.club-scope, .account-role { font-weight: var(--rr-bold); }
-.club-scope .ico, #account-form h3 .ico { color: var(--rr-action); }
+.account-role { font-weight: var(--rr-medium); }
 .account-person { gap: var(--rr-12); }
-.account-person .avatar { flex: none; }
+.account-person .avatar {
+  flex: none;
+  background: var(--rr-inverse);
+  color: var(--rr-on-inverse);
+}
+.account-person:has(.account-me) .avatar {
+  color: var(--rr-on-accent);
+  background: var(--rr-accent);
+}
 .account-person > div { min-width: 0; }
 .account-name { flex-wrap: wrap; gap: var(--rr-4) var(--rr-8); }
 .account-name button.cell-title {
@@ -22,26 +29,21 @@
   white-space: normal;
 }
 .account-me {
-  padding: var(--rr-4) var(--rr-8);
+  padding-inline: var(--rr-8);
   color: var(--rr-text);
-  background: var(--rr-page);
-  border-radius: var(--rr-control-radius);
+  background: var(--rr-selected);
+  border-radius: var(--rr-pill);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
 }
 .account-role .ico { color: var(--rr-subtle); }
-.account-table .row-actions {
-  flex-wrap: wrap;
-  gap: var(--rr-8);
-}
-.account-table .row-actions .btn { min-height: var(--rr-hit); white-space: normal; }
+.account-table .row-actions { flex-wrap: wrap; }
+.account-table .row-actions .btn { white-space: normal; }
 .account-table .disable-account { color: var(--rr-negative); }
-.account-table .enable-account { color: var(--rr-action); }
 .badge.accountEnabled { color: var(--rr-positive); }
 .badge.accountDisabled { color: var(--rr-subtle); }
 
 /* Keep the password explanation visible while typing. */
-#account-form .editor-section { min-width: 0; gap: var(--rr-16); }
 #account-form h3 { margin: 0; }
 #account-form .account-password { position: relative; }
 #account-form .account-password input {
@@ -57,15 +59,19 @@
   height: var(--rr-hit);
 }
 #account-form .account-password button[aria-pressed="true"] {
-  background: var(--rr-pressed);
-  color: var(--rr-action);
+  background: var(--rr-inverse);
+  color: var(--rr-on-inverse);
 }
-.permission-summary { border-block-start: 1px solid var(--rr-line); padding-block-start: var(--rr-16); }
+.permission-summary {
+  padding: var(--rr-16);
+  background: var(--rr-page);
+  border-radius: var(--rr-control-radius);
+}
 .permission-summary ul {
   display: grid;
   gap: var(--rr-8);
   margin: 0;
-  padding-inline-start: var(--rr-24);
+  padding-inline-start: var(--rr-20);
 }
 .permission-summary li {
   color: var(--rr-subtle);

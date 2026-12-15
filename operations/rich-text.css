@@ -1,4 +1,3 @@
-.rich-field { min-width: 0; gap: var(--rr-8); }
 .rich-field .field-label { width: fit-content; cursor: text; }
 .rich-box {
   container: rich / inline-size;
@@ -21,7 +20,7 @@
 .rich-tools {
   color: var(--rr-action);
   border-radius: var(--rr-control-radius) var(--rr-control-radius) 0 0;
-  background: var(--rr-surface);
+  background: var(--rr-page);
 }
 .rich-group { display: flex; flex-wrap: wrap; gap: var(--rr-4); max-width: 100%; }
 .rich-group + .rich-group { padding-inline-start: var(--rr-8); border-inline-start: 1px solid var(--rr-line); }
@@ -33,23 +32,21 @@
   min-height: var(--rr-hit);
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--rr-control-radius);
+  border-radius: var(--rr-pill);
   background: transparent;
   color: var(--rr-action);
   transition: background-color var(--rr-fast), border-color var(--rr-fast);
 }
 .rich-tools button { width: var(--rr-hit); flex: none; }
-.rich-tools button .ico { width: var(--rr-glyph); height: var(--rr-glyph); stroke-width: 2; }
-.rich-tools button:hover, .rich-link button:hover { background: var(--rr-hover); }
+.rich-tools button:hover { background: var(--rr-surface); box-shadow: var(--rr-card-shadow); }
+.rich-link button:hover { background: var(--rr-hover); }
 .rich-tools button:active, .rich-link button:active { background: var(--rr-pressed); }
 .rich-tools button:is([aria-pressed="true"], [aria-expanded="true"]) {
-  color: var(--rr-tab-active);
-  border-color: currentColor;
-  background: var(--rr-pressed);
+  color: var(--rr-chip-selected-fg);
+  background: var(--rr-chip-selected-bg);
 }
-.rich-link[hidden], .rich-link [hidden] { display: none; }
 .rich-link > label { flex-basis: 100%; font: var(--rr-bold) var(--rr-note)/var(--rr-note-line) var(--rr-family); }
-.rich-link input[type="url"] { width: 100%; min-width: 0; min-height: var(--rr-hit); flex: 1 1 12rem; }
+.rich-link input[type="url"] { flex: 1 1 12rem; }
 .rich-link button {
   padding: var(--rr-8) var(--rr-12);
   border-color: var(--rr-outline);
@@ -106,8 +103,8 @@
   height: 0;
   pointer-events: none;
 }
-.rich-readonly .rich-box { background: var(--rr-surface); border-color: var(--rr-line); }
-.rich-readonly .rich-area { min-height: var(--rr-hit); color: var(--rr-subtle); }
+.rich-readonly .rich-box { background: var(--rr-page); border-color: var(--rr-line); }
+.rich-readonly .rich-area { min-height: var(--rr-hit); color: var(--rr-subtle); cursor: auto; }
 .rich-readonly .rich-area[data-empty="true"]::before { content: "—"; }
 .rich-count {
   display: block;
