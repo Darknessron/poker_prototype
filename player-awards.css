@@ -30,7 +30,7 @@
   font-variant-numeric: tabular-nums;
 }
 #award-results {
-  padding-inline: var(--rr-16);
+  padding-inline: var(--rr-12);
   border-radius: var(--rr-panel-radius);
   background: var(--rr-card-bg);
   box-shadow: var(--rr-card-shadow);
@@ -41,15 +41,16 @@
   justify-content: space-between;
   gap: var(--rr-8);
   flex-wrap: wrap;
-  padding-block: var(--rr-16);
+  padding-block: var(--rr-8);
 }
+.aw-title h1 { flex: 1 1 8rem; min-width: 0; }
 .aw-title h1, .aw-summary b {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-semibold);
 }
 .aw-empty { padding-block: var(--rr-24); text-align: center; color: var(--rr-subtle); }
-.aw-summary, .aw-meta, .aw-payout small, .aw-picker, .aw-rank {
+.aw-summary, .aw-meta, .aw-picker, .aw-rank {
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
@@ -100,7 +101,7 @@
   align-items: center;
   min-height: var(--rr-hit);
   gap: var(--rr-8);
-  padding-block: var(--rr-16);
+  padding-block: var(--rr-8);
   text-align: start;
   color: var(--rr-text);
   overflow-wrap: anywhere;
@@ -111,33 +112,29 @@
 :is(.aw-c-detail summary, .aw-row, .aw-picker select):active { background-color: var(--rr-pressed); }
 .aw-row > .icon { color: var(--rr-action); }
 .aw-rank, .aw-desc, .aw-payout { display: grid; gap: var(--rr-4); min-width: 0; }
-.aw-rank { justify-items: center; text-align: center; font-weight: var(--rr-semibold); color: var(--rr-text); }
-.aw-rank .icon {
-  width: calc(var(--rr-glyph) + 2 * var(--rr-8));
-  height: calc(var(--rr-glyph) + 2 * var(--rr-8));
-  padding: var(--rr-8);
-  background: var(--rr-inverse);
-  color: var(--rr-accent);
+.aw-rank {
+  justify-items: center;
+  text-align: center;
+  font-weight: var(--rr-semibold);
+  color: var(--rr-text);
   border-radius: var(--rr-control-radius);
+  padding-block: var(--rr-4);
+  background: var(--rr-page);
+}
+.aw-rank[data-place="1"] {
+  color: var(--rr-accent);
+  background: var(--rr-inverse);
 }
 .aw-desc strong { font-weight: var(--rr-semibold); }
-.aw-payout { justify-items: end; }
-@container (max-width: 27rem) {
-  .aw-row { grid-template-columns: var(--rr-hit) minmax(0, 1fr) var(--rr-glyph); }
-  .aw-rank { grid-area: 1 / 1 / 3; }
-  .aw-row > .icon { grid-area: 1 / 3 / 3; }
-  .aw-payout {
-    grid-area: 2 / 2;
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: var(--rr-4) var(--rr-8);
-  }
+.aw-payout { justify-items: end; font-variant-numeric: tabular-nums; }
+@container (max-width: 24rem) {
+  .aw-title h1 { font-size: var(--rr-body); line-height: var(--rr-body-line); }
+  .aw-row { grid-template-columns: var(--rr-hit) minmax(0, 1fr) auto; }
+  .aw-row > .icon { display: none; }
 }
 @container (max-width: 19rem) {
   .aw-row { grid-template-columns: minmax(0, 1fr) var(--rr-glyph); }
   .aw-rank { grid-area: 1 / 1; display: flex; align-items: center; }
-  .aw-row > .icon { grid-area: 1 / 2; }
   .aw-desc, .aw-payout { grid-area: auto / 1 / auto / -1; }
   #awards .rr-amount { white-space: normal; }
   .aw-picker { display: grid; grid-template-columns: minmax(0,1fr); }

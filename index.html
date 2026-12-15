@@ -33,6 +33,9 @@
     <symbol id="i-spade" viewBox="0 0 24 24">
       <path d="M12 2C10 5 3 8 3 13a4.5 4.5 0 0 0 8 3c-.1 2.6-1 4.2-2.5 6h7c-1.5-1.8-2.4-3.4-2.5-6a4.5 4.5 0 0 0 8-3C21 8 14 5 12 2Z"/>
     </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M5 10a7 7 0 1 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.25 2.25 0 0 0 4 0"/>
+    </symbol>
     <symbol id="i-history" viewBox="0 0 24 24">
       <path d="M3 4v5h5M3.5 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"/>
     </symbol>
@@ -75,28 +78,16 @@
     <symbol id="i-phone" viewBox="0 0 24 24">
       <path d="M7.7 3H4a1.2 1.2 0 0 0-1.2 1.3 18 18 0 0 0 16.9 16.9A1.2 1.2 0 0 0 21 20v-3.7l-4.9-1.8-2.3 2a15 15 0 0 1-6.3-6.3l2-2.3Z"/>
     </symbol>
-    <symbol id="i-share" viewBox="0 0 24 24">
-      <path d="M12 16V3m-4 4 4-4 4 4m2 3h2v11H4V10h2"/>
-    </symbol>
     <symbol id="i-playing-cards" viewBox="0 0 24 24">
       <path d="m12 3 6-.9a2 2 0 0 1 2.3 1.7l2 13.7a2 2 0 0 1-1.7 2.3l-3.1.5"/>
       <rect x="3" y="4" width="13" height="17" rx="2"/>
       <path d="m9.5 8.5 3 4-3 4-3-4 3-4Z"/>
-    </symbol>
-    <symbol id="i-copy-link" viewBox="0 0 24 24">
-      <path d="m10 7 2.5-2.5a4.2 4.2 0 0 1 6 6L16 13m-2 4-2.5 2.5a4.2 4.2 0 0 1-6-6L8 11m.5 4.5 7-7"/>
     </symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24">
       <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16m-11 4h6m-3-3v6"/>
     </symbol>
     <symbol id="i-paper-plane" viewBox="0 0 24 24">
       <path d="m3 9 18-6-6 18-4-8-8-4Zm8 4L21 3"/>
-    </symbol>
-    <symbol id="i-message" viewBox="0 0 24 24">
-      <path d="M8 4h8a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5h-5l-5 4v-4a5 5 0 0 1-3-5V9a5 5 0 0 1 5-5Zm0 6h8m-8 3h5"/>
-    </symbol>
-    <symbol id="i-camera" viewBox="0 0 24 24">
-      <path d="M6 7h2l1.5-2.5h5L16 7h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/>
     </symbol>
     <symbol id="i-registration" viewBox="0 0 24 24">
       <path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6V5Zm5 7 2 2 4-4"/>
@@ -159,24 +150,20 @@
   <div class="app-frame">
     <header class="app-header">
       <div class="app-header-inner">
-        <a class="header-back" href="#lobby" data-route hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
-          <span class="sr-only" data-i18n>首頁</span>
-        </a>
         <a class="brand" href="#lobby" data-route aria-label="河牌俱樂部首頁" data-i18n-attrs="aria-label">
           <svg class="brand-mark" aria-hidden="true"><use href="#i-spade"/></svg>
           <strong class="brand-text">River Room</strong>
         </a>
-        <span class="header-club-title" aria-hidden="true" hidden></span>
         <rr-chip-balance class="player-balance"></rr-chip-balance>
-        <button type="button" class="site-share" aria-label="分享活動" data-i18n-attrs="aria-label" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg>
-        </button>
         <rr-inbox-trigger></rr-inbox-trigger>
       </div>
     </header>
 
     <main id="app-main" class="app-main" tabindex="-1">
+      <a class="header-back" href="#lobby" data-route hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        <span data-i18n>返回</span>
+      </a>
       <section id="club" class="app-view" data-view="club" aria-labelledby="club-title" hidden>
         <div id="club-detail"></div>
       </section>
@@ -209,7 +196,7 @@
           </button>
         </div>
         <details class="aw-c-detail">
-          <summary><span data-i18n>基本資料</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <summary><span data-i18n>基本資料</span><span class="visibility-summary" id="visibility-summary"></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
           <dl class="player-details">
             <div>
               <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
@@ -229,11 +216,38 @@
             </div>
           </dl>
         </details>
-        <a class="settings-item profile-settings" href="#settings" data-route>
-          <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
-          <strong data-i18n>設定</strong>
-          <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-        </a>
+        <div class="settings-list profile-links">
+          <button class="settings-item" type="button" data-wallet-launch aria-controls="player-wallet">
+            <svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>
+            <strong data-i18n>我的籌碼</strong>
+            <rr-chip-balance class="profile-balance"></rr-chip-balance>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="settings-item" type="button" data-wallet-launch data-wallet-history aria-controls="player-wallet">
+            <svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>
+            <strong data-i18n>交易紀錄</strong>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="settings-item" type="button" data-inbox-launch-profile aria-controls="notification-center">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+            <strong data-i18n>通知中心</strong>
+            <span data-inbox-total hidden></span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+        <div class="settings-list profile-links">
+          <a class="settings-item settings-item--language" href="#language" data-route>
+            <svg class="icon" aria-hidden="true"><use href="#i-language"/></svg>
+            <strong data-i18n>語言</strong>
+            <span class="setting-value" data-language-current lang="zh-Hant-TW">繁體中文</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </a>
+          <a class="settings-item profile-settings" href="#settings" data-route>
+            <svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>
+            <strong data-i18n>設定</strong>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </a>
+        </div>
       </section>
 
       <section id="records" class="app-view" data-view="records" aria-labelledby="awards-title" hidden>
@@ -254,28 +268,14 @@
             <span class="setting-value" data-language-current lang="zh-Hant-TW">繁體中文</span>
             <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
           </a>
-          <button type="button" class="settings-item settings-item--appearance" disabled>
-            <strong data-i18n>介面外觀</strong>
-            <span class="setting-value" data-i18n>淺色</span>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
           <label class="settings-item settings-item--timezone">
             <span><strong data-i18n>以我的時區顯示日期</strong><small id="timezone-description" data-i18n>如果希望以你的時區顯示日期，請開啟此選項。</small></span>
             <input type="checkbox" class="sr-only" data-timezone-setting aria-describedby="timezone-description">
             <span class="reference-switch" aria-hidden="true"></span>
           </label>
-          <button type="button" class="settings-item" disabled>
-            <strong data-i18n>支援與意見回饋</strong>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
-          <button type="button" class="settings-item" disabled>
-            <strong data-i18n>登出</strong>
-            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-          </button>
         </div>
         <div class="settings-footer">
           <p><span data-i18n>版本</span> 0.8.4</p>
-          <button type="button" disabled data-i18n>隱私權政策</button>
         </div>
       </section>
 
@@ -374,28 +374,17 @@
     </form>
   </dialog>
 
-  <dialog class="detail-dialog" id="detail-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-inner">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <button class="dialog-close icon-button" type="button" data-close-dialog aria-label="關閉" data-i18n-attrs="aria-label">
-        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-      </button>
-      <div id="dialog-content"></div>
-    </div>
-  </dialog>
   <dialog class="detail-dialog registration-dialog" id="registration-dialog" aria-labelledby="registration-title">
     <div class="dialog-inner" id="registration-content"></div>
   </dialog>
-  <dialog class="detail-dialog profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
-    <form id="profile-form" class="profile-form" autocomplete="off">
+  <dialog class="player-page profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" class="profile-form" autocomplete="off" novalidate>
       <header class="profile-dialog-header">
         <button type="button" data-close-profile aria-label="關閉" data-i18n-attrs="aria-label">
           <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
         </button>
-        <h2 id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
-        <rr-chip-balance class="player-balance"></rr-chip-balance>
+        <h2 class="sr-only" id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
         <button type="submit" class="profile-save" data-i18n>儲存</button>
-        <rr-inbox-trigger></rr-inbox-trigger>
       </header>
 
       <div class="profile-content">
@@ -413,46 +402,51 @@
           </label>
           <div class="profile-name-fields">
             <label class="profile-field">
-              <span data-i18n>名字</span>
-              <input name="firstName" type="text" value="Jamie" maxlength="40" required>
+              <span><span data-i18n>名字</span> *</span>
+              <input name="firstName" aria-describedby="profile-error" type="text" value="Jamie" maxlength="40" required>
             </label>
+            <p id="profile-error" class="profile-error" role="status" hidden></p>
             <label class="profile-field">
               <span data-i18n>姓氏</span>
               <input name="lastName" type="text" value="Chan" maxlength="40">
             </label>
           </div>
         </div>
-        <p id="profile-error" class="profile-error" role="status" hidden></p>
 
-        <label class="profile-field profile-visibility">
-          <span data-i18n>玩家列表中的姓名與頭像</span>
-          <select name="visibility">
-            <option value="public" data-i18n>公開</option>
-            <option value="private" data-i18n>隱藏</option>
-          </select>
-        </label>
-        <label class="profile-field">
-          <span id="profile-display-name-label" data-i18n>顯示名稱</span>
-          <input name="displayName" type="text" value="Jamie Chan" maxlength="60" aria-labelledby="profile-display-name-label" aria-describedby="profile-display-name-help">
-          <small id="profile-display-name-help" data-i18n>其他玩家會看到這個名稱。你可以使用名字或暱稱。</small>
-        </label>
-        <label class="profile-field">
-          <span data-i18n>國家／地區</span>
-          <select name="country">
-            <option value="HK" data-i18n>香港</option>
-            <option value="TW" data-i18n>台灣</option>
-            <option value="SG" data-i18n>新加坡</option>
-            <option value="JP" data-i18n>日本</option>
-          </select>
-        </label>
-        <label class="profile-field">
-          <span data-i18n>電子郵件</span>
-          <input type="email" value="jamie.chan@example.com" readonly>
-        </label>
-        <label class="profile-field">
-          <span data-i18n>電話號碼</span>
-          <input type="tel" value="+852 •••• 0000" readonly>
-        </label>
+        <details class="profile-more">
+          <summary><span data-i18n>其他資料與隱私</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <div class="profile-extra">
+            <label class="profile-field profile-visibility">
+              <span data-i18n>玩家列表中的姓名與頭像</span>
+              <select name="visibility">
+                <option value="public" data-i18n>公開</option>
+                <option value="private" data-i18n>隱藏</option>
+              </select>
+            </label>
+            <label class="profile-field">
+              <span id="profile-display-name-label" data-i18n>顯示名稱</span>
+              <input name="displayName" type="text" value="Jamie Chan" maxlength="60" aria-labelledby="profile-display-name-label" aria-describedby="profile-display-name-help">
+              <small id="profile-display-name-help"></small>
+            </label>
+            <label class="profile-field">
+              <span data-i18n>國家／地區</span>
+              <select name="country">
+                <option value="HK" data-i18n>香港</option>
+                <option value="TW" data-i18n>台灣</option>
+                <option value="SG" data-i18n>新加坡</option>
+                <option value="JP" data-i18n>日本</option>
+              </select>
+            </label>
+            <label class="profile-field">
+              <span data-i18n>電子郵件</span>
+              <input type="email" value="jamie.chan@example.com" readonly>
+            </label>
+            <label class="profile-field">
+              <span data-i18n>電話號碼</span>
+              <input type="tel" value="+852 •••• 0000" readonly>
+            </label>
+          </div>
+        </details>
       </div>
     </form>
   </dialog>

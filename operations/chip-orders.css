@@ -30,13 +30,13 @@
 .badge.fulfilled { color: var(--rr-positive); }
 
 /* Keep identifiers, chip counts and currency amounts intact. Only the table scrolls. */
-.order-table :is(th,td):is(:nth-child(4),:nth-child(5)) { text-align: end; }
-.order-table td:is(:first-child,:nth-child(4),:nth-child(5)) { white-space: nowrap; }
-.order-table td:nth-child(2) { min-width: 6rem; }
-.order-table td:nth-child(3) { width: 24%; min-width: 9rem; }
-.order-table .row-actions { flex-wrap: nowrap; }
-.order-table .row-actions :is(.order-next,.order-cancel) .ico { display: none; }
-.order-table .order-next { border-color: var(--rr-action); }
+.order-table :is(th,td):nth-child(4) { text-align: end; }
+.order-table td:is(:first-child,:nth-child(4)) { white-space: nowrap; }
+.order-table td:nth-child(2) { min-width: 5.5rem; }
+.order-table td:nth-child(3) { max-width: 18rem; overflow-wrap: anywhere; }
+.order-table .order-next .ico { display: none; }
+.order-table .row-actions .btn.order-next { color: var(--rr-on-inverse); background: var(--rr-inverse); }
+.order-table .row-actions .btn.order-next:hover { background: var(--rr-subtle); }
 .rr-ops .btn.order-cancel { color: var(--rr-negative); border-color: transparent; }
 .rr-ops .btn.order-cancel:enabled:hover { background: var(--rr-error-surface); }
 .drawer-footer .order-cancel { margin-inline-end: auto; }
@@ -134,6 +134,7 @@
 .order-player-seat { margin-inline-start: auto; max-width: 45%; text-align: end; overflow-wrap: anywhere; }
 .order-amounts { display: grid; grid-template-columns: minmax(6rem, .75fr) repeat(2, minmax(0, 1fr)); gap: var(--rr-12); }
 .order-total {
+  flex: 1 1 12rem;
   display: flex;
   flex-wrap: wrap;
   gap: var(--rr-4) var(--rr-12);
@@ -141,6 +142,15 @@
   margin-inline-end: auto;
   min-width: 0;
 }
+.order-total [data-order-summary] {
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--rr-note);
+}
+.order-total [data-order-summary]:empty { display: none; }
+.order-notes > summary { font-weight: var(--rr-medium); }
+.order-notes[open] > summary { margin-block-end: var(--rr-8); }
 .order-total output, .order-detail h3, .order-values strong, .order-values strong .money {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);

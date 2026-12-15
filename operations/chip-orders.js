@@ -120,7 +120,7 @@
       ],
       cancelled: [
         t('取消這筆訂單？','取消这笔订单？','Cancel this order?'),
-        t(`取消後將保留 ${amount} 的訂單紀錄，無法再收款。`,`取消后将保留 ${amount} 的订单记录，无法再收款。`,`This ${amount} order will stay in the records and can no longer be paid.`),
+        t('取消後將保留訂單紀錄，無法再收款。','取消后将保留订单记录，无法再收款。','This order will stay in the records and can no longer be paid.'),
         t('訂單已取消。','订单已取消。','Order cancelled.')
       ]
     }[status];
@@ -134,8 +134,7 @@
       if (payment && RiverLedger.stock !== before) return 'stale';
       return '';
     }
-    const text = payment ? copy[1] : `${id} · ${who}\n${copy[1]}`;
-    const dialog = app.confirm({title:copy[0],text,action,danger:status === 'cancelled'},async () => {
+    const dialog = app.confirm({title:copy[0],text:copy[1],action,danger:status === 'cancelled'},async () => {
       const error = guard();
       if (error) return app.toast(ledgerError(app,error));
       if (processing.has(id)) return;
@@ -172,6 +171,11 @@
         }
         if (sourcePanel?.isConnected) app.closeDrawer();
         app.toast(id+' · '+copy[2]);
+        if (!document.querySelector('dialog[open]')) {
+          const links = [...document.querySelectorAll('.order-table .cell-title[data-do="order-details"]')];
+          const focus = links.find(link => link.dataset.id === id) || links[0] || document.querySelector('.order-tabs [aria-pressed="true"]');
+          focus?.focus();
+        }
       } catch(error) {
         app.toast(ledgerError(app,error?.message));
         void RiverLedger.refresh();
@@ -186,18 +190,17 @@
     });
     const error = guard();
     const actionsRow = dialog.querySelector('.confirm-actions');
-    if (payment) {
-      const fields = [
-        [s('orderNumber'),id],
-        [t('領取人','领取人','Recipient'),who],
-        [s('orderAmount'),amount],
-        [t('發放數量','发放数量','Chips to issue'),t(`${chips} 籌碼`,`${chips} 筹码`,`${chips} chips`)]
-      ];
-      dialog.querySelector('#confirm-title').insertAdjacentHTML('afterend',
-        `<dl class="order-facts order-confirm-facts">${fields.map(([label,value]) =>
-          `<div><dt>${app.esc(label)}</dt><dd>${app.esc(value)}</dd></div>`).join('')}</dl>`);
-      if (!error) actionsRow.insertAdjacentHTML('beforebegin',RiverLedgerUI.balanceChange(app,RiverLedgerUI.stockLabel(app),before,before-quantity));
-    }
+    const fields = [
+      [s('orderNumber'),id],
+      [t('領取人','领取人','Recipient'),who],
+      [s('eventName'),app.l(order.eventTitle) || s('counter')],
+      [s('orderAmount'),amount],
+      [s('chipCount'),t(`${chips} 籌碼`,`${chips} 筹码`,`${chips} chips`)]
+    ];
+    dialog.querySelector('#confirm-title').insertAdjacentHTML('afterend',
+      `<dl class="order-facts order-confirm-facts">${fields.map(([label,value]) =>
+        `<div><dt>${app.esc(label)}</dt><dd>${app.esc(value)}</dd></div>`).join('')}</dl>`);
+    if (payment && !error) actionsRow.insertAdjacentHTML('beforebegin',RiverLedgerUI.balanceChange(app,RiverLedgerUI.stockLabel(app),before,before-quantity));
     if (error) {
       dialog.querySelector('[data-yes]').disabled = true;
       actionsRow.insertAdjacentHTML('beforebegin',`<p class="ledger-confirm-error" role="alert">${app.esc(ledgerError(app,error))}</p>`);
@@ -265,7 +268,7 @@
       const select = ['eventId','currency'].includes(name);
       const mandatory = name !== 'eventId';
       const input = select ? `<select ${attrs}${mandatory ? ' required' : ''}></select>` :
-        `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} placeholder="0" required>`;
+        `<input ${attrs} type="text" inputmode="numeric" pattern="[0-9]+" ${name === 'amount' ? 'data-money' : ''} required>`;
       return `<div class="field editor-field${wide ? ' form-wide' : ''}" data-field="${name}">
         <label for="order-${name}">${e(labels[name])}${mandatory ? required : ''}</label>${input}
         ${name === 'amount' ? '<small class="editor-help" id="order-range" hidden></small>' : ''}
@@ -315,13 +318,16 @@
       <section class="editor-section">
         <h3>${icon('chips')}${t('金額與籌碼','金额与筹码','Amount and chips')}</h3>
         <div class="order-amounts">${field('currency')}${field('amount')}${field('chips')}</div>
-        ${RiverRichText.field(app,'note',labels.note,'',{prefix:'order-', limit:RiverChipData.noteLimit,
-          placeholder:t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')})}
+        <details class="editor-disclosure order-notes">
+          <summary>${t('補充備註','补充备注','Additional notes')}${icon('down')}</summary>
+          ${RiverRichText.field(app,'note',labels.note,'',{prefix:'order-', limit:RiverChipData.noteLimit,
+            placeholder:t('可填寫桌次、座位或交接事項','可填写桌次、座位或交接事项','Optional table, seat or handover notes')})}
+        </details>
       </section>
     </form>`;
     const drawer = app.drawer({
       title:t('新增籌碼訂單','新增筹码订单','New chip order'),body,
-      footer:`<div class="order-total">${t('應收金額','应收金额','Amount due')}<output class="rr-amount" form="order-form" for="order-amount order-currency"></output></div>
+      footer:`<div class="order-total">${t('應收金額','应收金额','Amount due')}<output class="rr-amount" form="order-form" for="order-amount order-currency"></output><small data-order-summary></small></div>
         <button type="button" class="btn ghost" data-dismiss>${t('返回','返回','Back')}</button>
         <button class="btn primary" form="order-form" type="submit">${icon('receipt')}${s('createOrder')}</button>`
     });
@@ -335,9 +341,17 @@
     const summary = form.querySelector('.editor-errors');
     const total = drawer.querySelector('.order-total output');
     let terms, matchChips = false;
+    function updateSummary() {
+      const walkIn = playerId.value === 'walk-in';
+      const name = walkIn ? [playerName.value.trim(),t('現場玩家，未綁定','现场玩家，未绑定','Walk-in, unlinked')].filter(Boolean).join(' · ')
+        : [account(playerId.value)?.name,playerId.value].filter(Boolean).join(' · ');
+      const count = /^\d+$/.test(chips.value) && Number.isSafeInteger(+chips.value) ? `${number(chips.value)} ${t('籌碼','筹码','chips')}` : '';
+      drawer.querySelector('[data-order-summary]').textContent = [name,count].filter(Boolean).join(' · ');
+    }
     function updateTotal() {
       const valid = /^[0-9]+$/.test(amount.value) && Number.isSafeInteger(+amount.value) && +amount.value > 0;
       total.textContent = valid ? RiverMoney.format(amount.value,currency.value) : '—';
+      updateSummary();
     }
     function setError(name,message = '') {
       const error = form.querySelector('#order-error-'+name);
@@ -454,6 +468,7 @@
         summary.hidden = true;
         setError('playerId');
         setError('playerName');
+        updateSummary();
         if (focus) (walkIn ? playerName : player ? change : search).focus();
       }
       function focusOption(index) {
@@ -569,6 +584,7 @@
         }
         if (invalid) return setError(target.name,digitsOnly);
       }
+      if (target === playerName || target === chips) updateSummary();
       if (target.name && target.getAttribute('aria-invalid') === 'true') validate(target.name);
     });
     form.addEventListener('focusout',({target}) => {
@@ -579,6 +595,7 @@
       if (!drawer.open || !canManage(app)) return;
       const invalid = Object.keys(labels).filter(name => !validate(name));
       if (invalid.length) {
+        if (invalid.includes('note')) form.querySelector('.order-notes').open = true;
         summary.innerHTML = `<strong>${t('請修正以下欄位','请修正以下字段','Check the following fields')}</strong>`+
           invalid.map(name => `<button type="button" data-focus="${name}">${e(labels[name])}</button>`).join('');
         summary.querySelectorAll('button').forEach(button => button.addEventListener('click',() =>

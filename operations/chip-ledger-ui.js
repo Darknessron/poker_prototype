@@ -67,7 +67,7 @@
   function tabs(app,selected,pending) {
     const e = app.esc;
     const label = app.t('籌碼管理分頁','筹码管理分页','Chip management views');
-    const badge = pending ? '<span class="ledger-unpaid-pill">'+e(app.t(pending+' 待收款',pending+' 待收款',pending+' unpaid'))+'</span>' : '';
+    const badge = pending && selected !== 'orders' ? '<span class="ledger-unpaid-pill">'+e(app.t('全館待收款 '+pending,'全馆待收款 '+pending,pending+' unpaid overall'))+'</span>' : '';
     return `<div class="tabs ledger-tabs" role="group" aria-label="${e(label)}">
       ${[['ledger',app.status('chipLedger')],['orders',app.status('orders')]].map(([key,name])=>
         `<button type="button" class="tab" data-do="tab" data-tab="${key}" aria-pressed="${key===selected}">${e(name)}${key==='orders' ? badge : ''}</button>`).join('')}
@@ -96,8 +96,8 @@
       `<span class="ledger-kind">${e(kind(app,record.type))}</span>`,
       `<div class="ledger-flow">${identity(from)}<span aria-hidden="true">→</span>${identity(to)}</div>`,
       movement(app,record),
-      e(record.orderId || '—'),
-      `<button type="button" class="btn ghost ledger-open" data-do="ledger-details" data-id="${e(record.id)}">${e(app.t('查看詳情','查看详情','Details'))}${app.icon('chevron')}</button>`,
+      `<button type="button" class="btn ghost ledger-open" data-do="ledger-details" data-id="${e(record.id)}"
+        aria-label="${e(app.t('查看詳情','查看详情','Details')+' '+record.id)}">${e(app.t('查看詳情','查看详情','Details'))}${app.icon('chevron')}</button>`,
     ];
   }
 

@@ -1,6 +1,6 @@
 // Player awards are separate from the account chip balance and cash sessions.
 window.createPlayerAwards = function createPlayerAwards({
-  tournaments, eventPanels, t, localized, escapeHtml, icon, formatDate,
+  tournaments, eventPanels, localized, escapeHtml, icon, formatDate, sessionName,
 }) {
   const controls = document.getElementById('award-controls');
   const results = document.getElementById('award-results');
@@ -17,7 +17,7 @@ window.createPlayerAwards = function createPlayerAwards({
     const total = eventPanels.playerCounts(item)?.total;
     const amount = eventPanels.prizeData(item, true).amounts?.[place - 1];
     if (!amount || !total || place > total) return [];
-    return [{ item, amount, place, total }];
+    return [{ item, amount, place }];
   }).sort((a, b) => b.item.date.localeCompare(a.item.date) || b.item.time.localeCompare(a.item.time))
     .slice(0, limit);
   let order = 'latest';
@@ -25,17 +25,15 @@ window.createPlayerAwards = function createPlayerAwards({
   const money = amount => `<b class="rr-amount">${escapeHtml(eventPanels.formatPrize(amount))}</b>`;
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
 
-  function renderRow({ item, amount, place, total }) {
-    // Leave the buy-in and guarantee in the event details; the amount here is the player's prize.
-    const title = t(item.title).split(/｜|（| · /, 1)[0];
+  function renderRow({ item, amount, place }) {
     const rank = ranks[place] ? localized(ranks[place]) : localized('第 {place} 名', { place });
     return `<li><a class="aw-row" data-route data-award="${escapeHtml(item.id)}"
         href="#event/${escapeHtml(item.id)}/standings">
-      <span class="aw-rank rr-num">${ranks[place] ? icon('trophy') : ''}${rank}</span>
-      <span class="aw-desc"><strong>${escapeHtml(title)}</strong>
+      <span class="aw-rank rr-num" data-place="${place}">${rank}</span>
+      <span class="aw-desc"><strong>${sessionName(item)}</strong>
         <span class="aw-meta"><time datetime="${escapeHtml(item.date)}">${formatDate(item.date, { year: 'numeric', month: 'short', day: 'numeric' })}</time></span>
       </span>
-      <span class="aw-payout">${money(amount)}<small>${localized('{count} 人參賽', { count: total })}</small></span>
+      <span class="aw-payout">${money(amount)}</span>
       ${icon('chevron')}
     </a></li>`;
   }
@@ -59,7 +57,7 @@ window.createPlayerAwards = function createPlayerAwards({
       results.innerHTML = `<p class="aw-empty" role="status">${localized('尚未有獲獎紀錄')}</p>`;
       return;
     }
-    controls.innerHTML = `<label class="aw-picker">${localized('排序')}
+    controls.innerHTML = `<label class="aw-picker"><span class="sr-only">${localized('排序')}</span>
       <select data-picker="order" aria-controls="award-results">
         <option value="latest">${localized('最新優先')}</option>
         <option value="best">${localized('名次優先')}</option>

@@ -74,7 +74,10 @@
           ${error('role')}
           ${self ? `<p class="editor-help">${t('無法變更自己的角色。','无法更改自己的角色。','You cannot change your own role.')}</p>` : ''}
         </div>
-        <div class="permission-summary form-wide" aria-live="polite"></div>
+        <details class="form-wide editor-disclosure account-permissions">
+          <summary>${t('查看角色權限','查看角色权限','View role permissions')}${icon('down')}</summary>
+          <div class="permission-summary" aria-live="polite"></div>
+        </details>
       </section>
     </form>`;
     const drawer = app.drawer({title:s(user ? 'editAccount' : 'newAccount'),body,
@@ -141,6 +144,10 @@
         message = t('密碼至少需要 6 個字元。','密码至少需要 6 个字符。','Enter at least 6 characters.');
       if (key === 'role' && !self && !allowedRoles.includes(roleSelect.value))
         message = t('請選擇角色。','请选择角色。','Choose a role.');
+      if (key === 'password') {
+        if (!user && !password.value) message = t('請輸入密碼。','请输入密码。','Enter a password.');
+        form.querySelector('#account-password-help').hidden = Boolean(message);
+      }
       const hint = form.querySelector('#account-err-'+key);
       hint.textContent = message;
       hint.hidden = !message;
@@ -150,6 +157,7 @@
       return !message;
     }
     roleSelect.addEventListener('change',() => {
+      form.querySelector('.account-permissions').open = true;
       validate('role');
       permissions();
     });

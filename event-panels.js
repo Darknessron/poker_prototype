@@ -1,5 +1,5 @@
 (() => {
-  const sorting = [['chips', '籌碼'], ['table', '桌次'], ['country', '國家']];
+  const sorting = [['rank', '名次'], ['table', '桌次'], ['country', '國家']];
   const upcomingExchange = { lateEntryLevel: 9, levelMinutes: 15, breakAfter: 7, breakMinutes: 30 };
   const demoCountries = ['香港', '日本', '新加坡'];
   const deepFreezeNames = ['Milo V.', 'Tessa H.', 'Rowan C.'];
@@ -92,15 +92,16 @@
     });
   }
 
-  function playerSearch({ past, localized, icon }) {
-    if (!past) return '';
-    return `<label class="participant-search">
-      <span>${localized('搜尋參與者或桌次')}</span>
-      <span class="participant-input">
+  function playerSearch(localized, icon) {
+    return `<div class="roster-tools">
+      <label class="participant-search">
         ${icon('search')}
-        <input type="search" autocomplete="off" aria-controls="participant-list">
-      </span>
-    </label>`;
+        <input type="search" placeholder="${localized('搜尋玩家')}" aria-label="${localized('搜尋參與者或桌次')}" autocomplete="off" aria-controls="participant-list">
+      </label>
+      <select data-player-sort aria-label="${localized('排序')}" aria-controls="participant-list">
+        ${sorting.map(([key,label]) => `<option value="${key}">${localized(label)}</option>`).join('')}
+      </select>
+    </div>`;
   }
 
   function players({ item, past, t, localized, moneyText = localized, language, icon }) {
@@ -111,13 +112,7 @@
     const clock = new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'UTC' });
     const avatar = `<span class="participant-avatar" aria-hidden="true">${icon('account')}</span>`;
     return `<section class="event-detail-section" aria-label="${localized('玩家')}">
-      <div class="participant-sort" role="group" aria-label="${localized('排序')}">
-        <span class="participant-sort-label" aria-hidden="true">${localized('排序')}</span>
-        <div class="participant-sort-options">
-          ${sorting.map(([key, label]) => `<button type="button" data-player-sort="${key}" aria-controls="participant-list"
-            aria-pressed="${key === 'chips'}">${localized(label)}</button>`).join('')}
-        </div>
-      </div>
+      ${playerSearch(localized, icon)}
       <ul class="participant-list" id="participant-list" role="list">
         ${roster.map(({ id, name, table, seat, eliminatedAt, prize, chips, country }, index) => `<li class="participant-row" data-participant-row
           data-rank="${index + 1}" data-chips="${chips ?? ''}" data-country="${localized(country)}" data-table="${table ?? ''}" data-seat="${seat ?? ''}">
@@ -138,23 +133,16 @@
     </section>`;
   }
 
-  function renderPrizeSummary(prize, localized, moneyText) {
-    if (!prize?.guarantee) return '';
-    return `<section class="event-detail-section event-prize-summary" aria-labelledby="event-prize-summary-title">
-      <h2 id="event-prize-summary-title">${localized('保證資訊')}</h2>
-      <dl>
-        <div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${moneyText(prize.guarantee)}</dd></div>
-        ${prize.overlay ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${moneyText(prize.overlay)}</dd></div>` : ''}
-      </dl>
-    </section>`;
-  }
-
   function standings({ item, past, localized, moneyText = localized, myPlace, themeIcon }) {
     const prize = prizeData(item, past);
     const podium = ['gold', 'silver', 'bronze'];
-    return `${renderPrizeSummary(prize, localized, moneyText)}
-      <section class="event-detail-section event-prize-summary" aria-label="${localized('獎池')}">
-        <dl><div class="event-detail-row"><dt>${localized('獎池')}</dt><dd>${moneyText(prize.pool)}</dd></div></dl>
+    const sameAmount = numericAmount(prize.guarantee) === numericAmount(prize.pool);
+    return `<section class="event-detail-section event-prize-summary" aria-label="${localized('獎池')}">
+        <dl>
+          <div class="event-detail-row"><dt>${localized(sameAmount ? '保證獎池' : '獎池')}</dt><dd>${moneyText(prize.pool)}</dd></div>
+          ${!sameAmount && prize.guarantee ? `<div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${moneyText(prize.guarantee)}</dd></div>` : ''}
+          ${prize.overlay && !sameAmount ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${moneyText(prize.overlay)}</dd></div>` : ''}
+        </dl>
       </section>
       ${prize.payouts ? `<section class="event-detail-section" aria-labelledby="standings-title">
         <h2 id="standings-title">${localized('獎金分配')}</h2>
@@ -170,29 +158,24 @@
       </section>` : ''}`;
   }
 
-  function format({ item, localized, icon }) {
-    const timed = ['kenwick-upcoming', 'doubleview-upcoming'].includes(item.refKey);
+  function format({ item, localized }) {
     const breakAfterEntry = item.buyins?.closingAfterBreak;
     const breakAfter = breakAfterEntry ? item.buyins.closingLevel
       : item.refKey === 'doubleview-upcoming' ? null : upcomingExchange.breakAfter;
     const breakMinutes = item.id === 'deep-freeze-history' ? 15 : upcomingExchange.breakMinutes;
     const levels = demoLevels(item);
-    const minutes = (value) => localized('{minutes} 分鐘', { minutes: value });
-    return `<section class="event-detail-section" aria-label="${localized('盲注結構')}">
-      <ol class="blind-levels" role="list">
-        ${levels.map(([small, big, duration, ante = big], index) => {
-          const level = index + 1;
-          return `<li class="blind-level${level === 1 ? ' blind-level--first' : ''}">
-            <span class="blind-level-time">${icon('hourglass')}<strong>${localized('第 {level} 級', { level })}</strong><small>${minutes(duration)}</small></span>
-            <span class="blind-level-values"><strong>${small} / ${big}</strong>${ante ? `<small>${localized('前注 {ante}', { ante })}</small>` : ''}</span>
-            ${timed && level === 1 ? `<span class="blind-level-badge">${localized('剩餘 {clock}', { clock: '12:30' })}</span>` : ''}
-          </li>${level === breakAfter ? `<li class="blind-level blind-level--break">
-            <span class="blind-level-time">${icon('hourglass')}<strong>${localized(breakAfterEntry ? '休息' : '休息：中場休息')}</strong><small>${minutes(breakMinutes)}</small></span>
-          </li>` : ''}`;
-        }).join('')}
-      </ol>
+    const minutes = value => localized('{minutes} 分鐘', { minutes: value });
+    return `<section class="event-detail-section">
+      <table class="blind-table">
+        <caption class="sr-only">${localized('盲注結構')}</caption>
+        <thead><tr><th>${localized('級別')}</th><th>${localized('盲注')}</th><th>${localized('前注')}</th><th>${localized('時間')}</th></tr></thead>
+        <tbody>${levels.map(([small,big,duration,ante = big],index) => `
+          <tr><th scope="row">${index + 1}</th><td>${small} / ${big}</td><td>${ante || '—'}</td><td>${minutes(duration)}</td></tr>
+          ${index + 1 === breakAfter ? `<tr class="level-break"><td colspan="4">${localized('休息')} · ${minutes(breakMinutes)}</td></tr>` : ''}`).join('')}
+        </tbody>
+      </table>
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange, prizeData, formatPrize };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, players, standings, format, upcomingExchange, prizeData, formatPrize };
 })();

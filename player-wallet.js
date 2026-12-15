@@ -13,11 +13,11 @@
     amount:['轉移籌碼','转移筹码','Transfer chips'],
     review:['確認轉移','确认转移','Review transfer'],
     done:['已轉移籌碼','已转移筹码','Chips transferred'],
-    history:['我的紀錄','我的记录','My transactions'],
+    history:['交易紀錄','交易记录','Transactions'],
     receipt:['交易詳情','交易详情','Transaction details'],
     back:['返回','返回','Back'],
     balance:['可用餘額','可用余额','Available balance'],
-    account:['轉出帳戶','转出账户','Sender'],
+    transferTo:['轉移給','转移给','Transfer to'],
     new:['轉移籌碼','转移筹码','Transfer chips'],
     recent:['近期紀錄','近期记录','Recent activity'],
     checkHistory:['查看交易紀錄','查看交易记录','Check transactions'],
@@ -25,7 +25,7 @@
     clearSearch:['清除搜尋','清除搜索','Clear search'],
     search:['收款玩家','收款玩家','Recipient'],
     searchHint:['輸入暱稱或玩家編號','输入昵称或玩家编号','Enter a nickname or player number'],
-    verifyIdentity:['請核對玩家暱稱、編號及電子郵件。','请核对玩家昵称、编号及电子邮件。','Check the player’s nickname, number and email.'],
+    verifyIdentity:['同名玩家請核對編號。','同名玩家请核对编号。','Check the ID for matching names.'],
     noPlayers:['找不到符合條件的玩家。','找不到符合条件的玩家。','No matching players.'],
     noSelf:['無法轉給自己，請選擇其他玩家。','无法转给自己，请选择其他玩家。','You can’t transfer chips to yourself. Choose another player.'],
     searchStart:['輸入暱稱或玩家編號即可搜尋。','输入昵称或玩家编号即可搜索。','Enter a nickname or player number to search.'],
@@ -36,17 +36,18 @@
     remaining:['轉移後餘額','转移后余额','Balance after transfer'],
     current:['目前餘額','当前余额','Current balance'],
     next:['核對轉移資料','核对转移资料','Review transfer'],
-    irreversible:['確認後籌碼會立即轉入收款人帳戶，無法自行撤回。','确认后筹码会立即转入收款人账户，无法自行撤回。','The chips are credited immediately after confirmation. You cannot reverse the transfer.'],
+    irreversible:['請核對收款人編號，轉移後無法撤回。','请核对收款人编号，转移后无法撤回。','Check the recipient ID. Transfers cannot be reversed.'],
     send:['確認轉移','确认转移','Confirm transfer'],
     sending:['正在轉移…','正在转移…','Transferring…'],
     amend:['返回修改','返回修改','Back to edit'],
     finish:['回到我的籌碼','回到我的筹码','Back to my chips'],
+    backHistory:['返回交易紀錄','返回交易记录','Back to transactions'],
     all:['全部','全部','All'],
-    in:['轉入','转入','Incoming'],
-    out:['轉出','转出','Outgoing'],
+    in:['增加','增加','Credits'],
+    out:['減少','减少','Debits'],
     empty:['尚無籌碼紀錄','尚无筹码记录','No chip transactions yet'],
-    emptyIn:['尚無轉入紀錄','尚无转入记录','No incoming transactions'],
-    emptyOut:['尚無轉出紀錄','尚无转出记录','No outgoing transactions'],
+    emptyIn:['尚無增加紀錄','尚无增加记录','No credits yet'],
+    emptyOut:['尚無減少紀錄','尚无减少记录','No debits yet'],
     source:['來自','来自','From'],
     receiver:['收款人','收款人','Recipient'],
     transactionId:['交易編號','交易编号','Transaction number'],
@@ -79,12 +80,8 @@
   const icons = {
     back:'<use href="#i-back"/>',
     next:'<use href="#i-chevron"/>',
-    send:'<path d="M7 17 18 6m-8 0h8v8"/>',
-    receive:'<path d="M17 7 6 18m8 0H6v-8"/>',
-    card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 4h4"/>',
     search:'<use href="#i-search"/>',
     check:'<use href="#i-check"/>',
-    email:'<use href="#i-envelope"/>',
     transfer:'<path d="M4 8h16l-4-4m4 12H4l4 4"/>',
   };
   const icon = (key) => `<svg class="icon wallet-icon" viewBox="0 0 24 24" aria-hidden="true">${icons[key]}</svg>`;
@@ -92,6 +89,7 @@
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
   let step = 'home';
+  let entryStep = 'home';
   let scope = 'all';
   let query = '';
   let selected = '';
@@ -134,14 +132,17 @@
 
   const dialog = document.createElement('dialog');
   dialog.id = 'player-wallet';
-  dialog.className = 'player-wallet';
+  dialog.className = 'player-page player-wallet';
   dialog.setAttribute('aria-labelledby', 'player-wallet-title');
   dialog.innerHTML = `<header class="wallet-header">
-    <button type="button" class="wallet-back" data-wallet-action="back">${icon('back')}<span class="sr-only"></span></button>
-    <h2 id="player-wallet-title" tabindex="-1"></h2>
+    <button type="button" class="wallet-back" data-wallet-action="back">${icon('back')}<span></span></button>
+    <h2 id="player-wallet-title" class="sr-only" tabindex="-1"></h2>
+    <div class="wallet-filters" role="group" aria-labelledby="player-wallet-title" hidden>
+      ${['all','in','out'].map(key => `<button type="button" data-wallet-filter="${key}"></button>`).join('')}
+    </div>
   </header><div class="wallet-body"></div>`;
-  document.body.append(dialog);
   const body = dialog.querySelector('.wallet-body');
+  const filters = dialog.querySelector('.wallet-filters');
   const heading = dialog.querySelector('#player-wallet-title');
   const back = dialog.querySelector('[data-wallet-action="back"]');
 
@@ -186,11 +187,15 @@
   }
 
   function balance() { return ledger.balance(me); }
-  function amount() { return Number(quantity.normalize('NFKC').trim()); }
-  function invalidAmount() {
+  function amount() {
     const value = quantity.normalize('NFKC').trim();
-    if (!/^\d+$/.test(value) || !Number.isSafeInteger(amount()) || amount() <= 0) return 'integer';
-    return amount() > balance() ? 'funds' : '';
+    if (!/^\d+$/.test(value) && !/^\d{1,3}(?:,\d{3})+$/.test(value)) return NaN;
+    return Number(value.replaceAll(',', ''));
+  }
+  function invalidAmount() {
+    const value = amount();
+    if (!Number.isSafeInteger(value) || value <= 0) return 'integer';
+    return value > balance() ? 'funds' : '';
   }
 
   function button(key, title, style = '', attributes = '') {
@@ -211,15 +216,8 @@
     return `<span class="wallet-avatar" aria-hidden="true">${esc(initials)}</span>`;
   }
 
-  function identity(id, change = false) {
-    const item = player(id);
-    return `<div class="wallet-identity">
-      <div class="wallet-identity-line">${avatar(id)}
-        <div><strong>${esc(name(id))}</strong><small>${esc(id)}</small></div>
-        ${change ? button('recipient', text('change'), 'wallet-change') : ''}
-      </div>
-      <p class="wallet-email">${icon('email')}<span>${esc(item?.email)}</span></p>
-    </div>`;
+  function recipientName(id) {
+    return `<span class="wallet-recipient"><strong>${esc(name(id))}</strong><b class="rr-num">${esc(id)}</b></span>`;
   }
 
   function facts(rows) {
@@ -249,11 +247,9 @@
       ${activeScope !== 'all' ? button('clear', text('clear')) : ''}`;
     return `<ul class="wallet-list">${rows.slice(0, all ? rows.length : 3).map((entry) => {
       const incoming = entry.to === me;
-      const other = incoming ? entry.from : entry.to;
       return `<li><button type="button" class="wallet-list-row" data-wallet-record data-id="${esc(entry.id)}">
-        <span class="wallet-record-icon vellum-icon">${icon(entry.type === 'buy' ? 'card' : incoming ? 'receive' : 'send')}</span>
         <span class="wallet-record-main"><strong>${esc(recordTitle(entry))}</strong>
-          <small>${esc(localTime(entry.at))} <span class="wallet-counterparty">· ${esc(player(other)?.id || name(other))}</span></small></span>
+          <small>${esc(localTime(entry.at))}</small></span>
         <strong class="wallet-record-number rr-amount" data-flow>${incoming ? '+' : '−'}${esc(format(entry.amount))}<span class="sr-only"> ${text('chips')}</span></strong>
         ${icon('next')}</button></li>`;
     }).join('')}</ul>`;
@@ -261,16 +257,17 @@
 
   function homeMarkup() {
     return `<div class="wallet-card vellum-card">
-      <div class="wallet-between"><span class="wallet-brand" lang="en">RIVER ROOM</span><span class="wallet-badge">${text('balance')}</span></div>
+      <span class="wallet-badge">${text('balance')}</span>
       <div class="wallet-figure"><strong class="wallet-number rr-amount">${esc(format(balance()))}</strong> <small>${text('chips')}</small></div>
-      <div class="wallet-between"><span>${esc(name(me))}</span><span class="rr-num">${esc(me)}</span></div>
     </div>
     <p class="wallet-hint" data-wallet-status role="status" hidden></p>
     <button type="button" class="wallet-button wallet-primary wallet-wide" data-wallet-action="transfer">${icon('transfer')}${text('new')}</button>
     <section class="wallet-recent">
-      <h3>${text('recent')}</h3>
+      <div class="wallet-between">
+        <h3>${text('recent')}</h3>
+        <button type="button" class="wallet-history-link" data-wallet-action="history">${text('history')}${icon('next')}</button>
+      </div>
       <div data-wallet-records>${historyMarkup()}</div>
-      <button type="button" class="wallet-history-link wallet-wide" data-wallet-action="history">${text('checkHistory')}${icon('next')}</button>
     </section>`;
   }
 
@@ -297,7 +294,7 @@
     return `<h3 class="wallet-result-heading">${text(term ? 'results' : 'recentRecipients')}</h3>${choices.length
       ? `<ul class="wallet-list">${choices.map((entry) => `<li><button type="button" class="wallet-list-row wallet-person" data-wallet-recipient data-id="${esc(entry.id)}">
         ${avatar(entry.id)}
-        <span><strong>${esc(name(entry.id))}</strong><small>${esc(entry.id)}</small><span class="wallet-person-email">${esc(entry.email)}</span></span>
+        <span>${recipientName(entry.id)}<span class="wallet-person-email">${esc(entry.email)}</span></span>
         ${icon('next')}</button></li>`).join('')}</ul>`
       : `<p class="wallet-empty" role="status">${text(emptyReason)}</p>${query ? button('clearSearch', text('clearSearch')) : ''}`}`;
   }
@@ -311,14 +308,17 @@
   }
 
   function amountMarkup() {
-    return `<p class="wallet-label">${text('receiver')}</p>${identity(selected, true)}
+    return `<div class="wallet-identity wallet-between">
+        <div><span class="wallet-label">${text('receiver')}</span>${recipientName(selected)}</div>
+        ${button('recipient', text('change'), 'wallet-change')}
+      </div>
       <form class="wallet-amount-form" data-wallet-amount-form novalidate>
         <div class="wallet-between"><label class="wallet-label" for="wallet-transfer-amount">${text('quantity')}</label>
           <span class="wallet-hint" data-wallet-available></span></div>
         <input type="text" inputmode="numeric" autocomplete="off" placeholder="0" id="wallet-transfer-amount"
           data-wallet-amount class="rr-num" value="${esc(quantity)}" required aria-describedby="wallet-error">
         <p class="wallet-error" id="wallet-error" data-wallet-error role="status" hidden></p>
-        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', chipText(n), 'rr-num', `data-value="${n}"`)).join('')}</div>
+        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', format(n), 'rr-num', `data-value="${n}" aria-label="${esc(chipText(n))}"`)).join('')}</div>
         <p class="wallet-hint" data-wallet-quick-hint hidden>${text('disabledQuick')}</p>
         <div class="wallet-between wallet-projection"><span>${text('remaining')}</span><strong data-wallet-after class="rr-amount" role="status"></strong></div>
         ${button('review', text('next'), 'wallet-primary wallet-wide')}
@@ -326,16 +326,22 @@
   }
 
   function reviewMarkup() {
-    const value = confirmation.amount;
-    return `<p class="wallet-label">${text('receiver')}</p>${identity(confirmation.to)}
-      <div class="wallet-hero"><span>${text('quantity')}</span>${amountText(value,'−')}</div>
+    return `<div class="wallet-review">
+      <div class="wallet-review-recipient vellum-card">
+        <span>${text('transferTo')}</span>
+        ${recipientName(confirmation.to)}
+        ${amountText(confirmation.amount, '−')}
+      </div>
       <div data-wallet-review-facts></div>
-      <p class="wallet-hint">${text('irreversible')}</p>
+      <p class="wallet-hint" id="transfer-warning">${text('irreversible')}</p>
       <p class="wallet-error" data-wallet-error role="alert" hidden></p>
       <p class="wallet-hint" data-wallet-status role="status" hidden></p>
-      ${button('confirm', text('send'), 'wallet-primary wallet-wide')}
-      ${button('history', text('checkHistory'), 'wallet-wide', 'hidden')}
-      ${button('amount', text('amend'), 'wallet-secondary wallet-wide')}`;
+      <div class="wallet-review-actions">
+        ${button('amount', text('amend'))}
+        ${button('confirm', text('send'), 'wallet-primary', 'aria-describedby="transfer-warning"')}
+        ${button('history', text('checkHistory'), '', 'hidden')}
+      </div>
+    </div>`;
   }
 
   function historyPage() {
@@ -349,32 +355,38 @@
         ${button('keepChecking', text('keepChecking'), 'wallet-wide')}
         ${button('confirmEnd', text('confirmEnd'), 'wallet-wide', 'aria-describedby="wallet-end-risk"')}
       </div>
-    </div><div class="wallet-filters" role="group" aria-label="${esc(text('history'))}">
-      ${['all','in','out'].map((key) => `<button type="button" data-wallet-filter="${key}" aria-pressed="${key === scope}">${text(key)}</button>`).join('')}
     </div><div data-wallet-records>${historyMarkup(true)}</div>`;
   }
 
   function receiptMarkup() {
     const incoming = receipt.to === me;
     const other = incoming ? receipt.from : receipt.to;
+    if (step === 'done') {
+      return `<div class="wallet-hero" role="status">
+        <div class="wallet-success">${icon('check')}${text('done')}</div>
+        ${amountText(receipt.amount, '−')}
+        ${recipientName(other)}
+      </div>
+      ${button('finish', text('finish'), 'wallet-primary wallet-wide')}`;
+    }
     return `<div class="wallet-hero">
-      ${step === 'done' ? `<div class="wallet-success">${icon('check')}</div>` : ''}
       <strong>${esc(recordTitle(receipt))}</strong>
       ${amountText(receipt.amount, incoming ? '+' : '−')}
     </div>
     ${facts([
-      [incoming ? 'source' : 'receiver', account(other)], ['transactionId', receipt.id], ['order', receipt.orderId],
-      ['time', localTime(receipt.at)], ['before', incoming ? receipt.toBefore : receipt.fromBefore],
+      [incoming ? 'source' : 'receiver', account(other)], ['time', localTime(receipt.at)],
+      ['transactionId', receipt.id], ['order', receipt.orderId],
+      ['before', incoming ? receipt.toBefore : receipt.fromBefore],
       ['after', incoming ? receipt.toAfter : receipt.fromAfter],
     ])}
-    ${button('finish', text('finish'), 'wallet-primary wallet-wide')}`;
+    ${button('back', text(receiptFrom === 'history' ? 'backHistory' : 'finish'), 'wallet-primary wallet-wide')}`;
   }
 
   function updateAmount() {
     const control = body.querySelector('[data-wallet-amount]');
     if (!control) return;
     const failed = invalidAmount();
-    const textError = text(failed);
+    const textError = quantity ? text(failed) : '';
     const status = body.querySelector('[data-wallet-error]');
     status.textContent = textError;
     status.hidden = !textError;
@@ -391,7 +403,7 @@
     const panel = body.querySelector('[data-wallet-review-facts]');
     if (!panel || !confirmation) return;
     panel.innerHTML = facts([
-      ['account', account(me)], ['current', balance()],
+      ['current', balance()],
       ['remaining', balance() < confirmation.amount ? '—' : balance() - confirmation.amount],
     ]);
     const status = body.querySelector('[data-wallet-error]');
@@ -401,7 +413,7 @@
     status.textContent = text(issue);
     status.hidden = !issue;
     const send = body.querySelector('[data-wallet-action="confirm"]');
-    send.textContent = sending ? text('sending') : `${text('send')} · ${chipText(confirmation.amount)}`;
+    send.textContent = text(sending ? 'sending' : 'send');
     send.setAttribute('aria-busy', String(sending));
     send.disabled = sending || locked || Boolean(issue);
     back.disabled = sending;
@@ -441,6 +453,13 @@
     heading.textContent = text(step);
     back.querySelector('span').textContent = text('back');
     back.disabled = false;
+    filters.hidden = step !== 'history';
+    if (!filters.hidden) {
+      for (const button of filters.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.walletFilter === scope));
+        button.textContent = text(button.dataset.walletFilter);
+      }
+    }
     body.dataset.walletStep = step;
     const views = {home:homeMarkup, recipient:pickMarkup, amount:amountMarkup, review:reviewMarkup, done:receiptMarkup, history:historyPage, receipt:receiptMarkup};
     body.innerHTML = ready ? views[step]() : `<p class="wallet-empty" role="status">${text('loading')}</p>`;
@@ -561,7 +580,8 @@
 
   function show() {
     if (dialog.open) return;
-    step = 'home';
+    entryStep = history.state?.walletHistory ? 'history' : 'home';
+    step = entryStep;
     scope = 'all';
     query = '';
     selected = '';
@@ -570,7 +590,7 @@
     receipt = null;
     error = '';
     body.scrollTop = 0;
-    dialog.showModal();
+    window.RiverPlayerPages.show(dialog);
     render(true);
     Promise.resolve(ledger.refresh()).catch(() => {});
   }
@@ -584,7 +604,7 @@
     returnRoute = safeReturn(location.hash);
     if (location.hash !== route) {
       if (!location.hash) history.replaceState(history.state, '', returnRoute);
-      history.pushState({[routeKey]:returnRoute}, '', route);
+      history.pushState({[routeKey]:returnRoute, walletHistory:button.hasAttribute('data-wallet-history')}, '', route);
     }
     show();
   }
@@ -600,7 +620,7 @@
 
   function goBack() {
     if (sending) return;
-    if (step === 'home') {
+    if (step === 'home' || (step === 'history' && entryStep === 'history')) {
       dialog.close();
       if (location.hash === route) {
         if (history.state?.[routeKey]) history.back();
@@ -619,7 +639,9 @@
 
   document.addEventListener('click', (event) => {
     const launch = event.target.closest('[data-wallet-launch]');
-    if (launch) openFrom(launch);
+    if (!launch) return;
+    if (dialog.open) goBack();
+    else openFrom(launch);
   });
   dialog.addEventListener('click', (event) => {
     const button = event.target.closest('button');
@@ -638,7 +660,8 @@
     } else if (button.hasAttribute('data-wallet-filter')) {
       scope = button.dataset.walletFilter;
       body.querySelector('[data-wallet-records]').innerHTML = historyMarkup(true);
-      for (const option of body.querySelectorAll('[data-wallet-filter]')) {
+      body.scrollTop = 0;
+      for (const option of filters.children) {
         option.setAttribute('aria-pressed', String(option === button));
       }
     } else {
@@ -651,7 +674,7 @@
       }
       if (action === 'history') { scope = 'all'; showStep('history'); }
       if (action === 'clear') {
-        const all = body.querySelector('[data-wallet-filter="all"]');
+        const all = filters.querySelector('[data-wallet-filter="all"]');
         all.click();
         all.focus();
       }
@@ -705,7 +728,7 @@
   });
   dialog.addEventListener('cancel', (event) => { event.preventDefault(); goBack(); });
   dialog.addEventListener('close', () => {
-    if (opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
+    if (opener?.isConnected && opener.getClientRects().length && !document.querySelector('.player-page[open]')) opener.focus({preventScroll:true});
     opener = null;
   });
 

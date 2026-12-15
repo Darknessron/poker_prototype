@@ -2,7 +2,8 @@
   'use strict';
 
   const {notices, events, pastEvents, cashTables} = window.RIVER_RECORDED;
-  const settings = document.querySelector('#settings .settings-list');
+  const profileButton = document.querySelector('[data-inbox-launch-profile]');
+  const profileCount = profileButton?.querySelector('[data-inbox-total]');
   if (document.getElementById('notification-center')) return;
 
   const route = '#notifications';
@@ -23,7 +24,7 @@
     tournaments:['賽事','赛事','Tournaments'],
     cash:['現金桌','现金桌','Cash'],
     event:['活動','活动','Events'],
-    session:['場次','场次','Session'],
+    session:['查看場次','查看场次','View session'],
   };
 
   const bellIcon = '<path d="M18 8a6 6 0 1 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8Zm-8 12a2 2 0 0 0 4 0"/>';
@@ -63,40 +64,25 @@
   let listScroll = {page:0, list:0};
   let renderedList = '';
 
-  let settingsButton;
-  if (settings) {
-    settingsButton = document.createElement('button');
-    settingsButton.type = 'button';
-    settingsButton.className = 'settings-item rr-inbox-settings';
-    settingsButton.setAttribute('data-inbox-settings', '');
-    settingsButton.setAttribute('aria-haspopup', 'dialog');
-    settingsButton.setAttribute('aria-controls', 'notification-center');
-    settingsButton.innerHTML = `<strong></strong><span class="setting-value" data-inbox-settings-count aria-hidden="true" hidden></span>${icon(rightIcon)}`;
-    settings.insertBefore(settingsButton, settings.querySelector('.settings-item--timezone')?.nextElementSibling ?? null);
-  }
-
   const dialog = document.createElement('dialog');
   dialog.id = 'notification-center';
-  dialog.className = 'rr-inbox';
+  dialog.className = 'rr-inbox player-page';
   dialog.setAttribute('aria-labelledby', 'notification-center-title');
   dialog.innerHTML = `<header class="rr-inbox-header">
       <button type="button" class="rr-inbox-back" data-inbox-back>${icon(backIcon)}<span class="sr-only"></span></button>
-      <h2 id="notification-center-title" tabindex="-1"></h2>
-      <rr-chip-balance class="player-balance"></rr-chip-balance>
-      <rr-inbox-trigger></rr-inbox-trigger>
-    </header>
-    <div class="rr-inbox-controls" data-inbox-controls>
-      <div class="rr-inbox-toolbar">
+      <h2 class="sr-only" id="notification-center-title" tabindex="-1"></h2>
+      <div class="rr-inbox-controls" data-inbox-controls>
         <div class="rr-inbox-filters" role="group" data-inbox-filters>
           <button type="button" data-inbox-filter="all" aria-controls="rr-inbox-list" aria-pressed="true"></button>
           <button type="button" data-inbox-filter="unread" aria-controls="rr-inbox-list" aria-pressed="false"></button>
         </div>
-        <button type="button" class="rr-inbox-read-all" data-inbox-read-all></button>
+        <button type="button" class="rr-inbox-read-all" data-inbox-read-all>
+          ${icon('<path d="m2 12 5 5L17 7m-6 8 2 2L23 7"/>')}<span></span>
+        </button>
       </div>
-    </div>
+    </header>
     <p class="sr-only" role="status" data-inbox-status></p>
     <div id="rr-inbox-list" class="rr-inbox-content" data-inbox-content></div>`;
-  document.body.append(dialog);
 
   const heading = dialog.querySelector('#notification-center-title');
   const back = dialog.querySelector('[data-inbox-back]');
@@ -135,8 +121,10 @@
     const instant = new Date(value);
     if (!value || Number.isNaN(instant.valueOf())) return '';
     const useLocal = document.querySelector('[data-timezone-setting]')?.checked;
+    const format = detail ? {dateStyle:'medium', timeStyle:'short'}
+      : {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23'};
     return new Intl.DateTimeFormat(document.documentElement.lang || language(), {
-      dateStyle:'medium', timeStyle:'short', timeZone:useLocal ? undefined : 'Asia/Hong_Kong',
+      ...format, timeZone:useLocal ? undefined : 'Asia/Hong_Kong',
     }).format(instant);
   }
 
@@ -158,6 +146,7 @@
   function renderBell(launch, count) {
     const badge = launch.querySelector('[data-inbox-badge]');
     launch.setAttribute('aria-label', markDescription(count));
+    launch.setAttribute('aria-expanded', String(dialog.open));
     launch.title = text('title');
     badge.hidden = count === 0;
     badge.textContent = amountLabel(count);
@@ -166,12 +155,11 @@
   function renderLaunchers() {
     const count = numberOfUnread();
     document.querySelectorAll('[data-inbox-launch]').forEach(button => renderBell(button, count));
-    if (!settingsButton) return;
-    settingsButton.querySelector('strong').textContent = text('title');
-    const settingsCount = settingsButton.querySelector('[data-inbox-settings-count]');
-    settingsCount.hidden = count === 0;
-    settingsCount.textContent = amountLabel(count);
-    settingsButton.setAttribute('aria-label', markDescription(count));
+    if (profileCount) {
+      profileCount.hidden = count === 0;
+      profileCount.textContent = amountLabel(count);
+    }
+    profileButton?.setAttribute('aria-label', markDescription(count));
   }
 
   function timeMarkup(message) {
@@ -191,8 +179,11 @@
       <div class="rr-inbox-message-meta">${categoryMarkup(message)}${timeMarkup(message)}</div>
       <h3>${escape(localize(message.title))}</h3>
 
-      ${session ? `<p class="rr-inbox-session"><span>${escape(text('session'))}</span><strong>${escape(session)}</strong></p>` : ''}
       <div class="rr-inbox-copy">${escape(localize(message.body))}</div>
+      ${session ? `<a class="rr-inbox-session" data-notification-event href="#event/${escape(message.eventId)}">
+        <span>${escape(text('session'))}</span>
+        <strong>${escape(session)}</strong>${icon(rightIcon)}
+      </a>` : ''}
     </article>`;
   }
 
@@ -232,7 +223,8 @@
     back.querySelector('span').textContent = text('back');
     controls.hidden = Boolean(detail);
     filterGroup.setAttribute('aria-label', text('filters'));
-    markAll.textContent = text(unread ? 'readAll' : messages.length ? 'allRead' : 'noMessages');
+    markAll.title = text(unread ? 'readAll' : messages.length ? 'allRead' : 'noMessages');
+    markAll.querySelector('span').textContent = markAll.title;
     markAll.disabled = !unread;
     for (const button of filterButtons) {
       button.textContent = text(button.dataset.inboxFilter);
@@ -264,6 +256,7 @@
 
   function backToMessages() {
     const previousId = String(detail.id);
+    if (history.state?.inboxDetail) history.replaceState({...history.state, inboxDetail:null}, '');
     detail = null;
     render();
     restorePosition(listScroll);
@@ -277,13 +270,14 @@
 
   function show() {
     if (dialog.open) return;
-    filter = 'all';
-    detail = null;
-    listScroll = {page:0, list:0};
+    const selected = history.state?.inboxDetail;
+    detail = messages.find(item => item.id === selected?.id) || null;
+    filter = detail && selected?.filter === 'unread' ? 'unread' : 'all';
+    listScroll = detail ? selected.scroll : {page:0, list:0};
     status.textContent = '';
-    dialog.showModal();
-    restorePosition();
+    window.RiverPlayerPages.show(dialog);
     render();
+    restorePosition(detail ? selected.position : undefined);
     heading.focus({preventScroll:true});
   }
 
@@ -325,18 +319,13 @@
       button.setAttribute('data-inbox-launch', '');
       button.setAttribute('aria-controls', 'notification-center');
       button.innerHTML = `${icon(bellIcon)}<span class="rr-inbox-badge" data-inbox-badge aria-hidden="true" hidden></span>`;
-      if (dialog.contains(this)) {
-        button.setAttribute('aria-current', 'page');
-        button.addEventListener('click', cancel);
-      } else {
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.addEventListener('click', () => launchFrom(button));
-      }
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', () => dialog.open ? cancel() : launchFrom(button));
       this.replaceChildren(button);
       renderBell(button, numberOfUnread());
     }
   });
-  settingsButton?.addEventListener('click', () => launchFrom(settingsButton));
+  profileButton?.addEventListener('click', () => launchFrom(profileButton));
   back.addEventListener('click', cancel);
   markAll.addEventListener('click', () => {
     markRead(messages);
@@ -351,6 +340,11 @@
     render();
   });
   content.addEventListener('click', (event) => {
+    if (event.target.closest('[data-notification-event]') && detail) {
+      const position = {page:dialog.scrollTop, list:content.scrollTop};
+      history.replaceState({...history.state, inboxDetail:{id:detail.id, filter, scroll:listScroll, position}}, '');
+      return;
+    }
     if (event.target.closest('[data-inbox-clear]')) {
       filterButtons[0].click();
       filterButtons[0].focus();
@@ -364,7 +358,9 @@
     cancel();
   });
   dialog.addEventListener('close', () => {
-    if (opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
+    renderLaunchers();
+    if (!document.querySelector('.player-page[open]') && document.activeElement === document.body &&
+        opener?.isConnected && opener.getClientRects().length) opener.focus({preventScroll:true});
     opener = null;
   });
 

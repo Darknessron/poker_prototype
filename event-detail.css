@@ -1,76 +1,114 @@
 /* Tournament and cash-table details share the player navigation and tab controls. */
-#event { container: event / inline-size; }
-#event .detail-context { padding: var(--rr-12) var(--pad) 0; }
-.event-feature.vellum-card {
-  --rr-amount-fg: var(--rr-on-inverse);
-  display: grid;
-  gap: var(--rr-8);
-  padding: var(--rr-20);
-  font-variant-numeric: lining-nums tabular-nums;
+#event {
+  container: event / inline-size;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
 }
-.event-feature-meta, .event-feature-session {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
+.event-detail-deck {
+  display: flex;
   align-items: center;
-  gap: var(--rr-12);
+  gap: var(--rr-4);
+  padding: 0 var(--pad) var(--rr-8);
 }
-.event-feature-meta, .event-feature p, .event-reservation-heading .club-location,
-.event-reservation-status, .event-main-stats .event-main-label {
+.event-detail-deck .header-back { padding-inline: 0; }
+.event-detail-deck:has(nav) .header-back {
+  border-radius: 50%;
+  background: var(--rr-surface);
+}
+.event-detail-deck:has(nav) .header-back span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.event-detail-deck .event-detail-tabs { margin: 0; padding: 0; gap: 0; }
+.event-detail-deck .event-detail-tabs a { padding-inline: var(--rr-4); }
+#event .detail-context { padding: 0 var(--pad); }
+.event-feature { display: grid; gap: var(--rr-4); padding: var(--rr-16); }
+.event-feature .event-detail-title {
+  font: var(--rr-semibold) var(--rr-heading)/var(--rr-heading-line) var(--rr-family);
+  overflow-wrap: anywhere;
+}
+.event-feature-date { color: var(--rr-accent); font-size: var(--rr-note); line-height: var(--rr-note-line); }
+.event-feature-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--rr-4) var(--rr-8);
+  margin-top: var(--rr-8);
+}
+.event-feature-figure .rr-amount { font: var(--rr-semibold) var(--rr-title)/var(--rr-title-line) var(--rr-display); }
+.event-feature-figure small { font-weight: var(--rr-medium); color: var(--rr-subtle); }
+.compact-feature { padding: var(--rr-4); }
+.compact-feature .event-detail-title { font-size: var(--rr-body); line-height: var(--rr-body-line); }
+.compact-feature .event-feature-date { color: var(--rr-subtle); }
+.event-detail-content { padding-block: var(--rr-12); }
+.event-main, .event-detail-content { gap: var(--rr-8); }
+.event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); padding-inline: var(--rr-12); }
+.event-reservation-status {
+  padding-block: var(--rr-12);
   font-size: var(--rr-note);
   line-height: var(--rr-note-line);
-}
-.event-feature-date {
-  color: var(--rr-accent);
-  font-weight: var(--rr-medium);
-}
-.event-feature-figure, .event-feature-figure .rr-amount {
-  color: var(--rr-on-inverse);
-  font: var(--rr-semibold) clamp(1.5rem, 9cqi, var(--rr-figure))/1.2 var(--rr-display);
-  letter-spacing: -.025em;
-}
-.event-feature-session { margin-top: var(--rr-8); }
-.event-feature .event-detail-title {
-  color: inherit;
-  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
-}
-.event-feature-session > strong { font-weight: var(--rr-semibold); }
-.event-feature p { color: color-mix(in srgb, currentColor 80%, transparent); }
-
-.event-detail-deck {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  padding-block: var(--rr-12);
-  background: var(--rr-page);
-}
-.event-detail-deck + .event-detail-content { padding-top: 0; }
-.event-main, .event-detail-content { gap: var(--rr-12); }
-.event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); }
-.event-reservation-heading {
-  justify-content: flex-start;
-  gap: var(--rr-12);
-}
-.event-reservation-heading .vellum-icon .icon { color: var(--rr-accent); }
-.event-reservation-heading .club-location {
-  display: block;
-  margin-top: var(--rr-4);
   color: var(--rr-subtle);
-}
-.event-reservation-heading h2, .event-main-heading,
-#event .event-detail-section > h2, .buyins-card > h2, .buyins-entry > h3 {
-  font: var(--rr-semibold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
 }
 .event-main-stats .event-main-row { padding-block: var(--rr-8); }
 .event-main-value, .buyins-value, .event-detail-row dd { font-weight: var(--rr-semibold); }
-.event-reservation-status { padding-block: var(--rr-12); }
-
+.event-more summary, .event-main-players {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+  padding-block: var(--rr-8);
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--rr-semibold);
+}
+.event-more summary::-webkit-details-marker { display:none; }
+.event-more[open] summary .icon { transform:rotate(90deg); }
+.event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
+.event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
+.event-main-summary .event-more { padding:0; margin:0; border-radius:0; box-shadow:none; }
+.event-main .event-cancelled { margin-inline: var(--pad); padding: var(--rr-12); }
+.roster-tools {
+  display:flex;
+  gap:var(--rr-8);
+  flex-wrap:wrap;
+  padding-block:var(--rr-8);
+}
+.roster-tools .participant-search, .roster-tools select {
+  border:1px solid var(--rr-field-line);
+  border-radius:var(--rr-control-radius);
+  padding-inline:var(--rr-8);
+  min-height:var(--tap);
+  min-width:0;
+  color:var(--rr-text);
+  background:var(--rr-surface);
+}
+.roster-tools .participant-search { flex:1 1 9rem; display:flex; align-items:center; gap:var(--rr-4); }
+.roster-tools .participant-search:focus-within { outline:2px solid var(--rr-focus); }
+.roster-tools input { width:100%; min-width:0; height:100%; border:0; padding:0; color:inherit; background:transparent; }
+.roster-tools select { flex:auto; font-size:var(--rr-note); max-width:100%; }
+.blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-note); line-height:var(--rr-note-line); }
+.blind-table :is(th,td) { padding:var(--rr-12) var(--rr-4); text-align:end; overflow-wrap:anywhere; }
+.blind-table :is(th,td):first-child { text-align:start; }
+.blind-table tbody tr { border-top:1px solid var(--rr-line); }
+.blind-table thead { color:var(--rr-subtle); }
+.blind-table .level-break td { text-align:center; background: var(--rr-selected); }
+@container event (max-width: 20rem) {
+  .blind-table { table-layout:fixed; }
+  .blind-table :is(th,td):first-child:not([colspan]) { width:17%; }
+  .blind-table :is(th,td):nth-child(2) { width:35%; }
+}
 /* The bottom navigation already owns the device safe area. Keep the action
    inside the scrolling player viewport and let it flow normally in landscape. */
 .event-entry-bar {
   display: flex;
   align-items: center;
   gap: var(--rr-12);
-  padding: var(--rr-12) var(--pad);
+  padding: var(--rr-8) var(--pad);
+  margin-top: auto;
   border-top: 1px solid var(--rr-line);
   background: var(--rr-surface);
 }
@@ -103,7 +141,6 @@
 @container event (max-width: 19rem) {
   .event-entry-bar { flex-wrap: wrap; gap: var(--rr-8); }
   .event-entry-bar [data-pre-registration] { flex-basis: 100%; }
-  .event-feature-session { grid-template-columns: minmax(0,1fr); gap: var(--rr-4); }
 }
 @media (forced-colors: active) {
   .event-feature, .event-main-section, .event-detail-section, .buyins-card { outline: 1px solid CanvasText; }

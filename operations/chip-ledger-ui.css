@@ -6,8 +6,8 @@
 }
 .ledger-stock, .ledger-detail-head { justify-content: space-between; }
 .ledger-stock {
-  margin-bottom: var(--rr-24);
-  padding: var(--rr-20) var(--rr-24);
+  margin-bottom: var(--rr-16);
+  padding: var(--rr-12) var(--rr-20);
   box-shadow: var(--rr-card-shadow);
 }
 .ledger-stock h2, .ledger-detail-head .ledger-amount {
@@ -43,8 +43,23 @@
 .ledger-unpaid-pill { background: var(--rr-selected); font-variant-numeric: lining-nums tabular-nums; }
 .ledger-party small, .ledger-change small, .ledger-detail-head small { color: var(--rr-subtle); }
 .ledger-table :is(th,td):nth-child(4), .ledger-side { text-align: end; }
-.ledger-table td:is(:first-child,:nth-child(4),:nth-child(5)) { white-space: nowrap; }
-.ledger-table td:nth-child(3) { width: 30%; min-width: 16rem; }
+.ledger-table td:is(:first-child,:nth-child(4)), .ledger-open { white-space: nowrap; }
+.ledger-table td:nth-child(3) { min-width: 15rem; }
+.ledger-table .ledger-open { min-width: max-content; }
+.order-categories {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rr-12);
+  flex-wrap: wrap;
+  margin-bottom: var(--rr-12);
+}
+.order-categories .tabs { margin-bottom: 0; }
+@media (max-width: 75rem) {
+  .order-categories .tabs .tab { padding-inline: var(--rr-8); font-size: var(--rr-note); }
+  .order-categories .tabs { gap: var(--rr-4); }
+  .ledger-table .ledger-flow { gap: var(--rr-8); }
+}
 .ledger-flow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
