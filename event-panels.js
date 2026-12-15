@@ -27,7 +27,8 @@
       const remaining = total - topPayouts.reduce((sum, amount) => sum + amount, 0);
       payouts = [...topPayouts, remaining];
     }
-    return { guarantee, overlay: source.overlay, pool, payouts: payouts?.filter((amount) => amount > 0).map(formatPrize) };
+    const amounts = payouts?.filter((amount) => amount > 0);
+    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPrize) };
   }
 
   function playerCounts(item) {
@@ -143,7 +144,7 @@
     </section>`;
   }
 
-  function standings({ item, past, localized, moneyText = localized }) {
+  function standings({ item, past, localized, moneyText = localized, myPlace }) {
     const prize = prizeData(item, past);
     const podium = ['gold', 'silver', 'bronze'];
     return `${renderPrizeSummary(prize, localized, moneyText)}
@@ -153,10 +154,11 @@
       ${prize.payouts ? `<section class="event-detail-section" aria-labelledby="standings-title">
         <h2 id="standings-title">${localized('獎金分配')}</h2>
         <ol class="standings-list" role="list">
-          ${prize.payouts.map((amount, index) => `<li class="standing-row">
+          ${prize.payouts.map((amount, index) => `<li class="standing-row${myPlace === index + 1 ? ' aw-mine' : ''}"${myPlace === index + 1 ? ' tabindex="-1"' : ''}>
             <span class="standing-place">
               ${podium[index] ? `<span class="theme-icon theme-icon--trophy standing-trophy standing-trophy--${podium[index]}" aria-hidden="true"></span>` : ''}
               <span class="standing-number">${index + 1}.</span>
+              ${myPlace === index + 1 ? `<span class="aw-you">${localized('我的名次')}</span>` : ''}
             </span><strong>${moneyText(amount)}</strong>
           </li>`).join('')}
         </ol>
@@ -187,5 +189,5 @@
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange, prizeData, formatPrize };
 })();

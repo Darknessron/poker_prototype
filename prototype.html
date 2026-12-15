@@ -3395,6 +3395,281 @@ rr-inbox-trigger { display: contents; }
 
 .rr-inbox-empty .rr-inbox-icon { width: 1.65rem; height: 1.65rem; color: var(--accent, #9cb3d1); }
 </style>
+  <style>
+/* Profile trophy cabinet */
+#profile, #award-history {
+  padding-top: 0;
+  container-type: inline-size;
+  --award-dim: #b2c2da;
+  --award-line: #2b405b;
+  --award-sheen: linear-gradient(95deg, #1d3555, #14243b);
+  --award-gold: #f6cf77;
+  --award-silver: #d4e3fb;
+  --award-bronze: #efad83;
+}
+#profile .player-identity { padding-block: 1.1rem; }
+#profile .player-portrait { --size: clamp(3.65rem, 17vw, 4.35rem); }
+.aw-c-detail {
+  padding-inline: var(--pad);
+  background: var(--bar);
+  color: var(--on-blue-soft);
+  border-top: 1px solid var(--line);
+}
+.aw-c-detail summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  cursor: pointer;
+  list-style: none;
+  font-size: .9rem;
+  font-weight: 600;
+}
+.aw-c-detail summary::-webkit-details-marker { display: none; }
+.aw-c-detail summary:is(:hover, :active) { color: var(--active); }
+.aw-c-detail .icon { width: 1.1rem; height: 1.1rem; transform: rotate(90deg); }
+.aw-c-detail[open] .icon { transform: rotate(-90deg); }
+.aw-c-detail .player-details { margin: 0; color: var(--text); }
+.aw-c-detail .player-details > div { min-height: 3.45rem; }
+#awards { border-block: 1px solid var(--award-line); }
+#awards :is(button, a), #award-history a { min-height: var(--tap); }
+:is(#awards, #award-history, .aw-c-detail) :focus-visible { outline-offset: -3px; }
+.aw-title, .aw-stage-total, .aw-caption, .aw-foot, #award-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.aw-title {
+  min-height: 3.1rem;
+  padding: .15rem var(--pad);
+  border-bottom: 1px solid var(--award-line);
+  background: var(--award-sheen);
+}
+.aw-title h2 { font: 700 1.07rem/1.4 var(--event-title-font); letter-spacing: .018em; }
+.aw-link {
+  display: flex;
+  align-items: center;
+  gap: .16rem;
+  padding: 0;
+  color: #9ed6ff;
+  font-size: .86rem;
+  font-weight: 630;
+}
+.aw-link:is(:hover, :active) { color: var(--text); }
+.aw-link .icon { width: 1rem; height: 1rem; }
+
+/* Tiered podium, with unearned cups kept in place. */
+.aw-stage {
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--pad);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 42% 84% at 50% 38%, #30629b73, transparent),
+              linear-gradient(90deg, #0c192b, #122c4d 48%, #0c192b);
+}
+.aw-stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-conic-gradient(from -60deg at 50% 91%, #8bbbed18 0deg, transparent 3deg 7deg);
+  mask-image: radial-gradient(ellipse at 50% 70%, #0004 15%, #000 50%, transparent 77%);
+  content: "";
+}
+.aw-stage::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--casino-brass), transparent);
+  content: "";
+}
+.aw-cups {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr 1fr;
+  align-items: end;
+  gap: .45rem;
+  padding-top: 1.12rem;
+}
+.aw-gold { --award-metal: var(--award-gold); }
+.aw-silver { --award-metal: var(--award-silver); }
+.aw-bronze { --award-metal: var(--award-bronze); }
+.aw-cup {
+  display: grid;
+  align-items: end;
+  justify-items: stretch;
+  min-width: 0;
+  padding: 0;
+  color: var(--award-metal);
+}
+.aw-cup .theme-icon {
+  --icon-size: clamp(3.6rem, 16cqi, 4.6rem);
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  margin-bottom: -.15rem;
+  filter: drop-shadow(0 .3rem .3rem #0008) drop-shadow(0 0 7px color-mix(in srgb, var(--award-metal) 34%, transparent));
+}
+.aw-cup.aw-gold .theme-icon { --icon-size: clamp(5rem, 22.3cqi, 6.2rem); }
+.aw-plinth {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: .1rem;
+  min-height: 4rem;
+  padding: .7rem .2rem .45rem;
+  border-top: 1px solid currentColor;
+  background: linear-gradient(90deg, #0d2038, #244262 45%, #0d2038);
+  font-size: .86rem;
+  font-weight: 690;
+}
+.aw-plinth::before {
+  position: absolute;
+  inset: -.68rem 0 auto;
+  height: .62rem;
+  background: linear-gradient(0deg, #456381, #243752);
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  content: "";
+}
+.aw-plinth b { color: var(--text); font: 700 1.43rem/1.1 var(--event-title-font); }
+.aw-gold .aw-plinth { min-height: 4.7rem; }
+.aw-bronze .aw-plinth { min-height: 3.8rem; }
+.aw-cup[aria-pressed="true"] .aw-plinth {
+  box-shadow: inset 0 -3px var(--award-metal);
+  background: linear-gradient(#35567b, #18304e);
+}
+.aw-cup[aria-pressed="true"] .theme-icon { filter: drop-shadow(0 0 9px var(--award-metal)); }
+.aw-cup:disabled { color: var(--award-dim); cursor: default; }
+.aw-cup:disabled .theme-icon { filter: grayscale(1) brightness(.65); opacity: .58; }
+.aw-cup:disabled b { color: var(--award-dim); }
+.aw-cup:disabled .aw-plinth { border-color: var(--edge); }
+.aw-cup:enabled:active .aw-plinth { background: var(--blue-hover); }
+@media (prefers-reduced-motion: no-preference) {
+  .aw-cup .theme-icon { transition: transform var(--quick) var(--ease); }
+  .aw-cup:enabled:is(:hover, :focus-visible) .theme-icon { transform: translateY(-3px); }
+}
+.aw-stage-total { padding: .72rem 0 .86rem; color: var(--on-blue-soft); font-size: .87rem; }
+.aw-stage-total b { font: 700 1.48rem/1.15 var(--event-title-font); }
+.aw-empty { padding: 1.25rem var(--pad) 1.5rem; text-align: center; }
+.aw-empty strong { font-size: 1rem; }
+.aw-empty p { margin: .45rem auto 0; color: var(--award-dim); font-size: .88rem; }
+
+/* Shared results and full history */
+.aw-caption { padding: .4rem var(--pad) 0; min-height: 2.55rem; }
+.aw-caption h3 { font-size: .9rem; color: var(--award-dim); font-weight: 620; }
+.aw-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.55rem minmax(0, 1fr) auto 1rem;
+  align-items: center;
+  gap: .65rem;
+  padding: 1rem var(--pad);
+  text-align: start;
+}
+.aw-row + .aw-row::before {
+  position: absolute;
+  inset: 0 var(--pad) auto;
+  height: 1px;
+  background: var(--award-line);
+  content: "";
+}
+.aw-row:is(:hover, :active) { background: var(--surface-hover); }
+.aw-row > .icon { color: var(--accent); width: .9rem; height: .9rem; }
+.aw-rank {
+  display: grid;
+  justify-items: center;
+  gap: .2rem;
+  text-align: center;
+  line-height: 1.3;
+  font-size: .78rem;
+  font-weight: 670;
+  color: var(--award-metal, var(--on-blue-soft));
+}
+.aw-rank .theme-icon { --icon-size: 2.05rem; }
+.aw-desc { display: grid; min-width: 0; gap: .27rem; }
+.aw-desc strong { font-size: .94rem; font-weight: 680; line-height: 1.4; overflow-wrap: anywhere; text-wrap: pretty; }
+.aw-meta, .aw-payout small { font-size: .78rem; color: var(--award-dim); line-height: 1.42; }
+.aw-meta { display: flex; flex-wrap: wrap; gap: .12rem .6rem; }
+.aw-payout { display: grid; justify-items: end; gap: .17rem; }
+.aw-payout b { font: 700 1.22rem/1.2 var(--event-title-font); white-space: nowrap; }
+#award-controls {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .6rem;
+  padding: .4rem var(--pad);
+  background: var(--casino-recess);
+}
+.aw-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .38rem;
+  min-width: 0;
+  min-height: var(--tap);
+  padding-inline: .52rem;
+  background: var(--bar);
+  border: 1px solid var(--line);
+  border-radius: .42rem;
+  font-size: .84rem;
+  color: var(--on-blue-soft);
+}
+.aw-picker .icon { width: 1rem; height: 1rem; color: var(--active); }
+.aw-picker span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aw-picker .icon:last-of-type { margin-left: auto; transform: rotate(90deg); color: var(--muted); }
+.aw-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font: inherit; cursor: pointer; }
+.aw-picker:focus-within { outline: 2px solid var(--ring); }
+.aw-picker:hover { border-color: var(--accent); }
+.aw-period {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .45rem var(--pad);
+  border-block: 1px solid var(--award-line);
+  background: var(--award-sheen);
+  font-size: .85rem;
+  color: var(--text);
+}
+.aw-period span { font-weight: 500; font-size: .8rem; color: var(--on-blue-soft); }
+.aw-foot { padding: .8rem var(--pad); border-top: 1px solid var(--line); font-size: .9rem; color: var(--award-dim); }
+.aw-foot b { font: 600 1.2rem/1.3 var(--event-title-font); }
+#award-history .aw-row { scroll-margin-block-start: calc(var(--tap) + 1rem); }
+#event .standing-row.aw-mine {
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: linear-gradient(90deg, #233e63, #162942);
+  box-shadow: inset 3px 0 var(--casino-brass);
+}
+#event .aw-mine .standing-place { display: flex; gap: .55rem; }
+.aw-you { color: var(--gold-title); font-size: .84rem; font-weight: 660; }
+@container (max-width: 22rem) {
+  #profile .player-names h2 { font-size: 1.42rem; }
+  #profile .player-portrait { --size: 3.4rem; }
+  #profile .player-identity { gap: .6rem; padding-block: .85rem; }
+  .aw-row { gap: .35rem; padding-block: .76rem; grid-template-columns: 2.2rem minmax(0, 1fr) auto .7rem; }
+  .aw-desc strong { font-size: .88rem; }
+  .aw-payout b { font-size: 1.09rem; }
+  .aw-meta span { width: 100%; }
+  .aw-link { font-size: .8rem; }
+  .aw-title h2 { font-size: 1rem; }
+  .aw-picker { padding-inline: .36rem; gap: .3rem; }
+  .aw-picker svg:first-of-type { display: none; }
+}
+@container (max-width: 18rem) {
+  .aw-row { grid-template-columns: 2.5rem minmax(0, 1fr) 1rem; }
+  .aw-rank { grid-area: 1/1/3/2; }
+  .aw-row > .icon { grid-area: 1/3/3/4; }
+  .aw-payout { grid-area: 2/2; justify-items: start; }
+  .aw-cup .theme-icon { --icon-size: 18cqi; }
+  .aw-cup.aw-gold .theme-icon { --icon-size: 24cqi; }
+  .aw-plinth { font-size: .73rem; }
+  #award-controls { grid-template-columns: minmax(0,1fr); position: static; }
+  #award-history .aw-row { scroll-margin-block-start: 0; }
+}
+</style>
 </head>
 <body>
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -3572,24 +3847,34 @@ rr-inbox-trigger { display: contents; }
             <span data-i18n>編輯</span>
           </button>
         </div>
-        <dl class="player-details">
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
-            <dd id="player-full-name"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
-            <dd id="player-email"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
-            <dd id="player-phone"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
-            <dd id="player-visibility"></dd>
-          </div>
-        </dl>
+        <details class="aw-c-detail">
+          <summary><span data-i18n>基本資料</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <dl class="player-details">
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
+              <dd id="player-full-name"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
+              <dd id="player-email"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
+              <dd id="player-phone"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
+              <dd id="player-visibility"></dd>
+            </div>
+          </dl>
+        </details>
+        <section id="awards" aria-labelledby="cabinet-title"></section>
+      </section>
+
+      <section id="award-history" class="app-view" data-view="profile/awards" aria-labelledby="award-history-title" hidden>
+        <h1 class="sr-only" id="award-history-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
+        <div id="award-controls"></div>
+        <div id="award-results"></div>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
@@ -4441,6 +4726,15 @@ window.RIVER_RECORDED = {
       }
     },
   ],
+  // Demo finishes for the current player. Amounts come from the tournament payout tables.
+  playerAwards: [
+    { eventId: 'balga-soccer-club', place: 1 },
+    { eventId: 'december-open-table', place: 2 },
+    { eventId: 'franklins-december-history', place: 3 },
+    { eventId: 'kenwick-history', place: 4 },
+    { eventId: 'hk-rose-wednesday-turbo', place: 1 },
+    { eventId: 'hk-rose-weekend-ante', place: 2 },
+  ],
   pastEvents: [
     {
       id: 'vic-park-cancelled',
@@ -5236,6 +5530,29 @@ window.RIVER_RECORDED = {
     ['以我的時區顯示日期', 'Display dates using my timezone', '以我的时区显示日期'],
     ['如果希望以你的時區顯示日期，請開啟此選項。', 'Enable if you want dates to be in your time.', '如果希望以你的时区显示日期，请开启此选项。'],
     ['個人資料', 'Profile', '个人资料'],
+    ['基本資料', 'Personal details', '基本资料'],
+    ['錦標賽獎盃櫃', 'Trophy cabinet', '锦标赛奖杯柜'],
+    ['錦標賽獲獎紀錄', 'Tournament prizes', '锦标赛获奖记录'],
+    ['查看全部（{count}）', 'View all ({count})', '查看全部（{count}）'],
+    ['冠軍', '1st', '冠军'],
+    ['亞軍', '2nd', '亚军'],
+    ['季軍', '3rd', '季军'],
+    ['第 {place} 名', 'Place {place}', '第 {place} 名'],
+    ['{rank}紀錄', '{rank} place finishes', '{rank}记录'],
+    ['{rank}，{count} 次', 'Finishes in {rank} place, {count}', '{rank}，{count} 次'],
+    ['累計獎金', 'Total prizes', '累计奖金'],
+    ['最近獲獎', 'Recent prizes', '最近获奖'],
+    ['取消篩選', 'Clear filter', '取消筛选'],
+    ['尚未有獲獎紀錄', 'No tournament prizes yet', '暂无获奖记录'],
+    ['獲得前三名，就會點亮對應的獎盃。', 'Finish in the top three to light up a trophy.', '获得前三名，就会点亮对应的奖杯。'],
+    ['我的名次', 'My place', '我的名次'],
+    ['{count} 人參賽', '{count} players', '{count} 人参赛'],
+    ['{count} 場', '{count} events', '{count} 场'],
+    ['1 場', '1 event', '1 场'],
+    ['獲獎 {count} 場', 'Paid finishes ({count})', '获奖 {count} 场'],
+    ['全部俱樂部', 'All clubs', '全部俱乐部'],
+    ['最新優先', 'Newest first', '最新优先'],
+    ['名次優先', 'Best place first', '名次优先'],
     ['籌碼餘額', 'Chip balance', '筹码余额'],
     ['姓名', 'Full name', '姓名'],
     ['編輯', 'Edit', '编辑'],
@@ -5893,7 +6210,8 @@ window.RIVER_RECORDED = {
       const remaining = total - topPayouts.reduce((sum, amount) => sum + amount, 0);
       payouts = [...topPayouts, remaining];
     }
-    return { guarantee, overlay: source.overlay, pool, payouts: payouts?.filter((amount) => amount > 0).map(formatPrize) };
+    const amounts = payouts?.filter((amount) => amount > 0);
+    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPrize) };
   }
 
   function playerCounts(item) {
@@ -6009,7 +6327,7 @@ window.RIVER_RECORDED = {
     </section>`;
   }
 
-  function standings({ item, past, localized, moneyText = localized }) {
+  function standings({ item, past, localized, moneyText = localized, myPlace }) {
     const prize = prizeData(item, past);
     const podium = ['gold', 'silver', 'bronze'];
     return `${renderPrizeSummary(prize, localized, moneyText)}
@@ -6019,10 +6337,11 @@ window.RIVER_RECORDED = {
       ${prize.payouts ? `<section class="event-detail-section" aria-labelledby="standings-title">
         <h2 id="standings-title">${localized('獎金分配')}</h2>
         <ol class="standings-list" role="list">
-          ${prize.payouts.map((amount, index) => `<li class="standing-row">
+          ${prize.payouts.map((amount, index) => `<li class="standing-row${myPlace === index + 1 ? ' aw-mine' : ''}"${myPlace === index + 1 ? ' tabindex="-1"' : ''}>
             <span class="standing-place">
               ${podium[index] ? `<span class="theme-icon theme-icon--trophy standing-trophy standing-trophy--${podium[index]}" aria-hidden="true"></span>` : ''}
               <span class="standing-number">${index + 1}.</span>
+              ${myPlace === index + 1 ? `<span class="aw-you">${localized('我的名次')}</span>` : ''}
             </span><strong>${moneyText(amount)}</strong>
           </li>`).join('')}
         </ol>
@@ -6053,8 +6372,172 @@ window.RIVER_RECORDED = {
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, playerSearch, players, standings, format, upcomingExchange, prizeData, formatPrize };
 })();
+
+</script>
+<script>
+// Player awards are separate from the account chip balance and cash sessions.
+window.createPlayerAwards = function createPlayerAwards({
+  tournaments, clubs, eventPanels, t, localized, escapeHtml, icon, formatDate,
+}) {
+  const cabinet = document.getElementById('awards');
+  const controls = document.getElementById('award-controls');
+  const results = document.getElementById('award-results');
+  const ranks = [null, '冠軍', '亞軍', '季軍'];
+  const medals = [null, 'gold', 'silver', 'bronze'];
+  const { playerAwards } = window.RIVER_RECORDED;
+  const finishes = new Map(playerAwards.map(({ eventId, place }) => [eventId, place]));
+
+  // Preview states affect this page load only. No account data is written.
+  const preview = new URLSearchParams(location.search).get('awards');
+  const limit = preview === 'none' ? 0 : preview === 'first' ? 1 : Infinity;
+  const records = tournaments.flatMap(item => {
+    const place = finishes.get(item.id);
+    if (!Number.isInteger(place) || place < 1) return [];
+    const club = clubs.find(entry => entry.id === item.clubId);
+    const total = eventPanels.playerCounts(item)?.total;
+    const amount = eventPanels.prizeData(item, true).amounts?.[place - 1];
+    if (!club || !amount || !total || place > total) return [];
+    return [{ item, club, amount, place, total }];
+  }).sort((a, b) => b.item.date.localeCompare(a.item.date) || b.item.time.localeCompare(a.item.time))
+    .slice(0, limit);
+  const counts = ranks.map((_, place) => records.filter(row => row.place === place).length);
+  let activePlace = 0;
+  let clubId = '';
+  let order = 'latest';
+
+  const cup = place => `<span aria-hidden="true" class="theme-icon standing-trophy--${medals[place]}"></span>`;
+  const money = amount => `<b class="money-value">${eventPanels.formatPrize(amount)}</b>`;
+  const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
+
+  function renderCup(place) {
+    const count = counts[place];
+    const rank = t(ranks[place]);
+    return `<button class="aw-cup aw-${medals[place]}" type="button" data-place="${place}"
+        aria-label="${localized('{rank}，{count} 次', { rank, count })}" aria-controls="aw-recent"
+        aria-pressed="${activePlace === place}"${count ? '' : ' disabled'}>
+      ${cup(place)}
+      <span class="aw-plinth"><span>${escapeHtml(rank)}</span><b>× ${count}</b></span>
+    </button>`;
+  }
+
+  function renderRow({ item, club, amount, place, total }) {
+    // Leave the buy-in and guarantee in the event details; the amount here is the player's prize.
+    const title = t(item.title).split(/｜|（| · /, 1)[0];
+    const rank = ranks[place] ? localized(ranks[place]) : localized('第 {place} 名', { place });
+    return `<a class="aw-row" data-route data-award="${escapeHtml(item.id)}"
+        href="#event/${escapeHtml(item.id)}/standings">
+      <span class="aw-rank aw-${medals[place] || 'lower'}">${medals[place] ? cup(place) : ''}${rank}</span>
+      <span class="aw-desc"><strong>${escapeHtml(title)}</strong>
+        <span class="aw-meta"><time datetime="${escapeHtml(item.date)}">${formatDate(item.date, { month: 'short', day: 'numeric' })}</time>
+          <span>${localized(club.name)}</span></span>
+      </span>
+      <span class="aw-payout">${money(amount)}<small>${localized('{count} 人參賽', { count: total })}</small></span>
+      ${icon('chevron')}
+    </a>`;
+  }
+
+  function emptyMessage() {
+    return `<div class="aw-empty"><strong>${localized('尚未有獲獎紀錄')}</strong>
+      <p>${localized('獲得前三名，就會點亮對應的獎盃。')}</p></div>`;
+  }
+
+  function renderRecent() {
+    const recent = cabinet.querySelector('#aw-recent');
+    if (!records.length) {
+      recent.innerHTML = emptyMessage();
+      return;
+    }
+    const rows = activePlace ? records.filter(row => row.place === activePlace) : records.slice(0, 2);
+    const title = activePlace ? localized('{rank}紀錄', { rank: t(ranks[activePlace]) }) : localized('最近獲獎');
+    recent.innerHTML = `<div class="aw-caption"><h3>${title}</h3>
+        ${activePlace ? `<button type="button" class="aw-link" data-place="0">${localized('取消篩選')}</button>` : ''}
+      </div>${rows.map(renderRow).join('')}`;
+  }
+
+  function renderCabinet() {
+    cabinet.innerHTML = `<div class="aw-title"><h2 id="cabinet-title">${localized('錦標賽獎盃櫃')}</h2>
+        ${records.length ? `<a href="#profile/awards" class="aw-link" data-route data-open-results>
+          ${localized('查看全部（{count}）', { count: records.length })}${icon('chevron')}</a>` : ''}
+      </div>
+      <div class="aw-stage">
+        <div class="aw-cups">${[2, 1, 3].map(renderCup).join('')}</div>
+        ${records.length ? `<div class="aw-stage-total"><span>${localized('累計獎金')}</span>${money(sum(records))}</div>` : ''}
+      </div>
+      <div id="aw-recent" aria-live="polite"></div>`;
+    renderRecent();
+  }
+
+  cabinet.addEventListener('click', event => {
+    const button = event.target.closest('button[data-place]');
+    if (!button || button.disabled) return;
+    const selected = Number(button.dataset.place);
+    const previous = activePlace;
+    activePlace = selected === previous ? 0 : selected;
+    for (const entry of cabinet.querySelectorAll('.aw-cup')) {
+      entry.setAttribute('aria-pressed', String(Number(entry.dataset.place) === activePlace));
+    }
+    renderRecent();
+    if (!selected) cabinet.querySelector(`.aw-cup[data-place="${previous}"]`)?.focus({ preventScroll: true });
+  });
+
+  function picker(key, label, art, options, selected) {
+    return `<label class="aw-picker">${icon(art)}
+      <span aria-hidden="true">${localized(options.find(([value]) => value === selected)[1])}</span>${icon('chevron')}
+      <select data-picker="${key}" aria-label="${localized(label)}" aria-controls="award-results">
+        ${options.map(([value, name]) => `<option value="${escapeHtml(value)}"${selected === value ? ' selected' : ''}>${localized(name)}</option>`).join('')}
+      </select>
+    </label>`;
+  }
+
+  function renderHistory() {
+    const rows = records.filter(row => !clubId || row.club.id === clubId);
+    let list;
+    if (order === 'best') {
+      list = rows.sort((a, b) => a.place - b.place).map(renderRow).join('');
+    } else {
+      const months = new Map();
+      for (const row of rows) {
+        const key = row.item.date.slice(0, 7);
+        if (!months.has(key)) months.set(key, []);
+        months.get(key).push(row);
+      }
+      list = [...months.values()].map(group => {
+        const month = formatDate(group[0].item.date, { month: 'long', year: 'numeric' });
+        const count = group.length === 1 ? localized('1 場') : localized('{count} 場', { count: group.length });
+        return `<h2 class="aw-period">${month}<span>${count}</span></h2>${group.map(renderRow).join('')}`;
+      }).join('');
+    }
+    results.innerHTML = list + `<div class="aw-foot"><span>${localized('獲獎 {count} 場', { count: rows.length })}</span>
+      ${money(sum(rows))}</div>`;
+  }
+
+  controls.addEventListener('change', event => {
+    const select = event.target;
+    if (select.dataset.picker === 'club') clubId = select.value;
+    else if (select.dataset.picker === 'order') order = select.value;
+    else return;
+    select.parentElement.querySelector('span').textContent = select.selectedOptions[0].textContent;
+    renderHistory();
+    document.getElementById('app-main').scrollTop = 0;
+  });
+
+  function render() {
+    renderCabinet();
+    if (!records.length) {
+      controls.hidden = true;
+      results.innerHTML = emptyMessage();
+      return;
+    }
+    const choices = clubs.filter(club => records.some(row => row.club === club)).map(club => [club.id, club.name]);
+    controls.innerHTML = picker('club', '主辦俱樂部', 'location', [['', '全部俱樂部'], ...choices], clubId)
+      + picker('order', '排序', 'calendar', [['latest', '最新優先'], ['best', '名次優先']], order);
+    renderHistory();
+  }
+
+  return { render, placeFor: id => records.find(row => row.item.id === id)?.place };
+};
 
 </script>
 <script>
@@ -6096,7 +6579,7 @@ window.RIVER_RECORDED = {
   const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
   const playback = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="rr-pause" d="M8 5v14m8-14v14"/><path class="rr-play" d="m7 5 12 7-12 7Z"/></svg>';
 
-  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = false}) {
+  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = true}) {
     const slides = items(club);
     if (!slides.length) return '';
     const key = scope + '/' + club.id;
@@ -7210,7 +7693,8 @@ const embeddedImageUrls = {
     const past = pastEventIds.has(item.id);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
-    const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language };
+    const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
+    const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language, myPlace };
     let content;
 
     switch (panel) {
@@ -7359,6 +7843,22 @@ const embeddedImageUrls = {
     sizeChat();
   }
 
+  function scrollToAward(row) {
+    const tabs = eventView.querySelector('.event-detail-deck').offsetHeight;
+    const available = main.clientHeight - tabs;
+    const title = eventView.querySelector('#standings-title').getBoundingClientRect();
+    const prize = row.getBoundingClientRect();
+    // Keep the payout heading below the sticky tabs when it fits with the player's rank.
+    const target = prize.bottom - title.top + 16 <= available
+      ? title.top - 8
+      : prize.top - (available - prize.height) / 2;
+    main.scrollTop += target - main.getBoundingClientRect().top - tabs;
+  }
+
+  function isProfileRoute(route) {
+    return route === 'profile' || route === 'profile/awards';
+  }
+
   function updateView() {
     // The notification dialog owns its history entry. Keep the underlying page and draft intact.
     if (location.hash === '#notifications' && activeView) return;
@@ -7378,7 +7878,8 @@ const embeddedImageUrls = {
       <= main.getBoundingClientRect().top + 1;
     const previousScroll = main.scrollTop;
     if (activeRoute) scrollPositions.set(activeRoute, previousScroll);
-    if (next.item && (activeView === clubView || activeView === lobbyView)) {
+    const fromAwards = next.item && isProfileRoute(activeRoute);
+    if (next.item && (activeView === clubView || activeView === lobbyView || fromAwards)) {
       eventParents.set(next.item.id, activeRoute);
     }
     activeView = nextView;
@@ -7403,28 +7904,33 @@ const embeddedImageUrls = {
     });
     headerBrand.hidden = nextView !== lobbyView;
     headerClubTitle.hidden = nextView === lobbyView;
-    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' }[next.route] ?? ''));
+    const pageTitles = { news: '新聞推送', profile: '個人資料', 'profile/awards': '錦標賽獲獎紀錄', settings: '設定', language: '語言' };
+    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? pageTitles[next.route] ?? '');
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
     syncServiceChat(contactClub);
 
     const parent = cash ? `club/${next.item.clubId}/cash` : next.item
       ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${pastEventIds.has(next.item.id) ? 'history' : 'events'}`
-      : next.club ? 'lobby' : 'settings';
-    headerBack.hidden = !next.club && !next.item && next.route !== 'language';
+      : next.club ? 'lobby' : next.route === 'profile/awards' ? 'profile' : 'settings';
+    headerBack.hidden = !next.club && !next.item && !['language', 'profile/awards'].includes(next.route);
     headerBack.href = `#${parent}`;
-    const backLabels = { lobby: '探索', settings: '設定', news: '動態' };
+    const backLabels = { lobby: '探索', settings: '設定', news: '動態', profile: '個人資料', 'profile/awards': '錦標賽獲獎紀錄' };
     const backLabel = cash ? '現金桌' : backLabels[parent] ?? (parent.endsWith('/history') ? '歷史' : '活動');
     headerBack.querySelector('span').textContent = t(backLabel);
 
-    const navView = next.item ? 'lobby' : headerBack.hidden ? next.route : parent;
+    const navView = isProfileRoute(next.route) || (next.item && isProfileRoute(parent))
+      ? 'profile' : next.item ? 'lobby' : headerBack.hidden ? next.route : parent;
     navLinks.forEach((link) => {
       if (link.hash === `#${navView}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
 
     sizeClubContent();
-    if (keepClubHeaderPinned) {
+    const prizeRow = fromAwards && eventView.querySelector('.aw-mine');
+    if (prizeRow) {
+      scrollToAward(prizeRow);
+    } else if (keepClubHeaderPinned) {
       pinClubHeader();
     } else if (eventTabsPinned) {
       main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
@@ -7437,10 +7943,10 @@ const embeddedImageUrls = {
     syncClubScroll();
     if (moveFocus) {
       const heading = nextView.querySelector('h1');
-      const focusTarget = switchingClubTabs
+      const focusTarget = prizeRow || (switchingClubTabs
         ? clubDetail.querySelector('.club-tabs [aria-current="page"]')
         : switchingEventTabs ? eventView.querySelector('.event-detail-tabs [aria-current="page"]')
-        : main.scrollTop > 0 ? main : heading ?? main;
+        : main.scrollTop > 0 ? main : heading ?? main);
       focusTarget.focus({ preventScroll: true });
     }
   }
@@ -7952,6 +8458,11 @@ const embeddedImageUrls = {
     }
   });
 
+  const awards = window.createPlayerAwards({
+    tournaments: pastEvents.filter(hasEventResults), clubs, eventPanels,
+    t, localized, escapeHtml, icon, formatDate,
+  });
+
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
@@ -7973,6 +8484,7 @@ const embeddedImageUrls = {
     renderClubList();
     renderNewsFeed();
     renderPlayerProfile();
+    awards.render();
   }
 
   languageChoices.forEach((choice) => choice.addEventListener('change', () => {

@@ -202,6 +202,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="club-slides.css">
 <link rel="stylesheet" href="notification-center.css">
+<link rel="stylesheet" href="player-awards.css">
 
 
 
@@ -384,24 +385,34 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <span data-i18n>編輯</span>
           </button>
         </div>
-        <dl class="player-details">
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
-            <dd id="player-full-name"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
-            <dd id="player-email"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
-            <dd id="player-phone"></dd>
-          </div>
-          <div>
-            <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
-            <dd id="player-visibility"></dd>
-          </div>
-        </dl>
+        <details class="aw-c-detail">
+          <summary><span data-i18n>基本資料</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary>
+          <dl class="player-details">
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-account"/></svg><span data-i18n>姓名</span></dt>
+              <dd id="player-full-name"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg><span data-i18n>電子郵件</span></dt>
+              <dd id="player-email"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span data-i18n>電話號碼</span></dt>
+              <dd id="player-phone"></dd>
+            </div>
+            <div>
+              <dt><svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg><span data-i18n>玩家列表中的姓名與頭像</span></dt>
+              <dd id="player-visibility"></dd>
+            </div>
+          </dl>
+        </details>
+        <section id="awards" aria-labelledby="cabinet-title"></section>
+      </section>
+
+      <section id="award-history" class="app-view" data-view="profile/awards" aria-labelledby="award-history-title" hidden>
+        <h1 class="sr-only" id="award-history-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
+        <div id="award-controls"></div>
+        <div id="award-results"></div>
       </section>
 
       <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
@@ -633,6 +644,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="ui-translations.js"></script>
 <script src="recorded-translations.js"></script>
 <script src="event-panels.js"></script>
+<script src="player-awards.js"></script>
 <script src="club-slides.js"></script>
 <script src="app.js"></script>
 <script src="notification-center.js"></script>

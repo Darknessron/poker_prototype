@@ -908,7 +908,8 @@
     const past = pastEventIds.has(item.id);
     const showResults = hasEventResults(item);
     const path = `#event/${escapeHtml(item.id)}`;
-    const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language };
+    const myPlace = isProfileRoute(eventParents.get(item.id)) ? awards.placeFor(item.id) : undefined;
+    const panelOptions = { item, past: showResults, t, localized, icon, themeIcon, moneyText, language, myPlace };
     let content;
 
     switch (panel) {
@@ -1057,6 +1058,22 @@
     sizeChat();
   }
 
+  function scrollToAward(row) {
+    const tabs = eventView.querySelector('.event-detail-deck').offsetHeight;
+    const available = main.clientHeight - tabs;
+    const title = eventView.querySelector('#standings-title').getBoundingClientRect();
+    const prize = row.getBoundingClientRect();
+    // Keep the payout heading below the sticky tabs when it fits with the player's rank.
+    const target = prize.bottom - title.top + 16 <= available
+      ? title.top - 8
+      : prize.top - (available - prize.height) / 2;
+    main.scrollTop += target - main.getBoundingClientRect().top - tabs;
+  }
+
+  function isProfileRoute(route) {
+    return route === 'profile' || route === 'profile/awards';
+  }
+
   function updateView() {
     // The notification dialog owns its history entry. Keep the underlying page and draft intact.
     if (location.hash === '#notifications' && activeView) return;
@@ -1076,7 +1093,8 @@
       <= main.getBoundingClientRect().top + 1;
     const previousScroll = main.scrollTop;
     if (activeRoute) scrollPositions.set(activeRoute, previousScroll);
-    if (next.item && (activeView === clubView || activeView === lobbyView)) {
+    const fromAwards = next.item && isProfileRoute(activeRoute);
+    if (next.item && (activeView === clubView || activeView === lobbyView || fromAwards)) {
       eventParents.set(next.item.id, activeRoute);
     }
     activeView = nextView;
@@ -1101,28 +1119,33 @@
     });
     headerBrand.hidden = nextView !== lobbyView;
     headerClubTitle.hidden = nextView === lobbyView;
-    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? ({ news: '新聞推送', profile: '個人資料', settings: '設定', language: '語言' }[next.route] ?? ''));
+    const pageTitles = { news: '新聞推送', profile: '個人資料', 'profile/awards': '錦標賽獲獎紀錄', settings: '設定', language: '語言' };
+    headerClubTitle.textContent = t(next.item ? (cash ? '現金桌詳情' : '活動詳情') : next.club?.name ?? pageTitles[next.route] ?? '');
     shareButton.hidden = !next.item;
     renderShortcuts(contactClub);
     syncServiceChat(contactClub);
 
     const parent = cash ? `club/${next.item.clubId}/cash` : next.item
       ? eventParents.get(next.item.id) ?? `club/${next.item.clubId}/${pastEventIds.has(next.item.id) ? 'history' : 'events'}`
-      : next.club ? 'lobby' : 'settings';
-    headerBack.hidden = !next.club && !next.item && next.route !== 'language';
+      : next.club ? 'lobby' : next.route === 'profile/awards' ? 'profile' : 'settings';
+    headerBack.hidden = !next.club && !next.item && !['language', 'profile/awards'].includes(next.route);
     headerBack.href = `#${parent}`;
-    const backLabels = { lobby: '探索', settings: '設定', news: '動態' };
+    const backLabels = { lobby: '探索', settings: '設定', news: '動態', profile: '個人資料', 'profile/awards': '錦標賽獲獎紀錄' };
     const backLabel = cash ? '現金桌' : backLabels[parent] ?? (parent.endsWith('/history') ? '歷史' : '活動');
     headerBack.querySelector('span').textContent = t(backLabel);
 
-    const navView = next.item ? 'lobby' : headerBack.hidden ? next.route : parent;
+    const navView = isProfileRoute(next.route) || (next.item && isProfileRoute(parent))
+      ? 'profile' : next.item ? 'lobby' : headerBack.hidden ? next.route : parent;
     navLinks.forEach((link) => {
       if (link.hash === `#${navView}`) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
 
     sizeClubContent();
-    if (keepClubHeaderPinned) {
+    const prizeRow = fromAwards && eventView.querySelector('.aw-mine');
+    if (prizeRow) {
+      scrollToAward(prizeRow);
+    } else if (keepClubHeaderPinned) {
       pinClubHeader();
     } else if (eventTabsPinned) {
       main.scrollTop += eventView.querySelector('.detail-context').getBoundingClientRect().bottom
@@ -1135,10 +1158,10 @@
     syncClubScroll();
     if (moveFocus) {
       const heading = nextView.querySelector('h1');
-      const focusTarget = switchingClubTabs
+      const focusTarget = prizeRow || (switchingClubTabs
         ? clubDetail.querySelector('.club-tabs [aria-current="page"]')
         : switchingEventTabs ? eventView.querySelector('.event-detail-tabs [aria-current="page"]')
-        : main.scrollTop > 0 ? main : heading ?? main;
+        : main.scrollTop > 0 ? main : heading ?? main);
       focusTarget.focus({ preventScroll: true });
     }
   }
@@ -1650,6 +1673,11 @@
     }
   });
 
+  const awards = window.createPlayerAwards({
+    tournaments: pastEvents.filter(hasEventResults), clubs, eventPanels,
+    t, localized, escapeHtml, icon, formatDate,
+  });
+
   function renderLanguage() {
     document.documentElement.lang = language;
     document.title = t(pageTitle);
@@ -1671,6 +1699,7 @@
     renderClubList();
     renderNewsFeed();
     renderPlayerProfile();
+    awards.render();
   }
 
   languageChoices.forEach((choice) => choice.addEventListener('change', () => {

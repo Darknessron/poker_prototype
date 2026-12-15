@@ -36,7 +36,7 @@
   const arrow = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
   const playback = '<svg aria-hidden="true" viewBox="0 0 24 24"><path class="rr-pause" d="M8 5v14m8-14v14"/><path class="rr-play" d="m7 5 12 7-12 7Z"/></svg>';
 
-  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = false}) {
+  function render(club, artwork, {lang, name, scope, player = false, autoplay = true, showControls = true}) {
     const slides = items(club);
     if (!slides.length) return '';
     const key = scope + '/' + club.id;

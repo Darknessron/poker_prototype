@@ -620,6 +620,15 @@ window.RIVER_RECORDED = {
       }
     },
   ],
+  // Demo finishes for the current player. Amounts come from the tournament payout tables.
+  playerAwards: [
+    { eventId: 'balga-soccer-club', place: 1 },
+    { eventId: 'december-open-table', place: 2 },
+    { eventId: 'franklins-december-history', place: 3 },
+    { eventId: 'kenwick-history', place: 4 },
+    { eventId: 'hk-rose-wednesday-turbo', place: 1 },
+    { eventId: 'hk-rose-weekend-ante', place: 2 },
+  ],
   pastEvents: [
     {
       id: 'vic-park-cancelled',

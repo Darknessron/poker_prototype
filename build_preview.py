@@ -4,7 +4,7 @@ import re
 
 page = Path("index.html").read_text()
 css = Path("styles.css").read_text()
-names = ("recorded-content.js", "ui-translations.js", "recorded-translations.js", "event-panels.js", "club-slides.js", "app.js", "notification-center.js")
+names = ("recorded-content.js", "ui-translations.js", "recorded-translations.js", "event-panels.js", "player-awards.js", "club-slides.js", "app.js", "notification-center.js")
 scripts = [Path(name).read_text() for name in names]
 
 def asset_url(name, mime_type):
@@ -31,7 +31,7 @@ for name in ("barlow-ofl.txt", "noto-sans-ofl.txt"):
     assert "-->" not in notice
     font_notices.append(f"<!--\n{notice}\n-->\n")
 page = page.replace('<link rel="stylesheet" href="styles.css">', ''.join(font_notices) + '<style>\n' + css + '</style>')
-for stylesheet in ('club-slides.css', 'notification-center.css'):
+for stylesheet in ('club-slides.css', 'notification-center.css', 'player-awards.css'):
     page = page.replace(f'<link rel="stylesheet" href="{stylesheet}">', '<style>\n' + Path(stylesheet).read_text() + '</style>')
 for name, source in zip(names, scripts):
     page = page.replace(f'  <script defer src="{name}"></script>\n', '')
