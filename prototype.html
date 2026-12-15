@@ -1062,7 +1062,7 @@ a, button, summary {
 }
 .event-main :is(.icon, .theme-icon), .buyins-label .icon { color: var(--rr-action); }
 .event-main-address-row .icon { margin-block-start: var(--rr-4); }
-.event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address,
+.event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address, .event-main-copy,
 .event-detail-row + .event-detail-row, .buyins-row + .buyins-row,
 .buyins-meta + .buyins-entry, .buyins-entry > :is(dl, details) + :is(dl, details),
 .participant-row:not([hidden]) ~ .participant-row, .standing-row + .standing-row {
@@ -1792,7 +1792,7 @@ a, button, summary {
 #event {
   container: event / inline-size;
   display: flex;
-  min-height: 100%;
+  min-height: calc(100% + var(--event-scroll-floor, 0px));
   flex-direction: column;
 }
 .event-detail-deck {
@@ -1858,17 +1858,20 @@ a, button, summary {
 }
 .event-more summary::-webkit-details-marker { display:none; }
 .event-more[open] summary .icon { transform:rotate(90deg); }
-.event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
+.event-more .event-main-copy, .event-more .event-main-address {
+  padding-block: var(--rr-8) calc(var(--rr-12) + var(--surface-inset));
+}
 .event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
 .event-main-summary .event-more { padding:0; margin:0; border-radius:0; box-shadow:none; }
-.event-main > .event-more:not([open]) {
+/* Keep the summary and its surface anchored while the body expands below. */
+.event-main > .event-more {
   position: relative;
   isolation: isolate;
   background: transparent;
   box-shadow: none;
   margin-block: calc(-1 * var(--rr-4));
 }
-.event-main > .event-more:not([open])::before {
+.event-main > .event-more::before {
   content: "";
   position: absolute;
   inset: var(--surface-inset) 0;
@@ -1878,7 +1881,7 @@ a, button, summary {
   border-radius: var(--rr-control-radius);
   box-shadow: var(--rr-card-shadow);
 }
-.event-main > .event-more:not([open]) summary:hover { background: transparent; }
+.event-main > .event-more summary:hover { background: transparent; }
 .event-main > .event-more:not([open]):hover::before { background: var(--rr-hover); }
 .event-main .event-cancelled { margin-inline: var(--pad); padding: var(--rr-12); }
 .roster-tools {
@@ -6307,7 +6310,26 @@ const embeddedImageUrls = {
     return Boolean(item && pastEventIds.has(item.id) && item.source?.status !== 'Event cancelled');
   }
 
+  // Keep the current scroll offset valid when folding a section near the end.
+  // Release the extra space as the reader scrolls back up.
+  let eventScrollFloor = 0;
+  function setEventScrollFloor(offset) {
+    if (eventScrollFloor === offset) return;
+    eventScrollFloor = offset;
+    eventView.style.setProperty('--event-scroll-floor', `${offset}px`);
+  }
+  eventView.addEventListener('click', event => {
+    const summary = event.target.closest('.event-more[open] > summary');
+    if (summary) setEventScrollFloor(Math.max(0, main.scrollTop));
+  });
+  main.addEventListener('scroll', () => {
+    if (activeView === eventView && main.scrollTop < eventScrollFloor) {
+      setEventScrollFloor(Math.max(0, main.scrollTop));
+    }
+  }, { passive: true });
+
   function renderEvent(item, club, panel) {
+    setEventScrollFloor(0);
     const past = pastEventIds.has(item.id);
     const registration = ['overview', 'participation'].includes(panel) && registrationOpen(item);
     const showResults = hasEventResults(item);

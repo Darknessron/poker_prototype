@@ -833,7 +833,26 @@
     return Boolean(item && pastEventIds.has(item.id) && item.source?.status !== 'Event cancelled');
   }
 
+  // Keep the current scroll offset valid when folding a section near the end.
+  // Release the extra space as the reader scrolls back up.
+  let eventScrollFloor = 0;
+  function setEventScrollFloor(offset) {
+    if (eventScrollFloor === offset) return;
+    eventScrollFloor = offset;
+    eventView.style.setProperty('--event-scroll-floor', `${offset}px`);
+  }
+  eventView.addEventListener('click', event => {
+    const summary = event.target.closest('.event-more[open] > summary');
+    if (summary) setEventScrollFloor(Math.max(0, main.scrollTop));
+  });
+  main.addEventListener('scroll', () => {
+    if (activeView === eventView && main.scrollTop < eventScrollFloor) {
+      setEventScrollFloor(Math.max(0, main.scrollTop));
+    }
+  }, { passive: true });
+
   function renderEvent(item, club, panel) {
+    setEventScrollFloor(0);
     const past = pastEventIds.has(item.id);
     const registration = ['overview', 'participation'].includes(panel) && registrationOpen(item);
     const showResults = hasEventResults(item);

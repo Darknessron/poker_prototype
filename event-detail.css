@@ -2,7 +2,7 @@
 #event {
   container: event / inline-size;
   display: flex;
-  min-height: 100%;
+  min-height: calc(100% + var(--event-scroll-floor, 0px));
   flex-direction: column;
 }
 .event-detail-deck {
@@ -68,17 +68,20 @@
 }
 .event-more summary::-webkit-details-marker { display:none; }
 .event-more[open] summary .icon { transform:rotate(90deg); }
-.event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
+.event-more .event-main-copy, .event-more .event-main-address {
+  padding-block: var(--rr-8) calc(var(--rr-12) + var(--surface-inset));
+}
 .event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
 .event-main-summary .event-more { padding:0; margin:0; border-radius:0; box-shadow:none; }
-.event-main > .event-more:not([open]) {
+/* Keep the summary and its surface anchored while the body expands below. */
+.event-main > .event-more {
   position: relative;
   isolation: isolate;
   background: transparent;
   box-shadow: none;
   margin-block: calc(-1 * var(--rr-4));
 }
-.event-main > .event-more:not([open])::before {
+.event-main > .event-more::before {
   content: "";
   position: absolute;
   inset: var(--surface-inset) 0;
@@ -88,7 +91,7 @@
   border-radius: var(--rr-control-radius);
   box-shadow: var(--rr-card-shadow);
 }
-.event-main > .event-more:not([open]) summary:hover { background: transparent; }
+.event-main > .event-more summary:hover { background: transparent; }
 .event-main > .event-more:not([open]):hover::before { background: var(--rr-hover); }
 .event-main .event-cancelled { margin-inline: var(--pad); padding: var(--rr-12); }
 .roster-tools {

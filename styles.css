@@ -817,7 +817,7 @@ a, button, summary {
 }
 .event-main :is(.icon, .theme-icon), .buyins-label .icon { color: var(--rr-action); }
 .event-main-address-row .icon { margin-block-start: var(--rr-4); }
-.event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address,
+.event-main-summary > * + *, .event-main-row + .event-main-row, .event-main-address, .event-main-copy,
 .event-detail-row + .event-detail-row, .buyins-row + .buyins-row,
 .buyins-meta + .buyins-entry, .buyins-entry > :is(dl, details) + :is(dl, details),
 .participant-row:not([hidden]) ~ .participant-row, .standing-row + .standing-row {
