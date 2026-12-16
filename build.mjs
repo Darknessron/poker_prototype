@@ -15,3 +15,5 @@ for (const [name, file, output] of targets) {
   mkdirSync(new URL('.', entry), { recursive: true })
   copyFileSync(new URL(file, source), entry)
 }
+
+copyFileSync(new URL('downloads/riverroom.apk', root), new URL('dist/riverroom.apk', root))
