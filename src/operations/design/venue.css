@@ -1,0 +1,120 @@
+/* Keep the original artwork at the same ratio as the player's 1200 x 488 banner. */
+.club-settings{
+  display:grid;
+  grid-template-columns:minmax(0,1.46fr) minmax(18rem,1fr);
+  align-items:start;
+  padding:clamp(1.375rem,2vw,2rem);
+  gap:clamp(1.75rem,2.75vw,3rem)
+}
+.club-library,.club-info,.club-active,.club-banner{min-width:0}
+.club-library-head,.club-destination a{display:flex;align-items:center;gap:var(--rr-12)}
+.club-library-head{justify-content:space-between}
+.club-library-head{margin-bottom:var(--rr-20)}
+.club-library-head .note,.club-banner .note{color:var(--rr-subtle);font-variant-numeric:tabular-nums}
+.club-banner{margin:0}
+.club-art{
+  position:relative;
+  isolation:isolate;
+  container-type:inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  min-width:0;
+  width:100%;
+  overflow:hidden;
+  border-radius:var(--rr-panel-radius);
+  background:var(--rr-carbon);
+  color:var(--rr-white)
+}
+/* Reserve the artwork height, but let lengthy captions wrap and grow the grid. */
+.club-art::before{content:"";grid-area:1/1;width:100%;aspect-ratio:1200/488}
+.club-art .club-photo,.club-art .editor-slide-thumb{
+  position:absolute;inset:0;
+  width:100%;height:100%;min-height:0;aspect-ratio:auto;
+  object-fit:contain;filter:none;border-radius:0;border:0
+}
+.club-art:has(img):has([data-cover-title]:not(:empty),[data-cover-meta]:not(:empty))::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,#050505b0,#06060699 62%,transparent 93%);
+  pointer-events:none
+}
+.club-art .club-art-copy{
+  grid-area:1/1;position:relative;z-index:1;
+  align-self:center;
+  display:grid;gap:clamp(4px,1.4cqi,10px);
+  padding:4.5cqi 0 4.5cqi 5.5cqi;
+  width:74%;min-width:0;
+  color:var(--rr-white);text-align:left;overflow-wrap:anywhere;
+  text-shadow:0 1px 4px #080808
+}
+.club-art:not(:has(img)) .club-art-copy,.club-art-copy :empty{display:none}
+.club-art [data-cover-title]{
+  font:600 clamp(1.125rem,6.25cqi,2.5rem)/1.32 var(--rr-display);
+  letter-spacing:-.018em;
+  text-wrap:balance
+}
+.club-art [data-cover-meta]{
+  font:500 clamp(.8125rem,3.25cqi,1.125rem)/1.42 var(--rr-family);
+  color:#f0f0ed;font-variant-numeric:tabular-nums
+}
+.club-art-link{display:block;border-radius:var(--rr-panel-radius)}
+button.club-art-link{width:100%;padding:0;border:0;background:none}
+.club-art [data-cover-pool]{font-size:clamp(.8125rem,3.5cqi,1.25rem);color:var(--rr-accent);font-weight:600}
+.club-destination button.club-art-link{
+  display:flex;gap:var(--rr-8);align-items:center;min-height:var(--rr-hit);font-size:var(--rr-note);
+  color:var(--rr-action);text-align:left;overflow-wrap:anywhere;
+}
+.club-destination button.club-art-link .ico{flex:none;transform:none}
+.club-art-link:hover .club-photo{filter:brightness(1.1)}
+.club-destination{display:flex;align-items:center;min-height:var(--rr-hit);margin-top:var(--rr-8)}
+.club-destination a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club-destination a{width:fit-content;max-width:100%;min-height:var(--rr-hit);font-size:var(--rr-note);color:var(--rr-action)}
+.club-destination .ico{transform:rotate(-45deg);width:1rem}
+.club-thumbs{display:flex;gap:var(--rr-12);margin-top:var(--rr-16);overflow-x:auto;padding:5px;margin-inline:-5px}
+.club-thumbs button{
+  position:relative;flex:0 0 calc((100% - 1.5rem)/3);min-height:var(--rr-hit);
+  border-radius:var(--rr-control-radius);overflow:hidden;
+  background:var(--rr-carbon)
+}
+.club-thumbs img{display:block;width:100%;height:auto;aspect-ratio:1200/488;object-fit:contain}
+.club-thumbs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--rr-surface),0 0 0 4px var(--rr-carbon)}
+.club-thumbs button[aria-pressed=true]::before{
+  content:"";position:absolute;left:9px;top:9px;
+  width:18px;height:18px;border-radius:50%;background:var(--rr-accent)
+}
+.club-thumbs button[aria-pressed=true]::after{
+  content:"";position:absolute;top:14px;left:14px;width:9px;height:5px;
+  border-left:2px solid var(--rr-ink,var(--rr-carbon));border-bottom:2px solid var(--rr-carbon);transform:rotate(-45deg)
+}
+.club-thumbs button:focus-visible{outline:3px solid var(--rr-carbon);outline-offset:2px}
+.club-thumbs button:hover img{filter:brightness(1.15)}
+.club-info dl{margin-top:1.25rem}
+.club-info dl>div{padding:.75rem 0;border-top:1px solid var(--rr-line);overflow-wrap:anywhere}
+.club-info dd a{color:var(--rr-action);text-decoration:underline;text-underline-offset:3px}
+.editor-slide-fields select{max-width:100%;text-overflow:ellipsis}
+.club-info dt{font-size:var(--rr-note);color:var(--rr-subtle)}
+.club-info dd{margin-top:var(--rr-4);font-size:var(--rr-body);line-height:1.7;font-variant-numeric:tabular-nums}
+.editor-slide-body{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.editor-slide-media .club-art{border-radius:var(--rr-control-radius)}
+.editor-slide-thumb img{object-fit:contain}
+.editor-slide-thumb:has(img){background:var(--rr-carbon)}
+.editor-slide-fields input[type=url]{direction:ltr;text-align:left}
+.editor-slide-fields .editor-help{font-size:.875rem;line-height:1.45}
+[data-club-slide] summary{min-height:var(--rr-hit)}
+[data-club-slide] summary:focus-visible{outline-offset:1px}
+.cash-table .cash-meta{margin-top:var(--rr-4)}
+/* Make room for the live dashboard rows before the activity feed. */
+.schedule-panel .table-wrap{padding-inline:1.125rem}
+.schedule-panel .schedule-table :is(th,td){padding-inline:.375rem}
+.schedule-panel .schedule-table :is(th,td):first-child{padding-inline-start:0}
+.schedule-panel .schedule-table :is(th,td):last-child{padding-inline-end:0}
+.schedule-table .num,.schedule-table .cell-title{font-size:.875rem}
+@media(max-width:1280px){
+ .dash-grid:has(.schedule-table){grid-template-columns:minmax(0,1fr);grid-template-areas:"schedule" "activity"}
+ .dash-grid:has(.schedule-table) .activity-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+ .dash-grid:has(.schedule-table) .activity-feed li+li{border-top:0}
+}
+@media(max-width:1440px){
+ .dash-grid:lang(en):has(.schedule-table){grid-template-columns:minmax(0,1fr);grid-template-areas:"schedule" "activity"}
+ .dash-grid:lang(en):has(.schedule-table) .activity-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+ .dash-grid:lang(en):has(.schedule-table) .activity-feed li+li{border-top:0}
+}

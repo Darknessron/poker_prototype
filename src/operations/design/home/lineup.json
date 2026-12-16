@@ -1,0 +1,38 @@
+{
+  "player": "451352919dcbf903a6d6c286bee30fdd189127ad76897a9fdb49869c08197814",
+  "items": [
+    {
+      "id": "mystery",
+      "file": "mystery.webp",
+      "title": [
+        "週日神秘賞金賽",
+        "周日神秘赏金赛",
+        "Sunday Mystery Bounty"
+      ],
+      "caption": "12/20　14:00 HKT",
+      "sha256": "a83e1cb939adc104a20946c5ea4ee5ba1e99294a4404f1ced8a99069702dea22"
+    },
+    {
+      "id": "pressure",
+      "file": "studio-stack-banner.webp",
+      "title": [
+        "週三高壓賽",
+        "周三高压赛",
+        "Wednesday High Pressure"
+      ],
+      "caption": "12/16　19:00 HKT",
+      "sha256": "8022181ea642d4a34459f6ee711e63cf46c20ea481fb1ad424bd36484823b126"
+    },
+    {
+      "id": "friday",
+      "file": "studio-cash-banner.webp",
+      "title": [
+        "週五閃電賽",
+        "周五闪电赛",
+        "Friday Turbo"
+      ],
+      "caption": "12/18　19:00 HKT",
+      "sha256": "dacfaf448f9c4a720d39e64454c0c273b6e459f0f2c4b401b6a943aef6b1555d"
+    }
+  ]
+}

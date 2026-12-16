@@ -1,0 +1,233 @@
+/* River Room desktop. The underlying palette, type ramp and input states are VELLUM's. */
+:root[data-rr-theme="vellum"] body.rr-ops {
+  --rail-width: 13.75rem;
+  --rr-gutter: clamp(1.5rem,2.15vw,2.5rem);
+  --rr-panel-radius: 1.25rem;
+  --rr-control-radius: .75rem;
+  --rr-card-shadow: 0 8px 24px #1a1a1a0a;
+  --rr-shadow: 0 6px 18px #1a1a1a0a;
+  --rr-row-min: 4rem;
+  --bar-height: 5.25rem;
+  --rr-hit: 2.5rem;
+  background: radial-gradient(ellipse 39rem 27rem at 22rem 0,#fff34436,transparent),var(--rr-page);
+  background-attachment: fixed;
+}
+html {scrollbar-gutter:stable}
+.rr-ops :is(h1,h2,.metric-value){font-weight:var(--rr-semibold);letter-spacing:-.025em}
+.rr-ops .main{padding-top:.375rem;padding-bottom:2.5rem}
+.sidebar{border-color:#1a1a1a0e}
+.nav{padding-top:.875rem;gap:2px}
+.nav-label{font-size:.8125rem;font-weight:500;margin:0 .875rem .375rem}
+.nav-label:not(:first-child){margin-top:1.375rem}
+.nav-link{min-height:2.875rem;gap:.8125rem;padding-inline:.875rem;font-size:.9375rem;border-radius:.875rem}
+.nav-link .ico{color:var(--rr-carbon);stroke-width:1.75}
+.nav-link::before{inset:0}
+.nav-link[aria-current=page]{font-weight:600}
+.nav-link[aria-current=page]::before{box-shadow:0 3px 12px #1a1a1a05}
+.sidebar .brand{margin-inline-start:.375rem}
+.side-foot{padding-block-start:.75rem}
+.side-foot .reset-data,.side-foot .ico{font-size:.875rem;color:var(--rr-subtle)}
+.head-section{font-size:.9375rem}
+.top-actions{gap:1.125rem}
+.top-actions .logout{font-weight:500}
+.page-head{margin-bottom:1.375rem;min-height:2.75rem}
+.head-actions .btn{min-height:2.75rem;padding-inline:1.25rem;font-size:.9375rem}
+.head-actions .btn::before, .tabs .tab::before, .filterbar .control-box::before{inset:-1px}
+.head-actions .btn.primary::before{box-shadow:none}
+.tabs:not(.order-tabs)::before{inset:0;background:#ffffffa8}
+.tabs:not(.order-tabs) .tab {min-height:2.5rem;padding-inline:1.125rem}
+.tab[aria-pressed=true]{font-weight:600}
+.tabs .tab[aria-pressed=true]::before{inset:-1px;box-shadow:0 4px 14px #1a1a1a10}
+.control-box .ico,.control-box>input::placeholder{color:var(--rr-subtle)}
+.filterbar .control-box{min-height:2.75rem}
+.filterbar .control-box::before {background:#fffffff2;box-shadow:var(--rr-shadow)}
+.filterbar {margin-bottom:1.125rem}
+.rr-ops .panel,.metric{border-radius:var(--rr-panel-radius)}
+.metrics{gap:1rem}
+.metric{padding:1.25rem 1.375rem;gap:1rem;min-height:7.125rem}
+.metric-icon.vellum-icon{width:2.875rem;height:2.875rem;border-radius:50%}
+.metric-icon .ico{width:1.375rem;height:1.375rem}
+.metric-arrow{width:1.125rem}
+.metric-data{gap:2px}
+.dash-grid{align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(21rem,35%);gap:1.25rem}
+.panel-head{padding:1.125rem 1.5rem .625rem}
+.schedule-panel{display:flex;flex-direction:column;min-width:0}
+.schedule-panel .empty{flex:1;align-content:center;gap:.5rem;padding:1.25rem 1rem 2.5rem}
+.schedule-panel .empty>.ico{display:none}
+.schedule-panel .empty::before{content:"";width:7.5rem;height:5.625rem;background:url("empty-schedule.svg") center/contain no-repeat}
+.schedule-panel .empty strong{font-weight:500;font-size:.9375rem;color:var(--rr-subtle)}
+.activity-feed{padding:0 1.5rem .875rem}
+.activity-feed li button{min-height:4.625rem;gap:.875rem}
+.activity-icon{border-radius:50%;width:2.5rem;height:2.5rem}
+.activity-feed .cell-sub{margin-top:3px;white-space:normal;overflow-wrap:anywhere;text-overflow:clip;text-wrap:pretty}
+.table-wrap{padding:.125rem 1.5rem .375rem}
+.table-wrap table{font-size:.9375rem;line-height:1.45}
+.table-wrap th{font-size:.875rem;height:3.25rem;font-weight:500}
+.table-wrap :is(th,td){border-color:var(--rr-line)}
+.table-wrap .cell-sub,.table-wrap .badge,.table-wrap .event-range,.table-wrap .text-button{font-size:.875rem}
+.table-wrap .cell-title{font-weight:500}
+.table-wrap .money{white-space:nowrap}
+.table-wrap .icon-btn:hover{background:var(--rr-cloud)}
+.tournament-table .event-range {white-space:nowrap;gap:.25rem .75rem}
+.tournament-table :is(th,td):nth-child(5){width:8.25rem}
+.tournament-table :is(th,td):nth-child(6){width:6.375rem}
+.tournament-table :is(th,td):nth-child(7){width:5.75rem}
+.table-wrap .status-trigger{font-weight:500;min-height:2.5rem}
+.badge:is(.published,.sent){font-weight:500}
+.news-thumb{filter:none}
+.drawer {width:min(42.5rem,100vw);max-height:100dvh;border-radius:1.25rem 0 0 1.25rem}
+.drawer.wide{width:min(54rem,100vw)}
+.drawer-titlebar,.drawer-footer{min-height:4.875rem}
+.drawer-footer .btn{min-height:2.75rem;padding-inline:1.25rem}
+.drawer-scroll{scrollbar-gutter:stable}
+.drawer .field{gap:.375rem}
+:where(.drawer,.confirm-dialog,.login-panel) .field :is(input:not([type=checkbox],[type=radio]),select,textarea){border-radius:.75rem}
+.confirm-dialog{border-radius:1.25rem}
+@media(max-width:86rem){
+  :root[data-rr-theme="vellum"] body.rr-ops{--rail-width:13rem;--rr-gutter:1.5rem}
+  .metric{padding-inline:1rem;gap:.75rem}
+  .table-wrap{padding-inline:1.125rem}
+  .dash-grid{grid-template-columns:minmax(0,1fr) minmax(20rem,36%);grid-template-areas:"schedule activity"}
+  .activity-feed{display:block;padding-inline:1.125rem}
+  .activity-feed li+li{border-top:1px solid var(--rr-line)}
+  .panel-head{padding-inline:1.125rem}
+  .tabs:not(.order-tabs) .tab{padding-inline:.875rem}
+}
+@media(max-width:75rem){
+  :root[data-rr-theme="vellum"] body.rr-ops{--rr-gutter:1.125rem}
+  .metric{padding-inline:.875rem;gap:.625rem}
+  .metric-icon.vellum-icon{width:2.25rem;height:2.25rem}
+  .metric-arrow{display:none}
+  .table-wrap table{font-size:.875rem}
+  .tabs:not(.order-tabs) .tab{padding-inline:.625rem}
+  .tournament-table :is(th,td):nth-child(n+5){width:auto}
+  .table-wrap{padding-inline:1rem}
+  .page-head .btn{padding-inline:1rem}
+  .dash-grid{grid-template-columns:minmax(0,1fr) 19.5rem}
+}
+@media(max-height:775px){
+  :root[data-rr-theme="vellum"] body.rr-ops{--bar-height:4.5rem}
+  .nav{padding-top:.25rem}
+  .nav-link{min-height:2.625rem}
+  .nav-label:not(:first-child){margin-top:1rem}
+}
+
+/* Keep the chip view switch, filters and first table row on the same baselines. */
+.ledger-tabs{flex:none;flex-wrap:nowrap;white-space:nowrap}
+.ledger-tabs .tab[aria-pressed]{font-weight:var(--rr-medium)}
+.ledger-tabs .pending-count{display:none}
+[data-view="orders"] .filters>.control:has(select){width:12rem}
+@media(max-width:75rem){
+  .ledger-tabs .ledger-unpaid-pill{padding-inline:var(--rr-8)}
+  .ledger-tabs .pending-count{display:inline}
+  .ledger-tabs .pending-label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-view="orders"] .filters>.control:has(select){width:10.25rem}
+}
+[data-view="orders"] :is(.ledger-table,.order-table) td:first-child {line-height:1.375rem}
+.order-table .order-identity {font:inherit;font-weight:var(--rr-medium);line-height:1.375rem}
+.order-table .order-identity .cell-sub {font-weight:var(--rr-regular)}
+.order-table .order-identity:hover .cell-sub {text-decoration:none}
+
+/* Keep navigation beside the heading and all filters on the same line. */
+:is([data-view="tournaments"],[data-view="cash"],[data-view="orders"]) .page-head{min-height:3rem}
+.page-head>div:first-child:has(.tabs){
+  display:flex;
+  align-items:center;
+  gap:var(--rr-20)
+}
+.page-head:has(.tabs) :is(.tabs,p){margin:0}
+.filterbar:has(.date-range), .filters:has(.date-range){flex-wrap:nowrap}
+.filters:has(.date-range){flex:1 1 0}
+.filters:has(.date-range)>.search{max-width:20rem}
+.filters:has(.date-range) input[type=search]:placeholder-shown::-webkit-search-cancel-button{display:none}
+.filters:has(.date-range)>.control:not(.search){flex:none}
+.date-range{
+  flex:0 0 19rem;
+  padding-inline:.375rem;
+  font:var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
+  white-space:nowrap
+}
+.range-bound{
+  position:relative;
+  display:flex;
+  flex:1;
+  align-items:center;
+  justify-content:center;
+  height:2.5rem;
+  min-width:0;
+  cursor:pointer;
+  color:var(--rr-text);
+  border-radius:var(--rr-pill)
+}
+.range-bound:first-child{--calendar-space:1.875rem;flex-basis:var(--calendar-space)}
+.range-bound>.ico:first-child{inset-inline-start:.5rem}
+.range-bound:hover,.range-bound:focus-within,.range-clear:hover{background:var(--rr-cloud)}
+.filterbar .date-range:has([aria-invalid=true])::before{box-shadow:inset 0 0 0 1px var(--rr-negative)}
+.date-range .range-bound input{
+  position:relative;
+  width:100%;
+  height:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  font:inherit;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  cursor:pointer
+}
+.date-range .range-bound:first-child input{padding-inline-start:var(--calendar-space)}
+.range-bound:first-child input+span{padding-inline-start:var(--calendar-space)}
+.range-bound input::-webkit-datetime-edit{display:flex;justify-content:center}
+.range-bound input::-webkit-calendar-picker-indicator{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  margin:0;
+  opacity:0;
+  cursor:pointer
+}
+.range-bound input+span{display:none;pointer-events:none}
+.range-bound input[value=""]:not(:focus){opacity:0}
+.range-bound input[value=""]:not(:focus)+span{display:block;position:absolute}
+.range-to{color:var(--rr-subtle);padding-inline:.25rem}
+.range-clear{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:2rem;
+  height:2rem;
+  border-radius:50%
+}
+.range-clear:disabled{visibility:hidden}
+.range-clear .ico{position:static;width:1rem;height:1rem}
+.filterbar:has(.date-range) .reset-filter{
+  width:auto;
+  padding-inline:.5rem;
+  font-size:var(--rr-note);
+  white-space:nowrap
+}
+.filterbar:has(.date-range) .reset-filter .ico{display:none}
+.filterbar:has(.date-range) .reset-filter::after{content:attr(aria-label)}
+.filterbar:has(.date-range) .result-count{min-width:4.25rem}
+.filterbar:has(.date-range):lang(en) .result-count{min-width:5rem}
+@media(max-width:80rem){
+  .date-range{flex-basis:17.5rem}
+  .filterbar:has(.date-range) .filter-results{gap:0}
+  .filterbar:has(.date-range) .reset-filter::after{content:attr(data-compact)}
+}
+@media(max-width:70rem){
+  .date-range{flex-basis:16rem;padding-inline:.1875rem}
+  .range-clear{width:1.625rem;height:1.625rem}
+  .range-bound:first-child{--calendar-space:1.5rem}
+  .range-bound>.ico:first-child{inset-inline-start:.25rem}
+  .range-to{padding-inline:0}
+  .filterbar:has(.date-range) .filters .control-box>select{padding-inline:.625rem 1.5rem}
+  .filters:has(.date-range) .control-box select+.ico{inset-inline-end:.25rem;width:1rem}
+  .filters:has(.date-range) .search .ico:first-child{inset-inline-start:.625rem}
+  .filterbar .filters:has(.date-range) .search input[type=search]{padding-inline:2rem .375rem}
+  .filterbar:has(.date-range) .reset-filter{padding-inline:.25rem}
+  .filterbar:has(.date-range) .result-count{min-width:3.75rem}
+  .filterbar:has(.date-range):lang(en) .result-count{min-width:4.5rem}
+}

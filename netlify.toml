@@ -1,0 +1,14 @@
+[build]
+  command = "node build.mjs"
+  publish = "dist"
+
+# Keep bookmarks to the previous standalone HTML files working.
+[[redirects]]
+  from = "/prototype.html"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/operations/prototype.html"
+  to = "/operations/"
+  status = 301

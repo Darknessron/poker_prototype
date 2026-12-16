@@ -1,0 +1,120 @@
+/* Tournament list */
+.event-tabs{display:flex;gap:10px;align-items:center}
+.event-tabs .segments{flex:1;min-width:0}
+.event-tabs .calendar{background:var(--rr-event-soft);box-shadow:var(--rr-event-shadow)}
+.event-tabs .calendar.active{background:var(--accent)}
+.event-tabs:lang(en) .segments{container-type:inline-size;grid-template-columns:minmax(0,1.2fr) minmax(0,1.05fr) minmax(0,.75fr)}
+.event-tabs:lang(en) .segments button{padding-inline:1px;font-size:min(.8125rem,5.45cqi)}
+#schedule,.cash-list{margin-top:17px}
+.list-summary{min-height:48px;margin-bottom:3px}
+.list-summary button{font-weight:600;color:var(--ink)}
+.datebar{display:flex;min-width:0;margin:13px 0 0}
+.days{position:relative;display:flex;gap:8px;overflow:auto;scrollbar-width:none;flex:1;padding:4px 0}
+.date-pill{flex:none;display:grid;place-content:center;gap:2px;min-width:57px;padding:6px;min-height:60px;border-radius:17px;background:var(--rr-event-soft);font-size:.875rem}
+.date-pill span{font-size:.8125rem}
+.date-pill.chosen{color:white;background:var(--ink)}
+.date-pill:focus-visible{outline-offset:-3px;outline-color:var(--rr-stone)}
+.fixtures>.section-head{margin:2px 0 -6px;min-height:40px}
+.fixture{position:relative;container-type:inline-size;padding:var(--rr-event-inset) var(--rr-event-inset) 11px}
+.fixture-head{display:flex;align-items:flex-start;gap:11px}
+.fixture-title{flex:1;min-width:0;align-self:center}
+.fixture-title h3{font:600 var(--rr-event-name)/1.35 var(--rr-display)}
+.fixture-title p,.participation,.capacity,.price{font-size:var(--rr-event-caption);line-height:1.4;color:var(--quiet)}
+.fixture-title p{margin-top:2px}
+.price{color:var(--ink);font-weight:600;background:var(--rr-event-open);padding:5px 11px;border-radius:var(--rr-pill);white-space:nowrap}
+.stretch{display:block;text-align:start;font:inherit;min-height:0}
+.stretch:after{content:'';position:absolute;inset:0;border-radius:var(--rr-event-radius)}
+.stretch:focus-visible{outline:none}
+.stretch:focus-visible:after{outline:2px solid var(--ink);outline-offset:2px}
+.participation{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:13px 0 11px;min-height:25px}
+.participation .capacity{margin-left:auto;font-weight:500}
+.participation b{color:var(--ink)}
+.live-status{margin-bottom:6px}
+.live-status b{margin-left:auto}
+.live-counts{flex-wrap:wrap;row-gap:4px}
+.participation.reason{align-items:flex-start}
+.reason span:last-child{flex:1;min-width:11em}
+.fill-level{display:block;appearance:none;-webkit-appearance:none;width:100%;height:var(--rr-event-progress);border:none;overflow:hidden;border-radius:var(--rr-pill);background:var(--rr-event-rail);color:var(--accent)}
+.fill-level::-webkit-progress-bar{background:var(--rr-event-rail);border-radius:inherit}
+.fill-level::-webkit-progress-value{border-radius:inherit;background:var(--rr-event-fill)}
+.fill-level::-moz-progress-bar{border-radius:inherit;background:var(--rr-event-fill)}
+.fixture-end{display:flex;align-items:center;gap:6px;margin-top:13px;padding-top:9px;border-top:1px solid #1a1a1a0e;flex-wrap:wrap}
+.fixture-end button{position:relative}
+.fixture-end .save{margin-left:auto}
+.fixture-end .save .icon{width:18px;height:18px}
+.pool{display:flex;flex-direction:column}
+.pool strong{font:600 1rem/1.3 var(--rr-display)}
+.pool span{font-size:.8125rem;line-height:1.4;color:var(--quiet)}
+/* Only the visible pill is compact. Its full 48 px hit area stays active. */
+.fixture-end :is(.primary,.secondary),.dock .primary,.dock .secondary{isolation:isolate;position:relative;font-size:.9375rem;min-width:96px;background:none;box-shadow:none;min-height:48px;padding:6px 19px;line-height:1.4}
+.fixture-end :is(.primary,.secondary):before,.dock :is(.primary,.secondary):before{content:'';position:absolute;inset:6px 0;background:var(--rr-button-bg);border-radius:var(--rr-pill);z-index:-1}
+.fixture-end .secondary:before,.dock .secondary:before{background:white;box-shadow:inset 0 0 0 1px var(--rr-outline)}
+.fixture-end .primary:active:before,.dock .primary:active:before{background:var(--rr-lemon-deep)}
+@media(hover:hover){.fixture-end .primary:hover:before,.dock .primary:hover:before{background:var(--rr-lemon-light)}}
+@container (max-width:17.2rem){
+  .fixture-head{flex-wrap:wrap;gap:8px}
+  .fixture-title{flex-basis:64%}
+  .fixture-end .pool{flex:1 1 57%}
+  .fixture-end .primary,.fixture-end .secondary{flex-grow:1;font-size:1rem}
+}
+@container (max-width:13rem){
+  .fixture-head .tile{width:38px;height:38px}
+  .fixture-title{flex-basis:70%}
+  .price{white-space:normal}
+}
+.event-summary,.score{padding:20px}
+.event-summary .spread,.clock .spread,.row.baseline{flex-wrap:wrap}
+.event-summary strong,.score strong,.clock>strong{font-family:var(--rr-display);font-variant-numeric:tabular-nums}
+.event-summary strong{font-size:var(--rr-event-pool);font-weight:550;line-height:1.23}
+.fund{background:var(--rr-event-night);padding:19px 21px 20px;border-radius:24px}
+.fund-caption,.fund .note{font-size:.8125rem;color:#d4d4d3}
+.fund .note{margin-top:12px}
+.fund>strong{display:block;margin-top:1px;letter-spacing:-.02em}
+.countdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--rr-event-timer-gap);margin-top:16px}
+.countdown>div,.score-cells .metric{display:grid;place-items:center;align-content:center;text-align:center;background:var(--rr-event-timer-bg);border-radius:var(--rr-event-timer-radius);padding:5px;min-height:var(--rr-event-timer-height)}
+.countdown b{font:550 1.0625rem/1.2 var(--rr-display)}
+.countdown span{color:#cecece;font-size:.75rem;line-height:1.35}
+.signup{padding:14px 18px 17px}
+.signup .participation{margin:0 0 9px}
+.signup .participation h3{font-size:.9375rem;color:var(--ink)}
+.payout-panel,.event-info,.blinds-panel{padding:6px 18px 9px}
+.section-toggle{width:100%;display:flex;align-items:center;gap:7px;font-size:.9375rem;font-weight:600;text-align:start}
+.section-toggle small{margin:0 0 0 auto}
+.section-toggle .icon{color:var(--quiet);width:16px;height:16px}
+.section-toggle[aria-expanded=true] .icon{transform:rotate(180deg)}
+.payout,.ranked{display:flex;align-items:center;gap:11px;min-height:var(--rr-rank-row-min);padding:8px 0}
+.payout span,.ranked span{font-size:.875rem;min-width:0;flex:1}
+.payout .rank-title{min-width:4em}
+.payout,.ranked{flex-wrap:wrap}
+.payout b,.ranked b{margin-left:auto;font-size:1rem;font-weight:600;text-align:end}
+.payout+.payout,#extra-awards .payout{border-top:1px solid #1a1a1a0d}
+#extra-awards p{padding:8px 0}
+.place{display:grid;place-items:center;background:var(--rr-rank-other);width:var(--rr-rank-badge);height:var(--rr-rank-badge);border-radius:50%;font:600 .8125rem/1 var(--rr-display);flex:none}
+.place[data-rank="1"]{background:var(--rr-rank-gold)}
+.place[data-rank="2"]{background:var(--rr-rank-silver)}
+.place[data-rank="3"]{background:var(--rr-rank-bronze)}
+.event-info .field{min-height:46px;padding:9px 0}
+.event-info .field,.event-info .menu-link{font-size:.9375rem}
+.event-note{padding-inline:3px}
+.grid3{display:grid;grid-template-columns:.75fr 2.25fr 1.1fr;align-items:center;text-align:right;min-height:46px;gap:6px;font-size:.875rem;border-bottom:1px solid var(--line)}
+.grid3 span:first-child{text-align:left}
+.grid3.active,.breakline{background:var(--rr-selected)}
+.breakline{text-align:center;padding:8px}
+.panel.clock{container-type:inline-size;padding:20px;color:white;background:var(--rr-event-night);border-radius:24px}
+.clock>strong{display:block;margin-block:4px 8px;text-align:center;font-size:clamp(2.7rem,13vw,3.25rem);line-height:1.4;font-weight:500;letter-spacing:-1px}
+.clock .muted,.clock .metric>span{color:#d8d8d6}
+.live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.live-grid.live-stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+.live-grid .metric{background:var(--rr-event-timer-bg);border-radius:var(--rr-event-timer-radius);padding:10px 5px;text-align:center;justify-content:space-between}
+.live-grid .metric strong{font-size:1rem}
+@container (max-width:16rem){
+  .live-grid.live-stats{grid-template-columns:1fr}
+  .live-stats .metric{flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px 8px;padding-inline:10px}
+}
+.standings .ranked{min-height:48px}
+.pool-stat{padding-block:4px}
+.caution{color:var(--rr-negative)}
+.caution.delayed{color:#6a5909}
+.caution .updated{text-align:left;margin-bottom:0}
+@media(max-width:375px){.fixture .fixture-head{gap:8px}.fixture .price{padding-inline:9px}.fund{padding:18px}.event-info,.payout-panel{padding-inline:16px}}
+

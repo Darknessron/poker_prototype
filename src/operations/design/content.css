@@ -1,0 +1,8 @@
+/* Separate the reversible action from the destructive action. */
+.content-table .row-actions {align-items:center;gap:var(--rr-4)}
+.content-table .row-actions [data-action="deleteDraft"],
+.drawer-footer [data-editor="deleteDraft"] {color:var(--rr-negative)}
+.drawer-footer [data-editor="deleteDraft"] {margin-inline-end:auto}
+.content-table [data-action="deleteDraft"]:enabled:hover,
+.drawer-footer [data-editor="deleteDraft"]:enabled:hover {background:var(--rr-error-surface)}
+.confirm-inner p {overflow-wrap:anywhere}

@@ -1,0 +1,87 @@
+/* The balance on the membership card is a single, full-width hit target. */
+.rrw-link{
+  flex-wrap:wrap;gap:4px 12px;margin-block:-8px;
+  font-size:var(--rr-note);font-weight:500;border-radius:var(--rr-control-radius)
+}
+.rrw-link .i-chip,.rrw-label{color:var(--rr-accent)}
+.rrw-link strong{font:600 1.375rem/1.3 var(--rr-display)}
+.rrw-link .i-right{width:16px;color:var(--rr-member-text)}
+.rrw-link span:last-child{gap:4px;margin-inline-start:auto}
+.rrw,.rrw-link{overflow-wrap:anywhere}
+.rrw{container-type:inline-size}
+.rrw-balance{gap:14px}
+.rrw-identity,.rrw-heading,.rrw-awards,.rrw .field,.rrw-labels,.rrw-to{flex-wrap:wrap}
+.rrw-identity b{font:600 1.0625rem/1.4 var(--rr-display)}
+.rrw-label{gap:6px;font-size:var(--rr-note);font-weight:500}
+.rrw-label .icon{width:18px;height:18px}
+.rrw-figure{margin-top:3px;font-size:var(--rr-note);font-weight:500}
+.rrw-figure strong{font:500 var(--rr-figure)/var(--rr-figure-line) var(--rr-display);letter-spacing:-.015em}
+.rrw-awards{padding-top:12px;border-top:1px solid rgb(255 255 255 / 20%)}
+.rrw-awards span{color:var(--rr-fog);font-size:var(--rr-note)}
+.rrw-awards strong{font:500 1.125rem/1.35 var(--rr-display)}
+.rrw-heading{gap:0 8px;margin-bottom:4px}
+.rrw-heading button{font-size:var(--rr-note);font-weight:500;gap:3px;margin-inline-start:auto}
+.rrw-list{background:var(--rr-surface)}
+.rrw-entry{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  gap:4px 12px;min-height:68px;width:100%;padding-block:12px;
+  text-align:start;font-size:.9375rem;line-height:1.35
+}
+.rrw-entry b{font-weight:500}
+.rrw-entry .row{margin-inline-start:auto;gap:4px;font:600 var(--rr-body)/1.4 var(--rr-display)}
+.rrw-entry .i-right{color:var(--rr-subtle)}
+.rrw-empty{padding-block:28px;text-align:center}
+.rrw .field{gap:4px 12px}
+.rrw .field>span{color:var(--rr-subtle)}
+.rrw .field>:last-child{text-align:end;margin-inline-start:auto}
+.rrw-receipt{display:grid;text-align:center}
+.rrw-receipt strong{font:500 var(--rr-figure)/1.4 var(--rr-display)}
+
+/* Transfer steps reuse the member sheet and its keyboard focus handling. */
+.rrw-search,#wallet-amount{
+  width:100%;background:var(--rr-field-bg);border:1px solid var(--rr-field-line);
+  border-radius:var(--rr-control-radius);padding-inline:12px
+}
+.rrw-search{display:flex;align-items:center;gap:8px;color:var(--rr-subtle)}
+.rrw-search:focus-within{outline:2px solid var(--rr-focus);outline-offset:2px}
+.rrw-search input{appearance:none;outline:none;padding:0;min-height:48px;border:none;flex:1;color:var(--rr-text);background:none}
+.rrw-search input::placeholder,#wallet-amount::placeholder{color:var(--rr-subtle);opacity:1}
+#wallet-players{
+  height:min(44dvh,420px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;margin-top:6px
+}
+#wallet-players .rrm-row{min-height:68px;outline-offset:-2px}
+.rrw-avatar{
+  display:grid;place-items:center;border-radius:50%;background:var(--rr-page);
+  font:500 .875rem/1 var(--rr-display);width:38px;height:38px;flex:none
+}
+.rrw-to small{margin:0 0 3px}
+.rrw-change{min-width:48px;text-decoration:underline;text-underline-offset:4px;font-weight:500;font-size:var(--rr-note)}
+.rrw-labels{gap:4px 12px;margin-bottom:8px;font-weight:500}
+#wallet-amount{font:500 var(--rr-title)/1.4 var(--rr-display);height:3.75rem}
+#wallet-amount[aria-invalid=true]{border-color:var(--rr-negative)}
+.rrw-projection{display:grid;align-items:center;min-height:48px}
+#wallet-error:empty,#wallet-error:not(:empty)+.field{display:none}
+#wallet-error{color:var(--rr-negative)}
+.rrw-quick,.rrw-actions{display:flex;flex-wrap:wrap;gap:8px}
+.rrw-quick button{
+  flex:1 0 4.5rem;padding:8px;border-radius:var(--rr-pill);
+  font-weight:500;background:var(--rr-page)
+}
+.rrw-quick [aria-pressed=true]{background:var(--rr-inverse);color:var(--rr-on-inverse)}
+.rrw-quick button:disabled{color:var(--rr-subtle);text-decoration:line-through}
+.rrw-actions button{flex:1 1 auto}
+.rrw form{gap:12px}
+.rrw form .field{min-height:48px;padding-block:6px}
+@container (max-width:19rem){
+  .rrw-entry{grid-template-columns:minmax(0,1fr) auto;column-gap:6px}
+  .rrw-entry .tile{display:none}
+}
+@container (max-width:17rem){
+  .rrw-entry{grid-template-columns:minmax(0,1fr)}
+  .rrw .field{align-items:start;flex-direction:column}
+  .rrw-entry .row,.rrw .field>:last-child{margin-inline-start:0;text-align:start}
+  .rrw-entry .row{width:100%;justify-content:space-between}
+  .rrw-actions button{flex-basis:100%}
+  .rrw-avatar{display:none}
+}

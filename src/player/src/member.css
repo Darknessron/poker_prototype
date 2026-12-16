@@ -1,0 +1,93 @@
+/* Member card uses the same three inset cells as the tournament countdown. */
+.rrm-profile{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:var(--rr-event-gap);overflow-wrap:anywhere
+}
+.rrm-card{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;
+  justify-content:space-between;gap:16px;min-height:156px;
+  padding:20px;background:var(--rr-event-night);color:var(--rr-member-text);
+  border-radius:var(--rr-event-radius);box-shadow:var(--rr-event-shadow)
+}
+.rrm-heading,.rrm-brand{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.rrm-heading{justify-content:space-between}
+.rrm-brand{
+  margin-inline-start:-4px;gap:4px;
+  font:600 var(--rr-event-name)/1.35 var(--rr-display)
+}
+.rrm-brand svg{width:23px;height:23px;fill:var(--rr-accent)}
+.rrm-pattern{
+  position:absolute;right:-7%;top:-14%;width:48%;z-index:-1;
+  transform:rotate(-13deg);fill:none;stroke:var(--rr-lemon-light);
+  stroke-width:.8;opacity:.12;pointer-events:none
+}
+.rrm-id{
+  color:#f3f3ee;font-size:var(--rr-event-caption);
+  letter-spacing:.06em;font-variant-numeric:tabular-nums
+}
+.rrm-card h2{
+  font:var(--rr-semibold) var(--rr-event-pool)/1.25 var(--rr-display);
+  color:inherit;letter-spacing:-.015em
+}
+.rrm-card button:focus-visible{outline-color:var(--rr-focus-inverse)}
+.rrm-card>.primary{align-self:flex-start;max-width:100%}
+.rrm-stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--rr-event-timer-gap)
+}
+.rrm-stats button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:0;min-height:max(48px,var(--rr-event-timer-height));padding:6px 4px;
+  border-radius:var(--rr-event-timer-radius);background:var(--rr-event-timer-bg);
+  font-size:var(--rr-event-caption);line-height:1.4;color:#dededb
+}
+.rrm-stats strong{color:white;font:600 var(--rr-event-amount)/1.15 var(--rr-display)}
+.rrm-stats button:active{background-color:rgb(255 255 255 / 18%)}
+.rrm-profile .rrm-menu{padding-block:16px 4px}
+.rrm-menu h2{font-size:1rem;line-height:1.4;margin-bottom:4px}
+.rrm-row{
+  display:flex;align-items:center;gap:12px;
+  width:100%;min-height:52px;padding-block:12px;
+  font-size:var(--rr-event-name);font-weight:var(--rr-medium);
+  line-height:1.4;text-align:start;overflow-wrap:anywhere;color:var(--rr-text)
+}
+.rrm-row .icon,.rrm-row .tile{flex:none}
+.rrm-row>span:first-of-type{flex:1;min-width:0}
+.rrm-row+.rrm-row{border-top:1px solid var(--rr-line)}
+.rrm-row .i-right{color:var(--rr-subtle);width:16px}
+.rrm-setting{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px}
+.rrm-value{color:var(--rr-subtle);font-size:var(--rr-event-caption);font-weight:400}
+.rrm-signout{
+  display:flex;gap:8px;align-items:center;justify-content:center;
+  min-height:48px;font-weight:600;color:var(--rr-negative);font-size:var(--rr-event-name)
+}
+.rrm-row:active{background-color:var(--rr-hover)}
+.rrm-options .rrm-row{min-height:56px}
+.rrm-options .rrm-row[aria-pressed="true"]{font-weight:600}
+.rrm-check{
+  display:grid;place-items:center;flex:none;width:26px;height:26px;
+  color:var(--rr-text);background:var(--rr-accent);border-radius:50%
+}
+.rrm-check .icon{width:16px;height:16px;stroke-width:2.25}
+.rrm-identity{
+  border-radius:var(--rr-event-radius);padding:16px;
+  background:var(--rr-event-card);box-shadow:var(--rr-event-shadow);flex-wrap:wrap
+}
+.rrm-enter{
+  font-weight:600;background:var(--rr-accent);border-radius:var(--rr-pill);
+  padding:8px 16px;line-height:1.35
+}
+.rrm-track{
+  flex:none;width:48px;height:28px;border:1px solid var(--rr-outline);border-radius:var(--rr-pill);
+  padding:3px;transition:background-color var(--rr-fast);background:var(--rr-cloud)
+}
+.rrm-track::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:var(--rr-carbon);transition:transform var(--rr-fast)}
+[role="switch"][aria-checked="true"] .rrm-track{background:var(--rr-accent);border-color:var(--rr-text)}
+[role="switch"][aria-checked="true"] .rrm-track::before{transform:translateX(20px)}
+.rrm-profile{container-type:inline-size}
+@container (max-width:18rem){
+  .rrm-stats{grid-template-columns:minmax(0,1fr)}
+  .rrm-stats button{flex-direction:row-reverse;justify-content:space-between;gap:8px;padding:8px 12px;text-align:start}
+  .rrm-setting{flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.rrm-track,.rrm-track::before{transition:none}}
