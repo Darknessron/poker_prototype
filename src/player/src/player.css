@@ -254,3 +254,13 @@ dialog::backdrop{background:var(--rr-scrim)}
   [data-platform=android] .gesture{width:26%;left:37%;height:4px}
 }
 
+/* Netlify's public badge occupies the bottom 202 × 64 px on the hosted page.
+   reserveDock() observes the footer and includes its padding in --dock-size. */
+@media (max-width:979px), (max-height:599px) {
+  body:has(> #nl-badge-frame) #foot{padding-bottom:max(68px,calc(13px + var(--safe)))}
+  body:has(> #nl-badge-frame) #toast{bottom:calc(145px + var(--safe))}
+  body:has(> #nl-badge-frame) main{padding-bottom:max(76px,calc(var(--dock-size,0px) + 25px + var(--safe)))}
+}
+@media (orientation:landscape) and (min-width:680px) and (max-height:599px) {
+  body:has(> #nl-badge-frame) #foot{padding-bottom:calc(13px + var(--safe));padding-right:max(210px,env(safe-area-inset-right,0px))}
+}
