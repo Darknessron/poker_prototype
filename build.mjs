@@ -16,4 +16,6 @@ for (const [name, file, output] of targets) {
   copyFileSync(new URL(file, source), entry)
 }
 
-copyFileSync(new URL('downloads/riverroom.apk', root), new URL('dist/riverroom.apk', root))
+for (const file of ['riverroom.apk', '_headers']) {
+  copyFileSync(new URL(`downloads/${file}`, root), new URL(`dist/${file}`, root))
+}

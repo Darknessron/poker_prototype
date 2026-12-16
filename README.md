@@ -25,4 +25,4 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 推送至 `main` 後，Netlify 依 `netlify.toml` 執行建置，只發布 `dist/`。舊的 `/prototype.html` 和 `/operations/prototype.html` 書籤會導向各自的新入口。頁內切換使用網址的 `#` 片段。
 
-APK 內嵌玩家端網頁，更新網站時不會自動重建 APK。發行 Android 新版時，使用相同金鑰簽署，替換 `downloads/riverroom.apk` 並更新 `netlify.toml` 的下載檔名。公開下載網址保持不變，簽章金鑰與密碼請留在本機。
+APK 內嵌玩家端網頁，更新網站時不會自動重建 APK。發行 Android 新版時，使用相同金鑰簽署，替換 `downloads/riverroom.apk` 並更新 `downloads/_headers` 的下載檔名。公開下載網址保持不變，簽章金鑰與密碼請留在本機。
