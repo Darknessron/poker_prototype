@@ -23,6 +23,10 @@ function playerScript(source) {
 function bundle() {
   const deferred = [];
   const html = read(new URL('index.html', root))
+    .replace('href="assets/favicon.svg"', () => {
+      const svg = readFileSync(new URL('assets/favicon.svg', root));
+      return 'href="data:image/svg+xml;base64,' + svg.toString('base64') + '"';
+    })
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => {
       const css = read(new URL(file, root)).replace(/(?:\.\.\/)?assets\/([\w-]+\.webp)/g, (_, name) => image(name));
       return '<style>\n' + css + '</style>';

@@ -5,6 +5,7 @@
 | 玩家端 | 手機 | [開啟玩家端](https://poker-prototype.netlify.app/) |
 | 營運後台 | 桌機，建議寬度至少 1280 px | [開啟營運後台](https://poker-prototype.netlify.app/operations/) |
 | 玩家端 APK | Android 手機 | [下載 River Room](https://poker-prototype.netlify.app/riverroom.apk) |
+| 玩家端 Web Clip | iPhone、iPad | [下載 River Room 描述檔](https://poker-prototype.netlify.app/riverroom.mobileconfig) |
 
 玩家端在桌機會顯示手機外框。兩個網址都對外開放，後台預設使用示範主管身分。請只使用測試資料。原型沒有遠端資料庫，操作結果不會跨裝置同步。
 
@@ -18,6 +19,13 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
 用瀏覽器開啟 [玩家端](http://127.0.0.1:8080/) 或 [營運後台](http://127.0.0.1:8080/operations/)。也可各自複製 `dist/index.html` 與 `dist/operations/index.html` 離線展示。
+
+## 圖示及本機安裝檔
+
+玩家端與營運後台共用 `src/player/src/assets/` 的 `favicon.ico`、`favicon.svg` 和 `apple-touch-icon.png`。建置時會將三個檔案複製到 `dist/` 根目錄。移動網頁時請保留相對路徑。玩家端單檔版 `src/player/src/prototype.html` 已內嵌 SVG。
+
+- [Android APK](downloads/riverroom.apk) 與 [iOS 描述檔](downloads/riverroom.mobileconfig) 會隨建置複製到 `dist/`。下載回應設定在 `downloads/_headers`。
+- iOS 描述檔未簽署，僅包含一個可移除的 River Room 全螢幕 Web Clip，開啟 `https://poker-prototype.netlify.app/`。如更換圖示，請同步將 `apple-touch-icon.png` 的 Base64 內容更新至描述檔的 `PayloadContent[0].Icon`，並執行 `plutil -lint downloads/riverroom.mobileconfig`。
 
 ## 更新及發布
 

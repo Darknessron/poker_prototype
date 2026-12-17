@@ -60,6 +60,9 @@ export function publicationChanges(name,js) {
     once("['期初入帳', '期初入账', 'Opening balance']","['系統入帳', '系统入账', 'System credit']")
   }
   if(name==='seed.js'){
+    // The recording calls the announcement category "News", also used for the content type.
+    const labels = "[translated('zh-Hant-TW', name), translated('zh-Hans', name), name]"
+    once(labels, "key === 'Announcement' ? ['公告', '公告', 'Announcements'] : " + labels)
     // Backfill the arrival reminder once. Explicit deletions must survive reload.
     once("function migrateContents({contents = [], tournaments = []}) {",`function migrateContents(data) {
     const {contents=[],tournaments=[]}=data;`)
@@ -74,6 +77,10 @@ export function publicationChanges(name,js) {
     once("return { clubs, tournaments, cash, players, contents, logs };", "return { clubs, tournaments, cash, players, contents, logs, arrivalReminderSeeded:true };")
   }
   if(name==='app.js'){
+    const categoryLabel = "t('分類','分类','Category')"
+    once("picker(t('主題','主题','Topic'),'category'", "picker(" + categoryLabel + ",'category'")
+    once("t('所有主題','所有主题','All topics')", "t('所有分類','所有分类','All categories')")
+    once("heads.push(t('主題','主题','Topic'),", "heads.push(" + categoryLabel + ",")
     once("unpublished:['已下架','已下架','Unpublished'], ","deleteDraft:['刪除草稿','删除草稿','Delete draft'], ")
     once("deleteTournament:'trash',","deleteDraft:'trash',deleteTournament:'trash',")
     once("(item.publication === 'sent' ? '' : 'send')","(item.publication === 'sent' ? 'unpublish' : 'send')")

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadType</key>
+  <string>Configuration</string>
+  <key>PayloadVersion</key>
+  <integer>1</integer>
+  <key>PayloadIdentifier</key>
+  <string>com.darknessron.riverroom.player.profile</string>
+  <key>PayloadUUID</key>
+  <string>1758F030-324D-4F42-BA72-5D8D7D2FA715</string>
+  <key>PayloadDisplayName</key>
+  <string>River Room</string>
+  <key>PayloadDescription</key>
+  <string>在主畫面加入 River Room 捷徑，全螢幕開啟 https://poker-prototype.netlify.app/。可隨時移除。</string>
+  <key>PayloadRemovalDisallowed</key>
+  <false/>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key>
+      <string>com.apple.webClip.managed</string>
+      <key>PayloadVersion</key>
+      <integer>1</integer>
+      <key>PayloadIdentifier</key>
+      <string>com.darknessron.riverroom.player.profile.webclip</string>
+      <key>PayloadUUID</key>
+      <string>30F06A59-DFD2-4A9E-957C-001F28B36661</string>
+      <key>PayloadDisplayName</key>
+      <string>River Room</string>
+      <key>Label</key>
+      <string>River Room</string>
+      <key>URL</key>
+      <string>https://poker-prototype.netlify.app/</string>
+      <key>FullScreen</key>
+      <true/>
+      <key>IsRemovable</key>
+      <true/>
+      <key>Precomposed</key>
+      <true/>
+      <key>Icon</key>
+      <data>
+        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
+      </data>
+    </dict>
+  </array>
+</dict>
+</plist>
