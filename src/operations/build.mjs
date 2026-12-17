@@ -30,6 +30,9 @@ const rule = (text,needle,swap,count=1) => {
   return parts.join(swap)
 }
 function presentation(js){
+  // Embed the same artwork as the tab icon so the standalone HTML works offline.
+  const brand = dataURL('../player/src/assets/favicon.svg','svg+xml')
+  js=rule(js,"icon('brand','brand-mark')",`'<img class="brand-mark" src="${brand}" alt="">'`)
   // Put both lines inside the existing click target so the date does not add another row of padding.
   js=rule(js,"cellTitle(id,date+' '+time,'order-details',detail),",
     `'<button type="button" class="cell-title order-identity" data-do="order-details" data-id="'+e(id)+'"><span>'+e(id)+'</span><small class="cell-sub">'+e(date+' '+time)+'</small></button>',`)
