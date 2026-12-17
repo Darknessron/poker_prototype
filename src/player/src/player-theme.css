@@ -1,0 +1,187 @@
+/* River Room player · VELLUM. Override the shared tokens only in the standalone player. */
+:root[data-rr-theme="vellum"] {
+  color-scheme: dark;
+  /* 01  基礎值 */
+  --rr-yellow: #FFF344;
+  --rr-carbon: #1A1A1A;
+  --rr-paper: #0E0E10;
+  --rr-white: #FFFFFF;
+  --rr-ash: #C1C1BB;
+  --rr-stone: #ADADA8;
+  --rr-fog: #333336;
+  --rr-cloud: #303033;
+  --rr-straw: #413D1B;
+  --rr-forest: #70DD9A;
+  --rr-brick: #FF8883;
+  --rr-lemon-light: #FFF87C;
+  --rr-lemon-deep: #E9DC29;
+  --rr-family: -apple-system, BlinkMacSystemFont, system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --rr-display: "SF Pro Display", var(--rr-family);
+  --rr-regular: 400;
+  --rr-medium: 500;
+  --rr-semibold: 600;
+  --rr-bold: var(--rr-semibold);
+  --rr-4: .25rem; --rr-8: .5rem; --rr-12: .75rem;
+  --rr-16: 1rem; --rr-20: 1.25rem; --rr-24: 1.5rem; --rr-32: 2rem;
+  --rr-type-14: .875rem; --rr-type-16: 1rem; --rr-type-20: 1.25rem;
+  --rr-type-28: 1.75rem; --rr-type-36: 2.25rem;
+  --rr-120: 120ms; --rr-200: 200ms;
+  /* 02  依用途分配。原 --rr-action 供文字與線條使用，按鈕填色改用 --rr-accent。 */
+  --rr-page: var(--rr-paper);
+  --rr-surface: #29292C;
+  --rr-inverse: #101012;
+  --rr-on-inverse: var(--rr-white);
+  --rr-text: #FAFAF7;
+  --rr-subtle: var(--rr-ash);
+  --rr-line: var(--rr-fog);
+  --rr-outline: var(--rr-stone);
+  --rr-action: var(--rr-text);
+  --rr-on-action: var(--rr-carbon);
+  --rr-accent: var(--rr-yellow);
+  --rr-on-accent: var(--rr-carbon);
+  --rr-brand: var(--rr-white);
+  --rr-value: var(--rr-text);
+  --rr-positive: var(--rr-forest);
+  --rr-negative: var(--rr-brick);
+  --rr-focus: var(--rr-yellow);
+  --rr-focus-inverse: var(--rr-yellow);
+  --rr-hover: #363639;
+  --rr-pressed: #454548;
+  --rr-selected: var(--rr-straw);
+  --rr-scrim: rgb(0 0 0 / 68%);
+  --rr-light-wash: radial-gradient(ellipse 115% 17rem at 70% -2rem, #998C22 0%, #655B15 36%, #2B2710 67%, transparent 100%);
+  --rr-shadow: 0 10px 24px rgb(0 0 0 / 25%);
+  --rr-note: var(--rr-type-14); --rr-note-line: 1.25rem;
+  --rr-body: var(--rr-type-16); --rr-body-line: 1.5rem;
+  --rr-heading: var(--rr-type-20); --rr-heading-line: 1.75rem;
+  --rr-title: var(--rr-type-28); --rr-title-line: 2.25rem;
+  --rr-figure: var(--rr-type-36); --rr-figure-line: 2.75rem;
+  --rr-gutter: var(--rr-16);
+  --rr-control-radius: var(--rr-12);
+  --rr-panel-radius: var(--rr-20);
+  --rr-pill: 999px;
+  --rr-control: 3rem; --rr-compact: var(--rr-control-face);
+  --rr-glyph: var(--rr-20); --rr-stroke: 1.75;
+  --rr-fast: var(--rr-120); --rr-enter: var(--rr-200);
+  /* 03  元件 */
+  --rr-button-bg: var(--rr-accent);
+  --rr-button-fg: var(--rr-on-accent);
+  --rr-button-hover: var(--rr-lemon-light);
+  --rr-button-pressed: var(--rr-lemon-deep);
+  --rr-button-radius: var(--rr-pill);
+  --rr-button-off: var(--rr-cloud);
+  --rr-button-off-fg: var(--rr-subtle);
+  --rr-field-bg: var(--rr-card-bg);
+  --rr-field-line: var(--rr-line);
+  --rr-amount-fg: var(--rr-value);
+  --rr-tab-active: var(--rr-accent);
+  --rr-chip-selected-bg: var(--rr-accent);
+  --rr-chip-selected-fg: var(--rr-on-accent);
+  --rr-dialog-bg: var(--rr-surface);
+  --rr-card-bg: #1D1D1D;
+  --rr-icon-tint: rgb(255 243 68 / 12%);
+  --rr-input-active: #272619;
+  --rr-input-edge: rgb(255 243 68 / 42%);
+  --rr-card-edge: inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --rr-card-drop: 0 4px 12px rgb(0 0 0 / 16%);
+  --rr-card-shadow: var(--rr-card-edge), var(--rr-card-drop);
+  --rr-bar-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 6%),
+    0 0 10px rgb(255 243 68 / 8%),
+    0 2px 27px -4px rgb(255 243 68 / 13%),
+    var(--rr-shadow);
+  --rr-control-bg: rgb(33 33 35 / 90%);
+  --rr-secondary-bg: #262628;
+  --rr-secondary-edge: inset 0 0 0 1px rgb(255 255 255 / 14%);
+  --rr-glass: rgb(255 255 240 / 9%);
+  --rr-glass-edge: inset 0 0 0 1px rgb(255 255 230 / 13%);
+  --rr-glass-active: rgb(255 255 235 / 13%);
+  --rr-control-shade: rgb(0 0 0 / 20%);
+  --rr-control-shadow: inset 0 0 0 1px rgb(255 255 255 / 9%), 0 5px 14px var(--rr-control-shade);
+  --rr-control-filter: drop-shadow(0 5px 7px var(--rr-control-shade));
+  --rr-control-face: 2.375rem;
+  --rr-action-glow: drop-shadow(0 4px 8px rgb(255 243 68 / 13%));
+  --rr-selection-wash: radial-gradient(ellipse closest-side, rgb(255 243 68 / 32%), transparent);
+  --rr-member-bg: var(--rr-inverse);
+  --rr-member-text: var(--rr-on-inverse);
+  --rr-row-selected: var(--rr-selected);
+  --rr-row-min: 3.5rem;
+}
+@media (min-width: 48rem) {
+  :root[data-rr-theme="vellum"] { --rr-gutter: var(--rr-24) }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-rr-theme="vellum"] { --rr-fast: 0ms; --rr-enter: 0ms }
+}
+:root[data-rr-theme="vellum"] .rr-ui {
+  color-scheme: dark;
+  --rr-hit: var(--rr-control);
+}
+:root[data-rr-theme="vellum"] .rr-inbox-badge {
+  --rr-action: var(--rr-accent);
+  --rr-on-action: var(--rr-on-accent);
+}
+
+/* Match the lobby's type scale and spacing to the player width. */
+:root {
+  --rr-small: max(12px, .75rem);
+  --rr-nav-size: max(13px, .8125rem);
+  --player-gutter: clamp(1rem, calc(var(--player-width) * .06), 1.625rem);
+  --section-space: clamp(1rem, calc(var(--player-width) * .054), 1.375rem);
+  --page-start: var(--rr-8);
+}
+.app-header, .tab-bar { --rr-family: var(--rr-display); font-family: var(--rr-display); }
+.app-main, .player-page, .detail-dialog, .service-chat, .club-shortcuts, .event-entry-bar {
+  --pad: clamp(.75rem, calc(var(--player-width) * .036), 1.5rem);
+  --rr-card-padding: clamp(.875rem, calc(var(--player-width) * .046), 1.25rem);
+  --rr-panel-radius: clamp(1rem, calc(var(--player-width) * .048), 1.25rem);
+  --rr-family: var(--rr-display);
+  --rr-note: var(--rr-small);
+  --rr-note-line: 1.3;
+  --rr-body: clamp(.8125rem, calc(var(--player-width) * .036), .9375rem);
+  --rr-body-line: 1.3;
+  --rr-heading: var(--rr-type-16);
+  --rr-heading-line: 1.3;
+  --rr-title: var(--rr-type-20);
+  --rr-title-line: 1.3;
+  --rr-figure: var(--rr-type-28);
+  --rr-figure-line: 1.25;
+  font: var(--rr-regular) var(--rr-body)/var(--rr-body-line) var(--rr-display);
+  letter-spacing: -.015em;
+}
+
+/* Translucent controls let the header gradient show through. */
+:is(.wallet-launch, .rr-inbox-launch, .tool-open, .player-edit, .schedule-search, .schedule-tabs, .wallet-search) {
+  --rr-control-bg: var(--rr-glass);
+  --rr-control-shadow: var(--rr-glass-edge);
+  --rr-control-filter: none;
+  --rr-hover: rgb(255 255 240 / 16%);
+  --rr-pressed: rgb(255 255 240 / 22%);
+}
+
+/* Player surfaces. Use the inverted text pair only inside the membership-style panels. */
+.vellum-card {
+  --rr-text: var(--rr-on-inverse);
+  --rr-amount-fg: var(--rr-on-inverse);
+  --rr-subtle: #dededb;
+  --rr-focus: var(--rr-focus-inverse);
+  color: var(--rr-text);
+  border-radius: var(--rr-24);
+  box-shadow: var(--rr-card-shadow);
+  background:
+    radial-gradient(circle at 87% 15%, rgb(255 243 68 / 21%), transparent 27%),
+    linear-gradient(138deg, #252525, #141414 75%);
+}
+.vellum-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.625rem;
+  height: 2.625rem;
+  flex: none;
+  border-radius: 50%;
+  color: var(--rr-accent);
+  background: var(--rr-icon-tint);
+}
+@media (forced-colors: active) {
+  .vellum-card, .vellum-icon { border: 1px solid CanvasText; }
+}

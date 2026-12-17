@@ -1,50 +1,494 @@
 <!doctype html>
-<html lang="zh-Hant" data-rr-theme="vellum">
+<html lang="zh-Hant-TW" data-rr-theme="vellum">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F5F2F1">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="River Room">
-  <meta name="format-detection" content="telephone=no">
-  <title>River Room</title>
-  <link rel="icon" href="assets/spade.svg">
-  <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="player.css">
-  <link rel="stylesheet" href="tournaments.css">
-  <link rel="stylesheet" href="news.css">
-  <link rel="stylesheet" href="member.css">
-  <link rel="stylesheet" href="wallet.css">
-  <link rel="stylesheet" href="cash-tables.css">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
+  <title data-i18n>河牌俱樂部 · 賽事大廳</title>
+  <link rel="stylesheet" href="ui-tokens.css">
+  <link rel="stylesheet" href="player-theme.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="event-detail.css">
+  <link rel="stylesheet" href="notification-center.css">
+  <link rel="stylesheet" href="player-awards.css">
+  <link rel="stylesheet" href="player-wallet.css">
+  <script defer src="recorded-content.js"></script>
+  <script defer src="ui-translations.js"></script>
+  <script defer src="recorded-translations.js"></script>
+  <script defer src="player-avatars.js"></script>
+  <script defer src="event-panels.js"></script>
+  <script defer src="player-awards.js"></script>
+  <script defer src="club-slide-data.js"></script>
+  <script defer src="club-slides.js"></script>
+  <script defer src="chip-ledger.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="notification-center.js"></script>
+  <script defer src="player-wallet.js"></script>
 </head>
-<body>
-  <div id="device">
-    <div id="statusbar" aria-hidden="true">
-      <span id="localtime">17:42</span><i></i>
-      <svg viewBox="0 0 71 15" height="14" width="68" fill="currentColor">
-        <path d="M1 13v-3h3v3zm5 0V8h3v5zm5 0V5h3v8zm5 0V2h3v11z"/>
-        <path d="M23 5q8-8 17 0l-2 2q-6-6-13 0zm3.5 3.5q5-5 10 0l-2 2q-3-3-6 0zm3.5 3.4q1.5-1.8 3.5 0l-1.8 2Z"/>
-        <rect x="45" y="2" width="23" height="11" rx="3.5" fill="none" stroke="currentColor" opacity=".55"/><rect x="46.6" y="3.6" width="19.8" height="7.8" rx="2"/><path d="M69.5 5.5q3 2 0 4Z"/>
-      </svg>
+<body class="rr-ui">
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-home" viewBox="0 0 24 24">
+      <path d="M3 10 12 2.5 21 10v9a2 2 0 0 1-2 2h-4.5v-7h-5v7H5a2 2 0 0 1-2-2Z"/>
+    </symbol>
+    <symbol id="river-room-mark" viewBox="0 0 32 32">
+      <path fill-rule="evenodd" d="M1.7 18C1.7 12.3 8.5 8.6 16 1c5.1 5.2 9.8 8.5 12.3 12.1C19.8 20.4 12.8 8.4 1.7 18ZM16 6.7l-2.7 3.1 2.7 3.1 2.7-3.1Z"/>
+      <path d="M2.1 21.1C12.2 11.7 19.6 24.1 29.7 15.6 32.9 23.8 23.4 30 17.9 23c.2 3.4 1.8 5.7 4.3 7.5H9.8c2.5-1.8 4.1-4.1 4.3-7.5-3.5 4.5-10 3.6-12-1.9Z"/>
+    </symbol>
+    <symbol id="i-spade" viewBox="0 0 24 24">
+      <path d="M12 2C10 5 3 8 3 13a4.5 4.5 0 0 0 8 3c-.1 2.6-1 4.2-2.5 6h7c-1.5-1.8-2.4-3.4-2.5-6a4.5 4.5 0 0 0 8-3C21 8 14 5 12 2Z"/>
+    </symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24">
+      <path d="M5 10a7 7 0 1 1 14 0c0 5 2 6 2 7H3c0-1 2-2 2-7ZM10 20a2.25 2.25 0 0 0 4 0"/>
+    </symbol>
+    <symbol id="i-transactions" viewBox="0 0 24 24">
+      <path d="M3 7.5h17.5L16 3m5 13.5H3.5L8 21"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24">
+      <path d="M3 4v5h5M3.5 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 11h-4a3 3 0 0 0 0 6h4"/>
+    </symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24">
+      <path d="M7 3h10v6c0 8-10 8-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="m9.6 2.5-.5 2.1-2.1 1.2-2.1-.6-2.4 4.1 1.7 1.5v2.4l-1.7 1.5 2.4 4.1 2.1-.6 2.1 1.2.5 2.1h4.8l.5-2.1 2.1-1.2 2.1.6 2.4-4.1-1.7-1.5v-2.4l1.7-1.5-2.4-4.1-2.1.6-2.1-1.2-.5-2.1Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-account" viewBox="0 0 24 24">
+      <circle cx="12" cy="7.5" r="4"/><path d="M4 21v-1.5a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6V21"/>
+    </symbol>
+    <symbol id="i-envelope" viewBox="0 0 24 24">
+      <rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/>
+    </symbol>
+    <symbol id="i-visibility" viewBox="0 0 24 24">
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-news" viewBox="1 0 24 24">
+      <path d="M21 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 0 4 0v-8h-4M7 8h8M7 12h8M7 16h5"/>
+    </symbol>
+    <symbol id="i-location" viewBox="0 0 24 24">
+      <path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.1"/>
+    </symbol>
+    <symbol id="i-language" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="3.5" ry="8.5"/><path d="M4 9h16M4 15h16"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m6 12 4 4 8-8"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18"/>
+    </symbol>
+    <symbol id="i-shortcuts" viewBox="0 0 24 24">
+      <path d="M20 4H4v14h4l-4 4v-4m16-14v14H8M8 9h8m-8 4h6"/>
+    </symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24">
+      <path d="M7.7 3H4a1.2 1.2 0 0 0-1.2 1.3 18 18 0 0 0 16.9 16.9A1.2 1.2 0 0 0 21 20v-3.7l-4.9-1.8-2.3 2a15 15 0 0 1-6.3-6.3l2-2.3Z"/>
+    </symbol>
+    <symbol id="i-playing-cards" viewBox="0 0 24 24">
+      <path d="m12 3 6-.9a2 2 0 0 1 2.3 1.7l2 13.7a2 2 0 0 1-1.7 2.3l-3.1.5"/>
+      <rect x="3" y="4" width="13" height="17" rx="2"/>
+      <path d="m9.5 8.5 3 4-3 4-3-4 3-4Z"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24">
+      <rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/>
+    </symbol>
+    <symbol id="i-paper-plane" viewBox="0 0 24 24">
+      <path d="m3 9 18-6-6 18-4-8-8-4Zm8 4L21 3"/>
+    </symbol>
+    <symbol id="i-registration" viewBox="0 0 24 24">
+      <path d="M4 5h16v4a3 3 0 0 0 0 6v4H4v-4a3 3 0 0 0 0-6V5Zm5 7 2 2 4-4"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="m9 6 6 6-6 6"/>
+    </symbol>
+    <symbol id="i-back" viewBox="0 0 24 24">
+      <path d="M16 3 7 12l9 9"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/>
+    </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24">
+      <path d="M3 5h18M7 12h10M10 19h4"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
+    </symbol>
+    <symbol id="i-buyin-payment" viewBox="0 0 24 24">
+      <rect x="3" y="6.5" width="18" height="11" rx="2"/>
+      <circle cx="12" cy="12" r="2.2"/><path d="M6.5 12h.1m10.8 0h.1"/>
+    </symbol>
+    <symbol id="i-buyin-reentry" viewBox="0 0 24 24">
+      <path d="M4 11a8 8 0 1 1 1.4 5m-1.4-5V5m0 6h6"/>
+    </symbol>
+    <symbol id="i-buyin-chip" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/>
+      <path d="M12 3v3.8m0 10.4V21M3 12h3.8m10.4 0H21"/>
+    </symbol>
+    <symbol id="i-cash-table" viewBox="0 0 24 24">
+      <ellipse cx="9" cy="5.5" rx="6.75" ry="3"/>
+      <path d="M2.25 5.5V16c0 1.65 3 3 6.75 3M2.25 10.75c0 1.65 3 3 6.75 3M15.75 5.5V9"/>
+      <circle cx="15.75" cy="15.25" r="6"/>
+      <path d="M15.75 9.25V11m0 8.5v1.75m-6-6h1.75m8.5 0h1.75"/>
+    </symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24">
+      <path d="M6 3h12M6 21h12M8 3v4c0 2 2 4 4 5-2 1-4 3-4 5v4m8-18v4c0 2-2 4-4 5 2 1 4 3 4 5v4"/>
+    </symbol>
+    <symbol id="i-event-enter" viewBox="0 0 24 24">
+      <path d="M12 5h7v14h-7M14 3l-5 2v14l5 2M2 12h7m-4-3 3 3-3 3"/>
+    </symbol>
+    <symbol id="i-event-stack" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="6" rx="7.5" ry="3.5"/>
+      <path d="M4.5 6v12c0 2 3.4 3.5 7.5 3.5s7.5-1.5 7.5-3.5V6M4.5 12c0 2 3.4 3.5 7.5 3.5s7.5-1.5 7.5-3.5"/>
+    </symbol>
+    <symbol id="i-event-pin" viewBox="0 0 24 24">
+      <path d="m13 3 8 8-5 1-3 4-6-6 4-3 2-4ZM4 20l6-6"/>
+    </symbol>
+    <symbol id="i-event-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7.5h14m-14 9h14"/>
+    </symbol>
+    <symbol id="i-event-directions" viewBox="0 0 24 24">
+      <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/>
+    </symbol>
+    <symbol id="i-filter-grid" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="6" height="6" rx="1.4"/><rect x="14" y="4" width="6" height="6" rx="1.4"/>
+      <rect x="4" y="14" width="6" height="6" rx="1.4"/><rect x="14" y="14" width="6" height="6" rx="1.4"/>
+    </symbol>
+    <symbol id="i-filter-book" viewBox="0 0 24 24">
+      <path d="M12 7a7 7 0 0 0-5-2H3v13h4a7 7 0 0 1 5 2 7 7 0 0 1 5-2h4V5h-4a7 7 0 0 0-5 2Zm0 0v13"/>
+    </symbol>
+  </svg>
+
+  <div class="app-frame">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <button type="button" class="page-back tool-open" aria-label="返回" data-i18n-attrs="aria-label" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        </button>
+        <a class="header-back tool-open" href="#lobby" data-route aria-label="返回" data-i18n-attrs="aria-label" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+        </a>
+        <span class="brand" role="img" aria-label="River Room">
+          <svg class="brand-mark" aria-hidden="true"><use href="#river-room-mark"/></svg>
+          <strong class="brand-text">River Room</strong>
+        </span>
+        <span class="page-title" hidden></span>
+        <button type="submit" form="profile-form" class="profile-save header-primary" data-i18n hidden>儲存</button>
+        <rr-chip-balance class="player-balance"></rr-chip-balance>
+        <rr-inbox-trigger></rr-inbox-trigger>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main" tabindex="-1">
+      <section id="club" class="app-view" data-view="club" aria-labelledby="club-title" hidden>
+        <div id="club-detail"></div>
+      </section>
+
+      <section id="event" class="app-view" data-view="event" aria-labelledby="event-title" hidden></section>
+
+      <section id="news" class="app-view" data-view="news" aria-labelledby="news-title" hidden>
+        <h1 class="sr-only" id="news-title" tabindex="-1" data-i18n>新聞推送</h1>
+        <p class="feed-refresh" role="status" hidden><span class="sr-only" data-i18n>正在更新新聞推送</span></p>
+        <div id="feed-content"></div>
+      </section>
+
+      <section id="profile" class="app-view" data-view="profile" aria-labelledby="player-title" hidden>
+        <h1 class="sr-only" id="player-title" tabindex="-1" data-i18n>個人資料</h1>
+        <div class="player-identity">
+          <div class="player-portrait" aria-hidden="true">
+            <img id="player-avatar" width="80" height="80" alt="">
+          </div>
+          <div class="player-names">
+            <h2 id="player-display-name"></h2>
+            <p class="player-id"><span data-i18n>玩家 ID</span><strong id="player-id"></strong></p>
+            <p><svg class="icon" aria-hidden="true"><use href="#i-location"/></svg><span id="player-country"></span></p>
+          </div>
+          <button type="button" class="player-edit" data-open-profile aria-haspopup="dialog" aria-label="編輯個人資料" data-i18n-attrs="aria-label">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m4 16 12.5-12.5a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
+            </svg>
+          </button>
+        </div>
+        <section class="settings-list profile-links">
+          <header><h2 data-i18n>帳戶</h2></header>
+          <button class="settings-item" type="button" data-wallet-launch aria-controls="player-wallet">
+            <svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>
+            <span class="profile-copy"><strong data-i18n>我的籌碼</strong></span>
+            <svg class="icon profile-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="settings-item" type="button" data-wallet-launch data-wallet-history aria-controls="player-wallet">
+            <svg class="icon" aria-hidden="true"><use href="#i-transactions"/></svg>
+            <span class="profile-copy"><strong data-i18n>交易紀錄</strong></span>
+            <svg class="icon profile-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+          <button class="settings-item" type="button" data-inbox-launch-profile aria-controls="notification-center">
+            <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+            <span class="profile-copy"><strong data-i18n>通知中心</strong></span>
+            <svg class="icon profile-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </button>
+        </section>
+        <section class="settings-list profile-links">
+          <header><h2 data-i18n>偏好設定</h2></header>
+          <div class="profile-picker profile-language" data-choice="language">
+            <button type="button" class="settings-item settings-item--language" aria-expanded="false" aria-controls="language-menu">
+              <svg class="icon" aria-hidden="true"><use href="#i-language"/></svg>
+              <span class="profile-copy"><strong data-i18n>語言</strong></span>
+              <span class="profile-pill"><span data-language-current lang="zh-Hant-TW">繁體中文</span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+            </button>
+            <div class="picker-options" id="language-menu" role="group" hidden></div>
+          </div>
+          <label class="settings-item settings-item--timezone">
+            <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
+            <span class="profile-copy"><strong data-i18n>裝置時區</strong></span>
+            <input type="checkbox" class="sr-only" data-timezone-setting>
+            <span class="reference-switch" aria-hidden="true"></span>
+          </label>
+        </section>
+      </section>
+
+      <section id="records" class="app-view" data-view="records" aria-labelledby="awards-title" hidden>
+        <div id="awards">
+          <div class="aw-title">
+            <h1 id="awards-title" tabindex="-1" data-i18n>錦標賽獲獎紀錄</h1>
+            <div id="award-controls"></div>
+          </div>
+          <div id="award-results"></div>
+        </div>
+      </section>
+
+      <section id="settings" class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
+        <h1 class="sr-only" id="settings-title" tabindex="-1" data-i18n>設定</h1>
+        <div class="settings-list reference-settings-list">
+          <a class="settings-item settings-item--language" href="#language" data-route>
+            <strong data-i18n>語言</strong>
+            <span class="setting-value" data-language-current lang="zh-Hant-TW">繁體中文</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </a>
+          <label class="settings-item settings-item--timezone">
+            <span><strong data-i18n>以我的時區顯示日期</strong><small id="timezone-description" data-i18n>如果希望以你的時區顯示日期，請開啟此選項。</small></span>
+            <input type="checkbox" class="sr-only" data-timezone-setting aria-describedby="timezone-description">
+            <span class="reference-switch" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="settings-footer">
+          <p><span data-i18n>版本</span> 0.8.4</p>
+        </div>
+      </section>
+
+      <section id="language" class="app-view" data-view="language" aria-labelledby="language-title" hidden>
+        <div class="sr-only">
+          <h1 id="language-title" tabindex="-1" data-i18n>語言</h1>
+        </div>
+        <fieldset class="language-options">
+          <legend class="sr-only" data-i18n>選擇顯示語言</legend>
+          <label class="language-option">
+            <input class="sr-only" type="radio" name="app-language" value="zh-Hant-TW" checked>
+            <span lang="zh-Hant-TW">繁體中文</span>
+            <span class="language-indicator" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="language-option">
+            <input class="sr-only" type="radio" name="app-language" value="zh-Hans">
+            <span lang="zh-Hans">简体中文</span>
+            <span class="language-indicator" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+          </label>
+          <label class="language-option">
+            <input class="sr-only" type="radio" name="app-language" value="en">
+            <span lang="en">English</span>
+            <span class="language-indicator" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+          </label>
+        </fieldset>
+      </section>
+
+      <noscript><p data-i18n>請啟用 JavaScript 以瀏覽活動與新聞。</p></noscript>
+    </main>
+    <div class="event-entry-bar" hidden></div>
+
+    <button class="shortcut-backdrop" type="button" tabindex="-1" aria-label="關閉俱樂部客服選單" data-i18n-attrs="aria-label" hidden></button>
+    <div class="club-shortcuts" hidden>
+      <div id="club-shortcut-menu" class="shortcut-menu player-modal" role="group" aria-label="俱樂部客服" data-i18n-attrs="aria-label" hidden>
+        <header class="modal-head vellum-card">
+          <h2 class="modal-label"><svg aria-hidden="true"><use href="#i-spade"/></svg><span data-i18n>俱樂部客服</span></h2>
+          <button type="button" class="modal-close" aria-label="關閉" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </header>
+        <button type="button" data-service="cash" aria-haspopup="dialog">
+          <span data-i18n>現金桌遊戲</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-buyin-payment"/></svg>
+        </button>
+        <button type="button" data-service="tournaments" aria-haspopup="dialog">
+          <span data-i18n>錦標賽</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-buyin-chip"/></svg>
+        </button>
+        <a class="shortcut-phone">
+          <span></span>
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+        </a>
+      </div>
+      <button type="button" class="shortcut-toggle" aria-expanded="false" aria-controls="club-shortcut-menu" aria-label="開啟俱樂部客服選單" data-i18n-attrs="aria-label">
+        <svg class="icon" aria-hidden="true"><use href="#i-shortcuts"/></svg>
+      </button>
     </div>
-    <header id="top"></header>
-    <div id="notice" role="status"></div>
-    <main id="main" tabindex="-1"></main>
-    <footer id="foot"></footer>
-    <div class="gesture" aria-hidden="true"></div>
-    <div id="toast" role="status" aria-live="polite"></div>
-    <dialog id="modal" aria-labelledby="sheetTitle"></dialog>
+
+    <nav class="tab-bar" aria-label="主要導覽" data-i18n-attrs="aria-label">
+      <a class="tab-link" data-nav href="#lobby" aria-current="page">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-home"/></svg>
+        <span data-i18n>首頁</span>
+      </a>
+      <a class="tab-link" data-nav href="#news">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-news"/></svg>
+        <span data-i18n>新聞</span>
+      </a>
+      <a class="tab-link tab-events" data-nav href="#events">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-spade"/></svg>
+        <span class="sr-only" data-i18n data-i18n-en="Events">賽事</span>
+      </a>
+      <a class="tab-link" data-nav href="#records">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-history"/></svg>
+        <span data-i18n>記錄</span>
+      </a>
+      <a class="tab-link" data-nav href="#profile">
+        <svg class="icon tab-icon" aria-hidden="true"><use href="#i-account"/></svg>
+        <span data-i18n>個人</span>
+      </a>
+    </nav>
+    <p class="sr-only" data-announcement role="status" aria-live="polite" aria-atomic="true"></p>
   </div>
-  <script src="editorial.js"></script>
-  <script src="icons.js"></script>
-  <script src="data.js"></script>
-  <script src="views.js"></script>
-  <script src="tournaments.js"></script>
-  <script src="news.js"></script>
-  <script src="member.js"></script>
-  <script src="wallet.js"></script>
-  <script src="cash-tables.js"></script>
-  <script src="player.js"></script>
+
+  <dialog id="service-chat" class="service-chat player-modal" aria-labelledby="chat-service chat-club">
+    <header class="chat-header modal-head vellum-card" tabindex="-1" autofocus>
+      <button type="button" class="chat-back modal-close" aria-label="返回" data-i18n-attrs="aria-label">
+        <svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>
+      </button>
+      <p class="modal-label"><svg aria-hidden="true"><use href="#i-spade"/></svg><span id="chat-service"></span></p>
+      <h2 id="chat-club"></h2>
+    </header>
+    <div class="chat-log" role="log" aria-labelledby="chat-service chat-club" tabindex="0">
+      <p class="chat-empty" data-i18n>暫無訊息</p>
+    </div>
+    <form class="chat-form">
+      <input type="text" placeholder="在此輸入訊息…" aria-label="輸入訊息" data-i18n-attrs="placeholder,aria-label" autocomplete="off" enterkeyhint="send">
+      <button type="submit" aria-label="傳送訊息" data-i18n-attrs="aria-label" disabled>
+        <svg class="icon" aria-hidden="true"><use href="#i-paper-plane"/></svg>
+      </button>
+    </form>
+  </dialog>
+
+  <dialog class="detail-dialog player-modal filter-dialog" id="filters" aria-labelledby="filter-title">
+    <header class="modal-head vellum-card">
+      <h2 class="modal-label" id="filter-title" tabindex="-1" autofocus><svg aria-hidden="true"><use href="#i-spade"/></svg><span data-i18n>篩選</span></h2>
+      <button type="button" class="modal-close" aria-label="關閉" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <form class="filters-form" id="schedule-filter-form"></form>
+    <div class="modal-actions">
+      <button type="button" class="section-link" data-reset-filters data-i18n>重設</button>
+      <button type="submit" form="schedule-filter-form" class="dialog-button dialog-button--primary" data-i18n>套用</button>
+    </div>
+  </dialog>
+  <dialog class="detail-dialog news-calendar player-modal" id="news-calendar" aria-labelledby="calendar-title">
+    <header class="modal-head vellum-card">
+      <h2 class="modal-label" id="calendar-title" tabindex="-1" autofocus><svg aria-hidden="true"><use href="#i-spade"/></svg><span data-i18n>選擇日期區間</span></h2>
+      <button type="button" class="modal-close" data-calendar-close aria-label="關閉" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <p class="calendar-hint" aria-live="polite"></p>
+    </header>
+    <div class="calendar-row">
+      <button type="button" data-month="-1" aria-label="上個月" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg></button>
+      <strong class="calendar-month" aria-live="polite"></strong>
+      <button type="button" data-month="1" aria-label="下個月" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    </div>
+    <div class="calendar-grid"></div>
+    <div class="modal-actions">
+      <button type="button" class="section-link" data-calendar-clear data-i18n>清除日期</button>
+    </div>
+  </dialog>
+  <dialog class="detail-dialog registration-dialog player-modal" id="registration-dialog" aria-labelledby="registration-title">
+    <div class="dialog-inner" id="registration-content"></div>
+  </dialog>
+  <dialog class="player-page profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" class="profile-form" autocomplete="off" novalidate>
+      <h2 class="sr-only" id="profile-title" tabindex="-1" data-i18n>編輯個人資料</h2>
+
+      <div class="profile-content">
+        <div class="profile-identity">
+          <button type="button" class="profile-avatar-control" aria-haspopup="dialog" aria-controls="avatar-picker">
+            <span class="profile-avatar">
+              <img id="profile-avatar-preview" alt="">
+            </span>
+            <span class="sr-only" data-i18n>更改頭像</span>
+          </button>
+          <div class="player-names">
+            <h2 id="profile-preview-name"></h2>
+            <p class="player-id"><span data-i18n>玩家 ID</span><strong id="profile-preview-id"></strong></p>
+          </div>
+        </div>
+        <p id="profile-error" class="profile-error" role="status" hidden></p>
+        <section class="profile-extra">
+          <h3 data-i18n>基本資料</h3>
+          <div class="profile-name-fields">
+            <label class="profile-field">
+              <span><span data-i18n>名字</span> *</span>
+              <input name="firstName" aria-describedby="profile-error" type="text" placeholder=" " value="Jamie" maxlength="40" required>
+            </label>
+            <label class="profile-field">
+              <span data-i18n>姓氏</span>
+              <input name="lastName" type="text" placeholder=" " value="Chan" maxlength="40">
+            </label>
+          </div>
+          <label class="profile-field">
+            <span id="profile-display-name-label" data-i18n>顯示名稱</span>
+            <input name="displayName" type="text" placeholder=" " value="Jamie Chan" maxlength="60" aria-labelledby="profile-display-name-label" aria-describedby="profile-display-name-help">
+            <small id="profile-display-name-help"></small>
+          </label>
+          <div class="profile-choices">
+            <div class="profile-picker" data-choice="country">
+              <button type="button" class="profile-field profile-choice" aria-expanded="false" aria-controls="country-menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-location"/></svg>
+                <span data-i18n>國家／地區</span>
+                <span class="profile-pill"><span data-choice-label></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+              </button>
+              <select name="country" hidden>
+              <option value="HK" data-i18n>香港</option>
+              <option value="TW" data-i18n>台灣</option>
+              <option value="SG" data-i18n>新加坡</option>
+              <option value="JP" data-i18n>日本</option>
+            </select>
+              <div class="picker-options" id="country-menu" role="group" hidden></div>
+            </div>
+            <div class="profile-picker" data-choice="visibility">
+              <button type="button" class="profile-field profile-choice" aria-expanded="false" aria-controls="visibility-menu">
+                <svg class="icon" aria-hidden="true"><use href="#i-visibility"/></svg>
+                <span data-i18n>玩家列表中的姓名與頭像</span>
+                <span class="profile-pill"><span data-choice-label></span><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+              </button>
+              <select name="visibility" hidden>
+              <option value="public" data-i18n>公開</option>
+              <option value="private" data-i18n>隱藏</option>
+            </select>
+              <div class="picker-options" id="visibility-menu" role="group" hidden></div>
+            </div>
+          </div>
+        </section>
+        <section class="profile-extra profile-contacts">
+          <h3 data-i18n>聯絡資訊</h3>
+          <div class="profile-field profile-contact">
+            <svg class="icon" aria-hidden="true"><use href="#i-envelope"/></svg>
+            <span data-i18n>電子郵件</span>
+            <bdi id="profile-email">jamie.chan@example.com</bdi>
+          </div>
+          <div class="profile-field profile-contact">
+            <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+            <span data-i18n>電話號碼</span>
+            <bdi id="profile-tel">+852 •••• 0000</bdi>
+          </div>
+        </section>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="detail-dialog player-modal avatar-picker" id="avatar-picker" aria-labelledby="avatar-title">
+    <header class="modal-head vellum-card">
+      <h2 class="modal-label" id="avatar-title"><svg aria-hidden="true"><use href="#i-spade"/></svg><span data-i18n>更改頭像</span></h2>
+      <button type="button" class="modal-close" data-i18n-attrs="aria-label" aria-label="關閉"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="avatar-grid"></div>
+  </dialog>
 </body>
 </html>
