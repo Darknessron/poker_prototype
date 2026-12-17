@@ -16,7 +16,7 @@ export function scheduleChanges(js, rule) {
   replace("state.category = state.date = '';", "state.category = state.dateFrom = state.dateTo = '';")
   replace("if (preset === 'today') state.date = app.today;", "if (preset === 'today') state.dateFrom = state.dateTo = app.today;")
   // A browser history entry created by the previous bundle represents one day.
-  replace('      for (const key of routeKeys) {', `      if (typeof history.state.date === 'string' && ['tournaments','cash','orders'].includes(state.page)) {
+  replace('      for (const key of routeKeys) {', `      if (typeof history.state.date === 'string' && ['tournaments','orders'].includes(state.page)) {
         state.dateFrom = state.dateTo = history.state.date;
       }
       for (const key of routeKeys) {`)
@@ -25,16 +25,12 @@ export function scheduleChanges(js, rule) {
   replace("e(title)+'</h1>'+(description", "e(title)+'</h1>'+tabs+(description")
   replace('results.length,tabs);', 'results.length);')
   replace("'New tournament')))+\n      bar+scheduleDates(events)+", "'New tournament')),tabs)+\n      bar+")
-  replace('scheduleDates(sessions)+panel(', 'panel(')
   replace("'Event or venue'))+", "'Event or venue'))+dateRange()+")
   replace("function searchField(placeholder) {", "function searchField(label, placeholder = label) {")
   replace("aria-label=\"'+e(placeholder)+'\"", "aria-label=\"'+e(label)+'\"")
-  replace("'Search sessions or blinds'))+", "'Search sessions or blinds'),state.lang === 'en' ? 'Table or blinds' : undefined)+dateRange()+")
   replace('class="icon-btn reset-filter" data-do="clear"', `class="icon-btn reset-filter" data-do="clear" data-compact="'+e(t('清除','清除','Clear'))+'"`)
   replace('events.filter(item => !state.date || item.date === state.date)', 'events.filter(item => inDateRange(item.date))')
-  replace('sessions.filter(item => !state.date || state.date === item.date)', 'sessions.filter(item => inDateRange(item.date))')
   replace('scheduleEmpty(events)', 'dateRangeEmpty(events)')
-  replace('scheduleEmpty(sessions)', 'dateRangeEmpty(sessions)')
 
   section('  function scheduleDates(rows)', '  function sessionState(', `  function inDateRange(date) {
     // All callers pass a Hong Kong calendar date in YYYY-MM-DD format.

@@ -20,9 +20,7 @@ function publishedSlideEvent(item){
   return item.clubId===RiverData.clubId && item.publication==='published' && item.status!=='cancelled';
 }
 function slidePool(item,t){
-  if(Number.isFinite(item?.poolPoints))
-    return t('積分獎池','积分奖池','Prize pool')+'  '+item.poolPoints.toLocaleString('en')+t(' 分',' 分',' pts');
-  return item?.pool ? t('獎池','奖池','Prize pool')+'  '+item.pool : '';
+  return item?.pool ? t('積分獎池','积分奖池','Points pool')+'  '+item.pool : '';
 }
 const helpers=[venueFields,publishedSlideEvent,slidePool,coverCopy].join('\n')
 export function clubChanges(name,js) {

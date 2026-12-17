@@ -5,7 +5,6 @@ import {fileURLToPath} from 'node:url'
 import {createHash} from 'node:crypto'
 import {clubChanges,homepage} from './club.mjs'
 import {publicationChanges} from './publication.mjs'
-import {cashChanges} from './cash.mjs'
 import {todayChanges} from './today.mjs'
 import {scheduleChanges} from './schedule.mjs'
 import {chipFilters} from './chip-filters.mjs'
@@ -40,20 +39,12 @@ function presentation(js){
   js=rule(js,`return '<div class="session-state">'+status+'<span class="cell-sub">'+e(s(item.publication))+'</span></div>';`,
     'return [status,badge(item.publication)];')
   js=rule(js,'sessionState(item, history ?', '...sessionState(item, history ?')
-  js=rule(js,'sessionState(item,badge(item.status))','...sessionState(item,badge(item.status))')
-  for(const key of ['tournament-table','cash-table']){
-    js=rule(js,`s('state'),s('action')],rows,'${key}'`,`s('ops'),s('publication'),s('action')],rows,'${key}'`)
-  }
+  js=rule(js,"s('state'),s('action')],rows,'tournament-table'","s('ops'),s('publication'),s('action')],rows,'tournament-table'")
   return js
 }
 function script(name){
   let source=read(resolve('source/operations',name))
-  if(name==='chip-ledger-ui.js'){
-    source=rule(source,"pending && selected !== 'orders' ?", "pending ?")
-    source=rule(source,`'<span class="ledger-unpaid-pill">'+e(app.t(`,`'<span class="ledger-unpaid-pill"><span class="pending-label">'+e(app.t(`)
-    source=rule(source,`pending+' unpaid overall'))+'</span>'`,`pending+' unpaid overall'))+'</span><span class="pending-count" aria-hidden="true">'+pending+'</span></span>'`)
-  }
-  for (const apply of [clubChanges,cashChanges,todayChanges,publicationChanges])source=apply(name,source)
+  for (const apply of [clubChanges,todayChanges,publicationChanges])source=apply(name,source)
   if(name==='seed.js'){
     source=rule(source,"const asset = (name) => '../assets/' + name;",
       'const bundledMedia = '+JSON.stringify(media)+';\n  const asset = (name) => bundledMedia[name];')

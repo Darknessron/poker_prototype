@@ -125,6 +125,12 @@
 /* Match the lobby's type scale and spacing to the player width. */
 :root {
   --rr-small: max(12px, .75rem);
+  --rr-label-size: max(13px, .8125rem);
+  --rr-meta-size: var(--rr-label-size);
+  /* Keep the white text scale separate from muted labels and colored controls. */
+  --rr-primary-step: 1px;
+  --rr-primary-note: calc(var(--rr-small) + var(--rr-primary-step));
+  --rr-item-title: calc(var(--rr-label-size) + var(--rr-primary-step));
   --rr-nav-size: max(13px, .8125rem);
   --player-gutter: clamp(1rem, calc(var(--player-width) * .06), 1.625rem);
   --section-space: clamp(1rem, calc(var(--player-width) * .054), 1.375rem);
@@ -139,14 +145,15 @@
   --rr-note: var(--rr-small);
   --rr-note-line: 1.3;
   --rr-body: clamp(.8125rem, calc(var(--player-width) * .036), .9375rem);
+  --rr-primary-body: calc(var(--rr-body) + var(--rr-primary-step));
   --rr-body-line: 1.3;
-  --rr-heading: var(--rr-type-16);
+  --rr-heading: calc(var(--rr-type-16) + var(--rr-primary-step));
   --rr-heading-line: 1.3;
-  --rr-title: var(--rr-type-20);
+  --rr-title: calc(var(--rr-type-20) + var(--rr-primary-step));
   --rr-title-line: 1.3;
   --rr-figure: var(--rr-type-28);
   --rr-figure-line: 1.25;
-  font: var(--rr-regular) var(--rr-body)/var(--rr-body-line) var(--rr-display);
+  font: var(--rr-regular) var(--rr-primary-body)/var(--rr-body-line) var(--rr-display);
   letter-spacing: -.015em;
 }
 

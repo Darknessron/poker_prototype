@@ -1,4 +1,4 @@
-// Player awards are separate from the account chip balance and cash sessions.
+// Player awards are separate from the available points and table sessions.
 window.createPlayerAwards = function createPlayerAwards({
   tournaments, eventPanels, localized, escapeHtml, icon, numericDate, sessionName, bindPicker,
 }) {
@@ -22,7 +22,7 @@ window.createPlayerAwards = function createPlayerAwards({
     .slice(0, limit);
   let order = 'latest';
 
-  const money = amount => `<b class="rr-amount">${escapeHtml(eventPanels.formatPrize(amount))}</b>`;
+  const points = amount => `<b class="rr-amount">${localized(eventPanels.formatPoints(amount))}</b>`;
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
 
   function renderRow({ item, amount, place }) {
@@ -32,14 +32,14 @@ window.createPlayerAwards = function createPlayerAwards({
       <span class="aw-desc"><strong>${sessionName(item)}</strong>
         <span class="aw-meta"><time datetime="${escapeHtml(item.date)}">${numericDate(item.date)}</time></span>
       </span>
-      <span class="aw-payout">${money(amount)}</span>
+      <span class="aw-payout">${points(amount)}</span>
     </li>`;
   }
 
   function renderList() {
     const sorted = order === 'best' ? [...records].sort((a, b) => a.place - b.place) : records;
     results.innerHTML = `<div class="aw-summary">
-      <span>${localized('累計獎金')} ${money(sum(records))}</span>
+      <span>${localized('累計積分')} ${points(sum(records))}</span>
       <span>${localized('獲獎 {count} 場', { count: records.length })}</span>
     </div><ul class="aw-list">${sorted.map(renderRow).join('')}</ul>`;
   }

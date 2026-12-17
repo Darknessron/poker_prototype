@@ -19,7 +19,7 @@
     noUnread:['目前沒有未讀通知','目前没有未读通知','No unread notifications'],
     announcement:['公告','公告','Announcements'],
     tournaments:['賽事','赛事','Tournaments'],
-    cash:['現金桌','现金桌','Cash'],
+    cash:['積分桌','积分桌','Points tables'],
     event:['活動','活动','Events'],
     session:['查看場次','查看场次','View session'],
   };

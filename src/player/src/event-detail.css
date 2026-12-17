@@ -1,4 +1,4 @@
-/* Tournament and cash-table details share the player navigation and tab controls. */
+/* Tournament and points table details share the player navigation and tab controls. */
 #event {
   container: event / inline-size;
   display: flex;
@@ -19,6 +19,7 @@
   .event-detail-deck { gap: 0; }
 }
 .event-detail-deck .event-detail-tabs a { padding-inline: var(--rr-4); }
+.event-detail-tabs:lang(zh) a[href$="/participation"] { min-width: 4.25rem; }
 #event .detail-context { padding: 0 var(--player-gutter); }
 .event-feature { display: grid; gap: var(--rr-4); padding: var(--rr-card-padding); }
 .event-feature .event-detail-title {
@@ -31,7 +32,7 @@
 .event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); padding-inline: var(--rr-card-padding); }
 .event-reservation-status {
   padding-block: var(--rr-12);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
@@ -47,6 +48,7 @@
   list-style: none;
   font-weight: var(--rr-semibold);
 }
+.event-more summary { font-size: var(--rr-item-title); }
 .event-more summary::-webkit-details-marker { display:none; }
 .event-more[open] summary .icon:last-child { transform:rotate(90deg); }
 .tournament-hero {
@@ -100,7 +102,7 @@
   background: rgb(0 0 0 / 55%);
   padding: var(--rr-4) var(--rr-12);
   border-radius: var(--rr-pill);
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
 }
 .tournament-hero .event-feature-date {
   display: flex;
@@ -126,7 +128,7 @@
 }
 .tournament-amounts > div + div { text-align: end; }
 .tournament-amounts dt, .tournament-metrics dt {
-  font-size: var(--rr-note);
+  font-size: var(--rr-label-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
@@ -134,7 +136,8 @@
   margin: var(--rr-4) 0 0;
   font: var(--rr-semibold) var(--rr-title)/1.15 var(--rr-display);
 }
-.tournament-amounts > :first-child dd { --rr-amount-fg: var(--rr-accent); color: var(--rr-accent); }
+.tournament-amounts > :first-child dd { --rr-amount-fg: var(--rr-accent); color: var(--rr-accent); font-size: var(--rr-type-20); }
+.tournament-amounts > :first-child .points-value { font-size: inherit; }
 .tournament-metrics {
   display: grid;
   grid-auto-flow: column;
@@ -147,7 +150,7 @@
 .tournament-metrics > div + div { border-inline-start: 1px solid var(--rr-line); }
 .tournament-metrics dt .icon { display: block; margin: 0 auto var(--rr-8); }
 .tournament-metrics dd { align-self: end; font-size: var(--rr-heading); font-weight: var(--rr-semibold); }
-.tournament-metrics + .event-main-stats .event-main-row { padding-block: var(--rr-12); font-size: var(--rr-note); }
+.tournament-metrics + .event-main-stats .event-main-row { padding-block: var(--rr-12); font-size: var(--rr-primary-note); }
 .event-resources .event-more { margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
 .event-resources .event-more + .event-more { border-top: 1px solid var(--rr-line); }
 .event-resources summary { gap: var(--rr-12); padding-block: var(--rr-12); }
@@ -162,7 +165,7 @@
 .event-resources summary .icon:last-child { margin-inline-start: auto; width: 1rem; color: var(--rr-subtle); }
 @container event (max-width: 22rem) {
   .tournament-hero { padding: var(--rr-16); }
-  .tournament-metrics dd { font-size: var(--rr-body); }
+  .tournament-metrics dd { font-size: var(--rr-primary-body); }
 }
 .event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
 .event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
@@ -170,7 +173,7 @@
   .tournament-date-row:has(.tournament-ended) > * { padding-inline: var(--rr-8); }
   .tournament-date-row:has(.tournament-ended) .icon { display: none; }
 }
-.event-main-players .event-main-value { font-size: var(--rr-note); color: var(--rr-subtle); }
+.event-main-players .event-main-value { font-size: var(--rr-meta-size); color: var(--rr-subtle); }
 .roster-tools {
   display:flex;
   gap:var(--rr-8);
@@ -180,6 +183,10 @@
 .roster-tools .participant-search { flex-basis: 7rem; flex-wrap: nowrap; }
 .roster-picker { position: relative; margin-inline-start: auto; }
 .roster-picker .aw-picker { min-width: 6rem; margin: 0; }
+@container event (max-width: 22rem) {
+  .roster-tools .participant-search { padding-inline: var(--rr-8); gap: var(--rr-4); }
+  .roster-picker .aw-picker { min-width: 5rem; padding-inline: var(--rr-8); }
+}
 
 .buyins-meta {
   display: grid;
@@ -195,8 +202,9 @@
   border: 0;
 }
 .buyins-meta .buyins-row + .buyins-row { border-inline-start: 1px solid var(--rr-line); }
-.buyins-meta .buyins-label { flex-direction: column; font-size: var(--rr-note); }
-.buyins-meta .buyins-value, .buyins-cost > summary .money-value { font-size: var(--rr-title); }
+.buyins-meta .buyins-label { flex-direction: column; font-size: var(--rr-label-size); }
+.buyins-meta .buyins-value { font-size: var(--rr-title); }
+.buyins-cost > summary .points-value { font-size: var(--rr-type-20); }
 .buyins-cost > summary { padding-block: var(--rr-16); }
 .buyins-cost > summary .buyins-value .icon {
   border-radius: 50%;
@@ -229,7 +237,7 @@
   background: var(--rr-accent);
 }
 .buyins-window .buyins-row:last-child::after { background: var(--rr-text); }
-.buyins-window .buyins-label { font-size: var(--rr-note); }
+.buyins-window .buyins-label { font-size: var(--rr-label-size); }
 .buyins-window .buyins-value { text-align: start; font-weight: var(--rr-semibold); }
 .event-prize-summary .prize-highlight {
   grid-template-columns: 1fr;
@@ -244,12 +252,12 @@
   object-fit: contain;
 }
 .prize-highlight dd { text-align: center; }
-.prize-highlight .money-value { font: var(--rr-semibold) var(--rr-figure)/1.15 var(--rr-display); }
-.blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-note); line-height:var(--rr-note-line); }
+.prize-highlight .points-value { font: var(--rr-semibold) var(--rr-figure)/1.15 var(--rr-display); }
+.blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-primary-note); line-height:var(--rr-note-line); }
 .blind-table :is(th,td) { padding:var(--rr-12) var(--rr-4); text-align:end; overflow-wrap:anywhere; }
 .blind-table :is(th,td):first-child { text-align:start; }
 .blind-table tbody tr { border-top:1px solid var(--rr-line); }
-.blind-table thead { color:var(--rr-subtle); }
+.blind-table thead { color:var(--rr-subtle); font-size:var(--rr-label-size); }
 .blind-table tbody :is(th,td) { padding-block: var(--rr-8); }
 .blind-table tbody th span {
   display: inline-grid;
@@ -288,10 +296,10 @@
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.event-entry-cost small { display: block; font-size: var(--rr-note); color: var(--rr-subtle); }
+.event-entry-cost small { display: block; font-size: var(--rr-label-size); color: var(--rr-subtle); }
 .event-entry-cost strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.event-entry-cost strong:has(.money-value + .money-value) { font-size: var(--rr-body); }
-.event-entry-cost .money-value { white-space: nowrap; }
+.event-entry-cost.points-range strong { font-size: var(--rr-primary-body); }
+.event-entry-cost .points-value { white-space: nowrap; }
 .event-entry-bar [data-pre-registration] {
   flex: 0 0 auto;
   min-width: 40%;
@@ -300,7 +308,7 @@
   padding-inline: var(--rr-16);
   white-space: nowrap;
 }
-.event-entry-confirmed { color: var(--rr-positive); }
+.event-entry-confirmed { color: var(--rr-positive); font-size: var(--rr-body); }
 [data-pre-registration]:not([hidden]) + .event-entry-confirmed { display: none; }
 @container player (max-width: 22rem) {
   .event-entry-bar { gap: var(--rr-8); padding-inline: var(--rr-16) var(--rr-12); }

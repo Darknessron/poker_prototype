@@ -69,7 +69,7 @@ html {scrollbar-gutter:stable}
 .table-wrap :is(th,td){border-color:var(--rr-line)}
 .table-wrap .cell-sub,.table-wrap .badge,.table-wrap .event-range,.table-wrap .text-button{font-size:.875rem}
 .table-wrap .cell-title{font-weight:500}
-.table-wrap .money{white-space:nowrap}
+.table-wrap .points{white-space:nowrap}
 .table-wrap .icon-btn:hover{background:var(--rr-cloud)}
 .tournament-table .event-range {white-space:nowrap;gap:.25rem .75rem}
 .tournament-table :is(th,td):nth-child(5){width:8.25rem}
@@ -132,7 +132,7 @@ html {scrollbar-gutter:stable}
 .order-table .order-identity:hover .cell-sub {text-decoration:none}
 
 /* Keep navigation beside the heading and all filters on the same line. */
-:is([data-view="tournaments"],[data-view="cash"],[data-view="orders"]) .page-head{min-height:3rem}
+:is([data-view="tournaments"],[data-view="orders"]) .page-head{min-height:3rem}
 .page-head>div:first-child:has(.tabs){
   display:flex;
   align-items:center;

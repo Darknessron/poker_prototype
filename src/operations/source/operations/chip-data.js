@@ -4,12 +4,12 @@
   const noteLimit = 300;
   const minute = 60_000;
   const fixtures = [
-    {playerId:'RR-1001', name:'Jamie Chan', amount:'3000', status:'unpaid', minutesAgo:3},
+    {playerId:'RR-1001', name:'Jamie Chan', chips:'3000', status:'unpaid', minutesAgo:3},
     {eventId:'doubleview-single-reentry', playerId:'RR-1042', name:'Milo V.', status:'unpaid', minutesAgo:5},
     {eventId:'hk-studio-monday-lunch', playerId:'RR-L103', name:'Sean M.', status:'unpaid', minutesAgo:11},
     {eventId:'doubleview-single-reentry', playerId:'RR-1057', name:'Tessa H.', status:'fulfilled', minutesAgo:18},
     {eventId:'hk-studio-friday-bounty', playerId:'RR-1001', name:'Jamie Chan', status:'fulfilled', minutesAgo:31},
-    {eventId:'cash-northbank-friday', playerId:'RR-1103', name:'Jun A.', status:'fulfilled', minutesAgo:49},
+    {playerId:'RR-1103', name:'Jun A.', status:'fulfilled', minutesAgo:49},
     {eventId:'hk-studio-monday-lunch', playerId:'RR-L101', name:'Nina Y.', status:'fulfilled', minutesAgo:72},
     {name:'Avery K.', status:'cancelled', minutesAgo:96},
     {name:'Jules P.', status:'cancelled', minutesAgo:128},
@@ -20,7 +20,7 @@
     return /^[0-9]+$/.test(text) ? text : '';
   }
 
-  function positiveAmount(value) {
+  function positivePoints(value) {
     const number = Number(value);
     return Number.isSafeInteger(number) && number > 0;
   }
@@ -35,56 +35,42 @@
     return {'zh-Hant':text['zh-Hant'] || fallback, 'zh-Hans':text['zh-Hans'] || fallback, en:text.en || fallback};
   }
 
+  // An older snapshot or shared journal may reference a session that no longer exists.
+  // Retain issued points and their history, without linking back to that session.
+  function normalizeOrder(data,order) {
+    if (!('currency' in order || 'amount' in order || 'paymentMethods' in order)) return;
+    delete order.paymentMethods;
+    delete order.currency;
+    delete order.amount;
+    const event = data.tournaments.find(item => item.id === order.eventId);
+    order.eventId = event?.id || '';
+    order.eventTitle = event ? translatedSnapshot(event.title) : '';
+  }
+
   function prepare(data) {
-    // Drop obsolete payment fields from local snapshots.
-    for (const {buyins} of data.tournaments) {
-      if (buyins) delete buyins.paymentMethods;
-    }
     for (const order of ensure(data)) {
-      delete order.paymentMethods;
-      // Older snapshots could stop after payment. Do not charge or log payment again.
+      normalizeOrder(data,order);
       if (order.status === 'paid') {
         const history = order.history ||= [];
         if (!history.some(entry => entry.status === 'fulfilled')) {
-          const payment = history.find(entry => entry.status === 'paid');
-          history.push({status:'fulfilled', at:payment?.at || order.at, actor:'system'});
+          const confirmation = history.find(entry => entry.status === 'paid');
+          history.push({status:'fulfilled', at:confirmation?.at || order.at, actor:'system'});
         }
         order.status = 'fulfilled';
       }
     }
   }
 
-  function terms(event) {
-    if (!event) return {currency:'HKD', amount:'', chips:'', min:'', max:''};
-
-    const money = window.RiverMoney;
-    const tournament = Boolean(event.buyins) || Array.isArray(event.blinds);
-    const sources = tournament
-      ? [event.pool, event.buyins?.cost, event.guarantee, event.prizeGuarantee, event.overlay]
-      : [event.blinds, event.buyin];
-    const currency = String(event.currency || sources.map(source => money.parse(source,'').currency).find(Boolean) || 'HKD').trim().toUpperCase();
-
-    if (tournament) {
-      const buyins = event.buyins || {};
-      return {
-        currency,
-        amount:digits(money.parse(buyins.cost,currency).amount),
-        chips:digits(money.parse(buyins.chips).amount),
-        min:'',
-        max:'',
-      };
-    }
-
-    const range = money.pair(event.buyin, /[–—~～至-]/, currency);
-    const min = digits(range.low);
-    return {currency, amount:min, chips:min, min, max:digits(range.high)};
+  function startingPoints(event) {
+    const points = RiverData.numericAmount(event?.buyins?.chips);
+    return positivePoints(points) ? String(points) : '';
   }
 
   function findEvent(data, clubId, id) {
     if (!id) return undefined;
-    return [...data.tournaments, ...data.cash].find(event =>
-      event.id === id && event.clubId === clubId && event.publication !== 'draft' &&
-      !['ended','cancelled','closed'].includes(event.status));
+    return data.tournaments.find(event =>
+      event.id === id && event.clubId === clubId && event.publication === 'published' &&
+      ['scheduled','live'].includes(event.status));
   }
 
   const actorFields = actor => typeof actor === 'string' ? {actor} : actor;
@@ -98,8 +84,6 @@
       playerName:input.playerName,
       eventId:input.event?.id || '',
       eventTitle:input.event ? translatedSnapshot(input.event.title) : '',
-      currency:input.currency,
-      amount:input.amount,
       chips:input.chips,
       note:input.note,
       status:'unpaid',
@@ -117,13 +101,12 @@
       const player = data.players.find(item => item.id === fixture.playerId && item.clubId === club.id)
         || window.RiverLedger?.players.find(item => item.id === fixture.playerId);
       const candidate = findEvent(data,club.id,fixture.eventId);
-      const offer = terms(candidate);
-      const event = positiveAmount(offer.amount) && positiveAmount(offer.chips) ? candidate : undefined;
+      const points = startingPoints(candidate);
+      const event = points ? candidate : undefined;
       const started = now - fixture.minutesAgo * minute;
       const order = orderRecord({
         club, event, playerId:player?.id || '', playerName:player?.name || fixture.name,
-        currency:event ? offer.currency : 'HKD', amount:event ? offer.amount : fixture.amount || '500',
-        chips:event ? offer.chips : fixture.amount || '500', note:'',
+        chips:points || fixture.chips || '500', note:'',
       },dayPrefix(started)+String(fixtures.length - index).padStart(3,'0'), new Date(started).toISOString(),'staff');
       if (fixture.status !== 'unpaid') {
         advance(order, fixture.status === 'fulfilled' ? 'paid' : 'cancelled', 'staff', new Date(started + minute).toISOString());
@@ -140,15 +123,9 @@
       || window.RiverLedger?.players.find(item => item.id === input.playerId));
     const playerName = String(player?.name || input.playerName || '').trim();
     const event = findEvent(data,input.clubId,input.eventId);
-    const currency = String(input.currency || '').trim().toUpperCase();
-    const amount = digits(input.amount);
     const chips = digits(input.chips);
-    const offer = terms(event);
-    const outsideRange = (offer.min && Number(amount) < Number(offer.min))
-      || (offer.max && Number(amount) > Number(offer.max));
     if (!club || !playerName || (input.playerId && !player) || (input.eventId && !event)
-      || !/^[A-Z]{3}$/.test(currency) || (event && currency !== offer.currency)
-      || !positiveAmount(amount) || !positiveAmount(chips) || outsideRange
+      || !positivePoints(chips)
       || String(input.note ?? '').trim().length > noteLimit) return null;
 
     const orders = ensure(data);
@@ -157,7 +134,7 @@
     // Counters on separate devices can create orders on the same day.
     const id = prefix + RiverLedger.key().slice(0,8).toUpperCase();
     const order = orderRecord({
-      club, event, playerId:player?.id || '', playerName, currency, amount, chips,
+      club, event, playerId:player?.id || '', playerName, chips,
       note:String(input.note ?? '').trim(),
     },id,now.toISOString(),role);
     orders.unshift(order);
@@ -167,7 +144,7 @@
   function advance(order, action, role, at = new Date().toISOString()) {
     if (order?.status !== 'unpaid' || !['paid','cancelled'].includes(action)) return false;
     const history = order.history ||= [];
-    // Payment and issuance share a single confirmation, actor and timestamp.
+    // Confirm and issue in one action with the same actor and timestamp.
     const entry = {at,...actorFields(role)};
     if (action === 'paid') history.push({...entry,status:'paid'});
     order.status = action === 'paid' ? 'fulfilled' : 'cancelled';
@@ -175,8 +152,7 @@
     return true;
   }
 
-  // Reconcile settlements from another terminal, including a local save interrupted
-  // after the journal committed. Replaying a receipt never issues chips again.
+  // Replay confirmed orders from the journal without issuing any points twice.
   function sync(data) {
     if (!RiverLedger.available) return;
     if (data.chipEpoch && data.chipEpoch !== RiverLedger.epoch) {
@@ -201,6 +177,7 @@
       let order = orders.get(id);
       if (!order && entry.order) {
         order = {...entry.order, history:[...entry.order.history], status:'unpaid', note:''};
+        normalizeOrder(data,order);
         data.orders.unshift(order);
       }
       if (!order || order.status !== 'unpaid') continue;
@@ -213,5 +190,5 @@
     }
   }
 
-  window.RiverChipData = {prepare, ensure, terms, create, advance, sync, noteLimit};
+  window.RiverChipData = {prepare, ensure, startingPoints, create, advance, sync, noteLimit};
 })();

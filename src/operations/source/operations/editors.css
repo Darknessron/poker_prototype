@@ -130,28 +130,8 @@
 .editor-locked-field .required-mark { display: none; }
 .editor-form :is(input:not([type="file"]), select, textarea):disabled { opacity: 1; }
 
-.money-control { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: 0; }
-.money-control [data-money-unit] {
-  display: grid;
-  place-items: center;
-  min-width: var(--rr-hit);
-  padding-inline: var(--rr-12);
-  border: 1px solid var(--rr-field-line);
-  border-inline-end-color: var(--rr-line);
-  border-radius: var(--rr-control-radius) 0 0 var(--rr-control-radius);
-  background: var(--rr-page);
-  color: var(--rr-subtle);
-  font: var(--rr-regular) var(--rr-note)/var(--rr-note-line) var(--rr-family);
-}
-.editor-field .money-control input[data-money] {
-  border-inline-start: 0;
-  border-radius: 0 var(--rr-control-radius) var(--rr-control-radius) 0;
-  text-align: end;
-}
-.money-control:has([aria-invalid="true"]) [data-money-unit] { border-color: var(--rr-negative); }
-.editor-field select[name="currency"]:enabled { color: var(--rr-action); font-weight: var(--rr-medium); cursor: pointer; }
-.editor-field :is([data-money], input[type="number"]) { font-variant-numeric: lining-nums tabular-nums; }
-.editor-field .money-control input[data-money]:enabled {
+.editor-field :is([data-points], input[type="number"]) { font-variant-numeric: lining-nums tabular-nums; }
+.editor-field input[data-points]:enabled {
   color: var(--rr-amount-fg);
   font-weight: var(--rr-medium);
 }
@@ -189,10 +169,7 @@
 .editor-toggle input:disabled { background: var(--rr-button-off); }
 .editor-toggle input:disabled::before { background: var(--rr-subtle); }
 .editor-toggle:has(input:disabled) { color: var(--rr-subtle); cursor: not-allowed; }
-.editor-stepper { display: grid; grid-template-columns: var(--rr-hit) minmax(0, 1fr) var(--rr-hit); gap: var(--rr-8); }
-.editor-stepper input { appearance: textfield; text-align: center; }
-.editor-stepper input::-webkit-inner-spin-button { appearance: none; }
-.editor-stepper .btn, .editor-form .editor-remove, .editor-slide-actions .editor-slide-move {
+.editor-form .editor-remove, .editor-slide-actions .editor-slide-move {
   display: grid;
   place-items: center;
   width: var(--rr-hit);

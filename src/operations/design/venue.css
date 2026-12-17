@@ -101,7 +101,6 @@ button.club-art-link{width:100%;padding:0;border:0;background:none}
 .editor-slide-fields .editor-help{font-size:.875rem;line-height:1.45}
 [data-club-slide] summary{min-height:var(--rr-hit)}
 [data-club-slide] summary:focus-visible{outline-offset:1px}
-.cash-table .cash-meta{margin-top:var(--rr-4)}
 /* Make room for the live dashboard rows before the activity feed. */
 .schedule-panel .table-wrap{padding-inline:1.125rem}
 .schedule-panel .schedule-table :is(th,td){padding-inline:.375rem}

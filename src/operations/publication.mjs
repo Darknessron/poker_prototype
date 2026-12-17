@@ -57,7 +57,7 @@ export function publicationChanges(name,js) {
     js=chunks.join(to)
   }
   if(name==='chip-ledger-ui.js'){
-    once("['期初入帳', '期初入账', 'Opening balance']","['系統入帳', '系统入账', 'System credit']")
+    once("['期初入帳', '期初入账', 'Opening balance']","['系統發放', '系统发放', 'System issuance']")
   }
   if(name==='seed.js'){
     // The recording calls the announcement category "News", also used for the content type.
@@ -74,7 +74,7 @@ export function publicationChanges(name,js) {
         delete item.sentCount;
         delete item.sentAt;
       }`)
-    once("return { clubs, tournaments, cash, players, contents, logs };", "return { clubs, tournaments, cash, players, contents, logs, arrivalReminderSeeded:true };")
+    once("return { clubs, tournaments, players, contents, logs };", "return { clubs, tournaments, players, contents, logs, arrivalReminderSeeded:true };")
   }
   if(name==='app.js'){
     const categoryLabel = "t('分類','分类','Category')"
@@ -100,7 +100,7 @@ export function publicationChanges(name,js) {
     once(anchor,changeContentState.toString()+'\n\n'+anchor)
     once("      const record = edited ?? current;",`      if(type==='content'&&['deleteDraft','unpublish'].includes(operation))return changeContentState(current,operation,edited);
       const record = edited ?? current;`)
-    once("operation === 'unpublish' && ['tournament','cash','content'].includes(type)", "operation === 'unpublish' && ['tournament','cash'].includes(type)")
+    once("operation === 'unpublish' && ['tournament','content'].includes(type)", "operation === 'unpublish' && type === 'tournament'")
     once("patch = {publication: type === 'content' ? 'unpublished' : 'draft'};", "patch = {publication:'draft'};")
     once("      if (readonly) {\n        const dialog = app.drawer({",`      if (readonly) {
         const allowReturn=type==='content' && initial.publication==='sent' && canUseMode(type,initial);

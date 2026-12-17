@@ -178,7 +178,7 @@
     return run({type,epoch:snapshot.epoch,from:'studio',to,playerName,amount:Number(order.chips),before:balance('studio'),
       orderId:order.id,requestId:key(),actor,role:window.RiverOperations?.role,order:{
         id:order.id,clubId:'studio',clubName:order.clubName,playerId:to,playerName,
-        currency:order.currency,amount:order.amount,chips:order.chips,at:order.at,eventId:order.eventId,eventTitle:order.eventTitle,
+        chips:order.chips,at:order.at,eventId:order.eventId,eventTitle:order.eventTitle,
         history:order.history.slice(0,1)
       }});
   }

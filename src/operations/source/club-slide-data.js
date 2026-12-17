@@ -4,7 +4,7 @@
   function validHref(value) {
     const href = String(value ?? '').trim();
     if (!href) return true;
-    if (/^#(?:lobby|club\/studio(?:\/(?:news|events|cash|history|info))?|event\/[\w-]+(?:\/(?:overview|players|participation|standings|format))?)$/.test(href)) return true;
+    if (/^#(?:lobby|club\/studio(?:\/(?:news|events|history|info))?|event\/[\w-]+(?:\/(?:overview|players|participation|standings|format))?)$/.test(href)) return true;
     if (!/^https?:\/\/[^/]/i.test(href) || /[\s\\\u0000-\u001f\u007f]/.test(href)) return false;
     try {
       const url = new URL(href);

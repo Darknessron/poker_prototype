@@ -108,15 +108,15 @@
     const permissionLines = {
       manager: [
         t('管理俱樂部設定、帳號與權限，查看操作紀錄。','管理俱乐部设置、账号与权限，查看操作记录。','Manage club settings, accounts and permissions, and view activity logs.'),
-        t('管理賽事、現金桌、報到、籌碼訂單、新聞與通知，查看館內庫存和轉移紀錄。','管理赛事、现金桌、签到、筹码订单、新闻与通知，查看馆内库存和转移记录。','Manage tournaments, cash tables, check-in, chip orders, news, and notifications. View chip inventory and transfers.'),
+        t('管理賽事、報到、積分訂單、新聞與通知，查看館內積分和轉移紀錄。','管理赛事、签到、积分订单、新闻与通知，查看馆内积分和转移记录。','Manage tournaments, check-in, points orders, news and notifications. View club points and transfers.'),
       ],
       staff: [
-        t('查看賽事與歷史，調整排定、進行或結束狀態，開關現金桌與更新入座。','查看赛事与历史，调整排定、进行或结束状态，开关现金桌与更新入座。','View tournaments and history, change tournament operating status, and open, close, or update cash table occupancy.'),
-        t('辦理報到和換座、收款與發放籌碼、取消未付款訂單。','办理签到和换座、收款与发放筹码、取消未付款订单。','Check players in, change seats, collect payment, issue chips, and cancel unpaid orders.'),
+        t('查看賽事與歷史，調整排定、進行或結束狀態。','查看赛事与历史，调整排定、进行或结束状态。','View tournaments and history, and change tournament status.'),
+        t('辦理報到和換座、發放積分、取消待發放訂單。','办理签到和换座、发放积分、取消待发放订单。','Check players in, change seats, issue points and cancel pending orders.'),
       ],
       editor: [
-        t('新增、複製及編輯賽事，設定買入、獎池與盲注，並發布或下架。','新增、复制及编辑赛事，设置买入、奖池与盲注，并发布或下架。','Create, duplicate, and edit tournaments, set buy-ins, prizes, and blinds, and publish or unpublish.'),
-        t('編輯封面投影片與連結、設定現金桌、管理新聞與通知。','编辑封面幻灯片与链接、设置现金桌、管理新闻与通知。','Edit cover slides and links, configure cash tables, and manage news and notifications.'),
+        t('新增、複製及編輯賽事，設定參賽積分、積分獎池與盲注，並發布或下架。','新增、复制及编辑赛事，设置参赛积分、积分奖池与盲注，并发布或下架。','Create, duplicate, edit, publish and unpublish tournaments. Set entry points, points pools and blinds.'),
+        t('編輯封面投影片與連結，管理新聞與通知。','编辑封面幻灯片与链接，管理新闻与通知。','Edit cover slides and links, and manage news and notifications.'),
       ],
     };
     drawer.querySelector('[data-dismiss]').addEventListener('click',app.closeDrawer);

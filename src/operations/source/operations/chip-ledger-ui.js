@@ -13,7 +13,7 @@
   const kind = (app,type) => formats[type] ? app.t(...formats[type]) : '—';
   const stockLabel = app => app.t('館內庫存','馆内库存','Club inventory');
   const stock = () => window.RiverLedger?.stock;
-  const unit = app => app.t('籌碼','筹码','chips');
+  const unit = app => app.t('積分','积分','points');
 
   // Signs refer to club inventory. A player-to-player transfer has no inventory delta.
   function movement(app,record,showUnit = false) {
@@ -66,8 +66,10 @@
 
   function tabs(app,selected,pending) {
     const e = app.esc;
-    const label = app.t('籌碼管理分頁','筹码管理分页','Chip management views');
-    const badge = pending && selected !== 'orders' ? '<span class="ledger-unpaid-pill">'+e(app.t('全館待收款 '+pending,'全馆待收款 '+pending,pending+' unpaid overall'))+'</span>' : '';
+    const label = app.t('積分管理分頁','积分管理分页','Points management views');
+    const badge = pending ? `<span class="ledger-unpaid-pill"><span class="pending-label">${e(
+      app.t('全館待發放 '+pending,'全馆待发放 '+pending,pending+' pending overall')
+    )}</span><span class="pending-count" aria-hidden="true">${pending}</span></span>` : '';
     return `<div class="tabs ledger-tabs" role="group" aria-label="${e(label)}">
       ${[['ledger',app.status('chipLedger')],['orders',app.status('orders')]].map(([key,name])=>
         `<button type="button" class="tab" data-do="tab" data-tab="${key}" aria-pressed="${key===selected}">${e(name)}${key==='orders' ? badge : ''}</button>`).join('')}
@@ -115,7 +117,7 @@
       `<strong class="ledger-side rr-amount" data-flow>${sign}${e(amount(app,record.amount))} ${e(unit(app))}</strong>` : '');
     const order = app.data.orders.find(item=>(item.ledgerOrderId || item.id)===record.orderId || item.id===record.orderId);
     const facts = [
-      [t('交易編號','交易编号','Transaction ID'),e(record.id)],
+      [t('紀錄編號','记录编号','Record ID'),e(record.id)],
       [t('時間','时间','Time'),e([at.date,at.time].filter(Boolean).join(' '))],
       [t('轉出方','转出方','From'),side(from,'−')],
       [t('接收方','接收方','To'),side(to,'+')],
@@ -128,7 +130,7 @@
       reserve(record.to) ? balanceChange(app,stockLabel(app),record.toBefore,record.toAfter) :
         `<p class="editor-help">${e(t('玩家間互轉不影響館內庫存。','玩家间互转不影响馆内库存。','Player transfers leave club inventory unchanged.'))}</p>`;
     const drawer = app.drawer({
-      title:t('交易詳情','交易详情','Transaction details'),
+      title:t('轉移詳情','转移详情','Transfer details'),
       subtitle:record.id,
       body:`<div class="order-detail ledger-detail">
         <div class="ledger-detail-head"><span class="ledger-kind">${e(kind(app,record.type))}</span>

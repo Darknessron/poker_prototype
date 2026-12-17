@@ -8,71 +8,71 @@
   const routeKey = 'riverWalletReturn';
   const me = ledger.me;
   const words = {
-    home:['我的籌碼','我的筹码','My chips'],
-    recipient:['選擇收款人','选择收款人','Choose recipient'],
-    amount:['轉移籌碼','转移筹码','Transfer chips'],
+    home:['我的積分','我的积分','My points'],
+    recipient:['選擇接收人','选择接收人','Choose recipient'],
+    amount:['轉移積分','转移积分','Transfer points'],
     review:['確認轉移','确认转移','Review transfer'],
     close:['關閉','关闭','Close'],
-    done:['已轉移籌碼','已转移筹码','Chips transferred'],
-    history:['交易紀錄','交易记录','Transactions'],
-    receipt:['交易詳情','交易详情','Transaction details'],
-    balance:['可用餘額','可用余额','Available balance'],
+    done:['已轉移積分','已转移积分','Points transferred'],
+    history:['積分紀錄','积分记录','Points history'],
+    receipt:['異動詳情','变动详情','Record details'],
+    balance:['可用積分','可用积分','Available points'],
     transferTo:['轉移給','转移给','Transfer to'],
-    new:['轉移籌碼','转移筹码','Transfer chips'],
+    new:['轉移積分','转移积分','Transfer points'],
     recent:['近期紀錄','近期记录','Recent activity'],
-    checkHistory:['查看交易紀錄','查看交易记录','Check transactions'],
+    checkHistory:['查看積分紀錄','查看积分记录','View points history'],
     clear:['清除篩選','清除筛选','Clear filter'],
     clearSearch:['清除搜尋','清除搜索','Clear search'],
-    search:['收款玩家','收款玩家','Recipient'],
+    search:['接收玩家','接收玩家','Recipient'],
     searchHint:['暱稱或玩家編號','昵称或玩家编号','Nickname or player ID'],
     verifyIdentity:['同名玩家請核對編號。','同名玩家请核对编号。','Check the ID for matching names.'],
     noPlayers:['找不到符合條件的玩家。','找不到符合条件的玩家。','No matching players.'],
-    noSelf:['無法轉給自己，請選擇其他玩家。','无法转给自己，请选择其他玩家。','You can’t transfer chips to yourself. Choose another player.'],
+    noSelf:['無法轉給自己，請選擇其他玩家。','无法转给自己，请选择其他玩家。','You can’t transfer points to yourself. Choose another player.'],
     searchStart:['輸入暱稱或玩家編號即可搜尋。','输入昵称或玩家编号即可搜索。','Enter a nickname or player number to search.'],
     recentRecipients:['最近轉移對象','最近转移对象','Recent recipients'],
     results:['搜尋結果','搜索结果','Search results'],
-    quantity:['轉出數量','转出数量','Amount to send'],
-    remaining:['轉移後餘額','转移后余额','Balance after transfer'],
-    current:['目前餘額','当前余额','Current balance'],
+    quantity:['轉出積分','转出积分','Points to send'],
+    remaining:['轉移後積分','转移后积分','Points after transfer'],
+    current:['目前積分','当前积分','Current points'],
     next:['核對轉移資料','核对转移资料','Review transfer'],
-    irreversible:['請核對收款人編號，轉移後無法撤回。','请核对收款人编号，转移后无法撤回。','Check the recipient ID. Transfers cannot be reversed.'],
+    irreversible:['請核對接收人編號，轉移後無法撤回。','请核对接收人编号，转移后无法撤回。','Check the recipient ID. Transfers cannot be reversed.'],
     send:['確認轉移','确认转移','Confirm transfer'],
     sending:['正在轉移…','正在转移…','Transferring…'],
     amend:['返回修改','返回修改','Back to edit'],
     all:['全部','全部','All'],
-    in:['增加','增加','Credits'],
-    out:['減少','减少','Debits'],
-    empty:['尚無籌碼紀錄','尚无筹码记录','No chip transactions yet'],
-    emptyRange:['此期間沒有符合條件的交易','此期间没有符合条件的交易','No matching transactions in this date range'],
-    emptyIn:['尚無增加紀錄','尚无增加记录','No credits yet'],
-    emptyOut:['尚無減少紀錄','尚无减少记录','No debits yet'],
+    in:['增加','增加','Added'],
+    out:['減少','减少','Deducted'],
+    empty:['尚無積分紀錄','尚无积分记录','No point records yet'],
+    emptyRange:['此期間沒有符合條件的紀錄','此期间没有符合条件的记录','No matching records in this date range'],
+    emptyIn:['尚無增加紀錄','尚无增加记录','No points added yet'],
+    emptyOut:['尚無減少紀錄','尚无减少记录','No points deducted yet'],
     source:['來自','来自','From'],
-    receiver:['收款人','收款人','Recipient'],
-    transactionId:['交易編號','交易编号','Transaction number'],
+    receiver:['接收人','接收人','Recipient'],
+    transactionId:['紀錄編號','记录编号','Record ID'],
     order:['訂單編號','订单编号','Order number'],
     time:['時間','时间','Time'],
-    before:['異動前餘額','变动前余额','Balance before'],
-    after:['異動後餘額','变动后余额','Balance after'],
-    issue:['期初入帳','期初入账','Opening credit'],
+    before:['異動前積分','变动前积分','Points before'],
+    after:['異動後積分','变动后积分','Points after'],
+    issue:['初始積分','初始积分','Starting points'],
     system:['系統','系统','System'],
-    buy:['購買籌碼','购买筹码','Chip purchase'],
+    buy:['訂單發放','订单发放','Order issuance'],
     club:['香港德州撲克體驗館','香港德州扑克体验馆','Hong Kong Poker Studio'],
-    chips:['籌碼','筹码','chips'],
-    loading:['正在讀取籌碼資料…','正在读取筹码数据…','Loading chip details…'],
+    chips:['積分','积分','points'],
+    loading:['正在讀取積分資料…','正在读取积分数据…','Loading points…'],
     integer:['請輸入大於 0 的整數。','请输入大于 0 的整数。','Enter a positive whole number.'],
-    funds:['餘額不足，請減少轉出數量。','余额不足，请减少转出数量。','Enter an amount within your available balance.'],
-    pending:['轉移結果待確認，請查看交易紀錄，暫勿重送。','转移结果待确认，请查看交易记录，暂勿重送。','Transfer unconfirmed. Check your transactions before sending again.'],
-    reconcile:['重新核對紀錄','重新核对记录','Refresh transactions'],
+    funds:['積分不足，請減少轉出積分。','积分不足，请减少转出积分。','You don’t have enough points. Enter a smaller number.'],
+    pending:['轉移結果待確認，請查看積分紀錄，暫勿重送。','转移结果待确认，请查看积分记录，暂勿重送。','Transfer unconfirmed. Check your history before sending again.'],
+    reconcile:['重新核對紀錄','重新核对记录','Refresh history'],
     retry:['重新核對這筆轉移','重新核对这笔转移','Review this transfer again'],
     endCheck:['結束核對','结束核对','End review'],
-    endRisk:['結束核對不會取消原轉移。這筆交易仍可能入帳，再次轉移可能重複扣款。','结束核对不会取消原转移。这笔交易仍可能入账，再次转移可能重复扣款。','Ending this review does not cancel the transfer. It may still go through. Sending again could debit your chips twice.'],
+    endRisk:['結束核對不會取消原轉移。這次轉移仍可能生效，再次轉移可能重複扣除積分。','结束核对不会取消原转移。这次转移仍可能生效，再次转移可能重复扣除积分。','Ending this review does not cancel the transfer. It may still go through. Sending again could deduct points twice.'],
     confirmEnd:['確認結束核對，不重送','确认结束核对，不重发','End review without resending'],
     keepChecking:['繼續核對','继续核对','Keep reviewing'],
-    missing:['尚未查到這筆轉移。請先核對紀錄及餘額。','尚未查到这笔转移。请先核对记录及余额。','Transfer not found yet. Check your transactions and balance.'],
-    disabledQuick:['超過可用餘額的選項已停用。','超过可用余额的选项已停用。','Amounts above your balance are unavailable.'],
-    offline:['目前無法轉移籌碼。請檢查瀏覽器儲存權限。','目前无法转移筹码。请检查浏览器存储权限。','Chip transfers are unavailable. Check browser storage permissions.'],
-    invalid:['轉移資料無效。請核對收款人及數量。','转移资料无效。请核对收款人及数量。','Check the recipient and amount, then try again.'],
-    stale:['籌碼資料已更新。請返回核對後再試。','筹码数据已更新。请返回核对后重试。','The chip details changed. Review them and try again.'],
+    missing:['尚未查到這筆轉移。請先核對紀錄及積分。','尚未查到这笔转移。请先核对记录及积分。','Transfer not found yet. Check your history and points.'],
+    disabledQuick:['超過可用積分的選項已停用。','超过可用积分的选项已停用。','You can only transfer available points.'],
+    offline:['目前無法轉移積分。請檢查瀏覽器儲存權限。','目前无法转移积分。请检查浏览器存储权限。','Point transfers are unavailable. Check browser storage permissions.'],
+    invalid:['轉移資料無效。請核對接收人及數量。','转移资料无效。请核对接收人及数量。','Check the recipient and points, then try again.'],
+    stale:['積分資料已更新。請返回核對後再試。','积分数据已更新。请返回核对后重试。','Your points changed. Review them and try again.'],
   };
 
   const icons = {
@@ -205,13 +205,13 @@
     return `<button type="button" class="wallet-button ${style}" data-wallet-action="${key}" ${attributes}>${esc(title)}</button>`;
   }
 
-  function chipText(value) {
+  function pointsText(value) {
     const formatted = format(value);
     return formatted === '—' ? formatted : `${formatted} ${text('chips')}`;
   }
 
   function amountText(value, sign = '') {
-    return `<strong class="wallet-number rr-amount"${sign ? ' data-flow' : ''}>${sign}${esc(chipText(value))}</strong>`;
+    return `<strong class="wallet-number rr-amount"${sign ? ' data-flow' : ''}>${sign}${esc(pointsText(value))}</strong>`;
   }
 
   function avatar(id) {
@@ -226,7 +226,7 @@
     return `<dl class="wallet-facts">${rows.filter(([, value]) => value !== '' && value != null)
       .map(([key, value]) => {
         const isBalance = ['before','after','current','remaining'].includes(key);
-        return `<div><dt>${esc(text(key))}</dt><dd class="${isBalance ? 'rr-amount' : 'rr-num'}">${esc(isBalance ? chipText(value) : value)}</dd></div>`;
+        return `<div><dt>${esc(text(key))}</dt><dd class="${isBalance ? 'rr-amount' : 'rr-num'}">${esc(isBalance ? pointsText(value) : value)}</dd></div>`;
       }).join('')}</dl>`;
   }
 
@@ -238,7 +238,7 @@
   function recordTitle(item) {
     if (item.type !== 'send') return text(item.type === 'buy' ? 'buy' : 'issue');
     return item.to === me
-      ? phrase(`收到 ${name(item.from)} 的籌碼`, `收到 ${name(item.from)} 的筹码`, `Received from ${name(item.from)}`)
+      ? phrase(`收到 ${name(item.from)} 的積分`, `收到 ${name(item.from)} 的积分`, `Received from ${name(item.from)}`)
       : phrase(`轉給 ${name(item.to)}`, `转给 ${name(item.to)}`, `Sent to ${name(item.to)}`);
   }
 
@@ -357,7 +357,7 @@
           data-wallet-amount class="rr-num" value="${esc(quantity)}" required aria-describedby="wallet-error">
         <span class="wallet-hint" data-wallet-available></span>
         <p class="wallet-error" id="wallet-error" data-wallet-error role="status" hidden></p>
-        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', format(n), 'rr-num', `data-value="${n}" aria-label="${esc(chipText(n))}"`)).join('')}</div>
+        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', format(n), 'rr-num', `data-value="${n}" aria-label="${esc(pointsText(n))}"`)).join('')}</div>
         <p class="wallet-hint" data-wallet-quick-hint hidden>${text('disabledQuick')}</p>
         <div class="wallet-between wallet-projection"><span>${text('remaining')}</span><strong data-wallet-after class="rr-amount" role="status"></strong></div>
         </div>
@@ -438,8 +438,8 @@
     status.hidden = !textError;
     status.className = quantity ? 'wallet-error' : 'wallet-hint';
     control.setAttribute('aria-invalid', String(Boolean(quantity && failed)));
-    body.querySelector('[data-wallet-available]').textContent = `${text('balance')} ${chipText(balance())}`;
-    body.querySelector('[data-wallet-after]').textContent = failed ? '—' : chipText(balance() - amount());
+    body.querySelector('[data-wallet-available]').textContent = `${text('balance')} ${pointsText(balance())}`;
+    body.querySelector('[data-wallet-after]').textContent = failed ? '—' : pointsText(balance() - amount());
     body.querySelector('[data-wallet-action="review"]').disabled = Boolean(failed);
     for (const quick of body.querySelectorAll('[data-wallet-action="quick"]')) {
       quick.disabled = Number(quick.dataset.value) > balance();

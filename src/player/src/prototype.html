@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0e0e10">
   <meta name="apple-mobile-web-app-title" content="River Room">
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj4KICA8dGl0bGU+Uml2ZXIgUm9vbTwvdGl0bGU+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzBFMEUxMCIvPgogIDxnIGZpbGw9IiNGRkYzNDQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEuOTIgMS4xNikgc2NhbGUoLjg4KSI+CiAgICA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xLjcgMThDMS43IDEyLjMgOC41IDguNiAxNiAxYzUuMSA1LjIgOS44IDguNSAxMi4zIDEyLjFDMTkuOCAyMC40IDEyLjggOC40IDEuNyAxOFpNMTYgNi43bC0yLjcgMy4xIDIuNyAzLjEgMi43LTMuMVoiLz4KICAgIDxwYXRoIGQ9Ik0yLjEgMjEuMUMxMi4yIDExLjcgMTkuNiAyNC4xIDI5LjcgMTUuNiAzMi45IDIzLjggMjMuNCAzMCAxNy45IDIzYy4yIDMuNCAxLjggNS43IDQuMyA3LjVIOS44YzIuNS0xLjggNC4xLTQuMSA0LjMtNy41LTMuNSA0LjUtMTAgMy42LTEyLTEuOVoiLz4KICA8L2c+Cjwvc3ZnPgo=" type="image/svg+xml" sizes="any">
-  <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。" data-i18n-attrs="content">
+  <meta name="description" content="瀏覽香港德州撲克體驗館的賽事、積分桌與最新消息。" data-i18n-attrs="content">
   <title data-i18n>河牌俱樂部 · 賽事大廳</title>
   <style>
 /* River Room | UI 翻新規範 v1.0 草案
@@ -243,6 +243,12 @@
 /* Match the lobby's type scale and spacing to the player width. */
 :root {
   --rr-small: max(12px, .75rem);
+  --rr-label-size: max(13px, .8125rem);
+  --rr-meta-size: var(--rr-label-size);
+  /* Keep the white text scale separate from muted labels and colored controls. */
+  --rr-primary-step: 1px;
+  --rr-primary-note: calc(var(--rr-small) + var(--rr-primary-step));
+  --rr-item-title: calc(var(--rr-label-size) + var(--rr-primary-step));
   --rr-nav-size: max(13px, .8125rem);
   --player-gutter: clamp(1rem, calc(var(--player-width) * .06), 1.625rem);
   --section-space: clamp(1rem, calc(var(--player-width) * .054), 1.375rem);
@@ -257,14 +263,15 @@
   --rr-note: var(--rr-small);
   --rr-note-line: 1.3;
   --rr-body: clamp(.8125rem, calc(var(--player-width) * .036), .9375rem);
+  --rr-primary-body: calc(var(--rr-body) + var(--rr-primary-step));
   --rr-body-line: 1.3;
-  --rr-heading: var(--rr-type-16);
+  --rr-heading: calc(var(--rr-type-16) + var(--rr-primary-step));
   --rr-heading-line: 1.3;
-  --rr-title: var(--rr-type-20);
+  --rr-title: calc(var(--rr-type-20) + var(--rr-primary-step));
   --rr-title-line: 1.3;
   --rr-figure: var(--rr-type-28);
   --rr-figure-line: 1.25;
-  font: var(--rr-regular) var(--rr-body)/var(--rr-body-line) var(--rr-display);
+  font: var(--rr-regular) var(--rr-primary-body)/var(--rr-body-line) var(--rr-display);
   letter-spacing: -.015em;
 }
 
@@ -338,7 +345,7 @@ a, button, summary {
 }
 :where(input, select, textarea) { color: inherit; }
 :where(a, button, p, h1, h2, h3, strong, dt, dd) { overflow-wrap: anywhere; }
-:where(time, .schedule-entry, .money-value, .player-balance) { font-variant-numeric: tabular-nums; }
+:where(time, .schedule-entry, .points-value, .player-balance) { font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon, .rr-slide-tools svg {
@@ -352,8 +359,10 @@ a, button, summary {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.money-value { font-weight: var(--rr-bold); color: var(--rr-amount-fg); background: none; }
-.rr-ui .money-value { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.points-value { font-weight: var(--rr-bold); color: var(--rr-amount-fg); background: none; }
+/* White amounts follow the size of their surrounding text, one pixel smaller. */
+.points-value, .inline-points { font-size: calc(1em - 1px); }
+.rr-ui .points-value { display: inline-block; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .app-frame {
   --rr-panel-radius: var(--rr-16);
   --header-row: calc(var(--tap) + var(--rr-16));
@@ -404,7 +413,7 @@ a, button, summary {
   border-radius: var(--rr-control-radius);
 }
 .brand {
-  font-size: var(--rr-heading);
+  font-size: calc(var(--rr-heading) + var(--rr-primary-step));
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-bold);
 }
@@ -417,23 +426,23 @@ a, button, summary {
   min-height: var(--tap);
   min-width: 0;
   color: var(--rr-text);
-  font: var(--rr-semibold) 1.0625rem/1.2 var(--rr-display);
+  font: var(--rr-semibold) calc(1.0625rem + var(--rr-primary-step))/1.2 var(--rr-display);
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
 @container player-top (max-width: 20rem) {
-  .page-title { font-size: var(--rr-body); }
+  .page-title { font-size: calc(var(--rr-body) + var(--rr-primary-step)); }
 }
 .app-header-inner > :is(.header-back, .page-back):not([hidden]) ~ :is(.player-balance, rr-inbox-trigger) { display: none; }
 .player-balance { display: flex; flex: none; margin-inline-start: auto; }
 .wallet-launch { min-height: var(--tap); min-width: var(--tap); border-radius: var(--rr-control-radius); padding-inline: var(--rr-4); display: flex; align-items: center; gap: var(--rr-8); color: var(--rr-action); }
 .player-balance-copy { display: grid; justify-items: end; color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
-.player-balance-copy strong { font-size: var(--rr-note); line-height: var(--rr-note-line); }
+.player-balance-copy strong { font-size: calc(var(--rr-note) + 1.5px); line-height: var(--rr-note-line); }
 @container player-top (max-width: 23rem) {
   .player-balance.is-long .icon { display: none; }
 }
 @container player-top (max-width: 20rem) {
-  .brand { font-size: var(--rr-body); line-height: var(--rr-body-line); }
+  .brand { font-size: calc(var(--rr-body) + var(--rr-primary-step)); line-height: var(--rr-body-line); }
   .brand:has(~ .is-long) .brand-text { display: none; }
   .brand:has(~ .is-long) { justify-content: center; }
 }
@@ -592,15 +601,15 @@ a, button, summary {
 .club-cover-title { font-size: var(--rr-heading); line-height: var(--rr-heading-line); text-wrap: balance; }
 .club-cover-prize, .club-cover-meta, .club-location {
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   overflow-wrap: anywhere;
 }
 /* Editorial covers retain the supplied media. Built-in banners use the club's black card. */
 .club-cover { overflow: hidden; border-radius: var(--rr-panel-radius); }
 .club-cover-title { align-self: end; font-weight: var(--rr-medium); }
-.club-cover-prize .money-value.rr-amount {
-  font: var(--rr-medium) var(--rr-title)/var(--rr-title-line) var(--rr-display);
+.club-cover-prize .points-value.rr-amount {
+  font: var(--rr-medium) var(--rr-type-20)/var(--rr-title-line) var(--rr-display);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -.02em;
 }
@@ -649,7 +658,7 @@ a, button, summary {
   gap: var(--rr-8);
 }
 .feature-brand {
-  font: var(--rr-medium) var(--rr-body)/1.25 var(--rr-display);
+  font: var(--rr-medium) var(--rr-primary-body)/1.25 var(--rr-display);
   text-transform: uppercase;
   letter-spacing: .09em;
 }
@@ -672,16 +681,16 @@ a, button, summary {
 }
 .feature-name small {
   color: #b4b4b4;
-  font-size: var(--rr-note);
+  font-size: var(--rr-label-size);
   line-height: 1.25;
   text-transform: uppercase;
   letter-spacing: .06em;
 }
-.feature-name strong { font: var(--rr-medium) var(--rr-body)/1.3 var(--rr-display); }
+.feature-name strong { font: var(--rr-medium) var(--rr-item-title)/1.3 var(--rr-display); }
 .feature-prize {
   margin-inline-start: auto;
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
   line-height: 1.5;
   letter-spacing: .08em;
 }
@@ -729,11 +738,13 @@ a, button, summary {
   line-height: 1.3;
 }
 .home-venue small, .home-news .club-news-label, .schedule-entry time {
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: 1.3;
   color: var(--rr-subtle);
   font-weight: var(--rr-regular);
 }
+.home-venue small, .feed-category { font-size: var(--rr-label-size); }
+.home-venue strong { font-size: var(--rr-item-title); }
 .home-venue small {
   display: flex;
   align-items: center;
@@ -760,7 +771,6 @@ a, button, summary {
   color: var(--rr-subtle);
 }
 .home-news .club-row-copy strong {
-  font-size: var(--rr-body);
   line-height: 1.3;
   grid-column: 1 / -1;
   overflow-wrap: anywhere;
@@ -784,7 +794,7 @@ a, button, summary {
   border-radius: 0;
   min-height: var(--tap);
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   font-weight: var(--rr-regular);
 }
 .rr-ui .section-text-link:hover { color: var(--rr-text); }
@@ -800,6 +810,7 @@ a, button, summary {
   background: #35bf68;
 }
 .schedule-badge {
+  font-size: var(--rr-primary-note);
   align-self: flex-start;
   padding: .375rem var(--rr-12);
   border-radius: var(--rr-pill);
@@ -815,7 +826,8 @@ a, button, summary {
   border-top: 1px solid var(--rr-cloud);
   padding-top: var(--rr-8);
 }
-.schedule-entry-footer .money-value { color: inherit; font-weight: inherit; }
+.schedule-entry-footer > span, .schedule-registration-status { font-size: var(--rr-meta-size); }
+.schedule-entry-footer .points-value { color: inherit; font-size: inherit; font-weight: inherit; }
 .schedule-entry-footer .entry-action {
   text-align: end;
   flex: none;
@@ -837,6 +849,7 @@ a, button, summary {
   .home-club .home-feature { min-height: 10.25rem; padding-block: var(--rr-16); }
 }
 @container player (max-width: 22rem) {
+  .home-news .club-news-link { column-gap: var(--rr-4); padding-inline: var(--rr-12); }
   .club-cover { grid-template-columns: minmax(0,1fr) 35%; }
   .club-cover-copy { padding: var(--rr-12); }
 }
@@ -892,7 +905,7 @@ a, button, summary {
   gap: calc(clamp(.625rem, 3.2cqi, .875rem) - var(--round-inset));
 }
 .schedule-search .icon { width: 1rem; height: 1rem; color: rgb(255 255 255 / 82%); }
-.schedule-search input::placeholder { font-size: var(--rr-body); color: rgb(255 255 255 / 82%); opacity: 1; }
+.schedule-search input::placeholder { font-size: var(--rr-item-title); color: rgb(255 255 255 / 82%); opacity: 1; }
 .search-tools .tool-open { position: relative; }
 .filter-count {
   position: absolute;
@@ -951,16 +964,18 @@ a, button, summary {
   display: grid;
   place-items: center;
   min-height: var(--tap);
-  font-size: var(--rr-nav-size);
+  font-size: calc(var(--rr-nav-size) + var(--rr-primary-step));
   color: rgb(255 255 255 / 85%);
   border-radius: var(--rr-pill);
 }
+/* Reserve room for “Points tables” in both the schedule and the filter dialog. */
+.schedule-tabs:lang(en) > :is(a[href$="/cash"], [data-panel="cash"]) { min-width: 6.5rem; }
 @container player (max-width: 23rem) {
   .schedule-tabs > :is(a, button) { padding-inline: var(--rr-4); }
 }
 .schedule-tabs > :is(a, button):focus-visible { outline-offset: -2px; }
 .schedule-tabs > :is(a, button):hover, .schedule-tabs > :is([aria-current], [aria-pressed="true"]) { color: var(--rr-tab-active); }
-.schedule-tabs > :is([aria-current], [aria-pressed="true"]) { font-weight: var(--rr-bold); }
+.schedule-tabs > :is([aria-current], [aria-pressed="true"]) { font-size: var(--rr-nav-size); font-weight: var(--rr-bold); }
 @media (forced-colors: active) {
   .schedule-tabs > :is([aria-current], [aria-pressed="true"]) { text-decoration: underline; }
 }
@@ -1003,6 +1018,7 @@ a, button, summary {
 .filters-form legend {
   padding: 0;
   margin-bottom: var(--rr-8);
+  font-size: var(--rr-item-title);
   font-weight: var(--rr-semibold);
 }
 .filter-pills {
@@ -1025,7 +1041,7 @@ a, button, summary {
   min-width: var(--rr-hit);
   gap: var(--rr-8);
   cursor: pointer;
-  font-size: var(--rr-body);
+  font-size: var(--rr-primary-body);
   position: relative;
 }
 .filter-pills span {
@@ -1045,7 +1061,8 @@ a, button, summary {
   cursor: pointer;
   margin: 0;
 }
-.filter-pills input:checked + span { background: var(--rr-accent); color: var(--rr-on-accent); box-shadow: none; }
+.filter-pills input:checked + span { background: var(--rr-accent); color: var(--rr-on-accent); font-size: var(--rr-body); box-shadow: none; }
+.filter-pills input:is([name="buyin"], [name="blinds"]) + span { font-size: var(--rr-body); }
 .filter-pills input:focus-visible + span { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 :is(.filter-checks, .registration-confirmation) input[type="checkbox"] {
   flex: none;
@@ -1138,13 +1155,13 @@ a, button, summary {
 .schedule-entry-main:focus-visible::after { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .schedule-description { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .schedule-entry-title {
-  font-size: var(--rr-body);
+  font-size: var(--rr-item-title);
   line-height: var(--rr-body-line);
   color: var(--rr-text);
   text-wrap: pretty;
 }
 .schedule-registration-status { color: var(--rr-subtle); font-weight: var(--rr-semibold); }
-[data-registration-state="open"] .schedule-registration-status, .available-seats { color: var(--rr-positive); font-weight: var(--rr-semibold); }
+[data-registration-state="open"] .schedule-registration-status, .available-seats { color: var(--rr-positive); font-size: var(--rr-note); font-weight: var(--rr-semibold); }
 .schedule-entry:not([data-registration-state="open"]) time::before { background: var(--rr-stone); }
 .schedule-registration-status:empty { display: none; }
 .entry-action { margin-inline-start: auto; }
@@ -1167,14 +1184,14 @@ a, button, summary {
   filter: var(--rr-action-glow);
 }
 .history-entry time::before { background: var(--rr-stone); }
-[data-registration-state="cancelled"] .schedule-registration-status { color: var(--rr-negative); font-weight: var(--rr-semibold); }
-.empty-state { color: var(--rr-subtle); text-align: center; padding-block: var(--rr-24); }
-.search-reset { display: block; margin: var(--rr-8) auto 0; color: var(--rr-action); min-height: var(--tap); min-width: var(--tap); font-weight: var(--rr-bold); }
+[data-registration-state="cancelled"] .schedule-registration-status { color: var(--rr-negative); font-size: var(--rr-note); font-weight: var(--rr-semibold); }
+.empty-state { color: var(--rr-subtle); font-size: var(--rr-meta-size); text-align: center; padding-block: var(--rr-24); }
+.search-reset { display: block; margin: var(--rr-8) auto 0; color: var(--rr-action); min-height: var(--tap); min-width: var(--tap); font-size: var(--rr-item-title); font-weight: var(--rr-bold); }
 
 .club-news-link { display: flex; align-items: center; gap: var(--rr-12); min-height: var(--tap); }
 .club-news-thumbnail { width: 4rem; height: var(--tap); flex: none; border-radius: var(--rr-control-radius); object-fit: cover; }
 .club-row-copy { display: grid; gap: var(--rr-4); flex: 1; min-width: 0; }
-.club-row-copy strong { text-wrap: pretty; font-size: var(--rr-body); line-height: var(--rr-body-line); }
+.club-row-copy strong { text-wrap: pretty; font-size: var(--rr-item-title); line-height: var(--rr-body-line); }
 .club-news-label {
   display: flex;
   align-items: center;
@@ -1199,9 +1216,10 @@ a, button, summary {
 .club-info p > .icon { flex: none; }
 .club-info p > span { padding-block: max(0px, .875rem - .5lh); }
 .club-info p:not(:has(span)) { align-items: center; }
-.story-session { align-items: center; min-height: var(--tap); border-top: 1px solid var(--rr-line); font-weight: var(--rr-semibold); }
+.story-session { align-items: center; min-height: var(--tap); border-top: 1px solid var(--rr-line); font-size: var(--rr-item-title); font-weight: var(--rr-semibold); }
+.story-session time { font-size: var(--rr-primary-body); }
 .story-session .icon { margin-inline-start: auto; }
-.club-article-meta { color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
+.club-article-meta { color: var(--rr-subtle); font-size: var(--rr-meta-size); line-height: var(--rr-note-line); }
 .club-article-copy { display: grid; gap: var(--rr-12); }
 .news-poster { margin-block: var(--rr-8); background: var(--rr-surface); border-radius: var(--rr-panel-radius); overflow: hidden; }
 /* Keep the edge above full-bleed media and calendar range fills. */
@@ -1220,7 +1238,10 @@ a, button, summary {
 .club-article-image { width: 100%; height: auto; }
 .news-poster-copy { display: grid; padding: var(--rr-12); gap: var(--rr-4); }
 .news-poster-copy strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.news-poster-copy span { font-size: var(--rr-note); line-height: var(--rr-note-line); color: var(--rr-subtle); }
+.news-poster-copy .poster-points { font-size: var(--rr-type-16); }
+.news-poster-copy span { font-size: var(--rr-meta-size); line-height: var(--rr-note-line); color: var(--rr-subtle); }
+.news-poster-copy > span:first-child { font-size: var(--rr-label-size); }
+.club-article-copy > strong { font-size: var(--rr-item-title); }
 
 .tab-bar, .event-entry-bar {
   grid-area: 3 / 1;
@@ -1358,7 +1379,7 @@ a, button, summary {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-/* Event details, cash tables and results share the player's single column. */
+/* Event details, points tables and results share the player's single column. */
 #event { min-width: 0; padding-top: 0; overflow-wrap: anywhere; }
 .detail-context {
   display: grid;
@@ -1366,10 +1387,9 @@ a, button, summary {
   padding: var(--rr-16) var(--player-gutter);
 }
 .detail-context > p, .buyins-label small, .participant-search,
-.participant-meta, .participant-copy small,
-.standing-place .aw-you {
+.participant-meta, .participant-copy small {
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   font-weight: var(--rr-regular);
 }
@@ -1409,8 +1429,8 @@ a, button, summary {
   border-bottom: 1px solid var(--rr-line);
 }
 .event-detail-content :where(dl, ul, ol, p, dd) { margin: 0; padding: 0; list-style: none; }
-.event-detail-content :where(strong, .money-value) { font-weight: var(--rr-bold); }
-.event-detail-content .money-value {
+.event-detail-content :where(strong, .points-value) { font-weight: var(--rr-bold); }
+.event-detail-content .points-value {
   display: inline;
   color: var(--rr-amount-fg);
   white-space: normal;
@@ -1442,7 +1462,11 @@ a, button, summary {
   padding-block: var(--rr-12);
   overflow-wrap: anywhere;
 }
-.event-main-label, .buyins-label, .event-detail-row dt { align-items: center; color: var(--rr-subtle); }
+.event-main-label, .buyins-label, .event-detail-row dt {
+  align-items: center;
+  color: var(--rr-subtle);
+  font-size: var(--rr-label-size);
+}
 .buyins-label small { display: block; margin-block-start: var(--rr-4); }
 .event-main-value, .buyins-value, .event-detail-row dd, .standing-row > strong,
 .participant-chips {
@@ -1452,8 +1476,8 @@ a, button, summary {
   text-align: end;
   overflow-wrap: anywhere;
 }
-.event-prize-summary .money-value, .buyins-cost > summary .money-value {
-  font-size: var(--rr-heading);
+.event-prize-summary .points-value, .buyins-cost > summary .points-value {
+  font-size: var(--rr-type-16);
   line-height: var(--rr-heading-line);
 }
 .event-main-players, .buyins-cost > summary {
@@ -1519,8 +1543,10 @@ a, button, summary {
   align-items: center;
   gap: var(--rr-4) var(--rr-8);
 }
-.participant-meta > span:first-child { color: var(--rr-text); font-weight: var(--rr-bold); }
+.participant-meta > span:first-child { color: var(--rr-text); font-size: var(--rr-primary-note); font-weight: var(--rr-bold); }
 .standing-place .aw-you {
+  font-size: var(--rr-primary-note);
+  line-height: var(--rr-note-line);
   padding: var(--rr-4) var(--rr-8);
   border-radius: var(--rr-pill);
   background: var(--rr-selected);
@@ -1586,6 +1612,7 @@ a, button, summary {
     .player-edit, .modal-actions > :where(button:first-child)):enabled:active,
 .rr-ui .shortcut-toggle[aria-expanded="true"] { background-color: var(--rr-pressed); }
 .rr-ui .wallet-button:disabled { filter: none; }
+.rr-ui .section-link { font-size: var(--rr-primary-body); }
 .rr-ui :is(.wallet-button:where(:not(.wallet-primary)), .section-link, .search-reset,
     [data-participant-clear], .shortcut-toggle, .filter-chip):enabled,
 .filter-pills input:not(:checked) + span {
@@ -1704,7 +1731,7 @@ a, button, summary {
 .chat-empty, .practice-row small, .notice-meta, .news-meta, .news-category,
 .points-note, .points-record-meta, .settings-item small, .settings-footer, .feed-news-list .club-news-label {
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   font-weight: var(--rr-regular);
 }
@@ -1781,7 +1808,6 @@ a, button, summary {
 .feed-news-list .club-news-label {
   grid-row: 1;
   justify-content: space-between;
-  flex-wrap: nowrap;
   gap: var(--rr-4);
 }
 .feed-news-list .feed-category {
@@ -1792,17 +1818,21 @@ a, button, summary {
   font-weight: var(--rr-medium);
   white-space: nowrap;
 }
+@container player (max-width: 22rem) {
+  .feed-news-list:lang(en) > .club-news-link { gap: var(--rr-8); padding-inline-end: var(--rr-8); }
+  .feed-news-list:lang(en) .feed-category { padding-inline: var(--rr-4); }
+}
 .feed-news-list .club-row-copy {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--rr-8);
   overflow-wrap: anywhere;
 }
 .feed-news-list .club-row-copy strong, .notice-title, .news-title, .points-record-title {
-  font: var(--rr-bold) var(--rr-body)/var(--rr-body-line) var(--rr-family);
+  font: var(--rr-bold) var(--rr-item-title)/var(--rr-body-line) var(--rr-family);
   text-wrap: pretty;
 }
 .feed-empty, .empty-state { display: grid; justify-items: center; gap: var(--rr-12); padding: var(--rr-32) var(--player-gutter); text-align: center; }
-.feed-empty > p { max-width: 30ch; color: var(--rr-subtle); }
+.feed-empty > p { max-width: 30ch; color: var(--rr-subtle); font-size: var(--rr-meta-size); }
 .feed-refresh { display: grid; min-height: var(--rr-hit); place-items: center; color: var(--rr-subtle); }
 .feed-refresh::before {
   content: "";
@@ -1871,6 +1901,7 @@ a, button, summary {
   cursor: pointer;
 }
 .settings-item + .settings-item, .language-option + .language-option { border-top: 1px solid var(--rr-line); }
+.settings-item strong { font-size: var(--rr-item-title); }
 .settings-item > span:not(.theme-icon, .reference-switch, .profile-pill) { display: grid; min-width: 0; gap: var(--rr-4); }
 .profile-links {
   margin-block: var(--pad);
@@ -1908,7 +1939,7 @@ a, button, summary {
   border: 1px solid var(--rr-line);
   background: var(--rr-control-bg);
   border-radius: var(--rr-pill);
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
   font-weight: var(--rr-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -2035,7 +2066,9 @@ a, button, summary {
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
-.player-names .player-id strong { color: var(--rr-text); font-variant-numeric: tabular-nums; }
+.player-id > span { font-size: var(--rr-label-size); }
+#player-country { font-size: var(--rr-meta-size); }
+.player-names .player-id strong { color: var(--rr-text); font-size: var(--rr-primary-note); font-variant-numeric: tabular-nums; }
 .player-identity .player-edit {
   width: var(--rr-hit);
   height: var(--rr-hit);
@@ -2099,11 +2132,11 @@ a, button, summary {
   padding: var(--rr-8) 0;
   text-align: center;
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
 }
 .calendar-grid button { min-height: min(var(--rr-hit), 7dvh); border-radius: var(--rr-pill); }
 .calendar-grid .range-middle { background: var(--rr-selected); border-radius: 0; }
-.calendar-grid .range-edge { color: var(--rr-on-accent); background: var(--rr-accent); font-weight: var(--rr-bold); }
+.calendar-grid .range-edge { color: var(--rr-on-accent); font-size: var(--rr-body); background: var(--rr-accent); font-weight: var(--rr-bold); }
 @media (hover: hover) {
   .calendar-grid button:not(.range-edge, .range-middle):hover,
   .calendar-row [data-month]:hover { background-color: var(--rr-selected); }
@@ -2115,7 +2148,7 @@ a, button, summary {
   min-height: var(--rr-hit);
   padding: 0 var(--rr-12);
   background-color: var(--rr-selected);
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
 }
 .news-range .icon { width: 1rem; height: 1rem; }
 @media (max-height: 31rem) and (min-width: 35rem) {
@@ -2212,7 +2245,8 @@ a, button, summary {
   gap: var(--rr-4);
 }
 .profile-name-fields { grid-template-columns: repeat(2,minmax(0,1fr)); gap: var(--rr-12); }
-.profile-field > span { font: var(--rr-semibold) var(--rr-note)/var(--rr-note-line) var(--rr-family); }
+.profile-field > span { font: var(--rr-semibold) var(--rr-label-size)/var(--rr-note-line) var(--rr-family); }
+label.profile-field > span { font-size: var(--rr-item-title); }
 .profile-form .profile-field input[type="text"] {
   border-radius: var(--rr-pill);
   padding-inline: var(--rr-16);
@@ -2234,8 +2268,7 @@ a, button, summary {
   caret-color: var(--rr-accent);
 }
 .rr-ui :is(.schedule-search, .participant-search) input:is(:focus, :not(:placeholder-shown)) { color: #fff; }
-.profile-field :is(small,p), .profile-error { font-size: var(--rr-note); line-height: var(--rr-note-line); color: var(--rr-subtle); }
-.profile-error { color: var(--rr-negative); padding-inline-start: var(--rr-12); border-inline-start: 2px solid currentColor; }
+.profile-field :is(small,p), .profile-error { font-size: var(--rr-meta-size); line-height: var(--rr-note-line); color: var(--rr-subtle); }
 .profile-choice, .profile-contact {
   grid-template-columns: auto minmax(0,1fr) auto;
   align-items: center;
@@ -2253,7 +2286,7 @@ a, button, summary {
   color: var(--rr-accent);
   border-radius: 50%;
 }
-.profile-choice > span:first-of-type { font-size: var(--rr-body); }
+.profile-choice > span:first-of-type { font-size: var(--rr-item-title); }
 .profile-contacts { gap: 0; }
 .profile-contacts h3 { margin-bottom: var(--rr-8); }
 .profile-contact {
@@ -2266,13 +2299,11 @@ a, button, summary {
 .profile-contact bdi { overflow-wrap: anywhere; user-select: text; }
 @container profile-edit (max-width: 19rem) {
   .profile-choice { gap: var(--rr-8); }
-  .profile-choice > span:first-of-type { font-size: var(--rr-note); }
 }
 /* Keep fields at editing size before focus so iOS need not zoom the viewport. */
 .rr-ui :is(.schedule-search, .chat-form, .profile-field, .wallet-body, .roster-tools) :is(input, select, textarea) {
-  font-size: max(16px, var(--rr-type-16));
+  font-size: calc(max(16px, var(--rr-type-16)) + var(--rr-primary-step));
 }
-.profile-field :is(small,p), .profile-error { font-size: var(--rr-note); line-height: var(--rr-note-line); color: var(--rr-subtle); }
 .profile-field [aria-invalid="true"], .profile-field input:user-invalid { border-color: var(--rr-negative); }
 .profile-error { color: var(--rr-negative); padding-inline-start: var(--rr-12); border-inline-start: 2px solid currentColor; }
 
@@ -2321,10 +2352,10 @@ a, button, summary {
   display: flex;
   align-items: center;
   gap: var(--rr-8);
-  font-size: var(--rr-body);
+  font-size: var(--rr-meta-size);
   color: var(--rr-subtle);
 }
-.modal-head .modal-label { color: var(--rr-accent); font-weight: var(--rr-bold); }
+.modal-head .modal-label { color: var(--rr-accent); font-weight: var(--rr-bold); font-size: var(--rr-label-size); }
 .modal-label svg { fill: currentColor; }
 .modal-head svg { width: 1rem; height: 1rem; flex: none; }
 .registration-summary h3 { margin-block: var(--rr-4); font-size: var(--rr-heading); }
@@ -2345,8 +2376,9 @@ a, button, summary {
   border-bottom: 1px solid var(--rr-line);
   font-weight: var(--rr-medium);
 }
+.registration-price > span { font-size: var(--rr-item-title); }
 .registration-price strong { margin-left: auto; font-size: var(--rr-title); text-align: right; }
-.registration-note { color: var(--rr-subtle); font-size: var(--rr-note); }
+.registration-note { color: var(--rr-subtle); font-size: var(--rr-meta-size); }
 @media (orientation: landscape) and (min-width: 35rem) and (max-height: 31rem) {
   .player-modal { --modal-limit: 44rem; }
   .registration-panel { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -2389,7 +2421,7 @@ a, button, summary {
 }
 </style>
   <style>
-/* Tournament and cash-table details share the player navigation and tab controls. */
+/* Tournament and points table details share the player navigation and tab controls. */
 #event {
   container: event / inline-size;
   display: flex;
@@ -2410,6 +2442,7 @@ a, button, summary {
   .event-detail-deck { gap: 0; }
 }
 .event-detail-deck .event-detail-tabs a { padding-inline: var(--rr-4); }
+.event-detail-tabs:lang(zh) a[href$="/participation"] { min-width: 4.25rem; }
 #event .detail-context { padding: 0 var(--player-gutter); }
 .event-feature { display: grid; gap: var(--rr-4); padding: var(--rr-card-padding); }
 .event-feature .event-detail-title {
@@ -2422,7 +2455,7 @@ a, button, summary {
 .event-main-section, .event-detail-section, .buyins-card { box-shadow: var(--rr-card-shadow); padding-inline: var(--rr-card-padding); }
 .event-reservation-status {
   padding-block: var(--rr-12);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
@@ -2438,6 +2471,7 @@ a, button, summary {
   list-style: none;
   font-weight: var(--rr-semibold);
 }
+.event-more summary { font-size: var(--rr-item-title); }
 .event-more summary::-webkit-details-marker { display:none; }
 .event-more[open] summary .icon:last-child { transform:rotate(90deg); }
 .tournament-hero {
@@ -2491,7 +2525,7 @@ a, button, summary {
   background: rgb(0 0 0 / 55%);
   padding: var(--rr-4) var(--rr-12);
   border-radius: var(--rr-pill);
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
 }
 .tournament-hero .event-feature-date {
   display: flex;
@@ -2517,7 +2551,7 @@ a, button, summary {
 }
 .tournament-amounts > div + div { text-align: end; }
 .tournament-amounts dt, .tournament-metrics dt {
-  font-size: var(--rr-note);
+  font-size: var(--rr-label-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
@@ -2525,7 +2559,8 @@ a, button, summary {
   margin: var(--rr-4) 0 0;
   font: var(--rr-semibold) var(--rr-title)/1.15 var(--rr-display);
 }
-.tournament-amounts > :first-child dd { --rr-amount-fg: var(--rr-accent); color: var(--rr-accent); }
+.tournament-amounts > :first-child dd { --rr-amount-fg: var(--rr-accent); color: var(--rr-accent); font-size: var(--rr-type-20); }
+.tournament-amounts > :first-child .points-value { font-size: inherit; }
 .tournament-metrics {
   display: grid;
   grid-auto-flow: column;
@@ -2538,7 +2573,7 @@ a, button, summary {
 .tournament-metrics > div + div { border-inline-start: 1px solid var(--rr-line); }
 .tournament-metrics dt .icon { display: block; margin: 0 auto var(--rr-8); }
 .tournament-metrics dd { align-self: end; font-size: var(--rr-heading); font-weight: var(--rr-semibold); }
-.tournament-metrics + .event-main-stats .event-main-row { padding-block: var(--rr-12); font-size: var(--rr-note); }
+.tournament-metrics + .event-main-stats .event-main-row { padding-block: var(--rr-12); font-size: var(--rr-primary-note); }
 .event-resources .event-more { margin: 0; padding: 0; background: transparent; box-shadow: none; border-radius: 0; }
 .event-resources .event-more + .event-more { border-top: 1px solid var(--rr-line); }
 .event-resources summary { gap: var(--rr-12); padding-block: var(--rr-12); }
@@ -2553,7 +2588,7 @@ a, button, summary {
 .event-resources summary .icon:last-child { margin-inline-start: auto; width: 1rem; color: var(--rr-subtle); }
 @container event (max-width: 22rem) {
   .tournament-hero { padding: var(--rr-16); }
-  .tournament-metrics dd { font-size: var(--rr-body); }
+  .tournament-metrics dd { font-size: var(--rr-primary-body); }
 }
 .event-more .event-main-copy, .event-more .event-main-address { padding-block:var(--rr-8) var(--rr-12); }
 .event-more .event-main-address p + p { margin-block-start: var(--rr-8); }
@@ -2561,7 +2596,7 @@ a, button, summary {
   .tournament-date-row:has(.tournament-ended) > * { padding-inline: var(--rr-8); }
   .tournament-date-row:has(.tournament-ended) .icon { display: none; }
 }
-.event-main-players .event-main-value { font-size: var(--rr-note); color: var(--rr-subtle); }
+.event-main-players .event-main-value { font-size: var(--rr-meta-size); color: var(--rr-subtle); }
 .roster-tools {
   display:flex;
   gap:var(--rr-8);
@@ -2571,6 +2606,10 @@ a, button, summary {
 .roster-tools .participant-search { flex-basis: 7rem; flex-wrap: nowrap; }
 .roster-picker { position: relative; margin-inline-start: auto; }
 .roster-picker .aw-picker { min-width: 6rem; margin: 0; }
+@container event (max-width: 22rem) {
+  .roster-tools .participant-search { padding-inline: var(--rr-8); gap: var(--rr-4); }
+  .roster-picker .aw-picker { min-width: 5rem; padding-inline: var(--rr-8); }
+}
 
 .buyins-meta {
   display: grid;
@@ -2586,8 +2625,9 @@ a, button, summary {
   border: 0;
 }
 .buyins-meta .buyins-row + .buyins-row { border-inline-start: 1px solid var(--rr-line); }
-.buyins-meta .buyins-label { flex-direction: column; font-size: var(--rr-note); }
-.buyins-meta .buyins-value, .buyins-cost > summary .money-value { font-size: var(--rr-title); }
+.buyins-meta .buyins-label { flex-direction: column; font-size: var(--rr-label-size); }
+.buyins-meta .buyins-value { font-size: var(--rr-title); }
+.buyins-cost > summary .points-value { font-size: var(--rr-type-20); }
 .buyins-cost > summary { padding-block: var(--rr-16); }
 .buyins-cost > summary .buyins-value .icon {
   border-radius: 50%;
@@ -2620,7 +2660,7 @@ a, button, summary {
   background: var(--rr-accent);
 }
 .buyins-window .buyins-row:last-child::after { background: var(--rr-text); }
-.buyins-window .buyins-label { font-size: var(--rr-note); }
+.buyins-window .buyins-label { font-size: var(--rr-label-size); }
 .buyins-window .buyins-value { text-align: start; font-weight: var(--rr-semibold); }
 .event-prize-summary .prize-highlight {
   grid-template-columns: 1fr;
@@ -2635,12 +2675,12 @@ a, button, summary {
   object-fit: contain;
 }
 .prize-highlight dd { text-align: center; }
-.prize-highlight .money-value { font: var(--rr-semibold) var(--rr-figure)/1.15 var(--rr-display); }
-.blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-note); line-height:var(--rr-note-line); }
+.prize-highlight .points-value { font: var(--rr-semibold) var(--rr-figure)/1.15 var(--rr-display); }
+.blind-table { width:100%; border-collapse:collapse; font-size:var(--rr-primary-note); line-height:var(--rr-note-line); }
 .blind-table :is(th,td) { padding:var(--rr-12) var(--rr-4); text-align:end; overflow-wrap:anywhere; }
 .blind-table :is(th,td):first-child { text-align:start; }
 .blind-table tbody tr { border-top:1px solid var(--rr-line); }
-.blind-table thead { color:var(--rr-subtle); }
+.blind-table thead { color:var(--rr-subtle); font-size:var(--rr-label-size); }
 .blind-table tbody :is(th,td) { padding-block: var(--rr-8); }
 .blind-table tbody th span {
   display: inline-grid;
@@ -2679,10 +2719,10 @@ a, button, summary {
   white-space: nowrap;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.event-entry-cost small { display: block; font-size: var(--rr-note); color: var(--rr-subtle); }
+.event-entry-cost small { display: block; font-size: var(--rr-label-size); color: var(--rr-subtle); }
 .event-entry-cost strong { font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
-.event-entry-cost strong:has(.money-value + .money-value) { font-size: var(--rr-body); }
-.event-entry-cost .money-value { white-space: nowrap; }
+.event-entry-cost.points-range strong { font-size: var(--rr-primary-body); }
+.event-entry-cost .points-value { white-space: nowrap; }
 .event-entry-bar [data-pre-registration] {
   flex: 0 0 auto;
   min-width: 40%;
@@ -2691,7 +2731,7 @@ a, button, summary {
   padding-inline: var(--rr-16);
   white-space: nowrap;
 }
-.event-entry-confirmed { color: var(--rr-positive); }
+.event-entry-confirmed { color: var(--rr-positive); font-size: var(--rr-body); }
 [data-pre-registration]:not([hidden]) + .event-entry-confirmed { display: none; }
 @container player (max-width: 22rem) {
   .event-entry-bar { gap: var(--rr-8); padding-inline: var(--rr-16) var(--rr-12); }
@@ -2824,6 +2864,7 @@ rr-inbox-trigger { display: contents; }
 }
 .rr-inbox-symbol .icon { width: 1rem; height: 1rem; }
 .rr-inbox-message .rr-inbox-message-meta { grid-area: 2 / 2 / 3 / -1; }
+.rr-inbox-category { font-size: var(--rr-label-size); }
 .rr-inbox-message .rr-inbox-category::after { content: " ·"; }
 .rr-inbox-message-meta {
   display: flex;
@@ -2831,10 +2872,14 @@ rr-inbox-trigger { display: contents; }
   align-items: center;
   gap: var(--rr-4) var(--rr-8);
   color: var(--rr-subtle);
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
 }
 .rr-inbox-detail .rr-inbox-message-meta time { margin-inline-start: auto; }
+@container inbox (max-width: 23rem) {
+  .rr-inbox-message:lang(en) .rr-inbox-category::after { content: none; }
+  .rr-inbox-message:lang(en) .rr-inbox-message-meta time { flex-basis: 100%; }
+}
 .rr-inbox-unread {
   grid-area: 1 / 3;
   place-self: start end;
@@ -2843,7 +2888,7 @@ rr-inbox-trigger { display: contents; }
   border-radius: 50%;
   background: var(--rr-accent);
 }
-.rr-inbox-message-title { font-weight: var(--rr-semibold); }
+.rr-inbox-message-title { font-size: var(--rr-item-title); font-weight: var(--rr-semibold); }
 .rr-inbox-message[data-read="true"] .rr-inbox-message-title { font-weight: var(--rr-regular); }
 
 .rr-inbox-detail { display: grid; gap: var(--pad); padding: var(--rr-card-padding); }
@@ -2860,10 +2905,12 @@ rr-inbox-trigger { display: contents; }
   background: var(--rr-page);
 }
 .rr-inbox-session > .icon { grid-area: 1 / 2 / 3; }
-.rr-inbox-session > span { color: var(--rr-subtle); font-size: var(--rr-note); line-height: var(--rr-note-line); }
+.rr-inbox-session > span { color: var(--rr-subtle); font-size: var(--rr-label-size); line-height: var(--rr-note-line); }
+.rr-inbox-session > strong { font-size: var(--rr-item-title); }
 .rr-inbox-copy { white-space: pre-wrap; }
 .rr-inbox-empty {
   display: grid;
+  font-size: var(--rr-meta-size);
   justify-items: center;
   gap: var(--rr-12);
   padding: var(--rr-32) var(--rr-16);
@@ -2920,9 +2967,9 @@ rr-inbox-trigger { display: contents; }
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-semibold);
 }
-.aw-empty { padding-block: var(--rr-24); text-align: center; color: var(--rr-subtle); }
-.aw-summary, .aw-meta, .aw-picker, .aw-rank {
-  font-size: var(--rr-note);
+.aw-empty { padding-block: var(--rr-24); text-align: center; color: var(--rr-subtle); font-size: var(--rr-meta-size); }
+.aw-summary, .aw-meta {
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
@@ -2934,7 +2981,7 @@ rr-inbox-trigger { display: contents; }
 }
 .aw-summary > span:first-child {
   color: var(--rr-text);
-  font-size: var(--rr-body);
+  font-size: var(--rr-item-title);
   font-weight: var(--rr-bold);
 }
 .aw-summary > span:last-child { justify-content: end; margin-inline-start: auto; }
@@ -2947,7 +2994,7 @@ rr-inbox-trigger { display: contents; }
   padding-inline: var(--rr-12);
   min-height: var(--rr-hit);
   color: var(--rr-text);
-  font: var(--rr-medium) var(--rr-note)/var(--rr-note-line) var(--rr-family);
+  font: var(--rr-medium) var(--rr-primary-note)/var(--rr-note-line) var(--rr-family);
   border-radius: var(--rr-pill);
 }
 .aw-picker { min-width: 7rem; }
@@ -3008,6 +3055,8 @@ rr-inbox-trigger { display: contents; }
 .picker-options button:active { background-color: rgb(255 255 255 / 9%); }
 .aw-rank {
   display: grid;
+  font-size: var(--rr-note);
+  line-height: var(--rr-note-line);
   place-items: center;
   width: clamp(1.625rem, 7.5cqi, 2rem);
   aspect-ratio: 1;
@@ -3020,7 +3069,8 @@ rr-inbox-trigger { display: contents; }
 .aw-rank[data-place="2"] { background: #d9d9d9; color: #424242; }
 .aw-rank[data-place="3"] { background: #e6ba8b; color: #57351c; }
 .aw-desc { display: grid; gap: 2px; min-width: 0; }
-.aw-desc strong { font-weight: var(--rr-medium); }
+.aw-desc strong { font-size: var(--rr-item-title); font-weight: var(--rr-medium); }
+.aw-summary b { font-size: var(--rr-type-16); }
 .aw-payout { justify-self: end; font-size: var(--rr-body); }
 @container (max-width: 22rem) {
   .aw-row { gap: var(--rr-8); }
@@ -3055,7 +3105,7 @@ rr-inbox-trigger { display: contents; }
   margin-block: auto;
   z-index: -1;
 }
-.wallet-launch .icon { width: var(--rr-16); height: var(--rr-16); }
+.wallet-launch .icon { width: calc(var(--rr-16) + 1.5px); height: calc(var(--rr-16) + 1.5px); }
 .player-balance-copy > span {
   position: absolute;
   width: 1px;
@@ -3065,7 +3115,7 @@ rr-inbox-trigger { display: contents; }
   white-space: nowrap;
 }
 @container player-top (max-width: 23rem) {
-  .wallet-launch { padding-inline: var(--rr-8); }
+  .wallet-launch { padding-inline: calc(var(--rr-8) - 2px); }
 }
 .wallet-launch:focus-visible { outline: 2px solid var(--rr-focus); outline-offset: 2px; }
 .wallet-launch:hover::before, .player-wallet .wallet-button:enabled:hover { background-color: var(--rr-hover); }
@@ -3138,7 +3188,7 @@ rr-inbox-trigger { display: contents; }
   padding-inline: var(--rr-20);
 }
 .wallet-card .wallet-figure { max-width: 76%; }
-.wallet-badge { color: var(--rr-accent); font-size: var(--rr-note); }
+.wallet-badge { color: var(--rr-accent); font-size: var(--rr-label-size); }
 .wallet-figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--rr-8); }
 .wallet-card .wallet-number.rr-amount {
   color: inherit;
@@ -3165,14 +3215,22 @@ rr-inbox-trigger { display: contents; }
   align-items: center;
   gap: var(--rr-4);
 }
-.wallet-body :is(small, dt),
-.wallet-empty, .wallet-hint, .wallet-person-email, .wallet-label,
+.wallet-record-main small, .wallet-ticket small,
+.wallet-empty, .wallet-hint, .wallet-person-email,
 .wallet-error, .wallet-projection {
-  font-size: var(--rr-note);
+  font-size: var(--rr-meta-size);
   line-height: var(--rr-note-line);
   color: var(--rr-subtle);
 }
-.wallet-card .wallet-figure small { color: inherit; }
+.wallet-label, .wallet-body .wallet-facts dt {
+  font-size: var(--rr-label-size);
+  line-height: var(--rr-note-line);
+  color: var(--rr-subtle);
+}
+.wallet-projection > span { font-size: var(--rr-label-size); }
+.wallet-review-recipient > span:first-of-type { font-size: var(--rr-item-title); }
+.wallet-record-main > strong, .wallet-ticket > strong:first-of-type { font-size: var(--rr-item-title); }
+.wallet-card .wallet-figure small { color: inherit; font-size: var(--rr-note); }
 .wallet-body .wallet-error { color: var(--rr-negative); }
 .wallet-button {
   padding: var(--rr-8) var(--rr-12);
@@ -3200,6 +3258,7 @@ rr-inbox-trigger { display: contents; }
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-semibold);
 }
+.wallet-hero .wallet-number { font-size: var(--rr-type-16); }
 .wallet-between, .wallet-facts > div {
   display: flex;
   flex-wrap: wrap;
@@ -3234,7 +3293,7 @@ rr-inbox-trigger { display: contents; }
 }
 .wallet-recipient .rr-num {
   white-space: nowrap;
-  font-size: var(--rr-note);
+  font-size: var(--rr-primary-note);
   font-weight: var(--rr-semibold);
 }
 .wallet-person .wallet-recipient .rr-num { padding: 2px var(--rr-8); background: var(--rr-fog); border-radius: var(--rr-pill); }
@@ -3268,6 +3327,7 @@ rr-inbox-trigger { display: contents; }
 .wallet-list-row .wallet-flow .icon { width: 45%; height: 45%; }
 .wallet-person .wallet-avatar { background: var(--rr-inverse); color: var(--rr-accent); }
 .wallet-list-row:active :is(.wallet-flow, .wallet-avatar) { transform: scale(.96); }
+.wallet-record-number, .wallet-facts dd.rr-amount { font-size: var(--rr-body); }
 .wallet-record-number.rr-amount[data-flow="in"] { color: var(--rr-positive); }
 .wallet-ticket {
   display: grid;
@@ -3302,7 +3362,7 @@ rr-inbox-trigger { display: contents; }
   scroll-margin-block: var(--rr-8);
 }
 .wallet-body input[aria-invalid="true"] { border-color: var(--rr-negative); }
-.wallet-body input::placeholder { color: var(--rr-subtle); opacity: 1; }
+.wallet-body input::placeholder { color: var(--rr-subtle); opacity: 1; font-size: max(16px, var(--rr-type-16)); }
 .wallet-search { position: relative; }
 .rr-ui .wallet-body .wallet-search input {
   background: var(--rr-control-bg);
@@ -3326,6 +3386,7 @@ rr-inbox-trigger { display: contents; }
 }
 .wallet-amount-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--rr-12); }
 .wallet-quick button { flex: 1 1 0; padding-inline: var(--rr-4); }
+.wallet-quick button:enabled { font-size: var(--rr-body); }
 .player-wallet .wallet-quick button:enabled[aria-pressed="true"] {
   background-color: var(--rr-accent);
   color: var(--rr-on-accent);
@@ -3353,9 +3414,9 @@ rr-inbox-trigger { display: contents; }
 [data-wallet-step="amount"] .wallet-identity { flex-wrap: nowrap; justify-content: flex-start; gap: var(--rr-12); }
 .wallet-identity .wallet-avatar { background: var(--rr-accent); color: var(--rr-on-accent); flex: none; }
 .wallet-identity .wallet-recipient { display: grid; }
-.wallet-identity .wallet-recipient b { color: var(--rr-subtle); }
+.wallet-identity .wallet-recipient b { color: var(--rr-subtle); font-size: var(--rr-meta-size); }
 .wallet-hero { justify-items: center; text-align: center; }
-.wallet-success { color: var(--rr-positive); }
+.wallet-success { color: var(--rr-positive); font-size: var(--rr-body); }
 .wallet-hint[data-state="done"] { color: var(--rr-positive); }
 .wallet-facts > div { padding-block: var(--rr-8); }
 .wallet-facts > div + div { border-top: 1px solid var(--rr-line); }
@@ -3394,13 +3455,14 @@ rr-inbox-trigger { display: contents; }
   font-size: var(--rr-note);
 }
 .wallet-review .modal-label { padding-right: var(--rr-32); margin-bottom: var(--rr-12); }
+.wallet-review .wallet-facts dt { font-size: var(--rr-item-title); }
 .wallet-review .wallet-error { color: var(--rr-negative); }
 .wallet-review .wallet-button { padding-inline: var(--rr-8); }
 .wallet-review-recipient .wallet-recipient { font-size: var(--rr-heading); }
 .wallet-review-recipient .rr-num { color: var(--rr-accent); font-size: var(--rr-body); }
 .wallet-review-recipient .wallet-number.rr-amount {
   color: var(--rr-on-inverse);
-  font: var(--rr-semibold) var(--rr-title)/var(--rr-title-line) var(--rr-display);
+  font: var(--rr-semibold) var(--rr-type-20)/var(--rr-title-line) var(--rr-display);
   white-space: normal;
 }
 .wallet-review-actions {
@@ -3436,6 +3498,7 @@ rr-inbox-trigger { display: contents; }
     font-size: var(--rr-note);
     line-height: var(--rr-note-line);
   }
+  .wallet-review-actions .wallet-button:not(.wallet-primary):enabled { font-size: var(--rr-primary-note); }
   .wallet-review .wallet-facts { padding-inline: var(--rr-8); }
 }
 </style>
@@ -3460,9 +3523,6 @@ rr-inbox-trigger { display: contents; }
     </symbol>
     <symbol id="i-history" viewBox="0 0 24 24">
       <path d="M3 4v5h5M3.5 9a9 9 0 1 1 .3 7M12 7v5l3.5 2"/>
-    </symbol>
-    <symbol id="i-wallet" viewBox="0 0 24 24">
-      <path d="M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15V7M20 11h-4a3 3 0 0 0 0 6h4"/>
     </symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24">
       <path d="M7 3h10v6c0 8-10 8-10 0ZM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 3v5m-4 1h8"/>
@@ -3528,10 +3588,6 @@ rr-inbox-trigger { display: contents; }
     </symbol>
     <symbol id="i-clock" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>
-    </symbol>
-    <symbol id="i-buyin-payment" viewBox="0 0 24 24">
-      <rect x="3" y="6.5" width="18" height="11" rx="2"/>
-      <circle cx="12" cy="12" r="2.2"/><path d="M6.5 12h.1m10.8 0h.1"/>
     </symbol>
     <symbol id="i-buyin-reentry" viewBox="0 0 24 24">
       <path d="M4 11a8 8 0 1 1 1.4 5m-1.4-5V5m0 6h6"/>
@@ -3627,13 +3683,13 @@ rr-inbox-trigger { display: contents; }
         <section class="settings-list profile-links">
           <header><h2 data-i18n>帳戶</h2></header>
           <button class="settings-item" type="button" data-wallet-launch aria-controls="player-wallet">
-            <svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg>
-            <span class="profile-copy"><strong data-i18n>我的籌碼</strong></span>
+            <svg class="icon" aria-hidden="true"><use href="#i-buyin-chip"/></svg>
+            <span class="profile-copy"><strong data-i18n>我的積分</strong></span>
             <svg class="icon profile-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
           </button>
           <button class="settings-item" type="button" data-wallet-launch data-wallet-history aria-controls="player-wallet">
             <svg class="icon" aria-hidden="true"><use href="#i-transactions"/></svg>
-            <span class="profile-copy"><strong data-i18n>交易紀錄</strong></span>
+            <span class="profile-copy"><strong data-i18n>積分紀錄</strong></span>
             <svg class="icon profile-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
           </button>
           <button class="settings-item" type="button" data-inbox-launch-profile aria-controls="notification-center">
@@ -3726,8 +3782,8 @@ rr-inbox-trigger { display: contents; }
           <button type="button" class="modal-close" aria-label="關閉" data-i18n-attrs="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
         </header>
         <button type="button" data-service="cash" aria-haspopup="dialog">
-          <span data-i18n>現金桌遊戲</span>
-          <svg class="icon" aria-hidden="true"><use href="#i-buyin-payment"/></svg>
+          <span data-i18n>積分桌遊戲</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-cash-table"/></svg>
         </button>
         <button type="button" data-service="tournaments" aria-haspopup="dialog">
           <span data-i18n>錦標賽</span>
@@ -3923,7 +3979,7 @@ window.RIVER_RECORDED = {
         {
           image: 'news-cash-blinds.webp', href: '#club/studio/cash',
           imageAlt: 'Red and blue chips on a turquoise felt table',
-          coverTitle: 'Cheung Sha Wan Cash Tables', coverMeta: 'HK$10 / HK$20',
+          coverTitle: 'Cheung Sha Wan Points Tables', coverMeta: '10 / 20 pts',
         },
         {
           image: 'news-saturday-stack.webp', href: '#event/hk-studio-saturday-deep-stack',
@@ -3946,17 +4002,17 @@ window.RIVER_RECORDED = {
       day: '11',
       weekday: 'Fri',
       time: '18:30',
-      title: 'Cheung Sha Wan Friday Mystery Bounty · HK$5,500 GTD',
+      title: 'Cheung Sha Wan Friday Mystery Bounty',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       preRegistration: true,
       source: {
         startLabel: 'Friday, December 11, 2026 18:30',
         status: 'Begins in 5 hours',
-        guarantee: 'HK$5,500 GTD',
-        pool: 'HK$5,500',
-        prizeGuarantee: '5.5K HKD',
-        overlay: 'HK$5,500',
+        guarantee: '5,500 pts GTD',
+        pool: '5,500 pts',
+        prizeGuarantee: '5,500 pts',
+        overlay: '5,500 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
         level: '100 / 200 · 15 minutes',
@@ -3967,16 +4023,16 @@ window.RIVER_RECORDED = {
           'Players may re-enter up to three times during the posted late-entry window.',
           'The rules desk opens before play, with table assignments announced at the start.',
         ],
-        buyin: 'HK$160',
+        buyin: '160 pts',
         chips: '36K',
         bigBlinds: '180 BB',
       },
       buyins: {
         reentries: 3,
         chips: '36K',
-        cost: '160 HKD',
-        prizePool: '130 HKD',
-        fee: '30 HKD',
+        cost: '160 pts',
+        prizePool: '130 pts',
+        fee: '30 pts',
         openingBlinds: '100/200',
         closingLevel: 9,
         closingBlinds: '1K/2K',
@@ -3997,16 +4053,16 @@ window.RIVER_RECORDED = {
       day: '13',
       weekday: 'Sun',
       time: '13:15',
-      title: 'Cheung Sha Wan Single Re-entry · HK$320',
+      title: 'Cheung Sha Wan Single Re-entry',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         startLabel: 'Sunday, 13 December 2026 13:15',
         status: 'Begins in 2 days',
-        guarantee: 'HK$6,800 GTD',
-        pool: 'HK$6,800',
-        prizeGuarantee: '6.8K HKD',
-        overlay: 'HK$6,800',
+        guarantee: '6,800 pts GTD',
+        pool: '6,800 pts',
+        prizeGuarantee: '6,800 pts',
+        overlay: '6,800 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
         level: '500 / 1K · 15 minutes',
@@ -4018,7 +4074,7 @@ window.RIVER_RECORDED = {
           'Late entry closes during Level 8 at 15:30.',
           'Table assignments and scheduled breaks are announced by the floor team.',
         ],
-        buyin: 'HK$320',
+        buyin: '320 pts',
         chips: '180K',
         bigBlinds: '180 BB',
         lateEntry: 'Level 8 (4K/8K) @ 15:30',
@@ -4026,7 +4082,7 @@ window.RIVER_RECORDED = {
       buyins: {
         reentries: 1,
         chips: '180K',
-        cost: '320 HKD',
+        cost: '320 pts',
         openingBlinds: '500/1000',
         closingLevel: 8,
         closingBlinds: '4K/8K',
@@ -4054,20 +4110,20 @@ window.RIVER_RECORDED = {
       source: {
         startLabel: 'Sunday, 13 December 2026 17:30',
         status: 'Begins in 2 days',
-        pool: 'HK$2,800 GTD',
-        prizeGuarantee: '2.8K HKD',
-        overlay: 'HK$2,800',
+        pool: '2,800 pts GTD',
+        prizeGuarantee: '2,800 pts',
+        overlay: '2,800 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
         level: '100 / 200 · 15 minutes',
-        note: 'Cash Games from 17:00',
+        note: 'Points Tables from 17:00',
         information: [
           'The Cheung Sha Wan Sunday Deep Stack starts at 17:30.',
           'The planned starting stack is 42,000, with opening blinds of 100/200 and 15-minute levels.',
           'Late entry remains available until the posted Level 7 cutoff at 19:35.',
           'The floor team announces table assignments and break times as play progresses.',
         ],
-        buyin: 'HK$105',
+        buyin: '105 pts',
         chips: '42K',
         bigBlinds: '210 BB',
         lateEntry: 'Level 7 (600/1.2K) @ 19:35',
@@ -4097,13 +4153,13 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         startLabel: 'Monday, 14 December 2026 11:00',
         status: 'Event scheduled',
-        guarantee: 'HK$7,200 GTD',
-        pool: 'HK$7,200',
-        prizeGuarantee: '7.2K HKD',
+        guarantee: '7,200 pts GTD',
+        pool: '7,200 pts',
+        prizeGuarantee: '7,200 pts',
         level: '100 / 200 · 15 minutes',
         lateEntry: 'Level 8 (1K/2K) @ 13:00',
         note: 'Deep Stack · 15-minute blind levels',
-        buyin: 'HK$240',
+        buyin: '240 pts',
         chips: '55K',
         information: [ 'Start with 55,000 chips and play 15-minute levels.' ],
       },
@@ -4127,13 +4183,13 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         startLabel: 'Monday, 14 December 2026 19:00',
         status: 'Event scheduled',
-        guarantee: 'HK$4,200 GTD',
-        pool: 'HK$4,200',
-        prizeGuarantee: '4.2K HKD',
+        guarantee: '4,200 pts GTD',
+        pool: '4,200 pts',
+        prizeGuarantee: '4,200 pts',
         level: '100 / 200 · 12 minutes',
         lateEntry: 'Level 8 (600/1.2K) @ 20:36',
         note: '12-minute blind levels',
-        buyin: 'HK$130',
+        buyin: '130 pts',
         chips: '27K',
         information: [ 'The Monday Turbo starts with 27,000 chips per player and twelve-minute blind levels.' ]
       },
@@ -4157,13 +4213,13 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         startLabel: 'Saturday, 19 December 2026 15:00',
         status: 'Event scheduled',
-        guarantee: 'HK$7,200 GTD',
-        pool: 'HK$7,200',
-        prizeGuarantee: '7.2K HKD',
+        guarantee: '7,200 pts GTD',
+        pool: '7,200 pts',
+        prizeGuarantee: '7,200 pts',
         level: '100 / 300 · 20 minutes',
         lateEntry: 'Level 8 (1K/2K) @ 17:40',
         note: 'Deep Stack · 20-minute blind levels',
-        buyin: 'HK$240',
+        buyin: '240 pts',
         chips: '55K',
         information: [ 'Each player starts with 55,000 chips. Blind levels last twenty minutes.' ]
       },
@@ -4187,12 +4243,12 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         startLabel: 'Saturday, 19 December 2026 19:30',
         status: 'Event scheduled',
-        guarantee: 'HK$4,800 GTD',
-        pool: 'HK$4,800',
-        prizeGuarantee: '4.8K HKD',
+        guarantee: '4,800 pts GTD',
+        pool: '4,800 pts',
+        prizeGuarantee: '4,800 pts',
         level: '100 / 200 · 12 minutes',
         lateEntry: 'Level 6 (600/1.2K) @ 20:42',
-        buyin: 'HK$240',
+        buyin: '240 pts',
         chips: '28K',
         information: [ 'The evening turbo starts with 28,000 chips and 12-minute blind levels.' ]
       },
@@ -4216,12 +4272,12 @@ window.RIVER_RECORDED = {
         note: '10-minute blind levels',
         startLabel: 'Friday, 11 December 2026 20:30',
         status: 'Scheduled tournament',
-        guarantee: 'HK$6,000 GTD',
-        pool: 'HK$6,000',
-        prizeGuarantee: '6K HKD',
-        overlay: 'HK$6,000',
+        guarantee: '6,000 pts GTD',
+        pool: '6,000 pts',
+        prizeGuarantee: '6,000 pts',
+        overlay: '6,000 pts',
         lateEntry: 'Level 7 (600/1.2K) @ 21:30',
-        buyin: 'HK$240',
+        buyin: '240 pts',
         chips: '30K',
         information: [ 'The Friday night turbo starts at 20:30 with 30,000 chips per player.' ]
       },
@@ -4231,9 +4287,9 @@ window.RIVER_RECORDED = {
         closingLevel: 7,
         closingBlinds: '600/1.2K',
         chips: '30K',
-        cost: '240 HKD',
-        prizePool: '200 HKD',
-        fee: '40 HKD'
+        cost: '240 pts',
+        prizePool: '200 pts',
+        fee: '40 pts'
       },
       rules: [ 'Keep chips and cards visible, and complete each action in turn.' ]
     },
@@ -4248,13 +4304,13 @@ window.RIVER_RECORDED = {
       month: '12',
       day: '11',
       time: '18:00',
-      title: 'Cheung Sha Wan Friday Cash Table',
+      title: 'Cheung Sha Wan Friday Points Table',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Scheduled opening',
-        blinds: 'HK$10 / HK$20',
-        buyin: 'HK$500–HK$1,500',
+        blinds: '10 / 20 pts',
+        buyin: '500–1,500 pts',
         players: '6 / 9',
         note: 'No-Limit Hold’em',
       },
@@ -4268,13 +4324,13 @@ window.RIVER_RECORDED = {
       month: '12',
       day: '12',
       time: '19:00',
-      title: 'Cheung Sha Wan Saturday Cash Table',
+      title: 'Cheung Sha Wan Saturday Points Table',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Scheduled opening',
-        blinds: 'HK$20 / HK$40',
-        buyin: 'HK$1,000–HK$3,000',
+        blinds: '20 / 40 pts',
+        buyin: '1,000–3,000 pts',
         players: '4 / 9',
         note: 'No-Limit Hold’em',
       },
@@ -4288,13 +4344,13 @@ window.RIVER_RECORDED = {
       month: '12',
       day: '13',
       time: '14:00',
-      title: 'Cheung Sha Wan Sunday Cash Table',
+      title: 'Cheung Sha Wan Sunday Points Table',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Scheduled opening',
-        blinds: 'HK$10 / HK$20',
-        buyin: 'HK$500–HK$1,500',
+        blinds: '10 / 20 pts',
+        buyin: '500–1,500 pts',
         players: '3 / 9',
         note: 'No-Limit Hold’em',
       },
@@ -4307,7 +4363,7 @@ window.RIVER_RECORDED = {
       day: '15',
       weekday: 'Tue',
       time: '19:00',
-      title: 'Cheung Sha Wan Tuesday Cash Table',
+      title: 'Cheung Sha Wan Tuesday Points Table',
       location: 'Hong Kong Poker Studio',
       address: [
         'Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'
@@ -4316,8 +4372,8 @@ window.RIVER_RECORDED = {
       preRegistration: true,
       source: {
         status: 'Scheduled opening',
-        blinds: 'HK$10 / HK$20',
-        buyin: 'HK$500–HK$1,500',
+        blinds: '10 / 20 pts',
+        buyin: '500–1,500 pts',
         players: '4 / 9',
         note: 'No-Limit Hold’em'
       }
@@ -4330,7 +4386,7 @@ window.RIVER_RECORDED = {
       day: '17',
       weekday: 'Thu',
       time: '18:30',
-      title: 'Cheung Sha Wan Thursday Cash Table',
+      title: 'Cheung Sha Wan Thursday Points Table',
       location: 'Hong Kong Poker Studio',
       address: [
         'Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'
@@ -4339,14 +4395,14 @@ window.RIVER_RECORDED = {
       preRegistration: true,
       source: {
         status: 'Scheduled opening',
-        blinds: 'HK$20 / HK$40',
-        buyin: 'HK$1,000–HK$3,000',
+        blinds: '20 / 40 pts',
+        buyin: '1,000–3,000 pts',
         players: '5 / 9',
         note: 'No-Limit Hold’em'
       }
     },
   ],
-  // Demo finishes for the current player. Amounts come from the tournament payout tables.
+  // Demo finishes for the current player. Points come from the tournament results.
   playerAwards: [
     { eventId: 'balga-soccer-club', place: 1 },
     { eventId: 'franklins-december-history', place: 3 },
@@ -4370,9 +4426,9 @@ window.RIVER_RECORDED = {
       source: {
         startLabel: 'Thursday, 10 December 2026 18:15',
         status: 'Event cancelled',
-        guarantee: 'HK$3,800 GTD',
-        pool: 'HK$3,800 GTD',
-        prizeGuarantee: '3.8K HKD',
+        guarantee: '3,800 pts GTD',
+        pool: '3,800 pts GTD',
+        prizeGuarantee: '3,800 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
         level: '100 / 300 · 20 minutes',
@@ -4383,7 +4439,7 @@ window.RIVER_RECORDED = {
           'The planned opening level was 100/300, with 20-minute levels.',
           'The former late-entry window ended at Level 9. These details describe the original schedule.',
         ],
-        buyin: 'HK$140',
+        buyin: '140 pts',
         chips: '33K',
       },
       rules: [
@@ -4401,26 +4457,26 @@ window.RIVER_RECORDED = {
       day: '08',
       weekday: 'Tue',
       time: '18:30',
-      title: 'Cheung Sha Wan Tuesday Open · HK$110',
+      title: 'Cheung Sha Wan Tuesday Open',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Event finished 3 days ago',
         lateEntry: 'Level 7 (800/1.6K) @ 20:50',
-        pool: 'HK$3,740',
+        pool: '3,740 pts',
         players: '1 / 42',
         averageStack: '1.43M',
         totalChips: '1.43M',
-        prizeGuarantee: '3.5K HKD',
+        prizeGuarantee: '3,500 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
-        note: 'Cash games from 18:00 · 20-minute blind levels before the break',
-        buyin: 'HK$110',
+        note: 'Points tables from 18:00 · 20-minute blind levels before the break',
+        buyin: '110 pts',
         chips: '34K',
         information: [
           'The Cheung Sha Wan Tuesday Open began at 18:30 with a 34,000-chip starting stack.',
           'Before the break, blind levels lasted 20 minutes. Late entry closed during Level 7.',
-          'The Players and Prizes tabs show the finishing order and final payout amounts.',
+          'The Players and Prizes tabs show the finishing order and points awarded.',
         ],
       },
       rules: [
@@ -4443,18 +4499,18 @@ window.RIVER_RECORDED = {
       source: {
         status: 'Event finished 5 days ago',
         lateEntry: 'Level 8 (1K/2K) @ 20:00',
-        pool: 'HK$4,050',
+        pool: '4,050 pts',
         players: '1 / 50',
         averageStack: '2.1M',
         totalChips: '2.1M',
-        prizeGuarantee: '3.6K HKD',
+        prizeGuarantee: '3,600 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
-        note: 'Cash games from 17:00',
-        buyin: 'HK$105',
+        note: 'Points tables from 17:00',
+        buyin: '105 pts',
         chips: '42K',
         information: [
-          'Cash tables opened at 17:00 before the Sunday Monster Stack began at 17:30.',
+          'Points tables opened at 17:00 before the Sunday Monster Stack began at 17:30.',
           'The starting stack was 42,000 chips, and late entry closed during Level 8.',
           'The event summary shows the final prize pool and number of entries.',
         ],
@@ -4478,29 +4534,29 @@ window.RIVER_RECORDED = {
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Event finished 5 days ago',
-        pool: 'HK$11,480',
+        pool: '11,480 pts',
         players: '1 / 28',
         averageStack: '2.8M',
         totalChips: '2.8M',
-        prizeGuarantee: '10K HKD',
+        prizeGuarantee: '10,000 pts',
         note: '100,000 starting stack',
         lateEntry: 'After the break at Level 6 (2K/4K) @ 15:30',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
-        buyin: 'HK$460',
+        buyin: '460 pts',
         chips: '100K',
         information: [
           'The Sunday Freezeout in Cheung Sha Wan began at 13:15 with 100,000 chips per player.',
           'The freezeout used a single entry per player. The late-entry window ended at the break after Level 6.',
-          'The final prize pool and payouts are recorded in the event summary and Prizes tab.',
+          'The final prize pool and points awarded are recorded in the event summary and Prizes tab.',
         ],
       },
       buyins: {
         reentries: 0,
         chips: '100K',
-        cost: '460 HKD',
-        prizePool: '410 HKD',
-        fee: '50 HKD',
+        cost: '460 pts',
+        prizePool: '410 pts',
+        fee: '50 pts',
         total: 28,
         openingBlinds: '500/1000',
         closingLevel: 6,
@@ -4527,20 +4583,20 @@ window.RIVER_RECORDED = {
       source: {
         status: 'Event finished 8 days ago',
         lateEntry: 'Level 7 (800/1.6K) @ 20:00',
-        pool: 'HK$4,560',
+        pool: '4,560 pts',
         players: '1 / 38',
         averageStack: '1.25M',
         totalChips: '1.25M',
-        prizeGuarantee: '3.8K HKD',
+        prizeGuarantee: '3,800 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
-        note: 'HK$3,800 GTD Bounty Special',
-        buyin: 'HK$140',
+        note: '3,800 pts GTD Bounty Special',
+        buyin: '140 pts',
         chips: '33K',
         information: [
           'The Cheung Sha Wan Thursday Bounty opened with a 33,000-chip starting stack.',
           'Late entry closed during Level 7. The final entry count and prize pool are recorded in the Main summary.',
-          'Results are listed by finishing position in the Players tab, with payout amounts in Prizes.',
+          'Results are listed by finishing position in the Players tab, with points awarded in Prizes.',
         ],
       },
       rules: [
@@ -4557,26 +4613,26 @@ window.RIVER_RECORDED = {
       day: '02',
       weekday: 'Wed',
       time: '18:15',
-      title: 'Cheung Sha Wan Wednesday Deep Stack · HK$105',
+      title: 'Cheung Sha Wan Wednesday Deep Stack',
       location: 'Hong Kong Poker Studio',
       address: ['Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong'],
       source: {
         status: 'Event finished 9 days ago',
         lateEntry: 'Level 8 (1K/2K) @ 20:45',
-        pool: 'HK$2,800 GTD',
-        overlay: 'HK$310',
+        pool: '2,800 pts GTD',
+        overlay: '310 pts',
         players: '1 / 32',
         averageStack: '1.34M',
         totalChips: '1.34M',
-        prizeGuarantee: '2.8K HKD',
+        prizeGuarantee: '2,800 pts',
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
-        buyin: 'HK$105',
+        buyin: '105 pts',
         chips: '42K',
         information: [
           'The Cheung Sha Wan Wednesday Deep Stack began at 18:15 with 42,000 chips per entry.',
           'Late entry closed during Level 8. The Main summary records the final entry count and guaranteed prize pool.',
-          'The Prizes tab shows the final payout breakdown.',
+          'The Prizes tab shows the points awarded by rank.',
         ],
       },
       rules: [
@@ -4603,12 +4659,12 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         status: 'Event finished 11 days ago',
         lateEntry: 'Level 7 (600/1.2K) @ 21:05',
-        pool: 'HK$5,310',
+        pool: '5,310 pts',
         players: '1 / 39',
         averageStack: '1.17M',
         totalChips: '1.17M',
-        prizeGuarantee: '4.8K HKD',
-        buyin: 'HK$150',
+        prizeGuarantee: '4,800 pts',
+        buyin: '150 pts',
         chips: '30K',
         level: '100 / 300 · 20 minutes',
         note: 'Classic tournament format',
@@ -4634,12 +4690,12 @@ window.RIVER_RECORDED = {
         country: 'Hong Kong',
         status: 'Event finished 6 days ago',
         lateEntry: 'Level 7 (800/1.6K) @ 16:20',
-        pool: 'HK$6,240',
+        pool: '6,240 pts',
         players: '1 / 34',
         averageStack: '1.36M',
         totalChips: '1.36M',
-        prizeGuarantee: '6K HKD',
-        buyin: 'HK$200',
+        prizeGuarantee: '6,000 pts',
+        buyin: '200 pts',
         chips: '40K',
         level: '100 / 300 · 20 minutes',
         note: 'Single-entry tournament format',
@@ -4648,9 +4704,9 @@ window.RIVER_RECORDED = {
       buyins: {
         reentries: 0,
         chips: '40K',
-        cost: '200 HKD',
-        prizePool: '180 HKD',
-        fee: '20 HKD',
+        cost: '200 pts',
+        prizePool: '180 pts',
+        fee: '20 pts',
         openingBlinds: '100 / 300',
         closingLevel: 7,
         closingBlinds: '800 / 1.6K'
@@ -4674,13 +4730,13 @@ window.RIVER_RECORDED = {
         city: 'Cheung Sha Wan',
         country: 'Hong Kong',
         status: 'Event finished 8 days ago',
-        pool: 'HK$5,480',
-        prizeGuarantee: '5K HKD',
+        pool: '5,480 pts',
+        prizeGuarantee: '5,000 pts',
         players: '1 / 36',
         averageStack: '1.44M',
         totalChips: '1.44M',
         lateEntry: 'Level 7 (800/1.6K) @ 16:50',
-        buyin: 'HK$180',
+        buyin: '180 pts',
         chips: '40K',
         information: [ 'The afternoon session recorded 36 entries with 40,000 starting chips per player.' ]
       },
@@ -4691,8 +4747,8 @@ window.RIVER_RECORDED = {
     {
       id: 'studio-friday-waitlist', clubId: 'studio', eventId: 'cash-northbank-friday', category: 'cash',
       sentAt: '2026-12-11T16:00:00+08:00',
-      title: 'Friday cash table check-in',
-      body: 'The HK$10 / HK$20 cash table opens at 18:00 on 2026/12/11. Show your player ID at the Cheung Sha Wan desk when you arrive.\n\nIf all seats are taken, the team will add you to the waitlist and call your number when a seat opens.',
+      title: 'Friday points table check-in',
+      body: 'The points table with 10 / 20 blinds opens at 18:00 on 2026/12/11. Show your player ID at the Cheung Sha Wan desk when you arrive.\n\nIf all seats are taken, the team will add you to the waitlist and call your number when a seat opens.',
     },
     {
       id: 'studio-monday-checkin', clubId: 'studio', eventId: 'hk-studio-monday-turbo', category: 'tournaments',
@@ -4721,7 +4777,7 @@ window.RIVER_RECORDED = {
   ],
   newsCategories: {
     Announcement: 'News',
-    Cash: 'Cash',
+    Cash: 'Points tables',
     Tournaments: 'Tournaments',
     Event: 'Events',
   },
@@ -4774,10 +4830,10 @@ window.RIVER_RECORDED = {
       category: 'Tournaments',
       date: '2026-12-11',
       title: 'Friday Mystery Bounty and Night Turbo',
-      poster: ['Mystery Bounty', 'HK$5,500 GTD', '2026/12/11 · 18:30'],
+      poster: ['Mystery Bounty', '5,500 pts GTD', '2026/12/11 · 18:30'],
       body: [
-        'The Mystery Bounty starts at 18:30 on 2026/12/11 in Cheung Sha Wan. The HK$160 buy-in includes 36,000 starting chips. The guaranteed prize pool is HK$5,500.',
-        'The Night Turbo starts at 20:30 with 10-minute levels. Get 30,000 chips for HK$240. Late entry closes at 21:30.',
+        'The Mystery Bounty starts at 18:30 on 2026/12/11 in Cheung Sha Wan. Entry requires 160 points. Each player starts with 36,000 chips. The guaranteed prize pool is 5,500 points.',
+        'The Night Turbo starts at 20:30 with 10-minute levels. Entry requires 240 points. Each player starts with 30,000 chips. Late entry closes at 21:30.',
       ],
     },
     {
@@ -4795,7 +4851,7 @@ window.RIVER_RECORDED = {
       ],
       details: [
         ['Venue', 'Hong Kong Poker Studio'],
-        ['Buy-in', 'HK$460'],
+        ['Entry points', '460 pts'],
         ['Format', 'Freezeout – No re-entries'],
         ['Starting stack', '100,000'],
         ['Blind levels', '20 minutes'],
@@ -4803,8 +4859,8 @@ window.RIVER_RECORDED = {
         ['Shot clock', '25 seconds'],
         ['Time banks', '4 to start, with 2 additional on the final table'],
         ['Start time', '13:15'],
-        ['Cash games', 'Available from 13:00'],
-        ['Guaranteed prize pool', 'HK$10,000'],
+        ['Points tables', 'Available from 13:00'],
+        ['Guaranteed prize pool', '10,000 pts'],
       ],
     },
     {
@@ -4814,10 +4870,10 @@ window.RIVER_RECORDED = {
       clubId: 'studio',
       category: 'Cash',
       date: '2026-09-20',
-      title: 'Updated cash-table blinds',
-      poster: ['Blinds', 'HK$10 / HK$20', 'Cash tables'],
+      title: 'Updated points table blinds',
+      poster: ['Blinds', '10 / 20 pts', 'Points tables'],
       body: [
-        'The opening cash table uses blinds of HK$10 / HK$20.',
+        'The opening points table uses blinds of 10 / 20 pts.',
       ],
     },
     {
@@ -4827,9 +4883,9 @@ window.RIVER_RECORDED = {
       clubId: 'studio',
       category: 'Cash',
       date: '2026-08-01',
-      title: 'Cheung Sha Wan cash-table check-in',
+      title: 'Cheung Sha Wan points table check-in',
       poster: ['From 2026/08/08', 'Check in', 'Welcome desk'],
-      bodyHeading: 'Cash-table changes from 2026/08/08',
+      bodyHeading: 'Points table changes from 2026/08/08',
       body: [
         'From 2026/08/08, visit the welcome desk at the Cheung Sha Wan venue before taking a seat.',
         'The room attendant will confirm the table and seat when it is ready.',
@@ -4855,10 +4911,10 @@ window.RIVER_RECORDED = {
       clubId: 'studio',
       category: 'Cash',
       date: '2026-12-10',
-      poster: ['Cash tables', 'Tue · 19:00', 'Thu · 18:30'],
-      title: 'Tuesday and Thursday cash table schedule',
+      poster: ['Points tables', 'Tue · 19:00', 'Thu · 18:30'],
+      title: 'Tuesday and Thursday points table schedule',
       body: [
-        'Tuesday’s cash table starts at 19:00 with HK$10 / HK$20 blinds. Thursday’s table starts at 18:30 with HK$20 / HK$40 blinds.'
+        'Tuesday’s points table starts at 19:00 with blinds of 10 / 20 pts. Thursday’s table starts at 18:30 with blinds of 20 / 40 pts.'
       ]
     },
     {
@@ -4914,7 +4970,7 @@ window.RIVER_RECORDED = {
     ['開放預先登記', 'Pre-registration open', '开放预先登记'],
     ['尚有空位', 'Seats available', '尚有空位'],
     ['場次狀態', 'Status', '场次状态'],
-    ['買入費用', 'Buy-in', '买入费用'],
+    ['參賽積分', 'Entry points', '参赛积分'],
     ['發布日期', 'Published on', '发布日期'],
     ['資訊', 'Info', '信息'],
     ['前注', 'Ante', '前注'],
@@ -4924,13 +4980,12 @@ window.RIVER_RECORDED = {
     ['遊戲類型', 'Game', '游戏类型'],
     ['場地資訊', 'Venue', '场地信息'],
     ['賽事資訊', 'Tournament details', '赛事信息'],
-    ['我已確認場次與買入金額', 'I confirm the session and buy-in.', '我已确认场次与买入金额'],
+    ['我已確認場次與所需積分', 'I confirm the session and required points.', '我已确认场次与所需积分'],
     ['確認登記', 'Confirm', '确认登记'],
     ['{n} 人參賽', '{n} players', '{n} 人参赛'],
     ['已取消', 'Cancelled', '已取消'],
     ['活動已取消', 'Event cancelled', '活动已取消'],
-    ['我的籌碼', 'My chips', '我的筹码'],
-    ['交易紀錄', 'Transactions', '交易记录'],
+    ['我的積分', 'My points', '我的积分'],
     ['通知中心', 'Notifications', '通知中心'],
     ['其他資料與隱私', 'More details & privacy', '其他资料与隐私'],
     ['可使用姓名或暱稱。', 'Use your name or a nickname.', '可使用姓名或昵称。'],
@@ -4948,10 +5003,10 @@ window.RIVER_RECORDED = {
     ['搜尋玩家', 'Search players', '搜索玩家'],
     ['登記會連結帳號，並顯示你的頭像與暱稱。', 'Pre-registration links your account and displays your avatar and nickname.', '登记会关联账号，并显示你的头像与昵称。'],
     ['清除搜尋', 'Clear search', '清除搜索'],
-    ['勾選以確認場次與買入金額。', 'Check to confirm the session and buy-in.', '勾选以确认场次与买入金额。'],
+    ['勾選以確認場次與所需積分。', 'Check to confirm the session and required points.', '勾选以确认场次与所需积分。'],
     ['確認預先登記', 'Confirm pre-registration', '确认预先登记'],
     ['河牌俱樂部 · 賽事大廳', 'River Room · Club Lobby', '河牌俱乐部 · 赛事大厅'],
-    ['瀏覽香港德州撲克體驗館的賽事、現金桌與最新消息。', 'Tournaments, cash tables and news from Hong Kong Poker Studio.', '浏览香港德州扑克体验馆的赛事、现金桌与最新消息。'],
+    ['瀏覽香港德州撲克體驗館的賽事、積分桌與最新消息。', 'Tournaments, points tables and news from Hong Kong Poker Studio.', '浏览香港德州扑克体验馆的赛事、积分桌与最新消息。'],
     ['請啟用 JavaScript 以瀏覽活動與新聞。', 'Enable JavaScript to browse events and news.', '请启用 JavaScript 以浏览活动与新闻。'],
     ['河牌俱樂部首頁', 'River Room home', '河牌俱乐部首页'],
     ['玩家 ID', 'Player ID', '玩家 ID'],
@@ -4980,16 +5035,16 @@ window.RIVER_RECORDED = {
     ['亞軍', '2nd', '亚军'],
     ['季軍', '3rd', '季军'],
     ['第 {place} 名', 'Place {place}', '第 {place} 名'],
-    ['累計獎金', 'Total prizes', '累计奖金'],
+    ['累計積分', 'Total points', '累计积分'],
     ['尚未有獲獎紀錄', 'No tournament prizes yet', '暂无获奖记录'],
     ['我的名次', 'My place', '我的名次'],
     ['{count} 人參賽', '{count} players', '{count} 人参赛'],
     ['{count} 場', '{count} events', '{count} 场'],
     ['1 場', '1 event', '1 场'],
-    ['獲獎 {count} 場', 'Paid finishes ({count})', '获奖 {count} 场'],
+    ['獲獎 {count} 場', 'Prizes won ({count})', '获奖 {count} 场'],
     ['最新優先', 'Newest', '最新优先'],
     ['名次優先', 'Best place', '名次优先'],
-    ['籌碼餘額', 'Chip balance', '筹码余额'],
+    ['可用積分', 'Available points', '可用积分'],
     ['姓名', 'Full name', '姓名'],
     ['編輯', 'Edit', '编辑'],
     ['編輯個人資料', 'Edit profile', '编辑个人资料'],
@@ -5026,14 +5081,13 @@ window.RIVER_RECORDED = {
     ['目前沒有未讀通知', 'No unread notifications', '目前没有未读通知'],
     ['還有 {count} 則未讀通知', 'Unread notifications: {count}', '还有 {count} 条未读通知'],
     ['通知，{count} 則未讀', 'Notifications, {count} unread', '通知，{count} 条未读'],
-    ['我的點數', 'My Points', '我的积分'],
     ['點', 'pts', '分'],
-    ['目前點數', 'Points balance', '当前积分'],
-    ['示意點數', 'Demo points', '演示积分'],
-    ['點數紀錄', 'Points History', '积分记录'],
+    ['目前積分', 'Points balance', '当前积分'],
+    ['示意積分', 'Demo points', '演示积分'],
+    ['積分紀錄', 'Points history', '积分记录'],
     ['閱讀入門指南', 'Read the beginner guide', '阅读入门指南'],
     ['完成活動問卷', 'Completed the event survey', '完成活动问卷'],
-    ['初始點數', 'Starting points', '初始积分'],
+    ['初始積分', 'Starting points', '初始积分'],
     ['請啟用 JavaScript 以瀏覽活動、新聞與通知。', 'Enable JavaScript to browse events, news, and notifications.', '请启用 JavaScript 以浏览活动、新闻与通知。'],
     ['關閉', 'Close', '关闭'],
     ['返回', 'Back', '返回'],
@@ -5046,7 +5100,7 @@ window.RIVER_RECORDED = {
     ['傳送訊息', 'Send message', '发送消息'],
     ['俱樂部新聞分類', 'Club news categories', '俱乐部新闻分类'],
     ['新聞', 'News', '新闻'],
-    ['現金桌', 'Cash', '现金桌'],
+    ['積分桌', 'Points tables', '积分桌'],
     ['俱樂部資訊', 'Club Info', '俱乐部信息'],
     ['目前沒有其他俱樂部資訊', 'No additional club information at the moment.', '目前没有其他俱乐部信息'],
     ['一般', 'General', '一般'],
@@ -5054,7 +5108,7 @@ window.RIVER_RECORDED = {
     ['地址', 'Address', '地址'],
     ['路線', 'Directions', '路线'],
     ['公告', 'Announcements', '公告'],
-    ['現金桌遊戲', 'Cash Games', '现金桌游戏'],
+    ['積分桌遊戲', 'Points Tables', '积分桌游戏'],
     ['錦標賽', 'Tournaments', '锦标赛'],
     ['練習桌', 'Practice', '练习桌'],
     ['活動', 'Events', '活动'],
@@ -5073,14 +5127,14 @@ window.RIVER_RECORDED = {
     ['活動日程', 'Event schedule', '活动日程'],
     ['搜尋歷史賽事', 'Search past events', '搜索历史赛事'],
     ['搜尋賽事', 'Search tournaments', '搜索赛事'],
-    ['搜尋現金桌', 'Search cash tables', '搜索现金桌'],
-    ['現金桌場次', 'Cash table schedule', '现金桌场次'],
-    ['賽事與現金桌', 'Tournaments & Cash Tables', '赛事与现金桌'],
-    ['跳至現金桌日期', 'Jump to cash table date', '跳至现金桌日期'],
-    ['沒有符合條件的現金桌。', 'No matching cash tables.', '没有符合条件的现金桌。'],
-    ['現金桌詳情', 'Cash Table Details', '现金桌详情'],
+    ['搜尋積分桌', 'Search points tables', '搜索积分桌'],
+    ['積分桌場次', 'Points table schedule', '积分桌场次'],
+    ['賽事與積分桌', 'Tournaments & Points Tables', '赛事与积分桌'],
+    ['跳至積分桌日期', 'Jump to points table date', '跳至积分桌日期'],
+    ['沒有符合條件的積分桌。', 'No matching points tables.', '没有符合条件的积分桌。'],
+    ['積分桌詳情', 'Points Table Details', '积分桌详情'],
     ['盲注', 'Blinds', '盲注'],
-    ['買入範圍', 'Buy-in range', '买入范围'],
+    ['入桌積分範圍', 'Entry range', '入桌积分范围'],
     ['座位', 'Seats', '座位'],
     ['搜尋賽事名稱或地點', 'Search by event or venue', '搜索赛事名称或地点'],
     ['跳至活動日期', 'Jump to event date', '跳至活动日期'],
@@ -5090,7 +5144,7 @@ window.RIVER_RECORDED = {
     ['賽事詳情導覽', 'Event details navigation', '赛事详情导航'],
     ['主要資訊', 'Main', '主要信息'],
     ['玩家', 'Players', '玩家'],
-    ['買入', 'Buyins', '买入'],
+    ['參賽設定', 'Entry', '参赛设置'],
     ['獎項', 'Prizes', '奖项'],
     ['參與者', 'Players', '参与者'],
     ['盲注結構', 'Blind Structure', '盲注结构'],
@@ -5142,7 +5196,7 @@ window.RIVER_RECORDED = {
     ['保證獎池', 'Guaranteed prize pool', '保证奖池'],
     ['保證差額', 'Overlay', '保证差额'],
     ['獎池', 'Prize pool', '奖池'],
-    ['獎金分配', 'Payout Structure', '奖金分配'],
+    ['積分分配', 'Points by rank', '积分分配'],
     ['剩餘 {clock}', '{clock} left', '剩余 {clock}'],
     ['休息：中場休息', 'Break: Break', '休息：中场休息'],
     ['休息', 'Break', '休息'],
@@ -5159,10 +5213,10 @@ window.RIVER_RECORDED = {
     ['參與交流', 'Attended the meetup', '参与交流'],
     ['完成練習', 'Completed practice', '完成练习'],
     ['名次與示意獎勵', 'Standings and demo rewards', '名次与演示奖励'],
-    ['本頁點數僅供原型展示', 'Points on this page are for demo purposes', '本页积分仅供原型演示'],
+    ['本頁積分僅供原型展示', 'Points on this page are for demo purposes', '本页积分仅供原型演示'],
     ['活動結束後將顯示名次', 'Results will appear after the event ends', '活动结束后将显示名次'],
     ['此活動以練習為主，沒有排名', 'This practice event has no rankings', '此活动以练习为主，没有排名'],
-    ['示意點數合計', 'Total demo points', '演示积分合计'],
+    ['示意積分合計', 'Total demo points', '演示积分合计'],
     ['預定示意獎勵', 'Planned demo rewards', '计划演示奖励'],
     ['示意獎勵池', 'Demo rewards pool', '演示奖励池'],
     ['{points} 點', '{points} pts', '{points} 分'],
@@ -5180,7 +5234,7 @@ window.RIVER_RECORDED = {
     ['第 {level} 級', 'Level {level}', '第 {level} 级'],
     ['前注 {ante}', 'Ante {ante}', '前注 {ante}'],
     ['首級規劃 {duration}', 'Opening level: {duration}', '首级时长 {duration}'],
-    ['免費參與', 'Free to join', '免费参与'],
+    ['無需積分', 'No points required', '无需积分'],
     ['每人一次', 'One entry per player', '每人一次'],
     ['入場次數', 'Entry limit', '入场次数'],
     ['最晚入場', 'Late entry closes', '最晚入场'],
@@ -5191,11 +5245,10 @@ window.RIVER_RECORDED = {
     ['重新入場上限', 'Max re-entries allowed', '重新入场上限'],
     ['入場與重新入場', 'Entry, Reentry', '入场与重新入场'],
     ['入場', 'Entry', '入场'],
-    ['費用', 'Cost', '费用'],
-    ['計入獎池', 'Into prize pool', '计入奖池'],
-    ['手續費', 'Fee', '手续费'],
-    ['包含工作人員支出', 'Includes staff expenses', '包含工作人员支出'],
-    ['總買入次數', 'Total times bought', '总买入次数'],
+    ['積分', 'pts', '积分'],
+    ['計入獎池的積分', 'Pool contribution (pts)', '计入奖池的积分'],
+    ['服務積分', 'Service points', '服务积分'],
+    ['總入場次數', 'Total entries', '总入场次数'],
     ['開放時間', 'Available from', '开放时间'],
     ['截止時間', 'Until', '截止时间'],
     ['開賽前（{blinds}）', 'Before start ({blinds})', '开赛前（{blinds}）'],
@@ -5205,10 +5258,8 @@ window.RIVER_RECORDED = {
     ['今天賽事', 'Today’s events', '今天赛事'],
     ['全部賽事', 'All events', '全部赛事'],
     ['今天沒有賽事', 'No tournaments today', '今天没有赛事'],
-    ['查看費用明細', 'View fee breakdown', '查看费用明细'],
-    ['入場費用', 'Entry fee', '入场费用'],
-    ['籌碼費用', 'Chip cost', '筹码费用'],
-    ['0 點', '0 pts', '0 分'],
+    ['查看積分明細', 'View points breakdown', '查看积分明细'],
+    ['0 積分', '0 pts', '0 积分'],
     ['示意場次，使用練習籌碼。', 'This demo session uses practice chips.', '演示场次，使用练习筹码。'],
     ['已結束的活動僅供回顧。', 'This event has ended and is available to review.', '已结束的活动仅供回顾。'],
     ['活動狀態', 'Event status', '活动状态'],
@@ -5274,7 +5325,7 @@ window.RIVER_RECORDED = {
     ["Friends celebrating beside a Christmas tree","朋友在聖誕樹旁聚會","朋友在圣诞树旁聚会"],
     ["Instructor showing cards to workshop participants","導師向學員展示手牌","导师向学员展示手牌"],
     ["Player presenting a membership card at check-in","玩家在報到處出示會員卡","玩家在报到处出示会员卡"],
-    ["Tournament player opening a yellow prize envelope","選手拆開黃色賞金信封","选手拆开黄色赏金信封"],
+    ["Tournament player opening a yellow prize envelope","選手拆開黃色獎勵信封","选手拆开黄色奖励信封"],
     ["Players seated across the tournament hall","賽事大廳內的參賽者","赛事大厅内的参赛者"],
     ["Red and blue chips beside a dealer button","莊家按鈕旁的紅藍籌碼","庄家按钮旁的红蓝筹码"],
     ["Receptionist assisting a player at check-in","接待員協助玩家報到","接待员协助玩家报到"],
@@ -5282,29 +5333,28 @@ window.RIVER_RECORDED = {
     ["Players around a red table at dusk","黃昏時圍坐紅色牌桌的玩家","黄昏时围坐红色牌桌的玩家"],
     ["Christmas tree at the club entrance","俱樂部入口的聖誕樹","俱乐部入口的圣诞树"],
     ["Instructor pointing out community cards on green felt","導師指向綠色桌布上的公共牌","导师指向绿色桌布上的公共牌"],
-    ["Cheung Sha Wan Friday Mystery Bounty", "長沙灣週五神秘賞金賽", "长沙湾周五神秘赏金赛"],
+    ["Cheung Sha Wan Friday Mystery Bounty", "長沙灣週五神秘獎勵賽", "长沙湾周五神秘奖励赛"],
     ["Cheung Sha Wan Lunch Deep Stack", "長沙灣午間深籌碼賽", "长沙湾午间深筹码赛"],
     ["Monday, 14 December 2026 11:00", "2026 年 12 月 14 日（週一）11:00", "2026 年 12 月 14 日（周一）11:00"],
     ["Level 8 (1K/2K) @ 13:00", "第 8 級（1K/2K）13:00", "第 8 级（1K/2K）13:00"],
     ["Deep Stack · 15-minute blind levels", "深籌碼賽 · 每級 15 分鐘", "深筹码赛 · 每级 15 分钟"],
     ["Start with 55,000 chips and play 15-minute levels.", "午間賽採 55,000 起始籌碼，每級 15 分鐘。", "午间赛采用 55,000 起始筹码，每级 15 分钟。"],
     // Cheung Sha Wan schedule, club news and notifications
-    ["Cheung Sha Wan Friday Mystery Bounty · HK$5,500 GTD", "長沙灣週五神秘賞金賽（保證獎池 HK$5,500）", "长沙湾周五神秘赏金赛（保底奖池 HK$5,500）"],
-    ["Friday cash table check-in", "週五現金桌報到須知", "周五现金桌签到须知"],
-    ["The HK$10 / HK$20 cash table opens at 18:00 on 2026/12/11. Show your player ID at the Cheung Sha Wan desk when you arrive.\n\nIf all seats are taken, the team will add you to the waitlist and call your number when a seat opens.", "2026/12/11 18:00 開放 HK$10 / HK$20 現金桌。抵達長沙灣會館後，請向櫃檯出示玩家 ID。\n\n若座位已滿，工作人員會為你登記候位，並在有空位時叫號。", "2026/12/11 18:00 开放 HK$10 / HK$20 现金桌。抵达长沙湾会馆后，请向前台出示玩家 ID。\n\n若座位已满，工作人员会为你登记候位，并在有空位时叫号。"],
+    ["Friday points table check-in", "週五積分桌報到須知", "周五积分桌签到须知"],
+    ["The points table with 10 / 20 blinds opens at 18:00 on 2026/12/11. Show your player ID at the Cheung Sha Wan desk when you arrive.\n\nIf all seats are taken, the team will add you to the waitlist and call your number when a seat opens.", "2026/12/11 18:00 開放盲注為 10 / 20 的積分桌。抵達長沙灣會館後，請向櫃檯出示玩家 ID。\n\n若座位已滿，工作人員會為你登記候位，並在有空位時叫號。", "2026/12/11 18:00 开放盲注为 10 / 20 的积分桌。抵达长沙湾会馆后，请向前台出示玩家 ID。\n\n若座位已满，工作人员会为你登记候位，并在有空位时叫号。"],
     ["The studio will close at 20:00 on 2026/12/24 and reopen at 14:00 on 2026/12/25. Please check the schedule before you visit.", "本館將於 2026/12/24 20:00 提早休館，2026/12/25 14:00 恢復開放。到訪前請先查看場次。", "本馆将于 2026/12/24 20:00 提前闭馆，2026/12/25 14:00 恢复开放。到访前请先查看场次。"],
-    ["Friday Mystery Bounty and Night Turbo", "週五雙賽｜神秘賞金賽與夜間快速賽", "周五双赛｜神秘赏金赛与夜间快速赛"],
-    ["The Mystery Bounty starts at 18:30 on 2026/12/11 in Cheung Sha Wan. The HK$160 buy-in includes 36,000 starting chips. The guaranteed prize pool is HK$5,500.", "2026/12/11 18:30，長沙灣神秘賞金賽開賽。買入 HK$160，起始籌碼 36,000，保證獎池 HK$5,500。", "2026/12/11 18:30，长沙湾神秘赏金赛开赛。买入 HK$160，起始筹码 36,000，保底奖池 HK$5,500。"],
-    ["The Night Turbo starts at 20:30 with 10-minute levels. Get 30,000 chips for HK$240. Late entry closes at 21:30.", "夜間快速賽於 20:30 開賽，每級 10 分鐘。買入 HK$240，起始籌碼 30,000，延遲入場至 21:30 截止。", "夜间快速赛于 20:30 开赛，每级 10 分钟。买入 HK$240，起始筹码 30,000，延迟入场至 21:30 截止。"],
+    ["Friday Mystery Bounty and Night Turbo", "週五雙賽｜神秘獎勵賽與夜間快速賽", "周五双赛｜神秘奖励赛与夜间快速赛"],
+    ["The Mystery Bounty starts at 18:30 on 2026/12/11 in Cheung Sha Wan. Entry requires 160 points. Each player starts with 36,000 chips. The guaranteed prize pool is 5,500 points.", "2026/12/11 18:30，長沙灣神秘獎勵賽開賽。參賽需 160 積分，起始籌碼 36,000，保證獎池 5,500 積分。", "2026/12/11 18:30，长沙湾神秘奖励赛开赛。参赛需 160 积分，起始筹码 36,000，保底奖池 5,500 积分。"],
+    ["The Night Turbo starts at 20:30 with 10-minute levels. Entry requires 240 points. Each player starts with 30,000 chips. Late entry closes at 21:30.", "夜間快速賽於 20:30 開賽，每級 10 分鐘。參賽需 240 積分，起始籌碼 30,000，延遲入場至 21:30 截止。", "夜间快速赛于 20:30 开赛，每级 10 分钟。参赛需 240 积分，起始筹码 30,000，延迟入场至 21:30 截止。"],
     ["Cheung Sha Wan holiday social", "長沙灣聖誕交流會", "长沙湾圣诞交流会"],
     ["Join us in the Cheung Sha Wan lounge at 18:00 on 2026/12/20 for a gift exchange. Bring a wrapped gift if you would like to take part.", "2026/12/20 18:00，我們在長沙灣會館休息區舉辦聖誕交流會。想參加交換禮物的玩家，記得帶一份包裝好的禮物。", "2026/12/20 18:00，我们在长沙湾会馆休息区举办圣诞交流会。想参加交换礼物的玩家，记得带一份包装好的礼物。"],
     ["Use your player ID at check-in", "出示玩家 ID，即可辦理報到", "出示玩家 ID，即可办理签到"],
     ["Open Profile in the app and show your player ID at the front desk. Our team will confirm your registration and seat number.", "到館後，請開啟「個人資料」並向櫃檯出示玩家 ID。工作人員會協助確認報名資料及座位號碼。", "到馆后，请打开“个人资料”并向前台出示玩家 ID。工作人员会协助确认报名资料及座位号码。"],
     ["Learn the basics on 2026/12/19", "2026/12/19新手體驗場", "2026/12/19新手体验场"],
     ["The introductory session begins at 13:00 on 2026/12/19. Meet at the reception desk ten minutes early. Our hosts will explain the blinds and guide you through your first hand.", "2026/12/19 13:00 舉辦新手體驗場。請提前 10 分鐘到櫃檯集合，主持人會介紹盲注規則，帶你完成第一手牌。", "2026/12/19 13:00 举办新手体验场。请提前 10 分钟到前台集合，主持人会介绍盲注规则，带你完成第一手牌。"],
-    ["Cheung Sha Wan Mystery Bounty", "長沙灣神秘賞金賽", "长沙湾神秘赏金赛"],
+    ["Cheung Sha Wan Mystery Bounty", "長沙灣神秘獎勵賽", "长沙湾神秘奖励赛"],
     ["2026/12/11 · 18:30", "2026/12/11 · 18:30", "2026/12/11 · 18:30"],
-    ["The Friday Mystery Bounty starts at 18:30 in Cheung Sha Wan.", "長沙灣週五神秘賞金賽於 18:30 開始。", "长沙湾周五神秘赏金赛于 18:30 开始。"],
+    ["The Friday Mystery Bounty starts at 18:30 in Cheung Sha Wan.", "長沙灣週五神秘獎勵賽於 18:30 開始。", "长沙湾周五神秘奖励赛于 18:30 开始。"],
     ["Cheung Sha Wan Friday Night Turbo", "長沙灣週五夜間快速賽", "长沙湾周五夜间快速赛"],
 
     // Player notifications
@@ -5317,17 +5367,16 @@ window.RIVER_RECORDED = {
     ["We have reserved a place for you at the introductory session on 2026/12/19 at 13:00. Please meet at the Cheung Sha Wan reception desk ten minutes before the session starts.",
       "已為你保留 2026/12/19 13:00 新手體驗活動的名額。請提前 10 分鐘到長沙灣接待櫃檯集合。",
       "已为你保留 2026/12/19 13:00 新手体验活动的名额。请提前 10 分钟到长沙湾接待前台集合。"],
-    ["Your seat for the Friday Mystery Bounty", "週五神秘賞金賽座位已安排", "周五神秘赏金赛座位已安排"],
+    ["Your seat for the Friday Mystery Bounty", "週五神秘獎勵賽座位已安排", "周五神秘奖励赛座位已安排"],
     ["Your check-in is complete. You are at table 1, seat 2. Please take your seat before the 18:30 start and ask the front desk if you need to change seats.",
       "你已完成報到，座位為第 1 桌 2 號。請於 18:30 開賽前入座，如需更換座位，請洽接待櫃檯。",
       "你已完成签到，座位为第 1 桌 2 号。请于 18:30 开赛前入座，如需更换座位，请联系接待前台。"],
     // Clubs and club news
     ["Cheung Sha Wan Deep Stack", "長沙灣週六深籌碼賽", "长沙湾周六深筹码赛"],
-    ["Cheung Sha Wan Cash Tables", "長沙灣現金桌", "长沙湾现金桌"],
+    ["Cheung Sha Wan Points Tables", "長沙灣積分桌", "长沙湾积分桌"],
     ["2026/12/19 · 15:00", "2026/12/19 · 15:00", "2026/12/19 · 15:00"],
     ["News", "新聞", "新闻"],
     ["Tournaments", "賽事", "赛事"],
-    ["Cash", "現金桌", "现金桌"],
     ["Events", "活動", "活动"],
     ["No news in this category yet.", "此分類目前沒有新聞。", "此分类目前没有新闻。"],
     ["Weekend opening hours in Cheung Sha Wan", "長沙灣館週末開放時間", "长沙湾馆周末开放时间"],
@@ -5341,10 +5390,10 @@ window.RIVER_RECORDED = {
     ["Red and blue chips on a turquoise felt table", "藍綠色牌桌上的紅藍籌碼", "蓝绿色牌桌上的红蓝筹码"],
     ["A club attendant at the check-in desk with a brass bell", "櫃檯人員與報到處的銅鈴", "前台人员与报到处的铜铃"],
     ["Player in an orange jacket concentrating at the deep stack tournament", "橘色外套選手在深籌碼賽中專注觀察牌局", "橙色外套选手在深筹码赛中专注观察牌局"],
-    ["A gold and blue clock on a cash table at night", "夜間現金桌上的藍金時鐘", "夜间现金桌上的蓝金时钟"],
-    ["Mystery Bounty", "神秘賞金賽", "神秘赏金赛"],
+    ["A gold and blue clock on a points table at night", "夜間積分桌上的藍金時鐘", "夜间积分桌上的蓝金时钟"],
+    ["Mystery Bounty", "神秘獎勵賽", "神秘奖励赛"],
     ["20-minute levels", "每級 20 分鐘", "每级 20 分钟"],
-    ["Cash tables", "現金桌", "现金桌"],
+    ["Points tables", "積分桌", "积分桌"],
     ["Blinds", "盲注", "盲注"],
     ["From 2026/08/08", "2026/08/08起", "2026/08/08起"],
     ["Check in", "入場報到", "入场报到"],
@@ -5358,13 +5407,13 @@ window.RIVER_RECORDED = {
     ["Cheung Sha Wan, Hong Kong", "香港長沙灣", "香港长沙湾"],
     ["Cheung Sha Wan", "長沙灣", "长沙湾"],
     ["Hong Kong Industrial Centre, 489–491 Castle Peak Road, Cheung Sha Wan, Kowloon, Hong Kong", "香港九龍長沙灣青山道489–491號香港工業中心", "香港九龙长沙湾青山道489–491号香港工业中心"],
-    ["Cheung Sha Wan Sunday Freezeout", "長沙灣週日單次買入賽", "长沙湾周日单次买入赛"],
-    ["The Sunday freezeout starts with 100,000 chips and 20-minute levels.", "週日單次買入賽的起始籌碼為 100,000，每個盲注級別為 20 分鐘。", "周日单次买入赛的起始筹码为 100,000，每个盲注级别为 20 分钟。"],
+    ["Cheung Sha Wan Sunday Freezeout", "長沙灣週日單次入場賽", "长沙湾周日单次入场赛"],
+    ["The Sunday freezeout starts with 100,000 chips and 20-minute levels.", "週日單次入場賽的起始籌碼為 100,000，每個盲注級別為 20 分鐘。", "周日单次入场赛的起始筹码为 100,000，每个盲注级别为 20 分钟。"],
     ["Late entry ends after the Level 6 break. The field resumes at 2K/4K.", "第 6 級休息結束後停止延遲入場。比賽恢復時的盲注為 2K/4K。", "第 6 级休息结束后停止延迟入场。比赛恢复时的盲注为 2K/4K。"],
     ["Venue", "場地", "场地"],
-    ["Buy-in", "買入費用", "买入费用"],
+    ["Entry points", "參賽積分", "参赛积分"],
     ["Format", "賽制", "赛制"],
-    ["Freezeout – No re-entries", "單次買入，無法重新入場", "单次买入，不可重新入场"],
+    ["Freezeout – No re-entries", "單次入場，無法重新入場", "单次入场，不可重新入场"],
     ["Starting stack", "起始籌碼", "起始筹码"],
     ["Blind levels", "盲注級別", "盲注级别"],
     ["20 minutes", "20 分鐘", "20 分钟"],
@@ -5376,13 +5425,12 @@ window.RIVER_RECORDED = {
     ["4 to start, with 2 additional on the final table", "起始 4 次，進入決賽桌後再增加 2 次", "初始 4 次，进入决赛桌后再增加 2 次"],
     ["Start time", "開賽時間", "开赛时间"],
     ["13:15", "13:15", "13:15"],
-    ["Cash games", "現金桌", "现金桌"],
     ["Available from 13:00", "13:00 起開放", "13:00 起开放"],
     ["Guaranteed prize pool", "保證獎池", "保证奖池"],
-    ["Updated cash-table blinds", "現金桌盲注更新", "现金桌盲注更新"],
-    ["The opening cash table uses blinds of HK$10 / HK$20.", "首張開放的現金桌採用 HK$10 / HK$20 盲注。", "首张开放的现金桌采用 HK$10 / HK$20 盲注。"],
-    ["Cheung Sha Wan cash-table check-in", "長沙灣現金桌報到須知", "长沙湾现金桌报到须知"],
-    ["Cash-table changes from 2026/08/08", "2026/08/08起的現金桌調整", "2026/08/08起的现金桌调整"],
+    ["Updated points table blinds", "積分桌盲注更新", "积分桌盲注更新"],
+    ["The opening points table uses blinds of 10 / 20 pts.", "首張開放的積分桌盲注為 10 / 20 積分。", "首张开放的积分桌盲注为 10 / 20 积分。"],
+    ["Cheung Sha Wan points table check-in", "長沙灣積分桌報到須知", "长沙湾积分桌报到须知"],
+    ["Points table changes from 2026/08/08", "2026/08/08起的積分桌調整", "2026/08/08起的积分桌调整"],
     ["From 2026/08/08, visit the welcome desk at the Cheung Sha Wan venue before taking a seat.", "2026/08/08起，請先到長沙灣場館的接待櫃檯報到，再入座。", "2026/08/08起，请先到长沙湾场馆的接待柜台报到，再入座。"],
     ["The room attendant will confirm the table and seat when it is ready.", "座位準備好後，現場人員會告知桌次和座位。", "座位准备好后，现场工作人员会告知桌号和座位。"],
     ["Milo V.", "米洛 V.", "米洛 V."],
@@ -5414,7 +5462,7 @@ window.RIVER_RECORDED = {
     ["The floor team would have been responsible for rulings and seating changes.", "原訂由現場工作人員負責裁決與座位調整。", "原定由现场工作人员负责裁决与座位调整。"],
     ["Level timing and blinds would have followed the original schedule.", "各級時長與盲注原訂依賽程表進行。", "各级时长与盲注原定按赛程表进行。"],
     ["Late entry would have closed during Level 9.", "延遲入場原訂於第 9 級期間截止。", "延迟入场原定于第 9 级期间截止。"],
-    ["Cheung Sha Wan Single Re-entry · HK$320", "長沙灣單次重新入場賽｜HK$320", "长沙湾单次重新入场赛｜HK$320"],
+    ["Cheung Sha Wan Single Re-entry", "長沙灣單次重新入場賽", "长沙湾单次重新入场赛"],
     ["Sunday, 13 December 2026 13:15", "2026 年 12 月 13 日（週日）13:15", "2026 年 12 月 13 日（周日）13:15"],
     ["Begins in 2 days", "2 天後開賽", "2 天后开赛"],
     ["500 / 1K · 15 minutes", "500 / 1K · 15 分鐘", "500 / 1K · 15 分钟"],
@@ -5433,7 +5481,7 @@ window.RIVER_RECORDED = {
     ["Phones stay away from the playing area while a hand is in progress.", "一手牌尚未結束時，請將手機移出遊戲區。", "一手牌尚未结束时，请将手机移出游戏区。"],
     ["Cheung Sha Wan Sunday Deep Stack", "長沙灣週日深籌碼賽", "长沙湾周日深筹码赛"],
     ["Sunday, 13 December 2026 17:30", "2026 年 12 月 13 日（週日）17:30", "2026 年 12 月 13 日（周日）17:30"],
-    ["Cash Games from 17:00", "現金桌 17:00 開放", "现金桌 17:00 开放"],
+    ["Points Tables from 17:00", "積分桌 17:00 開放", "积分桌 17:00 开放"],
     ["The Cheung Sha Wan Sunday Deep Stack starts at 17:30.", "長沙灣週日深籌碼賽於 17:30 開始。", "长沙湾周日深筹码赛于 17:30 开始。"],
     ["The planned starting stack is 42,000, with opening blinds of 100/200 and 15-minute levels.", "預定起始籌碼為 42,000，起始盲注為 100/200，每級 15 分鐘。", "预定起始筹码为 42,000，起始盲注为 100/200，每级 15 分钟。"],
     ["Late entry remains available until the posted Level 7 cutoff at 19:35.", "延遲入場開放至公告時間，第 7 級 19:35 截止。", "延迟入场开放至公告时间，第 7 级 19:35 截止。"],
@@ -5445,53 +5493,53 @@ window.RIVER_RECORDED = {
     ["Players keep cards visible and act in the proper order.", "玩家須將手牌放在看得見的位置，並依序行動。", "玩家须将手牌放在看得见的位置，并依次行动。"],
 
     // Past events
-    ["Cheung Sha Wan Tuesday Open · HK$110", "長沙灣週二公開賽（HK$110）", "长沙湾周二公开赛（HK$110）"],
-    ["Cheung Sha Wan Thursday Bounty", "長沙灣週四賞金賽", "长沙湾周四赏金赛"],
-    ["Cheung Sha Wan Wednesday Deep Stack · HK$105", "長沙灣週三深籌碼賽（HK$105）", "长沙湾周三深筹码赛（HK$105）"],
+    ["Cheung Sha Wan Tuesday Open", "長沙灣週二公開賽", "长沙湾周二公开赛"],
+    ["Cheung Sha Wan Thursday Bounty", "長沙灣週四獎勵賽", "长沙湾周四奖励赛"],
+    ["Cheung Sha Wan Wednesday Deep Stack", "長沙灣週三深籌碼賽", "长沙湾周三深筹码赛"],
     ["Level 7 (800/1.6K) @ 20:50", "第 7 級（800/1.6K），20:50", "第 7 级（800/1.6K），20:50"],
     ["Level 8 (1K/2K) @ 20:00", "第 8 級（1K/2K），20:00", "第 8 级（1K/2K），20:00"],
     ["After the break at Level 6 (2K/4K) @ 15:30", "第 6 級（2K/4K）後休息結束，15:30", "第 6 级（2K/4K）后休息结束，15:30"],
     ["Level 7 (800/1.6K) @ 20:00", "第 7 級（800/1.6K），20:00", "第 7 级（800/1.6K），20:00"],
     ["Level 8 (1K/2K) @ 20:45", "第 8 級（1K/2K），20:45", "第 8 级（1K/2K），20:45"],
-    ["Cash games from 18:00 · 20-minute blind levels before the break", "現金桌 18:00 開桌，休息前每級盲注 20 分鐘", "现金桌 18:00 开桌，休息前每级盲注 20 分钟"],
-    ["Cash games from 17:00", "現金桌 17:00 開桌", "现金桌 17:00 开桌"],
+    ["Points tables from 18:00 · 20-minute blind levels before the break", "積分桌 18:00 開桌，休息前每級盲注 20 分鐘", "积分桌 18:00 开桌，休息前每级盲注 20 分钟"],
+    ["Points tables from 17:00", "積分桌 17:00 開桌", "积分桌 17:00 开桌"],
     ["100,000 starting stack", "起始籌碼 100,000", "起始筹码 100,000"],
-    ["HK$3,800 GTD Bounty Special", "賞金特別賽（保證獎池 HK$3,800）", "赏金特别赛（保证奖池 HK$3,800）"],
+    ["3,800 pts GTD Bounty Special", "獎勵特別賽（保證獎池 3,800 積分）", "奖励特别赛（保证奖池 3,800 积分）"],
     ["The Cheung Sha Wan Tuesday Open began at 18:30 with a 34,000-chip starting stack.", "長沙灣週二公開賽於 18:30 開始，起始籌碼為 34,000。", "长沙湾周二公开赛于 18:30 开始，起始筹码为 34,000。"],
     ["Before the break, blind levels lasted 20 minutes. Late entry closed during Level 7.", "休息前每級盲注為 20 分鐘。延遲入場於第 7 級截止。", "休息前每级盲注为 20 分钟。延迟入场于第 7 级截止。"],
-    ["The Players and Prizes tabs show the finishing order and final payout amounts.", "最終名次與各名次獎金可在「玩家」和「獎項」分頁查看。", "最终名次与各名次奖金可在「玩家」和「奖项」分页查看。"],
+    ["The Players and Prizes tabs show the finishing order and points awarded.", "最終名次與各名次積分可在「玩家」和「獎項」分頁查看。", "最终名次与各名次积分可在「玩家」和「奖项」分页查看。"],
     ["Blinds advance according to the published schedule.", "盲注依公告的時程表調升。", "盲注按公布的时间表调升。"],
     ["Players follow dealer instructions and declare their action in turn.", "玩家須遵照荷官指示，輪到自己時再宣布行動。", "玩家须遵照荷官指示，轮到自己时再宣布行动。"],
     ["The floor team handles table balancing and rulings.", "賽事工作人員負責平衡各桌人數並作出裁決。", "赛事工作人员负责平衡各桌人数并作出裁决。"],
-    ["Cash tables opened at 17:00 before the Sunday Monster Stack began at 17:30.", "現金桌於 17:00 開桌，週日深籌碼賽於 17:30 開始。", "现金桌于 17:00 开桌，周日深筹码赛于 17:30 开始。"],
+    ["Points tables opened at 17:00 before the Sunday Monster Stack began at 17:30.", "積分桌於 17:00 開桌，週日深籌碼賽於 17:30 開始。", "积分桌于 17:00 开桌，周日深筹码赛于 17:30 开始。"],
     ["The starting stack was 42,000 chips, and late entry closed during Level 8.", "起始籌碼為 42,000，延遲入場於第 8 級截止。", "起始筹码为 42,000，延迟入场于第 8 级截止。"],
     ["The event summary shows the final prize pool and number of entries.", "最終獎池與入場人次詳見活動摘要。", "最终奖池与入场人次详见活动摘要。"],
     ["Blinds advance according to the structure shown in the event.", "盲注依本活動公布的盲注結構調升。", "盲注按本活动公布的盲注结构调升。"],
     ["Verbal declarations made in turn are binding.", "輪到玩家行動時，其口頭聲明具約束力。", "轮到玩家行动时，其口头声明具有约束力。"],
     ["The floor team confirms seat moves and resolves any disputed hands.", "換座須由賽事工作人員確認，牌局爭議也由工作人員裁決。", "换座须由赛事工作人员确认，牌局争议也由工作人员裁决。"],
-    ["The Sunday Freezeout in Cheung Sha Wan began at 13:15 with 100,000 chips per player.", "長沙灣週日單次買入賽於 13:15 開始，每位玩家的起始籌碼為 100,000。", "长沙湾周日单次买入赛于 13:15 开始，每位玩家的起始筹码为 100,000。"],
+    ["The Sunday Freezeout in Cheung Sha Wan began at 13:15 with 100,000 chips per player.", "長沙灣週日單次入場賽於 13:15 開始，每位玩家的起始籌碼為 100,000。", "长沙湾周日单次入场赛于 13:15 开始，每位玩家的起始筹码为 100,000。"],
     ["The freezeout used a single entry per player. The late-entry window ended at the break after Level 6.", "本賽事每位玩家限入場一次。延遲入場於第 6 級後的休息時段結束時截止。", "本赛事每位玩家限入场一次。延迟入场于第 6 级后的休息时段结束时截止。"],
-    ["The final prize pool and payouts are recorded in the event summary and Prizes tab.", "最終獎池與各名次獎金詳見活動摘要及「獎項」分頁。", "最终奖池与各名次奖金详见活动摘要及「奖项」分页。"],
+    ["The final prize pool and points awarded are recorded in the event summary and Prizes tab.", "最終獎池與各名次積分詳見活動摘要及「獎項」分頁。", "最终奖池与各名次积分详见活动摘要及「奖项」分页。"],
     ["Freezeout format. Each player receives one entry.", "本賽事採單次入場制，每位玩家限入場一次。", "本赛事采用单次入场制，每位玩家限入场一次。"],
     ["The starting stack is 100,000 chips.", "起始籌碼為 100,000。", "起始筹码为 100,000。"],
     ["Late entry closes at the end of the break after Level 6.", "延遲入場於第 6 級後的休息時段結束時截止。", "延迟入场于第 6 级后的休息时段结束时截止。"],
-    ["The Cheung Sha Wan Thursday Bounty opened with a 33,000-chip starting stack.", "長沙灣週四賞金賽的起始籌碼為 33,000。", "长沙湾周四赏金赛的起始筹码为 33,000。"],
+    ["The Cheung Sha Wan Thursday Bounty opened with a 33,000-chip starting stack.", "長沙灣週四獎勵賽的起始籌碼為 33,000。", "长沙湾周四奖励赛的起始筹码为 33,000。"],
     ["Late entry closed during Level 7. The final entry count and prize pool are recorded in the Main summary.", "延遲入場於第 7 級截止。最終入場人次與獎池詳見「主要資訊」摘要。", "延迟入场于第 7 级截止。最终入场人次与奖池详见「主要信息」摘要。"],
-    ["Results are listed by finishing position in the Players tab, with payout amounts in Prizes.", "「玩家」分頁依最終名次列出結果，各名次獎金可在「獎項」分頁查看。", "「玩家」分页按最终名次列出结果，各名次奖金可在「奖项」分页查看。"],
-    ["The floor team confirms each eligible knockout before recording its bounty.", "賽事工作人員會先確認淘汰符合資格，再記錄該筆賞金。", "赛事工作人员会先确认淘汰符合资格，再记录该笔赏金。"],
+    ["Results are listed by finishing position in the Players tab, with points awarded in Prizes.", "「玩家」分頁依最終名次列出結果，各名次積分可在「獎項」分頁查看。", "「玩家」分页按最终名次列出结果，各名次积分可在「奖项」分页查看。"],
+    ["The floor team confirms each eligible knockout before recording its bounty.", "賽事工作人員會先確認淘汰符合資格，再記錄該筆獎勵。", "赛事工作人员会先确认淘汰符合资格，再记录该笔奖励。"],
     ["Late entry closes at the time shown in the event summary.", "延遲入場截止時間以活動摘要為準。", "延迟入场截止时间以活动摘要为准。"],
     ["Players keep cards visible and wait for the dealer to confirm the result of each hand.", "玩家須將牌放在清楚可見的位置，並等荷官確認每手牌的結果。", "玩家须将牌放在清楚可见的位置，并等荷官确认每手牌的结果。"],
     ["The Cheung Sha Wan Wednesday Deep Stack began at 18:15 with 42,000 chips per entry.", "長沙灣週三深籌碼賽於 18:15 開始，每次入場可獲得 42,000 籌碼。", "长沙湾周三深筹码赛于 18:15 开始，每次入场可获得 42,000 筹码。"],
     ["Late entry closed during Level 8. The Main summary records the final entry count and guaranteed prize pool.", "延遲入場於第 8 級截止。最終入場人次與保證獎池詳見「主要資訊」摘要。", "延迟入场于第 8 级截止。最终入场人次与保证奖池详见「主要信息」摘要。"],
-    ["The Prizes tab shows the final payout breakdown.", "最終獎金分配明細詳見「獎項」分頁。", "最终奖金分配明细详见「奖项」分页。"],
+    ["The Prizes tab shows the points awarded by rank.", "最終積分分配明細詳見「獎項」分頁。", "最终积分分配明细详见「奖项」分页。"],
     ["Players starting the event receive the listed chip stack.", "參加本活動的玩家按公告數量領取起始籌碼。", "参加本活动的玩家按公布的数量领取起始筹码。"],
     ["Players act in turn and keep larger chip denominations visible.", "玩家須依序行動，並將大面額籌碼放在清楚可見的位置。", "玩家须依序行动，并将大面额筹码放在清楚可见的位置。"],
     ["The floor team determines seat moves and makes final rulings.", "賽事工作人員安排換座並作出最終裁決。", "赛事工作人员安排换座并作出最终裁决。"],
 
-    // Cash table sessions
-    ["Cheung Sha Wan Friday Cash Table", "長沙灣週五現金桌", "长沙湾周五现金桌"],
-    ["Cheung Sha Wan Saturday Cash Table", "長沙灣週六現金桌", "长沙湾周六现金桌"],
-    ["Cheung Sha Wan Sunday Cash Table", "長沙灣週日現金桌", "长沙湾周日现金桌"],
+    // Points table sessions
+    ["Cheung Sha Wan Friday Points Table", "長沙灣週五積分桌", "长沙湾周五积分桌"],
+    ["Cheung Sha Wan Saturday Points Table", "長沙灣週六積分桌", "长沙湾周六积分桌"],
+    ["Cheung Sha Wan Sunday Points Table", "長沙灣週日積分桌", "长沙湾周日积分桌"],
     ["Scheduled opening", "預定開桌", "预计开桌"],
     ["No-Limit Hold’em", "無限注德州撲克", "无限注德州扑克"],
 
@@ -5520,17 +5568,17 @@ window.RIVER_RECORDED = {
     ["Classic tournament format","經典錦標賽制","经典锦标赛制"],
     ["The November Classic started with 30,000 chips per player.","十一月經典賽每人起始籌碼為 30,000。","十一月经典赛每人起始筹码为 30,000。"],
     ["The published blind schedule applied from the first level.","本場自第 1 級起依公告的盲注表進行。","本场自第 1 级起按公布的盲注表进行。"],
-    ["Cheung Sha Wan Saturday Freezeout","長沙灣週六單次買入賽","长沙湾周六单次买入赛"],
+    ["Cheung Sha Wan Saturday Freezeout","長沙灣週六單次入場賽","长沙湾周六单次入场赛"],
     ["Level 7 (800/1.6K) @ 16:20","第 7 級（800/1.6K）16:20","第 7 级（800/1.6K）16:20"],
-    ["Single-entry tournament format","單次買入錦標賽制","单次买入锦标赛制"],
-    ["The Saturday Freezeout started with 40,000 chips per player.","週六單次買入賽每人起始籌碼為 40,000。","周六单次买入赛每人起始筹码为 40,000。"],
+    ["Single-entry tournament format","單次入場錦標賽制","单次入场锦标赛制"],
+    ["The Saturday Freezeout started with 40,000 chips per player.","週六單次入場賽每人起始籌碼為 40,000。","周六单次入场赛每人起始筹码为 40,000。"],
     ["Each player could enter once. Late entry closed after Level 7.","每位玩家限入場一次。第 7 級結束後截止延遲入場。","每位玩家限入场一次。第 7 级结束后截止延迟入场。"],
-    ["Cheung Sha Wan Tuesday Cash Table","長沙灣週二現金桌","长沙湾周二现金桌"],
-    ["Cheung Sha Wan Thursday Cash Table","長沙灣週四現金桌","长沙湾周四现金桌"],
+    ["Cheung Sha Wan Tuesday Points Table","長沙灣週二積分桌","长沙湾周二积分桌"],
+    ["Cheung Sha Wan Thursday Points Table","長沙灣週四積分桌","长沙湾周四积分桌"],
     ["Saturday Deep Stack schedule","週六深籌碼賽時程","周六深筹码赛日程"],
     ["The Saturday Deep Stack starts at 15:00. Players start with 55,000 chips, and blinds increase every twenty minutes.","週六深籌碼賽 15:00 開始。每位玩家起始籌碼為 55,000，每 20 分鐘升盲。","周六深筹码赛 15:00 开始。每位玩家起始筹码为 55,000，每 20 分钟升盲。"],
-    ["Tuesday and Thursday cash table schedule","週二與週四現金桌時段","周二与周四现金桌时段"],
-    ["Tuesday’s cash table starts at 19:00 with HK$10 / HK$20 blinds. Thursday’s table starts at 18:30 with HK$20 / HK$40 blinds.","週二現金桌 19:00 開桌，盲注為 HK$10 / HK$20。週四現金桌 18:30 開桌，盲注為 HK$20 / HK$40。","周二现金桌 19:00 开桌，盲注为 HK$10 / HK$20。周四现金桌 18:30 开桌，盲注为 HK$20 / HK$40。"],
+    ["Tuesday and Thursday points table schedule","週二與週四積分桌時段","周二与周四积分桌时段"],
+    ["Tuesday’s points table starts at 19:00 with blinds of 10 / 20 pts. Thursday’s table starts at 18:30 with blinds of 20 / 40 pts.","週二積分桌 19:00 開桌，盲注為 10 / 20 積分。週四積分桌 18:30 開桌，盲注為 20 / 40 積分。","周二积分桌 19:00 开桌，盲注为 10 / 20 积分。周四积分桌 18:30 开桌，盲注为 20 / 40 积分。"],
     ["100 / 200 · 10 minutes","100 / 200 · 10 分鐘","100 / 200 · 10 分钟"],
     ["10-minute blind levels","每級盲注 10 分鐘","每级盲注 10 分钟"],
 
@@ -5668,13 +5716,13 @@ window.RIVER_RECORDED = {
     return amount ? Number(amount.replaceAll(',', '').replace(/K$/i, '')) * (/K$/i.test(amount) ? 1000 : 1) : 0;
   }
 
-  function formatPrize(amount) {
-    return `HK$${amount.toLocaleString('en-HK')}`;
+  function formatPoints(amount) {
+    return `${amount.toLocaleString('en-HK')} pts`;
   }
 
   function prizeData(item, past) {
     const source = item.source ?? {};
-    const pool = source.pool ?? source.guarantee ?? 'HK$3,000';
+    const pool = source.pool ?? source.guarantee ?? '3,000 pts';
     const guarantee = source.prizeGuarantee ?? source.guarantee
       ?? (/GTD/i.test(pool) || !past ? pool : undefined);
     let payouts = past ? source.payouts : undefined;
@@ -5686,7 +5734,7 @@ window.RIVER_RECORDED = {
       payouts = [...topPayouts, remaining];
     }
     const amounts = payouts?.filter((amount) => amount > 0);
-    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPrize) };
+    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPoints) };
   }
 
   function playerCounts(item) {
@@ -5766,7 +5814,7 @@ window.RIVER_RECORDED = {
     </div>`;
   }
 
-  function players({ item, past, localized, moneyText = localized, language, icon, myPlace, myName }) {
+  function players({ item, past, localized, detailValue = localized, language, icon, myPlace, myName }) {
     if (!past) return '';
     const roster = demoPlayers(item, myPlace, myName);
     const clock = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
@@ -5782,7 +5830,7 @@ window.RIVER_RECORDED = {
             <small>${eliminatedAt === null ? localized('賽事冠軍')
             : localized('淘汰於 {time}', { time: clock.format(Date.UTC(2000, 0, 1, 0, eliminatedAt)) })}</small>
           </span>
-          ${prize ? `<strong class="participant-chips">${moneyText(prize)}</strong>` : ''}
+          ${prize ? `<strong class="participant-chips">${detailValue(prize)}</strong>` : ''}
         </li>`).join('')}
       </ul>
       <div data-participant-empty${roster.length ? ' hidden' : ''}>
@@ -5792,19 +5840,19 @@ window.RIVER_RECORDED = {
     </section>`;
   }
 
-  function standings({ item, past, localized, moneyText = localized, myPlace, myName, imageUrl }) {
+  function standings({ item, past, localized, detailValue = localized, myPlace, myName, imageUrl }) {
     const prize = prizeData(item, past);
     const roster = prize.payouts ? demoPlayers(item, myPlace, myName) : [];
     const sameAmount = numericAmount(prize.guarantee) === numericAmount(prize.pool);
     return `<section class="event-detail-section event-prize-summary" aria-label="${localized('獎池')}">
         <dl>
-          <div class="event-detail-row prize-highlight"><dt><img class="prize-trophy" src="${imageUrl('prize-trophy.webp')}" alt="">${localized(sameAmount ? '保證獎池' : '獎池')}</dt><dd>${moneyText(prize.pool)}</dd></div>
-          ${!sameAmount && prize.guarantee ? `<div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${moneyText(prize.guarantee)}</dd></div>` : ''}
-          ${prize.overlay && !sameAmount ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${moneyText(prize.overlay)}</dd></div>` : ''}
+          <div class="event-detail-row prize-highlight"><dt><img class="prize-trophy" src="${imageUrl('prize-trophy.webp')}" alt="">${localized(sameAmount ? '保證獎池' : '獎池')}</dt><dd>${detailValue(prize.pool)}</dd></div>
+          ${!sameAmount && prize.guarantee ? `<div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${detailValue(prize.guarantee)}</dd></div>` : ''}
+          ${prize.overlay && !sameAmount ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${detailValue(prize.overlay)}</dd></div>` : ''}
         </dl>
       </section>
       ${prize.payouts ? `<section class="event-detail-section" aria-labelledby="standings-title">
-        <h2 id="standings-title">${localized('獎金分配')}</h2>
+        <h2 id="standings-title">${localized('積分分配')}</h2>
         <ol class="standings-list" role="list">
           ${prize.payouts.map((amount, index) => `<li class="standing-row${myPlace === index + 1 ? ' aw-mine' : ''}"${myPlace === index + 1 ? ' tabindex="-1"' : ''}>
             <span class="standing-place">
@@ -5813,7 +5861,7 @@ window.RIVER_RECORDED = {
                 <span>${localized(roster[index]?.name ?? '匿名')}</span>
                 ${myPlace === index + 1 ? `<span class="aw-you">${localized('我的名次')}</span>` : ''}
               </span>
-            </span><strong>${moneyText(amount)}</strong>
+            </span><strong>${detailValue(amount)}</strong>
           </li>`).join('')}
         </ol>
       </section>` : ''}`;
@@ -5838,12 +5886,12 @@ window.RIVER_RECORDED = {
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, players, standings, format, upcomingExchange, prizeData, formatPrize };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, players, standings, format, upcomingExchange, prizeData, formatPoints };
 })();
 
 </script>
 <script>
-// Player awards are separate from the account chip balance and cash sessions.
+// Player awards are separate from the available points and table sessions.
 window.createPlayerAwards = function createPlayerAwards({
   tournaments, eventPanels, localized, escapeHtml, icon, numericDate, sessionName, bindPicker,
 }) {
@@ -5867,7 +5915,7 @@ window.createPlayerAwards = function createPlayerAwards({
     .slice(0, limit);
   let order = 'latest';
 
-  const money = amount => `<b class="rr-amount">${escapeHtml(eventPanels.formatPrize(amount))}</b>`;
+  const points = amount => `<b class="rr-amount">${localized(eventPanels.formatPoints(amount))}</b>`;
   const sum = rows => rows.reduce((total, row) => total + row.amount, 0);
 
   function renderRow({ item, amount, place }) {
@@ -5877,14 +5925,14 @@ window.createPlayerAwards = function createPlayerAwards({
       <span class="aw-desc"><strong>${sessionName(item)}</strong>
         <span class="aw-meta"><time datetime="${escapeHtml(item.date)}">${numericDate(item.date)}</time></span>
       </span>
-      <span class="aw-payout">${money(amount)}</span>
+      <span class="aw-payout">${points(amount)}</span>
     </li>`;
   }
 
   function renderList() {
     const sorted = order === 'best' ? [...records].sort((a, b) => a.place - b.place) : records;
     results.innerHTML = `<div class="aw-summary">
-      <span>${localized('累計獎金')} ${money(sum(records))}</span>
+      <span>${localized('累計積分')} ${points(sum(records))}</span>
       <span>${localized('獲獎 {count} 場', { count: records.length })}</span>
     </div><ul class="aw-list">${sorted.map(renderRow).join('')}</ul>`;
   }
@@ -6332,7 +6380,7 @@ window.createPlayerAwards = function createPlayerAwards({
     return run({type,epoch:snapshot.epoch,from:'studio',to,playerName,amount:Number(order.chips),before:balance('studio'),
       orderId:order.id,requestId:key(),actor,role:window.RiverOperations?.role,order:{
         id:order.id,clubId:'studio',clubName:order.clubName,playerId:to,playerName,
-        currency:order.currency,amount:order.amount,chips:order.chips,at:order.at,eventId:order.eventId,eventTitle:order.eventTitle,
+        chips:order.chips,at:order.at,eventId:order.eventId,eventTitle:order.eventTitle,
         history:order.history.slice(0,1)
       }});
   }
@@ -6414,11 +6462,11 @@ const embeddedImageUrls = {
   const showClubShortcuts = false;
   const clubPanels = ['cash', 'events', 'history', 'info'];
   const articleParents = new Map();
-  const scheduleTabs = [['cash', '現金桌'], ['events', '賽事'], ['history', '歷史']];
+  const scheduleTabs = [['cash', '積分桌'], ['events', '賽事'], ['history', '歷史']];
   const eventTabs = [
     ['overview', '資訊'],
     ['players', '玩家'],
-    ['participation', '買入'],
+    ['participation', '參賽設定'],
     ['standings', '獎項'],
     ['format', '盲注'],
   ];
@@ -6515,7 +6563,14 @@ const embeddedImageUrls = {
     }
   }
 
+  // Point values are stored as text in the demo, including blinds, ranges and guarantees.
+  const pointValue = /^([\d,.]+(?: ?[\/–] ?[\d,.]+)?) pts( GTD)?$/;
   function translate(source, locale) {
+    const points = pointValue.exec(source);
+    if (points && locale !== 'en') {
+      const prefix = points[2] ? translate('GTD', locale) + ' ' : '';
+      return prefix + points[1] + ' ' + translate('積分', locale);
+    }
     return uiTranslations[locale]?.[source] ?? contentTranslations[locale]?.[source] ?? String(source);
   }
 
@@ -6585,14 +6640,15 @@ const embeddedImageUrls = {
     })[character]);
   }
 
-  function moneyText(value) {
-    const display = t(value).replace(/([\d,.]+)(K)?\s*HKD\b/gi, (_, digits, unit) => {
-      const amount = Number(digits.replaceAll(',', '')) * (unit ? 1000 : 1);
-      return 'HK$' + amount.toLocaleString('en-HK');
-    }).replace(/\bGTD\b/g, t('GTD'));
-    return display.split(/((?:HK|A)?\$\s*\d[\d,.]*[KMB]?|\d[\d,.]*[KMB]?\s+(?:HKD|AUD)\b)/gi)
-      .map((part, index) => index % 2 ? `<span class="money-value rr-amount">${escapeHtml(part)}</span>` : escapeHtml(part))
-      .join('');
+  function detailValue(value) {
+    const text = localized(value);
+    return pointValue.test(value) ? '<span class="points-value rr-amount">' + text + '</span>' : text;
+  }
+
+  // Only mark amounts in escaped article and event copy, leaving dates and chip counts alone.
+  function copyWithPoints(source) {
+    return localized(source).replace(/\d[\d,]*(?:\s*[/–]\s*\d[\d,]*)?\s*(?:pts(?: GTD)?\b|points?\b|積分|积分)/gi,
+      '<span class="inline-points">$&</span>');
   }
 
   function icon(name, className = 'icon') {
@@ -6628,7 +6684,6 @@ const embeddedImageUrls = {
   function sessionName(item) {
     return escapeHtml(t(item.title)
       .replace(/^(?:Cheung Sha Wan |長沙灣|长沙湾)/i, '')
-      .replace(/\s*(?:[·|｜]\s*|[（(])(?:(?:保證獎池|保证奖池|保底奖池)\s*)?HK\$[\d,.]+(?: GTD)?[）)]?$/i, '')
       .replace(/\s*[（(](?:已取消|Cancelled)[）)]$/i, '').trim());
   }
 
@@ -6658,15 +6713,15 @@ const embeddedImageUrls = {
     const open = state === 'open';
     const link = `#event/${escapeHtml(item.id)}${past && !cancelled ? '/standings' : ''}`;
     const glyph = cancelled ? 'close' : past ? 'trophy' : cash ? 'cash-table' : open ? 'clock' : 'hourglass';
-    const badge = cash ? figure.value : source.buyin;
-    let summary = figure.value ? `${localized(figure.label)} ${moneyText(figure.value)}` : '';
+    const badge = cash ? figure.value?.replace(' / ', '/') : source.buyin;
+    let summary = figure.value ? `${localized(figure.label)} ${detailValue(figure.value)}` : '';
     if (cancelled) {
       summary = '';
     } else if (past) {
       const players = count ? localized('{n} 人參賽', {n: count}) : localized('活動已結束');
       summary = [players, summary].filter(Boolean).join(' · ');
     } else if (cash) {
-      summary = source.buyin ? `${localized('買入範圍')} ${moneyText(source.buyin)}` : '';
+      summary = source.buyin ? `${localized('入桌積分範圍')} ${detailValue(source.buyin)}` : '';
     }
     return `<article class="schedule-entry${past || cancelled ? ' history-entry' : ''}" data-registration-state="${state}">
       <a class="schedule-entry-main" data-route href="${link}">
@@ -6676,7 +6731,7 @@ const embeddedImageUrls = {
           <time>${escapeHtml(eventTime(item))}</time>
           ${cash && state !== 'full' ? `<strong class="available-seats">${escapeHtml(availableSeats(item))}</strong>` : ''}
         </span>
-        ${badge ? `<span class="schedule-badge"><span class="sr-only">${localized(cash ? figure.label : 'Buy-in')} </span>${moneyText(badge)}</span>` : ''}
+        ${badge ? `<span class="schedule-badge"><span class="sr-only">${localized(cash ? figure.label : '參賽積分')} </span>${detailValue(badge)}</span>` : ''}
       </a>
       <div class="schedule-entry-footer">
         <span>${summary}</span>
@@ -6698,9 +6753,17 @@ const embeddedImageUrls = {
   function clubCover(club) {
     const coverClass = 'club-cover club-cover--' + escapeHtml(club.id);
     const featured = eventById.get(club.featuredEventId);
-    const text = value => typeof value === 'object' && value
-      ? value[language === 'zh-Hant-TW' ? 'zh-Hant' : language] || value['zh-Hant'] || value.en || ''
-      : t(value || '');
+    function text(value) {
+      const caption = typeof value === 'object' && value
+        ? value[language === 'zh-Hant-TW' ? 'zh-Hant' : language] || value['zh-Hant'] || value.en || ''
+        : t(value || '');
+      // Older IndexedDB covers may still carry these stock captions. Leave custom text untouched.
+      if (/^HK\$10 \/ HK\$20$/.test(caption)) return t('10 / 20 pts');
+      if (/^(Cheung Sha Wan Cash Tables|長沙灣現金桌|长沙湾现金桌)$/.test(caption)) return t('Cheung Sha Wan Points Tables');
+      if (/^(長沙灣神秘賞金賽|长沙湾神秘赏金赛)$/.test(caption)) return t('Cheung Sha Wan Mystery Bounty');
+      if (/^(週日神秘賞金賽|周日神秘赏金赛)$/.test(caption)) return caption.replace('賞金', '獎勵').replace('赏金', '奖励');
+      return caption;
+    }
     const captions = RiverSlides.items(club).some(slide =>
       text(slide.coverTitle) || text(slide.coverMeta) || (slide.featured && featured?.source?.guarantee));
     return RiverSlides.render(club, slide => {
@@ -6711,7 +6774,7 @@ const embeddedImageUrls = {
       const caption = title || guarantee || meta;
       const builtIn = caption && slide.image && !slide.cover;
       if (builtIn) {
-        const category = slide.href?.endsWith('/cash') ? '現金桌' : slide.href?.startsWith('#event/') ? '賽事' : '';
+        const category = slide.href?.endsWith('/cash') ? '積分桌' : slide.href?.startsWith('#event/') ? '賽事' : '';
         return `<div class="${coverClass} vellum-card home-feature">
           <img class="feature-background" src="${slideImage(slide)}" alt="" draggable="false">
           <div class="feature-header">
@@ -6723,7 +6786,7 @@ const embeddedImageUrls = {
               ${category ? `<small>${localized(category)}</small>` : ''}
               <strong>${headline}</strong>
             </span>
-            ${guarantee ? `<span class="feature-prize">${moneyText(guarantee)}</span>` : ''}
+            ${guarantee ? `<span class="feature-prize">${detailValue(guarantee)}</span>` : ''}
           </div>
         </div>`;
       }
@@ -6731,15 +6794,15 @@ const embeddedImageUrls = {
         <img class="club-cover-art" src="${slideImage(slide)}" width="1200" height="488" draggable="false" alt="${escapeHtml(text(slide.imageAlt) || title || t(club.name))}">
         ${caption ? `<span class="club-cover-copy">
           ${headline ? `<strong class="club-cover-title">${headline}</strong>` : ''}
-          ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
+          ${guarantee ? `<span class="club-cover-prize">${detailValue(guarantee)}</span>` : ''}
           ${meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
         </span>` : ''}
       </div>`;
     }, {lang:language, name:t(club.name), scope:'club'});
   }
 
-  const categoryNames = { Announcement: '公告', Cash: '現金桌', Tournaments: '賽事', Event: '活動' };
-  const compactCategories = { Announcement: 'Club', Cash: 'Cash', Tournaments: 'Events', Event: 'Social' };
+  const categoryNames = { Announcement: '公告', Cash: '積分桌', Tournaments: '賽事', Event: '活動' };
+  const compactCategories = { Announcement: 'Club', Cash: 'Tables', Tournaments: 'Events', Event: 'Social' };
   let feedQuery = '';
 
 
@@ -6967,9 +7030,9 @@ const embeddedImageUrls = {
         const size = group('size', '牌桌人數', values('size').map(v => [v, t('{n} 人桌', {n:v})]), true);
         const space = group('space', '可用座位', values('space').map(v => [v, t(v === 'available' ? '尚有空位' : '滿桌')]), true);
         rows.push(`<div class="filter-table-options">${size}${space}</div>`);
-        rows.push(group('blinds', '盲注', values('blinds').map(v => [v, v.replaceAll(' ', '')])));
+        rows.push(group('blinds', '盲注', values('blinds').map(v => [v, t(v).replaceAll(' / ', '/')])));
       } else {
-        rows.push(group('buyin', '買入費用', values('buyin').sort((a,b) => a.localeCompare(b, 'en', {numeric:true})).map(v => [v,v])));
+        rows.push(group('buyin', '參賽積分', values('buyin').sort((a,b) => a.localeCompare(b, 'en', {numeric:true})).map(v => [v,t(v)])));
         rows.push(panel === 'history'
           ? group('status', '場次狀態', [['ended', t('已結束')], ['cancelled', t('已取消')]], true)
           : group('registration', '場次狀態', [['open', t('開放預先登記')]], true));
@@ -7059,7 +7122,7 @@ const embeddedImageUrls = {
       (past ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (a.time ?? '').localeCompare(b.time ?? ''));
     const dateLabel = (item) => formatDate(item.date, { month: language === 'en' ? 'short' : 'numeric', day: 'numeric' });
     const dayHeading = date => formatDate(date, {month:language === 'en' ? 'short' : 'numeric', day:'numeric', weekday:'short'});
-    const searchLabel = cash ? '搜尋現金桌' : past ? '搜尋歷史賽事' : '搜尋賽事';
+    const searchLabel = cash ? '搜尋積分桌' : past ? '搜尋歷史賽事' : '搜尋賽事';
     const search = setupSearchTools(toolbar, searchLabel, route, scheduleQueries.get(route) ?? '');
     const searchText = new Map(orderedItems.map((item) => {
       const location = clubs.find(({ id }) => id === item.clubId)?.location ?? '';
@@ -7067,7 +7130,7 @@ const embeddedImageUrls = {
       const terms = [numericDate(item.date), dateLabel(item), dayHeading(item.date), `${Number(item.month)}/${Number(item.day)}`, ...translations];
       if (cash) {
         const { blinds = '', note = '' } = item.source ?? {};
-        terms.push(blinds, blinds.replace(/(?:HK|A)?\$|\s/g, ''), ...Object.keys(languages).map((locale) => translate(note, locale)));
+        terms.push(blinds, t(blinds), blinds.replace(/\s/g, ''), ...Object.keys(languages).map((locale) => translate(note, locale)));
       }
       return [item.id, normalizeSearch(terms.join(' '))];
     }));
@@ -7093,7 +7156,7 @@ const embeddedImageUrls = {
           </h3>
           ${dayItems.map((entry) => eventCard(entry, past)).join('')}
         </section>`;
-      }).join('') : `<p class="empty-state" role="status">${localized(cash ? '沒有符合條件的現金桌。' : '沒有符合條件的賽事。')}
+      }).join('') : `<p class="empty-state" role="status">${localized(cash ? '沒有符合條件的積分桌。' : '沒有符合條件的賽事。')}
         <button type="button" class="search-reset" data-clear-search>${localized('清除條件')}</button></p>`;
     };
     search.addEventListener('input', () => {
@@ -7201,25 +7264,25 @@ const embeddedImageUrls = {
         <img class="club-article-image" src="${imageUrl(article.image)}" alt="${localized(article.imageAlt)}" width="352" height="264" loading="lazy">
         ${article.poster ? `<div class="news-poster-copy" aria-hidden="true">
           <span>${localized(article.poster[0])}</span>
-          <strong>${localized(article.poster[1])}</strong>
+          <strong${pointValue.test(article.poster[1]) ? ' class="poster-points"' : ''}>${localized(article.poster[1])}</strong>
           <span>${localized(article.poster[2])}</span>
         </div>` : ''}
       </div>` : ''}
       <div class="club-article-copy">
         ${article.bodyHeading ? `<strong>${localized(article.bodyHeading)}</strong>` : ''}
-        ${(article.body ?? []).map((paragraph) => `<p>${localized(paragraph)}</p>`).join('')}
+        ${(article.body ?? []).map((paragraph) => `<p>${copyWithPoints(paragraph)}</p>`).join('')}
         ${article.details?.length ? eventFactList(article.details) : ''}
       </div>
       ${related.map(item => `<a class="story-session" data-route href="#event/${escapeHtml(item.id)}">
         <time>${escapeHtml(eventTime(item))}</time>${sessionName(item)}${icon('chevron')}
       </a>`).join('')}
-      ${article.category === 'Cash' ? `<a class="story-session" data-route href="#club/${escapeHtml(article.clubId)}/cash">${localized('現金桌場次')}${icon('chevron')}</a>` : ''}
+      ${article.category === 'Cash' ? `<a class="story-session" data-route href="#club/${escapeHtml(article.clubId)}/cash">${localized('積分桌場次')}${icon('chevron')}</a>` : ''}
     </article>`;
   }
 
   function eventFactList(facts) {
     return `<dl>
-      ${facts.map(([label, value]) => `<div class="event-detail-row"><dt>${localized(label)}</dt><dd>${moneyText(value)}</dd></div>`).join('')}
+      ${facts.map(([label, value]) => `<div class="event-detail-row"><dt>${localized(label)}</dt><dd>${detailValue(value)}</dd></div>`).join('')}
     </dl>`;
   }
 
@@ -7227,7 +7290,7 @@ const embeddedImageUrls = {
     return `<dl class="${className}">${facts.map(([label, value, symbol, note]) => `
       <div class="buyins-row">
         <dt class="buyins-label">${symbol ? icon(symbol) : ''}<span>${localized(label)}${note ? `<small>${localized(note)}</small>` : ''}</span></dt>
-        <dd class="buyins-value">${moneyText(value)}</dd>
+        <dd class="buyins-value">${detailValue(value)}</dd>
       </div>`).join('')}</dl>`;
   }
 
@@ -7238,14 +7301,13 @@ const embeddedImageUrls = {
     const cost = Number(recordedCost?.[0].replaceAll(',', '') ?? 150);
     const fee = Math.round(cost * 20) / 100;
     const total = past ? source.players?.split('/').at(-1)?.trim() : undefined;
-    const numbers = new Intl.NumberFormat('en-HK');
-    const amount = (value) => `${numbers.format(value)} HKD`;
+    const { formatPoints } = eventPanels;
     return {
       reentries: template?.reentries ?? 1,
       chips: source.chips ?? template?.chips ?? '30K',
-      cost: amount(cost),
-      prizePool: amount(cost - fee),
-      fee: amount(fee),
+      cost: formatPoints(cost),
+      prizePool: formatPoints(cost - fee),
+      fee: formatPoints(fee),
       total,
       ...eventPanels.entryWindow(item),
     };
@@ -7253,24 +7315,24 @@ const embeddedImageUrls = {
 
   function renderBuyins(buyins) {
     return `<section class="buyins-card" aria-labelledby="event-buyins-title">
-      <h2 class="sr-only" id="event-buyins-title">${localized('買入')}</h2>
+      <h2 class="sr-only" id="event-buyins-title">${localized('參賽設定')}</h2>
       ${buyinsFacts('buyins-meta', [
-        ['籌碼', buyins.chips, 'buyin-chip'],
+        ['起始籌碼', buyins.chips, 'buyin-chip'],
         ['重新入場上限', buyins.reentries, 'buyin-reentry'],
       ])}
       <section class="buyins-entry" aria-labelledby="event-buyins-entry">
         <h3 class="sr-only" id="event-buyins-entry">${localized(buyins.reentries ? '入場與重新入場' : '入場')}</h3>
         ${buyins.prizePool && buyins.fee ? `<details class="buyins-cost">
           <summary>
-            <span class="buyins-label">${icon('buyin-payment')}${localized('費用')}</span>
-            <span class="buyins-value">${moneyText(buyins.cost)}${icon('chevron')}</span>
+            <span class="buyins-label">${icon('buyin-chip')}${localized('參賽積分')}</span>
+            <span class="buyins-value">${detailValue(buyins.cost)}${icon('chevron')}</span>
           </summary>
           ${buyinsFacts('buyins-breakdown', [
-            ['計入獎池', buyins.prizePool],
-            ['手續費', buyins.fee, null, '包含工作人員支出'],
+            ['計入獎池的積分', buyins.prizePool],
+            ['服務積分', buyins.fee],
           ])}
-        </details>` : buyinsFacts('buyins-stack', [['費用', buyins.cost, 'buyin-payment']])}
-        ${buyins.total != null ? buyinsFacts('buyins-count', [['總買入次數', buyins.total, 'buyin-payment']]) : ''}
+        </details>` : buyinsFacts('buyins-stack', [['參賽積分', buyins.cost, 'buyin-chip']])}
+        ${buyins.total != null ? buyinsFacts('buyins-count', [['總入場次數', buyins.total, 'buyin-chip']]) : ''}
       </section>
     </section>
     <section class="buyins-card">
@@ -7345,7 +7407,7 @@ const embeddedImageUrls = {
     return `<dl class="event-main-stats">${rows.map(([label, value]) => `
       <div class="event-main-row">
         <dt class="event-main-label">${localized(label)}</dt>
-        <dd class="event-main-value">${moneyText(value)}</dd>
+        <dd class="event-main-value">${detailValue(value)}</dd>
       </div>`).join('')}</dl>`;
   }
 
@@ -7357,13 +7419,13 @@ const embeddedImageUrls = {
   function eventCopy(label, paragraphs) {
     if (!paragraphs?.length) return '';
     const lines = Array.isArray(paragraphs) ? paragraphs : [paragraphs];
-    return moreInfo(label, `<div class="event-main-copy">${lines.map(line => `<p>${localized(line)}</p>`).join('')}</div>`);
+    return moreInfo(label, `<div class="event-main-copy">${lines.map(line => `<p>${copyWithPoints(line)}</p>`).join('')}</div>`);
   }
 
   function eventFeature(item, past, panel) {
     const { label, value } = eventFigure(item, past);
     const cancelled = item.source?.status === 'Event cancelled';
-    const secondary = item.kind === 'cash' ? ['可用座位', availableSeats(item)] : ['Buy-in', item.source?.buyin];
+    const secondary = item.kind === 'cash' ? ['可用座位', availableSeats(item)] : ['參賽積分', item.source?.buyin];
     const trophy = item.kind !== 'cash';
     const amounts = panel === 'overview' && !cancelled
       ? [[label, value?.replace(/\s+GTD$/i, '')], secondary].filter(([, amount]) => amount) : [];
@@ -7376,7 +7438,7 @@ const embeddedImageUrls = {
           </div>
           <h1 class="event-detail-title" id="event-title" tabindex="-1">${sessionName(item)}</h1>
           ${amounts.length ? `<dl class="tournament-amounts">${amounts.map(([name, amount]) =>
-            `<div><dt>${localized(name)}</dt><dd>${moneyText(amount)}</dd></div>`).join('')}</dl>` : ''}
+            `<div><dt>${localized(name)}</dt><dd>${detailValue(amount)}</dd></div>`).join('')}</dl>` : ''}
         </div>
       </div>`;
   }
@@ -7384,8 +7446,8 @@ const embeddedImageUrls = {
   function eventEntryBar(item) {
     const buyin = item.source?.buyin;
     return `
-      ${buyin ? `<div class="event-entry-cost"><small>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</small>
-        <strong>${moneyText(buyin)}</strong></div>` : ''}
+      ${buyin ? `<div class="event-entry-cost${item.kind === 'cash' ? ' points-range' : ''}"><small>${localized(item.kind === 'cash' ? '入桌積分範圍' : '參賽積分')}</small>
+        <strong>${detailValue(buyin)}</strong></div>` : ''}
       <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${confirmedRegistrations.has(item.id) ? ' hidden' : ''}>${localized('預先登記')}</button>
       <strong class="event-entry-confirmed" tabindex="-1" role="status">${localized('已預先登記')}</strong>`;
   }
@@ -7400,7 +7462,7 @@ const embeddedImageUrls = {
     const counts = hasEventResults(item) ? eventPanels.playerCounts(item) : null;
     const stats = cash ? [
       ['遊戲類型', source.note],
-      ...(!registration ? [['買入範圍', source.buyin]] : [])
+      ...(!registration ? [['入桌積分範圍', source.buyin]] : [])
     ] : [
       ['起始籌碼', thousands ? (Number(thousands[1]) * 1000).toLocaleString(language) : chips],
       [level ? '盲注' : '級別', level?.[1] ?? source.level],
@@ -7412,7 +7474,7 @@ const embeddedImageUrls = {
     const highlights = useTotals ? [stats[0], ...totals] : stats.slice(0, 3);
     const symbols = useTotals ? ['event-stack', 'buyin-chip', 'buyin-chip'] : ['event-stack', 'buyin-chip', 'clock'];
     const metrics = cash ? '' : highlights.map(([label, value], i) => value ?
-      `<div><dt>${icon(symbols[i])}${localized(label)}</dt><dd>${moneyText(value)}</dd></div>` : '').join('');
+      `<div><dt>${icon(symbols[i])}${localized(label)}</dt><dd>${detailValue(value)}</dd></div>` : '').join('');
     const facts = cash ? stats : [...stats.slice(3), ...(past && !useTotals ? totals : [])];
     const location = moreInfo('場地資訊', `<div class="event-main-address">
       <p class="event-main-address-row">${icon('location')}${localized(item.location || club.name)}</p>
@@ -7451,7 +7513,7 @@ const embeddedImageUrls = {
     const path = `#event/${escapeHtml(item.id)}`;
     const myPlace = showResults ? awards.placeFor(item.id) : undefined;
     const myName = profile.visibility === 'private' ? null : profile.displayName || [profile.firstName, profile.lastName].filter(Boolean).join(' ');
-    const panelOptions = { item, past: showResults, t, localized, icon, imageUrl, moneyText, language, myPlace, myName };
+    const panelOptions = { item, past: showResults, t, localized, icon, imageUrl, detailValue, language, myPlace, myName };
     let content;
 
     switch (panel) {
@@ -7596,7 +7658,7 @@ const embeddedImageUrls = {
     const available = visibleMainHeight() - tabs;
     const title = eventView.querySelector('#standings-title').getBoundingClientRect();
     const prize = row.getBoundingClientRect();
-    // Keep the payout heading below the sticky tabs when it fits with the player's rank.
+    // Keep the points heading below the sticky tabs when it fits with the player's rank.
     const target = prize.bottom - title.top + 16 <= available
       ? title.top - 8
       : prize.top - (available - prize.height) / 2;
@@ -7618,7 +7680,7 @@ const embeddedImageUrls = {
       title = document.getElementById(page.getAttribute('aria-labelledby')).textContent;
     } else if (activeRoute && activeRoute !== 'lobby') {
       const view = resolveRoute('#' + activeRoute);
-      if (view.item) title = t(view.item.kind === 'cash' ? '現金桌詳情' : '賽事詳情');
+      if (view.item) title = t(view.item.kind === 'cash' ? '積分桌詳情' : '賽事詳情');
       else if (view.article) title = t('新聞');
       else if (view.panel === 'info') title = t('俱樂部資訊');
       else if (view.club) title = language === 'en' ? 'Events' : t('賽事');
@@ -7749,10 +7811,10 @@ const embeddedImageUrls = {
         <p>${icon('location')}<span>${localized(club.name)}</span></p>
       </div>
       <div class="registration-confirm">
-        ${item.source?.buyin ? `<p class="registration-price"><span>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</span><strong>${moneyText(item.source.buyin)}</strong></p>` : ''}
+        ${item.source?.buyin ? `<p class="registration-price"><span>${localized(item.kind === 'cash' ? '入桌積分範圍' : '參賽積分')}</span><strong>${detailValue(item.source.buyin)}</strong></p>` : ''}
         ${item.kind === 'cash' ? `<p class="registration-note">${localized('預先登記不保留座位，請到場後向櫃檯報到。')}</p>` : ''}
         <label class="registration-confirmation">
-          <input type="checkbox" data-registration-check><span>${localized('我已確認場次與買入金額')}</span>
+          <input type="checkbox" data-registration-check><span>${localized('我已確認場次與所需積分')}</span>
         </label>
         <div class="modal-actions">
           <button class="section-link" type="button" data-close-registration>${localized('取消')}</button>
@@ -8131,7 +8193,7 @@ const embeddedImageUrls = {
         </button>`;
       }
       const copy = this.querySelector('.player-balance-copy');
-      copy.firstElementChild.textContent = t('籌碼餘額');
+      copy.firstElementChild.textContent = t('可用積分');
       copy.lastElementChild.textContent = Number.isFinite(balance) ? balance.toLocaleString(language) : '—';
       copy.lastElementChild.id = 'player-chip-balance';
     }
@@ -8292,7 +8354,7 @@ const embeddedImageUrls = {
     noUnread:['目前沒有未讀通知','目前没有未读通知','No unread notifications'],
     announcement:['公告','公告','Announcements'],
     tournaments:['賽事','赛事','Tournaments'],
-    cash:['現金桌','现金桌','Cash'],
+    cash:['積分桌','积分桌','Points tables'],
     event:['活動','活动','Events'],
     session:['查看場次','查看场次','View session'],
   };
@@ -8619,71 +8681,71 @@ const embeddedImageUrls = {
   const routeKey = 'riverWalletReturn';
   const me = ledger.me;
   const words = {
-    home:['我的籌碼','我的筹码','My chips'],
-    recipient:['選擇收款人','选择收款人','Choose recipient'],
-    amount:['轉移籌碼','转移筹码','Transfer chips'],
+    home:['我的積分','我的积分','My points'],
+    recipient:['選擇接收人','选择接收人','Choose recipient'],
+    amount:['轉移積分','转移积分','Transfer points'],
     review:['確認轉移','确认转移','Review transfer'],
     close:['關閉','关闭','Close'],
-    done:['已轉移籌碼','已转移筹码','Chips transferred'],
-    history:['交易紀錄','交易记录','Transactions'],
-    receipt:['交易詳情','交易详情','Transaction details'],
-    balance:['可用餘額','可用余额','Available balance'],
+    done:['已轉移積分','已转移积分','Points transferred'],
+    history:['積分紀錄','积分记录','Points history'],
+    receipt:['異動詳情','变动详情','Record details'],
+    balance:['可用積分','可用积分','Available points'],
     transferTo:['轉移給','转移给','Transfer to'],
-    new:['轉移籌碼','转移筹码','Transfer chips'],
+    new:['轉移積分','转移积分','Transfer points'],
     recent:['近期紀錄','近期记录','Recent activity'],
-    checkHistory:['查看交易紀錄','查看交易记录','Check transactions'],
+    checkHistory:['查看積分紀錄','查看积分记录','View points history'],
     clear:['清除篩選','清除筛选','Clear filter'],
     clearSearch:['清除搜尋','清除搜索','Clear search'],
-    search:['收款玩家','收款玩家','Recipient'],
+    search:['接收玩家','接收玩家','Recipient'],
     searchHint:['暱稱或玩家編號','昵称或玩家编号','Nickname or player ID'],
     verifyIdentity:['同名玩家請核對編號。','同名玩家请核对编号。','Check the ID for matching names.'],
     noPlayers:['找不到符合條件的玩家。','找不到符合条件的玩家。','No matching players.'],
-    noSelf:['無法轉給自己，請選擇其他玩家。','无法转给自己，请选择其他玩家。','You can’t transfer chips to yourself. Choose another player.'],
+    noSelf:['無法轉給自己，請選擇其他玩家。','无法转给自己，请选择其他玩家。','You can’t transfer points to yourself. Choose another player.'],
     searchStart:['輸入暱稱或玩家編號即可搜尋。','输入昵称或玩家编号即可搜索。','Enter a nickname or player number to search.'],
     recentRecipients:['最近轉移對象','最近转移对象','Recent recipients'],
     results:['搜尋結果','搜索结果','Search results'],
-    quantity:['轉出數量','转出数量','Amount to send'],
-    remaining:['轉移後餘額','转移后余额','Balance after transfer'],
-    current:['目前餘額','当前余额','Current balance'],
+    quantity:['轉出積分','转出积分','Points to send'],
+    remaining:['轉移後積分','转移后积分','Points after transfer'],
+    current:['目前積分','当前积分','Current points'],
     next:['核對轉移資料','核对转移资料','Review transfer'],
-    irreversible:['請核對收款人編號，轉移後無法撤回。','请核对收款人编号，转移后无法撤回。','Check the recipient ID. Transfers cannot be reversed.'],
+    irreversible:['請核對接收人編號，轉移後無法撤回。','请核对接收人编号，转移后无法撤回。','Check the recipient ID. Transfers cannot be reversed.'],
     send:['確認轉移','确认转移','Confirm transfer'],
     sending:['正在轉移…','正在转移…','Transferring…'],
     amend:['返回修改','返回修改','Back to edit'],
     all:['全部','全部','All'],
-    in:['增加','增加','Credits'],
-    out:['減少','减少','Debits'],
-    empty:['尚無籌碼紀錄','尚无筹码记录','No chip transactions yet'],
-    emptyRange:['此期間沒有符合條件的交易','此期间没有符合条件的交易','No matching transactions in this date range'],
-    emptyIn:['尚無增加紀錄','尚无增加记录','No credits yet'],
-    emptyOut:['尚無減少紀錄','尚无减少记录','No debits yet'],
+    in:['增加','增加','Added'],
+    out:['減少','减少','Deducted'],
+    empty:['尚無積分紀錄','尚无积分记录','No point records yet'],
+    emptyRange:['此期間沒有符合條件的紀錄','此期间没有符合条件的记录','No matching records in this date range'],
+    emptyIn:['尚無增加紀錄','尚无增加记录','No points added yet'],
+    emptyOut:['尚無減少紀錄','尚无减少记录','No points deducted yet'],
     source:['來自','来自','From'],
-    receiver:['收款人','收款人','Recipient'],
-    transactionId:['交易編號','交易编号','Transaction number'],
+    receiver:['接收人','接收人','Recipient'],
+    transactionId:['紀錄編號','记录编号','Record ID'],
     order:['訂單編號','订单编号','Order number'],
     time:['時間','时间','Time'],
-    before:['異動前餘額','变动前余额','Balance before'],
-    after:['異動後餘額','变动后余额','Balance after'],
-    issue:['期初入帳','期初入账','Opening credit'],
+    before:['異動前積分','变动前积分','Points before'],
+    after:['異動後積分','变动后积分','Points after'],
+    issue:['初始積分','初始积分','Starting points'],
     system:['系統','系统','System'],
-    buy:['購買籌碼','购买筹码','Chip purchase'],
+    buy:['訂單發放','订单发放','Order issuance'],
     club:['香港德州撲克體驗館','香港德州扑克体验馆','Hong Kong Poker Studio'],
-    chips:['籌碼','筹码','chips'],
-    loading:['正在讀取籌碼資料…','正在读取筹码数据…','Loading chip details…'],
+    chips:['積分','积分','points'],
+    loading:['正在讀取積分資料…','正在读取积分数据…','Loading points…'],
     integer:['請輸入大於 0 的整數。','请输入大于 0 的整数。','Enter a positive whole number.'],
-    funds:['餘額不足，請減少轉出數量。','余额不足，请减少转出数量。','Enter an amount within your available balance.'],
-    pending:['轉移結果待確認，請查看交易紀錄，暫勿重送。','转移结果待确认，请查看交易记录，暂勿重送。','Transfer unconfirmed. Check your transactions before sending again.'],
-    reconcile:['重新核對紀錄','重新核对记录','Refresh transactions'],
+    funds:['積分不足，請減少轉出積分。','积分不足，请减少转出积分。','You don’t have enough points. Enter a smaller number.'],
+    pending:['轉移結果待確認，請查看積分紀錄，暫勿重送。','转移结果待确认，请查看积分记录，暂勿重送。','Transfer unconfirmed. Check your history before sending again.'],
+    reconcile:['重新核對紀錄','重新核对记录','Refresh history'],
     retry:['重新核對這筆轉移','重新核对这笔转移','Review this transfer again'],
     endCheck:['結束核對','结束核对','End review'],
-    endRisk:['結束核對不會取消原轉移。這筆交易仍可能入帳，再次轉移可能重複扣款。','结束核对不会取消原转移。这笔交易仍可能入账，再次转移可能重复扣款。','Ending this review does not cancel the transfer. It may still go through. Sending again could debit your chips twice.'],
+    endRisk:['結束核對不會取消原轉移。這次轉移仍可能生效，再次轉移可能重複扣除積分。','结束核对不会取消原转移。这次转移仍可能生效，再次转移可能重复扣除积分。','Ending this review does not cancel the transfer. It may still go through. Sending again could deduct points twice.'],
     confirmEnd:['確認結束核對，不重送','确认结束核对，不重发','End review without resending'],
     keepChecking:['繼續核對','继续核对','Keep reviewing'],
-    missing:['尚未查到這筆轉移。請先核對紀錄及餘額。','尚未查到这笔转移。请先核对记录及余额。','Transfer not found yet. Check your transactions and balance.'],
-    disabledQuick:['超過可用餘額的選項已停用。','超过可用余额的选项已停用。','Amounts above your balance are unavailable.'],
-    offline:['目前無法轉移籌碼。請檢查瀏覽器儲存權限。','目前无法转移筹码。请检查浏览器存储权限。','Chip transfers are unavailable. Check browser storage permissions.'],
-    invalid:['轉移資料無效。請核對收款人及數量。','转移资料无效。请核对收款人及数量。','Check the recipient and amount, then try again.'],
-    stale:['籌碼資料已更新。請返回核對後再試。','筹码数据已更新。请返回核对后重试。','The chip details changed. Review them and try again.'],
+    missing:['尚未查到這筆轉移。請先核對紀錄及積分。','尚未查到这笔转移。请先核对记录及积分。','Transfer not found yet. Check your history and points.'],
+    disabledQuick:['超過可用積分的選項已停用。','超过可用积分的选项已停用。','You can only transfer available points.'],
+    offline:['目前無法轉移積分。請檢查瀏覽器儲存權限。','目前无法转移积分。请检查浏览器存储权限。','Point transfers are unavailable. Check browser storage permissions.'],
+    invalid:['轉移資料無效。請核對接收人及數量。','转移资料无效。请核对接收人及数量。','Check the recipient and points, then try again.'],
+    stale:['積分資料已更新。請返回核對後再試。','积分数据已更新。请返回核对后重试。','Your points changed. Review them and try again.'],
   };
 
   const icons = {
@@ -8816,13 +8878,13 @@ const embeddedImageUrls = {
     return `<button type="button" class="wallet-button ${style}" data-wallet-action="${key}" ${attributes}>${esc(title)}</button>`;
   }
 
-  function chipText(value) {
+  function pointsText(value) {
     const formatted = format(value);
     return formatted === '—' ? formatted : `${formatted} ${text('chips')}`;
   }
 
   function amountText(value, sign = '') {
-    return `<strong class="wallet-number rr-amount"${sign ? ' data-flow' : ''}>${sign}${esc(chipText(value))}</strong>`;
+    return `<strong class="wallet-number rr-amount"${sign ? ' data-flow' : ''}>${sign}${esc(pointsText(value))}</strong>`;
   }
 
   function avatar(id) {
@@ -8837,7 +8899,7 @@ const embeddedImageUrls = {
     return `<dl class="wallet-facts">${rows.filter(([, value]) => value !== '' && value != null)
       .map(([key, value]) => {
         const isBalance = ['before','after','current','remaining'].includes(key);
-        return `<div><dt>${esc(text(key))}</dt><dd class="${isBalance ? 'rr-amount' : 'rr-num'}">${esc(isBalance ? chipText(value) : value)}</dd></div>`;
+        return `<div><dt>${esc(text(key))}</dt><dd class="${isBalance ? 'rr-amount' : 'rr-num'}">${esc(isBalance ? pointsText(value) : value)}</dd></div>`;
       }).join('')}</dl>`;
   }
 
@@ -8849,7 +8911,7 @@ const embeddedImageUrls = {
   function recordTitle(item) {
     if (item.type !== 'send') return text(item.type === 'buy' ? 'buy' : 'issue');
     return item.to === me
-      ? phrase(`收到 ${name(item.from)} 的籌碼`, `收到 ${name(item.from)} 的筹码`, `Received from ${name(item.from)}`)
+      ? phrase(`收到 ${name(item.from)} 的積分`, `收到 ${name(item.from)} 的积分`, `Received from ${name(item.from)}`)
       : phrase(`轉給 ${name(item.to)}`, `转给 ${name(item.to)}`, `Sent to ${name(item.to)}`);
   }
 
@@ -8968,7 +9030,7 @@ const embeddedImageUrls = {
           data-wallet-amount class="rr-num" value="${esc(quantity)}" required aria-describedby="wallet-error">
         <span class="wallet-hint" data-wallet-available></span>
         <p class="wallet-error" id="wallet-error" data-wallet-error role="status" hidden></p>
-        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', format(n), 'rr-num', `data-value="${n}" aria-label="${esc(chipText(n))}"`)).join('')}</div>
+        <div class="wallet-quick">${[500, 1000, 2000].map((n) => button('quick', format(n), 'rr-num', `data-value="${n}" aria-label="${esc(pointsText(n))}"`)).join('')}</div>
         <p class="wallet-hint" data-wallet-quick-hint hidden>${text('disabledQuick')}</p>
         <div class="wallet-between wallet-projection"><span>${text('remaining')}</span><strong data-wallet-after class="rr-amount" role="status"></strong></div>
         </div>
@@ -9049,8 +9111,8 @@ const embeddedImageUrls = {
     status.hidden = !textError;
     status.className = quantity ? 'wallet-error' : 'wallet-hint';
     control.setAttribute('aria-invalid', String(Boolean(quantity && failed)));
-    body.querySelector('[data-wallet-available]').textContent = `${text('balance')} ${chipText(balance())}`;
-    body.querySelector('[data-wallet-after]').textContent = failed ? '—' : chipText(balance() - amount());
+    body.querySelector('[data-wallet-available]').textContent = `${text('balance')} ${pointsText(balance())}`;
+    body.querySelector('[data-wallet-after]').textContent = failed ? '—' : pointsText(balance() - amount());
     body.querySelector('[data-wallet-action="review"]').disabled = Boolean(failed);
     for (const quick of body.querySelectorAll('[data-wallet-action="quick"]')) {
       quick.disabled = Number(quick.dataset.value) > balance();

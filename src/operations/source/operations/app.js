@@ -11,7 +11,6 @@
     dashboard: '<rect x="3" y="3" width="7" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/>',
     building: '<path d="M3 21h18m-2 0V8L12 3 5 8v13m4 0v-5h6v5M9 10h.01M15 10h.01"/>',
     trophy: '<path d="M8 21h8m-4-4v4M7 4h10v7a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4"/>',
-    layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
     users: '<path d="M4 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m5 0v-2a4 4 0 0 0-3-4m-1-10a4 4 0 0 1 0 8"/><circle cx="10" cy="8" r="4"/>',
     newspaper: '<path d="M5 4h15a1 1 0 0 1 1 1v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7h3m1-7v14a2 2 0 0 1-2 2m5-12h7m-7 4h7m-7 4h4"/>',
     history: '<path d="M3 12a9 9 0 1 0 2.65-6.4L3 8m0-5v5h5m4-1v5l3 2"/>',
@@ -47,20 +46,20 @@
   const labels = {
     editClubSlides:['編輯封面投影片','编辑封面幻灯片','Edit cover slides'],
     overview:['總覽','总览','Overview'], clubs:['俱樂部設定','俱乐部设置','Club settings'],
-    tournaments:['賽事管理','赛事管理','Tournaments'], cash:['現金桌管理','现金桌管理','Cash tables'],
+    tournaments:['賽事管理','赛事管理','Tournaments'],
     players:['玩家與報到','玩家与签到','Players & check-in'], contents:['新聞與通知','新闻与通知','News & notifications'],
-    orders:['籌碼訂單','筹码订单','Chip orders'], chipManagement:['籌碼管理','筹码管理','Chip management'],
+    orders:['積分訂單','积分订单','Points orders'], chipManagement:['積分管理','积分管理','Points management'],
     chipLedger:['轉移紀錄','转移记录','Transfer history'], createOrder:['建立訂單','创建订单','Create order'],
-    payOrder:['確認收款','确认收款','Confirm payment'], issueChips:['發放籌碼','发放筹码','Issue chips'],
-    cancelOrder:['取消訂單','取消订单','Cancel order'], unpaid:['待收款','待收款','Unpaid'],
-    fulfilled:['已完成','已完成','Completed'],
+    payOrder:['確認發放','确认发放','Confirm issuance'], issueChips:['發放積分','发放积分','Issue points'],
+    cancelOrder:['取消訂單','取消订单','Cancel order'], unpaid:['待發放','待发放','Pending'],
+    paid:['已確認','已确认','Confirmed'], fulfilled:['已發放','已发放','Issued'],
     orderDetails:['訂單詳情','订单详情','Order details'], orderNumber:['訂單編號','订单编号','Order number'],
-    chipCount:['籌碼數量','筹码数量','Chips'], orderAmount:['訂單金額','订单金额','Amount'],
+    chipCount:['積分數量','积分数量','Points'],
     counter:['俱樂部櫃台','俱乐部柜台','Club counter'],
     logs:['操作紀錄','操作记录','Activity log'],
     accounts:['帳號管理','账号管理','Accounts'],newAccount:['新增帳號','新增账号','New account'],
     editAccount:['編輯帳號','编辑账号','Edit account'],disableAccount:['停用帳號','停用账号','Disable account'],
-    updateTerms:['修改賽制或金額','修改赛制或金额','Change tournament terms'],
+    updateTerms:['修改賽制或積分','修改赛制或积分','Change tournament rules or points'],
     enableAccount:['啟用帳號','启用账号','Enable account'],accountEnabled:['啟用中','已启用','Active'],
     accountDisabled:['已停用','已停用','Disabled'],
     roleLabel:['角色權限','角色权限','Role'],
@@ -68,7 +67,6 @@
     manager:['俱樂部主管','俱乐部主管','Club manager'], staff:['現場人員','现场人员','Floor staff'], editor:['內容編輯','内容编辑','Content editor'],
     scheduled:['已排定','已排定','Scheduled'], live:['進行中','进行中','In progress'],
     ended:['已結束','已结束','Ended'], cancelled:['已取消','已取消','Cancelled'],
-    open:['已開桌','已开桌','Open'], closed:['已關桌','已关桌','Closed'],
     draft:['草稿','草稿','Draft'], published:['已發布','已发布','Published'], unpublished:['已下架','已下架','Unpublished'], sent:['已送出','已发送','Sent'],
     registered:['待報到','待签到','Awaiting check-in'], checkedIn:['已報到','已签到','Checked in'],
     register:['預先登記','预先登记','Pre-register'], player:['玩家','玩家','Player'],
@@ -76,7 +74,7 @@
     confirmDelete:['確認刪除','确认删除','Confirm deletion'],
     statusMenu:['賽事營運狀態','赛事运营状态','Tournament status'],login:['登入','登录','Sign in'],
     news:['新聞','新闻','News'], notification:['通知','通知','Notification'],
-    cashCategory:RiverData.newsCategories.cash, tournamentsCategory:RiverData.newsCategories.tournaments,
+    tournamentsCategory:RiverData.newsCategories.tournaments,
     publish:['發布','发布','Publish'], cancel:['取消賽事','取消赛事','Cancel tournament'],
     checkIn:['完成報到','完成签到','Check in'], seat:['更新座位','更新座位','Update seats'],
     unpublish:['下架','下架','Unpublish'], send:['送出','发送','Send'],
@@ -86,26 +84,26 @@
     venue:['場地','场地','Venue'], eventName:['場次','场次','Session']
   };
   const pages = [
-    ['overview','dashboard'], ['clubs','building'], ['tournaments','trophy'], ['cash','layers'],
+    ['overview','dashboard'], ['clubs','building'], ['tournaments','trophy'],
     ['players','users'], ['orders','chips'], ['contents','newspaper'], ['accounts','account'], ['logs','history']
   ];
   const logsIcon = {publish:'publish', cancel:'cancel', register:'users', checkIn:'userCheck', seat:'seat', unpublish:'unpublish', send:'send',
     deleteTournament:'trash',updateStatus:'trophy',
-    createOrder:'receipt',payOrder:'wallet',issueChips:'chips',cancelOrder:'cancel',
+    createOrder:'receipt',payOrder:'check',issueChips:'chips',cancelOrder:'cancel',
     newAccount:'account',editAccount:'edit',disableAccount:'cancel',enableAccount:'unlock',updateTerms:'trophy'};
   const operators = {
     manager:{account:'wen.lin',initials:'WL',name:['林文','林文','Wen Lin'],
       home:'overview', pages:pages.map(([page]) => page)},
     staff:{account:'an.chen',initials:'AC',name:['陳安','陈安','An Chen'],
-      home:'players', pages:['tournaments','cash','players','orders']},
+      home:'players', pages:['tournaments','players','orders']},
     editor:{account:'kai.mei',initials:'MK',name:['梅凱','梅凯','Kai Mei'],
-      home:'contents', pages:['clubs','tournaments','cash','contents']}
+      home:'contents', pages:['clubs','tournaments','contents']}
   };
   const initialPassword = 'river8888';
   const sessionKey = 'river-room-operations-session-v1';
   const accountSyncKey = 'river-room-account-revision';
   const languageKey = 'river-room-operations-language';
-  const collections = {club:'clubs', tournament:'tournaments', cash:'cash', player:'players', content:'contents', order:'orders'};
+  const collections = {club:'clubs', tournament:'tournaments', player:'players', content:'contents', order:'orders'};
   const legacyStorageKey = 'river-room-operations-hk-v2';
   const storageKey = 'river-room-operations-studio-v1';
   const largeSnapshot = 'indexeddb:operations';
@@ -166,7 +164,7 @@
     const newEvents = ['hk-studio-friday-bounty','hk-studio-friday-night-turbo','hk-studio-monday-lunch'];
     const newArticles = ['studio-holiday-social','studio-check-in-desk','studio-friday-bounty-preview',
       'studio-holiday-hours-news','studio-intro-session','studio-arrival-draft'];
-    for (const key of ['tournaments','cash','players','contents','orders']) {
+    for (const key of ['tournaments','players','contents','orders']) {
       if (!data[key] && !archived?.[key]) continue;
       const rows = [...(data[key] || []),...(archived?.[key] || [])].filter(entry => entry.clubId === id);
       const additions = (defaults[key] || []).filter(item =>
@@ -204,18 +202,15 @@
       const key = localStorage.getItem(storageKey) === null ? legacyStorageKey : storageKey;
       const source = localStorage.getItem(key);
       const stored = JSON.parse(source === largeSnapshot ? await snapshotInDatabase(undefined,key) : source,restoreMedia);
-      if (stored && ['clubs','tournaments','cash','players','contents','logs'].every(name => Array.isArray(stored.data?.[name]))) {
+      if (stored && ['clubs','tournaments','players','contents','logs'].every(name => Array.isArray(stored.data?.[name]))) {
         if (key === legacyStorageKey) importStudio(stored);
         const {data} = stored;
+        RiverData.migratePoints(data);
         data.tournaments.forEach(RiverTiming.fillEndTime);
         const club = data.clubs[0];
         RiverData.restoreSlides(club);
         for (const slide of club.slides) {
           if (slide.href && !RiverEditors.validSlide(slide.href,data)) slide.href = '';
-        }
-        for (const session of data.cash) {
-          session.publication ??= 'published';
-          session.preRegistration ??= true;
         }
         RiverData.migrateContents(data);
         RiverChipData.prepare(data);
@@ -303,7 +298,7 @@
     get lang() { return state.lang; },
     get role() { return state.role; },
     get today() { return RiverTiming.today(); },
-    t, l, esc:e, icon, status:s, imageURL, isHistory, playerReadOnly, eventStatus, operator, badge, money,
+    t, l, esc:e, icon, status:s, imageURL, isHistory, playerReadOnly, eventStatus, operator, badge, points,
     can, canAccess, canEdit, categoryOptions,
     get actor() { return {actor:state.role,actorId:state.user.id,actorName:state.user.name}; },
     createOrder(input) {
@@ -317,7 +312,7 @@
     },
     registrationOpen(item) {
       if (!item?.preRegistration || isHistory(item)) return false;
-      const available = Object.hasOwn(item,'seated') ? ['scheduled','open'] : ['scheduled','live'];
+      const available = ['scheduled','live'];
       return available.includes(eventStatus(item));
     },
     async save(change) {
@@ -333,7 +328,7 @@
       if (change?.created) {
         const {type,record} = change;
         const target = collections[type];
-        if (target && ['tournament','content','cash','order'].includes(type)) {
+        if (target && ['tournament','content','order'].includes(type)) {
           const newPage = state.page !== target;
           state.page = target;
           resetFilters();
@@ -394,7 +389,7 @@
     return '<label class="control search"><span class="control-box">'+icon('search')+'<input type="search" autocomplete="off" data-filter="query" aria-label="'+e(placeholder)+'" placeholder="'+e(placeholder)+'" value="'+e(state.query)+'"></span></label>';
   }
   function statusPicker(keys, filter = 'status', empty = t('所有狀態','所有状态','All statuses')) {
-    const statusLabel = ['tournaments','cash'].includes(state.page) ? s('ops') : s('state');
+    const statusLabel = state.page === 'tournaments' ? s('ops') : s('state');
     const label = filter === 'publication' ? s('publication') : statusLabel;
     return picker(label, filter, [['',empty], ...keys.map(key => [key,s(key)])], state[filter], 'filter');
   }
@@ -413,9 +408,9 @@
   function category(key) {
     return '<span class="badge category">'+e(t(...RiverData.newsCategories[key]))+'</span>';
   }
-  function money(value) { return '<span class="money rr-amount">'+e(value === '' || value == null ? '—' : value)+'</span>'; }
+  function points(value) { return '<span class="points rr-amount">'+e(value === '' || value == null ? '—' : value)+'</span>'; }
   function findSession(id) {
-    return state.data.tournaments.find(item => item.id === id) || state.data.cash.find(item => item.id === id);
+    return state.data.tournaments.find(item => item.id === id);
   }
   function eventTitle(id) { return l(findSession(id)?.title); }
   function matches(...values) {
@@ -486,7 +481,7 @@
   }
   function playerReadOnly(player) {
     const event = findSession(player.eventId);
-    return Boolean(event && (isHistory(event) || ['cancelled','closed'].includes(event.status)));
+    return Boolean(event && (isHistory(event) || event.status === 'cancelled'));
   }
   function forEvent(id) {
     return state.data.players.filter(player => player.eventId === id);
@@ -501,10 +496,6 @@
     const count = checked+' / '+players.length;
     return canAccess('players') ? textButton(count,'roster',{id:item.id}) : e(count);
   }
-  function seats(item) {
-    return '<span class="seat-indicator"><strong>'+e(item.seated)+'</strong> / '+e(item.total)+
-      '<progress aria-label="'+e(t('入座進度','入座进度','Seat occupancy'))+'" value="'+e(item.seated)+'" max="'+e(item.total)+'"></progress></span>';
-  }
   function clubArtwork(club) {
     const cover = imageURL(club.cover);
     return cover ? '<img class="club-photo" src="'+e(cover)+'" alt="" width="1200" height="488">' : '';
@@ -514,9 +505,9 @@
     if (!canAccess('tournaments') || !item || !isHistory(item) || item.status === 'cancelled') return;
     const rows = (item.participants || []).map(player => [
       e(player.place), cellTitle(player.name || 'ID ' + player.id, player.name ? 'ID ' + player.id : ''),
-      e(l(player.country)), money(player.prize)
+      e(l(player.country)), points(player.prize)
     ]);
-    const heads = [t('名次','名次','Rank'),s('player'),t('地區','地区','Region'),t('獎金','奖金','Prize')];
+    const heads = [t('名次','名次','Rank'),s('player'),t('地區','地区','Region'),t('獲得積分','获得积分','Points awarded')];
     openDrawer({
       title:t('賽事結果','赛事结果','Tournament results'), subtitle:l(item.title)+' · '+t(rows.length+' 人參賽',rows.length+' 人参赛',rows.length+' players'),
       body:rows.length ? table(heads,rows,'result-table') : empty(false,t('尚無賽果','暂无赛果','No results yet'))
@@ -524,32 +515,30 @@
   }
   function overview() {
     const tournaments = state.data.tournaments.filter(event => event.date === app.today && !isHistory(event));
-    const sessions = state.data.cash.filter(session => session.date === app.today);
     const pendingPlayers = state.data.players.filter(player => player.status === 'registered' && !playerReadOnly(player));
     const drafts = state.data.contents.filter(item => item.publication === 'draft');
     const unpaid = state.data.orders.filter(item => item.status === 'unpaid');
     const metrics = [
       [t('今日賽事','今日赛事','Tournaments today'),tournaments.length,'trophy','tournaments','today'],
-      [t('今日現金桌','今日现金桌','Cash tables today'),sessions.length,'layers','cash','today'],
+      [t('待發放訂單','待发放订单','Pending orders'),unpaid.length,'chips','orders','unpaid'],
       [t('待報到玩家','待签到玩家','Awaiting check-in'),pendingPlayers.length,'userCheck','players','registered'],
       [t('待發布內容','待发布内容','Content drafts'),drafts.length,'newspaper','contents','draft']
     ];
     const metricMarkup = metrics.map(([label,count,glyph,target,filter]) =>
       '<button type="button" class="metric" data-do="go" data-page="'+target+'" data-preset="'+filter+'"><span class="metric-icon vellum-icon">'+icon(glyph)+'</span>'+
       '<span class="metric-data"><span class="metric-label">'+e(label)+'</span><strong class="metric-value num">'+count+'</strong></span>'+icon('chevron','metric-arrow')+'</button>').join('');
-    const schedule = [...tournaments.map(item => [item,'tournament']), ...sessions.map(item => [item,'cash'])].sort(([first],[second]) => chronological(first,second));
-    const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('ops'),s('publication'),t('報到 / 入座','签到 / 入座','Attendance / seats'),s('action')],schedule.map(([item,type]) => [
+    const schedule = tournaments.sort(chronological);
+    const scheduleTable = schedule.length ? table([s('time'),s('eventName'),s('ops'),s('publication'),t('報到 / 登記','签到 / 登记','Check-ins / entries'),s('action')],schedule.map(item => [
       '<time class="time-cell num">'+e(item.time)+'</time>',
-      cellTitle(l(item.title),'','edit',{type,id:item.id}),
-      badge(type === 'cash' ? item.status : eventStatus(item)),
+      cellTitle(l(item.title),'','edit',{type:'tournament',id:item.id}),
+      badge(eventStatus(item)),
       badge(item.publication),
-      type === 'cash' ? seats(item) : rosterButton(item),
-      rowActions(type === 'cash' ? editButton(type,item.id,s('seat'),'seats','seat') :
-        item.status === 'cancelled' ? verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type,id:item.id}}) :
-          verbButton(t('報到名單','签到名单','Check-in list'),'userCheck','roster',{data:{id:item.id}}))
+      rosterButton(item),
+      rowActions(item.status === 'cancelled' ? verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type:'tournament',id:item.id}}) :
+        verbButton(t('報到名單','签到名单','Check-in list'),'userCheck','roster',{data:{id:item.id}}))
     ]),'schedule-table') : empty(false);
     const tasks = [
-      [s('unpaid'),'chips',unpaid,'orders','unpaid',order=>order.playerName+' · '+RiverMoney.format(order.amount,order.currency)],
+      [s('unpaid'),'chips',unpaid,'orders','unpaid',order=>order.playerName+' · '+Number(order.chips).toLocaleString('en-US')+' '+t('積分','积分','points')],
       [s('registered'),'userCheck',pendingPlayers,'players','registered',player=>player.name+' · '+eventTitle(player.eventId)],
       [s('draft'),'newspaper',drafts,'contents','draft',article=>l(article.title)]
     ].filter(([, ,rows])=>rows.length);
@@ -557,11 +546,10 @@
       '<li><button type="button" data-do="go" data-page="'+page+'" data-preset="'+preset+'"><span class="activity-icon">'+icon(glyph)+'</span>'+
       '<span>'+cellTitle(label+' · '+rows.length,first(rows[0]))+'</span>'+icon('chevron')+'</button></li>').join('')+'</ul>' :
       empty(false,t('沒有待處理事項','没有待处理事项','No pending tasks'));
-    const primary = addButton('tournament',t('新增賽事','新增赛事','New tournament'));
-    const actions = verbButton(t('新增現金桌','新增现金桌','New cash table'),'plus','edit',{data:{type:'cash',mode:'new'}})+primary;
+    const actions = addButton('tournament',t('新增賽事','新增赛事','New tournament'));
     return pageHead(t('營運總覽','运营总览','Operations overview'),dateLong(app.today,true),actions)+
       '<div class="metrics">'+metricMarkup+'</div><div class="dash-grid">'+
-      panel(t('今日場次','今日场次','Today’s schedule'),textButton(t('現金桌列表','现金桌列表','Cash tables'),'go',{page:'cash'}),scheduleTable,'schedule-panel')+
+      panel(t('今日場次','今日场次','Today’s schedule'),textButton(t('賽事列表','赛事列表','Tournaments'),'go',{page:'tournaments',preset:'today'}),scheduleTable,'schedule-panel')+
       panel(t('待處理事項','待处理事项','Pending tasks'),textButton(t('操作紀錄','操作记录','Activity log'),'go',{page:'logs'}),queue,'activity-panel')+'</div>';
   }
   function clubsPage() {
@@ -783,7 +771,7 @@
     const rows = results.map(item => [
       cellTitle(l(item.title),'',viewOnly(item) ? 'view' : 'edit',{type:'tournament',id:item.id}),
       eventRange(item),
-      money(item.pool),
+      points(item.pool),
       rosterButton(item),
       sessionState(item, history ? badge(eventStatus(item)) : tournamentStatus(item)),
       viewOnly(item) ? rowActions(verbButton(t('查看詳情','查看详情','View details'),null,'view',{data:{type:'tournament',id:item.id}})) :
@@ -795,43 +783,7 @@
       statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','Publication')),results.length,tabs);
     return pageHead(s('tournaments'),history ? t('歷史賽事僅供查閱。','历史赛事仅供查阅。','Tournament history is read-only.') : '',history || !can('configure') ? '' : addButton('tournament',t('新增賽事','新增赛事','New tournament')))+
       bar+scheduleDates(events)+
-      panel('','',results.length ? table([t('賽事名稱','赛事名称','Tournament'),t('起訖時間（香港）','起止时间（香港）','Time (HKT)'),t('獎池','奖池','Prize pool'),history ? t('賽果','赛果','Results') : t('報到 / 登記','签到 / 登记','Check-ins / entries'),s('state'),s('action')],rows,'tournament-table') : scheduleEmpty(events));
-  }
-
-  function cashRoster(item) {
-    const count = forEvent(item.id).length;
-    const open = item.publication === 'published' && app.registrationOpen(item);
-    if (!open && !count) return '';
-    if (!canAccess('players')) return open ? '<span class="cell-sub">'+t('開放預先登記','开放预先登记','Pre-registration open')+'</span>' : '';
-    const label = open ? t('預先登記','预先登记','Pre-registered') : t('登記名單','登记名单','Registrations');
-    return textButton(label+' · '+count,'roster',{id:item.id});
-  }
-
-  function cashPage() {
-    const configure = can('configure');
-    const operate = can('operate');
-    const pair = state.query.replace(/\s/g,'');
-    const matchPair = /^\d+(?:\.\d+)?\/\d+(?:\.\d+)?$/.test(pair);
-    const sessions = state.data.cash.filter(item => (!state.status || state.status === item.status) &&
-      (!state.publication || item.publication === state.publication) &&
-      (matches(item.title,item.venue,item.blinds) || (matchPair && pair === String(item.blinds).replace(/[A-Z$¥€£,\s]/gi,'')))).sort(chronological);
-    const results = sessions.filter(item => !state.date || state.date === item.date);
-    const rows = results.map(item => [
-      cellTitle(l(item.title),l(item.venue) === l(state.data.clubs[0].name) ? '' : l(item.venue),'edit',{type:'cash',id:item.id,mode:configure ? '' : 'operate'})+
-        '<div class="cash-meta"><time datetime="'+e(item.date+'T'+item.time)+'">'+e(sessionTime(item))+'</time>'+cashRoster(item)+'</div>',
-      money(item.blinds),money(item.buyin),seats(item),sessionState(item,badge(item.status)),
-      rowActions(orderShortcut('cash',item),
-        configure ? iconButton(s('copy'),'copy','edit',{type:'cash',id:item.id,mode:'duplicate'}) : '',
-        configure ? iconButton(s('edit'),'edit','edit',{type:'cash',id:item.id}) : '',
-        !operate ? '' : configure ? editButton('cash',item.id,s('seat'),'seats','seat') :
-          editButton('cash',item.id,t('管理桌況','管理桌况','Manage table'),'operate','seat'))
-    ]);
-    return pageHead(s('cash'),'',configure ? addButton('cash',t('新增場次','新增场次','New session')) : '')+
-      filterBar(searchField(t('搜尋場次或盲注','搜索场次或盲注','Search sessions or blinds'))+
-        statusPicker(['scheduled','open','closed'],'status',t('所有開桌狀態','所有开桌状态','Table status'))+
-        statusPicker(['draft','published'],'publication',t('所有發布狀態','所有发布状态','Publication')),results.length)+
-      scheduleDates(sessions)+panel('','',results.length ? table([s('eventName'),t('盲注','盲注','Blinds'),t('買入範圍','买入范围','Buy-in range'),
-        t('座位','座位','Seats'),s('state'),s('action')],rows,'cash-table') : scheduleEmpty(sessions));
+      panel('','',results.length ? table([t('賽事名稱','赛事名称','Tournament'),t('起訖時間（香港）','起止时间（香港）','Time (HKT)'),t('積分獎池','积分奖池','Points pool'),history ? t('賽果','赛果','Results') : t('報到 / 登記','签到 / 登记','Check-ins / entries'),s('state'),s('action')],rows,'tournament-table') : scheduleEmpty(events));
   }
 
   function sessionTime(item) {
@@ -839,8 +791,8 @@
   }
 
   function playersPage() {
-    const events = [...state.data.tournaments,...state.data.cash].filter(item =>
-      forEvent(item.id).length || (Object.hasOwn(item,'seated') ? item.publication === 'published' && app.registrationOpen(item) : !isHistory(item))
+    const events = state.data.tournaments.filter(item =>
+      forEvent(item.id).length || !isHistory(item)
     ).sort(chronological);
     const options = [['',t('所有場次','所有场次','All sessions')],...events.map(item => [item.id,sessionTime(item)+'  '+l(item.title)])];
     const results = state.data.players.filter(item =>
@@ -864,7 +816,7 @@
 
   function orderShortcut(type,item) {
     if (!RiverChipOrders.canManage(app) || !RiverChipOrders.session(app,type === 'player' ? item.eventId : item.id)) return '';
-    return iconButton(t('購買籌碼','购买筹码','Buy chips')+' · '+(item.name || l(item.title)),'chips','new-order',{type,id:item.id});
+    return iconButton(t('建立積分訂單','创建积分订单','Create points order')+' · '+(item.name || l(item.title)),'chips','new-order',{type,id:item.id});
   }
 
   function ordersPage() {
@@ -877,7 +829,7 @@
     if (ledgerTab) {
       const type = t('類型','类型','Type');
       const rows = ledger.query(app,state);
-      const tools = searchField(t('搜尋交易、訂單或玩家','搜索交易、订单或玩家','Search transfer, order or player'))+datePicker()+
+      const tools = searchField(t('搜尋轉移、訂單或玩家','搜索转移、订单或玩家','Search transfer, order or player'))+datePicker()+
         picker(type,'category',[['',t('全部類型','全部类型','All types')],...['issue','buy','send'].map(key=>[key,ledger.kind(app,key)])],state.category,'filter');
       return prefix+switcher+filterBar(tools,rows.length)+panel('','',rows.length ? table([
         t('時間／編號','时间／编号','Time / ID'),type,t('轉出與接收方','转出与接收方','From and to'),s('chipCount'),s('action')
@@ -907,22 +859,18 @@
         cellTitle(id,date+' '+time,'order-details',detail),
         cellTitle(playerName,playerId || t('現場玩家','现场玩家','Walk-in')),
         cellTitle(l(eventTitle) || s('counter')),
-        money(RiverMoney.format(order.amount,order.currency))+
-          '<span class="cell-sub">'+e(Number(order.chips).toLocaleString('en-US'))+' '+t('籌碼','筹码','chips')+'</span>',
+        points(Number(order.chips).toLocaleString('en-US')),
         badge(status),rowActions(actions)
       ];
     });
     return prefix+
       '<div class="order-categories">'+switcher+'<div class="tabs order-tabs" role="group" aria-label="'+e(s('state'))+'">'+filters+'</div></div>'+
-      filterBar(toolbar,results.length)+panel('','',rows.length ? table([s('orderNumber'),s('player'),s('eventName'),s('orderAmount'),s('state'),s('action')],rows,'order-table') : empty());
+      filterBar(toolbar,results.length)+panel('','',rows.length ? table([s('orderNumber'),s('player'),s('eventName'),s('chipCount'),s('state'),s('action')],rows,'order-table') : empty());
   }
 
   function notificationAudience(item) {
     if (item.publication === 'sent') return t('已送出給 '+item.sentCount+' 位玩家','已发送给 '+item.sentCount+' 位玩家','Sent to '+item.sentCount+(item.sentCount === 1 ? ' player' : ' players'));
     if (item.audience !== 'event') return t('俱樂部玩家','俱乐部玩家','Club players');
-    if (state.data.cash.some(session => session.id === item.eventId && session.publication !== 'published')) {
-      return t('場次尚未發布，請重新選擇','场次尚未发布，请重新选择','Unpublished session · choose another');
-    }
     const target = state.data.tournaments.find(event => event.id === item.eventId);
     return target?.status === 'cancelled' ? t('場次已取消，請重新選擇','场次已取消，请重新选择','Cancelled · choose another session') :
       eventTitle(item.eventId) || t('請重新選擇場次','请重新选择场次','Choose another session');
@@ -1060,7 +1008,7 @@
       ])) : empty());
   }
 
-  const contentByPage = {overview, clubs:clubsPage, tournaments:tournamentsPage, cash:cashPage, players:playersPage, orders:ordersPage, contents:contentPage, accounts:accountsPage, logs:logsPage};
+  const contentByPage = {overview, clubs:clubsPage, tournaments:tournamentsPage, players:playersPage, orders:ordersPage, contents:contentPage, accounts:accountsPage, logs:logsPage};
 
   const filterKeys = ['query','date','status','publication','action','eventId','category'];
   const routeKeys = ['page','tab', ...filterKeys];
@@ -1082,6 +1030,7 @@
         if (typeof value === 'string') state[key] = value;
       }
     }
+    if (state.page === 'contents' && !Object.hasOwn(RiverData.newsCategories,state.category)) state.category = '';
     if (state.page === 'orders' && !RiverLedgerUI.canView(app)) state.tab = 'orders';
     if (state.page === 'orders' && (state.tab === 'orders' || !['issue','buy','send'].includes(state.category))) state.category = '';
     if (state.page === 'orders' && state.status === 'paid') state.status = 'fulfilled';
@@ -1380,7 +1329,7 @@
             t('此操作無法復原。','此操作无法撤销。','This cannot be undone.'),
             t('• 俱樂部資料與帳號權限恢復為初始狀態。','• 俱乐部数据与账号权限恢复为初始状态。','• Restore initial club data and permissions.'),
             t('• 移除新增的帳號。','• 移除新增的账号。','• Remove added accounts.'),
-            t('• 重設共用籌碼帳本、所有餘額與轉移紀錄。','• 重置共用筹码账本、所有余额与转移记录。','• Reset the shared ledger, balances and transfers.'),
+            t('• 重設共用積分帳本、所有積分餘額與轉移紀錄。','• 重置共用积分账本、所有积分余额与转移记录。','• Reset the shared ledger, balances and transfers.'),
             signInAgain
           ].filter(Boolean).join('\n'),
           action:t('確認重設','确认重置','Confirm reset'), danger:true
@@ -1389,7 +1338,7 @@
           try {
             if (await RiverLedger.reset() === false) throw new Error('reset');
           } catch {
-            toast(t('無法重設籌碼帳本，系統資料尚未重設。','无法重置筹码账本，系统数据尚未重置。','Unable to reset the chip ledger. System data was kept.'));
+            toast(t('無法重設積分帳本，系統資料尚未重設。','无法重置积分账本，系统数据尚未重置。','Unable to reset the points ledger. System data was kept.'));
             return;
           }
           if (!canReset() || state.user !== actor) return;

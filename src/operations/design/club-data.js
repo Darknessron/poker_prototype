@@ -16,12 +16,10 @@
     }
     if(club.homeEdition===1)return;
     // Replace only stock imagery. Preserve manual uploads, links, edits and custom order.
-    const isOriginal=club.slides.length===old.slides.length&&club.slides.every((slide,i)=>slide.cover===readImage(old.slides[i].image));
-    const source=isOriginal?[club.slides[0],club.slides[2],club.slides[1]]:club.slides;
-    club.slides=source.map(slide=>{
+    club.slides=club.slides.map(slide=>{
       const n=old.slides.findIndex(s=>readImage(s.image)===slide.cover);
       if(n<0)return slide;
-      const target=defaults[[0,2,1][n]];
+      const target=defaults[n];
       if(!target)return slide;
       const original=old.slides[n];
       const changed=key=>Object.entries(localized(original[key])).some(([k,v])=>slide[key]?.[k]!==v);

@@ -31,7 +31,7 @@
 .badge.unpaid { color: var(--rr-text); }
 .badge.fulfilled { color: var(--rr-positive); }
 
-/* Keep identifiers, chip counts and currency amounts intact. Only the table scrolls. */
+/* Keep identifiers and point totals intact. Only the table scrolls. */
 .order-table :is(th,td):nth-child(4) { text-align: end; }
 .order-table td:is(:first-child,:nth-child(4)) { white-space: nowrap; }
 .order-table td:nth-child(2) { min-width: 5.5rem; }
@@ -53,8 +53,8 @@
 #order-form select { cursor: pointer; }
 #order-form select:disabled { cursor: default; color: var(--rr-subtle); }
 #order-form :is(input,select) { min-height: var(--rr-hit); }
-#order-form :is(#order-amount,#order-chips) { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
-.order-purchase { row-gap: var(--rr-12); }
+#order-form #order-chips { text-align: end; font-variant-numeric: lining-nums tabular-nums; }
+.order-recipient { row-gap: var(--rr-12); }
 .order-player { min-width: 0; }
 .order-player :is(input,button) { scroll-margin-block: var(--rr-16); }
 .order-player button { min-height: var(--rr-hit); }
@@ -134,7 +134,6 @@
 }
 .order-player-identity span { font-variant-numeric: lining-nums tabular-nums; }
 .order-player-seat { margin-inline-start: auto; max-width: 45%; text-align: end; overflow-wrap: anywhere; }
-.order-amounts { display: grid; grid-template-columns: minmax(6rem, .75fr) repeat(2, minmax(0, 1fr)); gap: var(--rr-12); }
 .order-total {
   flex: 1 1 12rem;
   display: flex;
@@ -153,7 +152,7 @@
 .order-total [data-order-summary]:empty { display: none; }
 .order-notes > summary { font-weight: var(--rr-medium); }
 .order-notes[open] > summary { margin-block-end: var(--rr-8); }
-.order-total output, .order-values strong, .order-values strong .money {
+.order-total output, .order-values strong {
   font-size: var(--rr-heading);
   line-height: var(--rr-heading-line);
   font-weight: var(--rr-bold);
@@ -185,15 +184,10 @@
   background: var(--rr-page);
 }
 .order-values {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--rr-16);
   margin-block-start: var(--rr-16);
   padding-block-start: var(--rr-16);
   border-block-start: 1px solid var(--rr-line);
-  text-align: end;
 }
-.order-values > div:first-child { text-align: start; }
 .order-values strong { display: block; margin-top: var(--rr-4); }
 .order-detail h3 { margin: 0; font-size: var(--rr-heading); line-height: var(--rr-heading-line); }
 .order-facts { margin: 0; padding: 0; }

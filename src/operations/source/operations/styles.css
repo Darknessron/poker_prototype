@@ -37,7 +37,7 @@ a { color: var(--rr-action); text-underline-offset: var(--rr-4); }
 img { max-width: 100%; }
 svg { display: block; flex: none; }
 .ico { width: var(--rr-glyph); height: var(--rr-glyph); stroke-width: var(--rr-stroke); }
-.num, .money, .seat-indicator, time, table, .day-chip, .result-count {
+.num, .points, time, table, .day-chip, .result-count {
   font-variant-numeric: lining-nums tabular-nums;
 }
 .num, .table-wrap .rr-amount { font-weight: var(--rr-medium); }
@@ -490,13 +490,12 @@ button.cell-title { min-height: var(--rr-hit); min-width: var(--rr-hit); }
 .row-actions { gap: 0; flex-wrap: nowrap; }
 .row-actions .icon-btn { color: var(--rr-action); }
 .row-actions .btn { white-space: nowrap; margin-inline-start: var(--rr-4); }
-.table-wrap :is(.tournament-table,.cash-table,.players-table,.content-table) td:first-child { min-width: 10rem; }
+.table-wrap :is(.tournament-table,.players-table,.content-table) td:first-child { min-width: 10rem; }
 .tournament-table :is(th,td):nth-child(3),
-.cash-table :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(4)),
 .players-table :is(th,td):is(:nth-child(4),:nth-child(5)),
 .schedule-table :is(th,td):nth-child(5) { text-align: end; }
 .tournament-table :is(th,td):nth-child(4) { text-align: center; }
-.table-wrap :is(.cash-table,.tournament-table) .money, .seat-indicator, .time-cell, .table-wrap .text-button { white-space: nowrap; }
+.table-wrap .tournament-table .points, .time-cell, .table-wrap .text-button { white-space: nowrap; }
 .event-range { display: flex; align-items: baseline; gap: var(--rr-4) var(--rr-12); flex-wrap: wrap; white-space: nowrap; }
 .schedule-table td:nth-child(2) { min-width: 8rem; }
 .session-state { display: grid; justify-items: start; min-width: max-content; }
@@ -505,11 +504,6 @@ button.cell-title { min-height: var(--rr-hit); min-width: var(--rr-hit); }
 .drawer-scroll:has(.result-table) { display: flex; flex-direction: column; }
 .drawer-scroll .table-wrap:has(.result-table) { min-height: 0; padding-block-start: 0; }
 
-.seat-indicator { display: inline-flex; gap: var(--rr-4); align-items: center; }
-.seat-indicator progress { width: 3rem; height: var(--rr-4); margin-inline-start: var(--rr-4); appearance: none; border: 0; }
-.seat-indicator progress::-webkit-progress-bar { background: var(--rr-line); }
-.seat-indicator progress::-webkit-progress-value { background: var(--rr-action); }
-.seat-indicator progress::-moz-progress-bar { background: var(--rr-action); }
 .news-cell { display: flex; align-items: center; min-width: 0; gap: var(--rr-12); overflow-wrap: anywhere; }
 .news-cell > div { min-width: 0; }
 .content-table time { white-space: nowrap; }
@@ -537,7 +531,7 @@ button.cell-title { min-height: var(--rr-hit); min-width: var(--rr-hit); }
   border-radius: 50%;
   background-color: currentColor;
 }
-.badge:is(.live,.open,.published,.checkedIn,.sent), .status-dot.live { color: var(--rr-positive); }
+.badge:is(.live,.published,.checkedIn,.sent), .status-dot.live { color: var(--rr-positive); }
 .badge.cancelled, .event-choice:is(.cancelled,.delete) { color: var(--rr-negative); }
 .badge:is(.scheduled,.registered,.draft), .status-dot.scheduled { color: var(--rr-text); }
 .badge:is(.draft,.registered,.unpaid)::before { background: transparent; border: 1px solid currentColor; }
@@ -671,33 +665,12 @@ body:has(dialog[open]) { overflow: hidden; }
 .login-credentials li code { margin-inline-start: auto; }
 .login-credentials code { color: var(--rr-accent); font-weight: var(--rr-medium); overflow-wrap: anywhere; }
 
-/* The cash-table tools share a column with the seating action. */
-.cash-table .row-actions {
-  width: calc(4 * var(--rr-hit));
-  margin-inline-start: auto;
-  flex-wrap: wrap;
-}
-.cash-table .row-actions .btn { margin-inline-start: 0; }
-.cash-meta {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 var(--rr-12);
-  color: var(--rr-subtle);
-}
-.cash-meta time { white-space: nowrap; }
-.cash-table .seat-indicator progress { width: 2.25rem; }
-@media (min-width: 86rem) {
-  .cash-table .row-actions { width: max-content; flex-wrap: nowrap; }
-}
-
 /* Compact desktop windows keep the full navigation and all columns. */
 @media (max-width: 86rem) {
   :root[data-rr-theme="vellum"] body.rr-ops { --rail-width: 13rem; }
   .metric { padding-inline: var(--rr-16); gap: var(--rr-12); }
   .table-wrap { padding-inline: var(--rr-16); }
   .table-wrap :is(th,td) { padding-inline: var(--rr-4); }
-  .cash-table .seat-indicator progress { display: none; }
   .dash-grid { grid-template-columns: 1fr; grid-template-areas: "schedule" "activity"; }
   .activity-feed { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--rr-12); }
   .activity-feed li + li { border: none; }
@@ -734,11 +707,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .table-wrap .tournament-table .status-trigger { gap: var(--rr-4); padding-inline: var(--rr-8); }
   .table-wrap .tournament-table .event-range { flex-direction: column; }
   .table-wrap .tournament-table th { white-space: normal; text-wrap: balance; }
-  .table-wrap .schedule-table .seat-indicator progress { display: none; }
   .club-facts { grid-template-columns: 1fr; }
   .club-copy, .club-controls { padding: var(--rr-16); }
-  .table-wrap .cash-table td:first-child { min-width: 6.5rem; }
-  .cash-table .row-actions { width: calc(3.5 * var(--rr-hit)); }
   .order-table .row-actions .btn { padding-inline: var(--rr-8); }
   .day-chip { padding-inline: var(--rr-12); gap: var(--rr-4); }
   .filterbar .filters { gap: var(--rr-8); }

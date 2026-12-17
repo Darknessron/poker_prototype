@@ -7,21 +7,17 @@
   const media = {
     studio: asset('studio-sunday-banner.webp'),
     sunday: asset('studio-sunday-banner.webp'),
-    cashBlinds: asset('news-cash-blinds.webp'),
     newsTable: asset('news-table.webp'),
     newsShowdown: asset('news-showdown.webp'),
     checkIn: asset('news-check-in.webp'),
     saturdayStack: asset('news-saturday-stack.webp'),
-    weekdayCash: asset('news-weekday-cash.webp'),
   };
   const images = {
     'studio-sunday-banner.webp': media.studio,
-    'news-cash-blinds.webp': media.cashBlinds,
     'news-table.webp': media.newsTable,
     'news-showdown.webp': media.newsShowdown,
     'news-check-in.webp': media.checkIn,
     'news-saturday-stack.webp': media.saturdayStack,
-    'news-weekday-cash.webp': media.weekdayCash,
   };
 
   const copy = (traditional, simplified, english) => ({
@@ -61,9 +57,8 @@
     }
     for (const item of contents) {
       if (!Object.hasOwn(newsCategories, item.category)) {
-        // Older snapshots grouped tournament and cash articles under General or Update.
         const original = recorded.news.find(article => article.id === item.id);
-        item.category = original?.category.toLowerCase() ?? (item.feedKind === 'cash' ? 'cash' : 'announcement');
+        item.category = original?.category.toLowerCase() ?? 'announcement';
       }
       delete item.feedKind;
     }
@@ -77,14 +72,84 @@
     );
   }
   const readImage = (filename) => filename ? (images[filename] ?? asset(filename)) : '';
-  const hkFormat = new Intl.NumberFormat('en-HK');
-  const prizeAmount = (amount) => 'HK$' + hkFormat.format(amount);
+  const formatPoints = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0}).format;
   const blindPair = /([\d.,]+K?)\s*\/\s*([\d.,]+K?)/i;
 
   function numericAmount(text) {
-    const token = String(text ?? '').match(/[\d.,]+K?/i)?.[0];
+    const token = String(text ?? '').match(/\d[\d.,]*K?/i)?.[0];
     if (!token) return 0;
     return Number(token.replaceAll(',', '').replace(/K$/i, '')) * (/K$/i.test(token) ? 1000 : 1);
+  }
+
+  // Old snapshots have a separate table collection. Migrate in memory on read
+  // so previously saved tournament edits, accounts and attendance still work.
+  function migratePoints(data) {
+    if (!Array.isArray(data.cash)) return;
+    const removed = new Set(data.cash.map(row => row.id));
+    delete data.cash;
+    data.players = data.players.filter(row => !removed.has(row.eventId));
+    data.contents = data.contents.filter(row =>
+      row.category !== 'cash' && row.feedKind !== 'cash' && !removed.has(row.eventId));
+    const tableReference = /[現现]金桌|\bcash[ -](?:tables?|games?)\b/i;
+    const oldCopy = /\p{Sc}|[買买]入|[賞赏獎奖]金|\bpayouts?\b/u;
+    const defaults = seed();
+    function updateTitle(value) {
+      if (typeof value === 'string') {
+        return value.replace(/賞金/g,'獎勵').replace(/赏金/g,'奖励')
+          .replace(/單次買入/g,'單次入場').replace(/单次买入/g,'单次入场')
+          .replace(/\s*(?:·|｜|（)\s*(?:保[證证底][獎奖]池 )?(?:[A-Z]{1,3})?\p{Sc}[\d,.]+(?: GTD)?）?$/u,'');
+      }
+      if (value && typeof value === 'object') {
+        for (const key of Object.keys(value)) value[key] = updateTitle(value[key]);
+      }
+      return value;
+    }
+    function refresh(row, original, fields) {
+      if (!original) return;
+      for (const key of fields) {
+        const text = JSON.stringify(row[key]);
+        if (tableReference.test(text) || oldCopy.test(text)) row[key] = original[key];
+      }
+    }
+    function convert(row, fields) {
+      for (const key of fields) {
+        if (row?.[key]) row[key] = formatPoints(numericAmount(row[key]));
+      }
+    }
+    for (const event of data.tournaments) {
+      delete event.currency;
+      delete event.buyinLabel;
+      convert(event, ['pool','guarantee','prizeGuarantee','overlay']);
+      convert(event.buyins, ['cost','prizePool','fee']);
+      if (event.buyins) delete event.buyins.paymentMethods;
+      for (const prize of event.prizes || []) convert(prize, ['amount']);
+      for (const player of event.participants || []) convert(player, ['prize']);
+      event.title = updateTitle(event.title);
+      refresh(event, defaults.tournaments.find(row => row.id === event.id), ['note','info','rules']);
+    }
+    for (const article of data.contents) {
+      article.title = updateTitle(article.title);
+      refresh(article, defaults.contents.find(row => row.id === article.id), ['body','poster','details']);
+    }
+    for (const club of data.clubs) {
+      if (Array.isArray(club.slides)) {
+        club.slides = club.slides.filter(slide => slide.href !== '#club/studio/cash' && !tableReference.test(JSON.stringify(slide.coverTitle)));
+      }
+      for (const slide of [club, ...(club.slides || [])]) {
+        slide.coverTitle = updateTitle(slide.coverTitle);
+        slide.imageAlt = updateTitle(slide.imageAlt);
+      }
+    }
+    data.logs = data.logs.filter(log => !tableReference.test(JSON.stringify(log.subject)));
+    for (const log of data.logs) {
+      const order = data.orders?.find(row => String(log.subject).startsWith(row.id+' · '));
+      if (order) {
+        const label = [order.id, order.playerName, formatPoints(order.chips)].join(' · ');
+        log.subject = copy(label+' 積分',label+' 积分',label+' points');
+      } else {
+        log.subject = updateTitle(log.subject);
+      }
+    }
   }
 
   function lateEntryTime(source) {
@@ -112,14 +177,13 @@
 
     const template = currentEvents.find((event) => event.clubId === item.clubId && event.buyins)?.buyins;
     const cost = numericAmount(source.buyin) || 150;
-    const fee = Math.round(cost * 20) / 100;
-    const currency = (amount) => hkFormat.format(amount) + ' HKD';
+    const fee = Math.round(cost * 0.2);
     return {
       reentries: template?.reentries ?? 1,
       chips: source.chips ?? template?.chips ?? '30K',
-      cost: currency(cost),
-      prizePool: currency(cost - fee),
-      fee: currency(fee),
+      cost: formatPoints(cost),
+      prizePool: formatPoints(cost - fee),
+      fee: formatPoints(fee),
       total: past ? source.players?.split('/').at(-1)?.trim() : undefined,
       openingBlinds, closingLevel, closingBlinds,
     };
@@ -154,13 +218,13 @@
   function prizesFor(item, pool) {
     const explicit = item.source.payouts;
     if (explicit) {
-      return explicit.filter((amount) => amount > 0).map((amount, index) => ({ place: index + 1, amount: prizeAmount(amount) }));
+      return explicit.filter((amount) => amount > 0).map((amount, index) => ({ place: index + 1, amount: formatPoints(amount) }));
     }
     const total = numericAmount(pool);
     const shares = item.id === 'deep-freeze-history' ? [0.52, 0.29] : [0.42, 0.28, 0.18, 0.08];
     const payouts = shares.map((share) => Math.floor(total * share));
     payouts.push(total - payouts.reduce((sum, amount) => sum + amount, 0));
-    return payouts.filter((amount) => amount > 0).map((amount, index) => ({ place: index + 1, amount: prizeAmount(amount) }));
+    return payouts.filter((amount) => amount > 0).map((amount, index) => ({ place: index + 1, amount: formatPoints(amount) }));
   }
 
   const countries = [
@@ -222,7 +286,7 @@
     const source = item.source;
     const past = item.date < recordingDate;
     const cancelled = source.status === 'Event cancelled';
-    const pool = source.pool ?? source.guarantee ?? 'HK$3,000';
+    const pool = source.pool ?? source.guarantee ?? '3,000';
     const buyins = buyinsFor(item, past, currentEvents);
     const prizes = past && !cancelled ? prizesFor(item, pool) : [];
     return {
@@ -248,17 +312,6 @@
       buyins, prizes,
       blinds: blindStructure(item, buyins),
       participants: past && !cancelled ? historyPlayers(item, prizes) : [],
-    };
-  }
-
-  function normalizeCash(item) {
-    const source = item.source;
-    const [seated, total] = source.players.split('/').map(Number);
-    return {
-      id: item.id, clubId: item.clubId, date: item.date, time: item.time,
-      title: localized(item.title), venue: localized(item.location), address: paragraphs(item.address),
-      note: localized(source.note), status: 'scheduled', publication: 'published', sourceStatus: localized(source.status),
-      blinds: source.blinds, buyin: source.buyin, seated, total, preRegistration: item.preRegistration ?? true,
     };
   }
 
@@ -291,12 +344,10 @@
       const end = RiverTiming.endFields(event);
       return {...event,endDate:end.date,endTime:end.time};
     });
-    const cash = recorded.cashTables.map(normalizeCash);
     const players = [
       player('RR-1042', 'doubleview-single-reentry', 'Milo V.'),
       player('RR-1057', 'doubleview-single-reentry', 'Tessa H.', 1, 2),
       player('RR-1086', 'doubleview-single-reentry', 'Rowan C.', 1, 4),
-      player('RR-1103', 'cash-northbank-friday', 'Jun A.'),
       player(recorded.playerId, 'hk-studio-friday-bounty', 'Jamie Chan', 1, 2),
       player('RR-1002', 'hk-studio-friday-bounty', 'Kai B.', 1, 3),
       player('RR-1003', 'hk-studio-friday-bounty', 'Noa S.'),
@@ -306,16 +357,6 @@
     ];
     const contents = [
       ...recorded.news.map(normalizeNews),
-      {
-        id: 'cash-blinds-draft', clubId, kind: 'news', category: 'cash', date: recordingDate,
-        publication: 'draft', cover: media.cashBlinds, audience: 'club', eventId: '',
-        title: copy('長沙灣週五現金桌盲注更新', '长沙湾周五现金桌盲注更新', 'Cheung Sha Wan Friday cash-table blinds update'),
-        body: copy(
-          '週五晚上 6 時在長沙灣開桌，盲注為 HK$10 / HK$20，買入範圍為 HK$500–HK$1,500。請先到接待櫃檯報到。',
-          '周五晚上 6 时在长沙湾开桌，盲注为 HK$10 / HK$20，买入范围为 HK$500–HK$1,500。请先到接待柜台报到。',
-          'The Cheung Sha Wan Friday cash table opens at 6:00 PM with HK$10 / HK$20 blinds and a buy-in range of HK$500–HK$1,500. Please check in at the welcome desk.'
-        ),
-      },
       arrivalReminder(),
     ];
     const logs = [
@@ -326,8 +367,8 @@
       { id: 'log-100', clubId, action: 'publish', actor: 'editor', at: '2026-12-05T01:00:00Z', subject: localized(recorded.news[1].title) },
     ];
 
-    return { clubs, tournaments, cash, players, contents, logs };
+    return { clubs, tournaments, players, contents, logs };
   }
 
-  window.RiverData = {clubId, seed, newsCategories, migrateContents, restoreSlides, isRecordedHistory:id => recordedHistoryIds.has(id), media};
+  window.RiverData = {clubId, seed, newsCategories, numericAmount, migratePoints, migrateContents, restoreSlides, isRecordedHistory:id => recordedHistoryIds.has(id), media};
 })();

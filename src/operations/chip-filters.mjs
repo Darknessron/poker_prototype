@@ -1,4 +1,4 @@
-// Keep the stock and the venue-wide unpaid badge independent of list filters.
+// Keep the stock and the venue-wide pending badge independent of list filters.
 export function chipFilters(name, js, rule) {
   if (name === 'chip-orders.js') {
     return rule(js, `document.querySelector('.order-tabs [aria-pressed="true"]')`,

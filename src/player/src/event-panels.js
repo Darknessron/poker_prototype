@@ -10,13 +10,13 @@
     return amount ? Number(amount.replaceAll(',', '').replace(/K$/i, '')) * (/K$/i.test(amount) ? 1000 : 1) : 0;
   }
 
-  function formatPrize(amount) {
-    return `HK$${amount.toLocaleString('en-HK')}`;
+  function formatPoints(amount) {
+    return `${amount.toLocaleString('en-HK')} pts`;
   }
 
   function prizeData(item, past) {
     const source = item.source ?? {};
-    const pool = source.pool ?? source.guarantee ?? 'HK$3,000';
+    const pool = source.pool ?? source.guarantee ?? '3,000 pts';
     const guarantee = source.prizeGuarantee ?? source.guarantee
       ?? (/GTD/i.test(pool) || !past ? pool : undefined);
     let payouts = past ? source.payouts : undefined;
@@ -28,7 +28,7 @@
       payouts = [...topPayouts, remaining];
     }
     const amounts = payouts?.filter((amount) => amount > 0);
-    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPrize) };
+    return { guarantee, overlay: source.overlay, pool, amounts, payouts: amounts?.map(formatPoints) };
   }
 
   function playerCounts(item) {
@@ -108,7 +108,7 @@
     </div>`;
   }
 
-  function players({ item, past, localized, moneyText = localized, language, icon, myPlace, myName }) {
+  function players({ item, past, localized, detailValue = localized, language, icon, myPlace, myName }) {
     if (!past) return '';
     const roster = demoPlayers(item, myPlace, myName);
     const clock = new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' });
@@ -124,7 +124,7 @@
             <small>${eliminatedAt === null ? localized('賽事冠軍')
             : localized('淘汰於 {time}', { time: clock.format(Date.UTC(2000, 0, 1, 0, eliminatedAt)) })}</small>
           </span>
-          ${prize ? `<strong class="participant-chips">${moneyText(prize)}</strong>` : ''}
+          ${prize ? `<strong class="participant-chips">${detailValue(prize)}</strong>` : ''}
         </li>`).join('')}
       </ul>
       <div data-participant-empty${roster.length ? ' hidden' : ''}>
@@ -134,19 +134,19 @@
     </section>`;
   }
 
-  function standings({ item, past, localized, moneyText = localized, myPlace, myName, imageUrl }) {
+  function standings({ item, past, localized, detailValue = localized, myPlace, myName, imageUrl }) {
     const prize = prizeData(item, past);
     const roster = prize.payouts ? demoPlayers(item, myPlace, myName) : [];
     const sameAmount = numericAmount(prize.guarantee) === numericAmount(prize.pool);
     return `<section class="event-detail-section event-prize-summary" aria-label="${localized('獎池')}">
         <dl>
-          <div class="event-detail-row prize-highlight"><dt><img class="prize-trophy" src="${imageUrl('prize-trophy.webp')}" alt="">${localized(sameAmount ? '保證獎池' : '獎池')}</dt><dd>${moneyText(prize.pool)}</dd></div>
-          ${!sameAmount && prize.guarantee ? `<div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${moneyText(prize.guarantee)}</dd></div>` : ''}
-          ${prize.overlay && !sameAmount ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${moneyText(prize.overlay)}</dd></div>` : ''}
+          <div class="event-detail-row prize-highlight"><dt><img class="prize-trophy" src="${imageUrl('prize-trophy.webp')}" alt="">${localized(sameAmount ? '保證獎池' : '獎池')}</dt><dd>${detailValue(prize.pool)}</dd></div>
+          ${!sameAmount && prize.guarantee ? `<div class="event-detail-row"><dt>${localized('保證獎池')}</dt><dd>${detailValue(prize.guarantee)}</dd></div>` : ''}
+          ${prize.overlay && !sameAmount ? `<div class="event-detail-row"><dt>${localized('保證差額')}</dt><dd>${detailValue(prize.overlay)}</dd></div>` : ''}
         </dl>
       </section>
       ${prize.payouts ? `<section class="event-detail-section" aria-labelledby="standings-title">
-        <h2 id="standings-title">${localized('獎金分配')}</h2>
+        <h2 id="standings-title">${localized('積分分配')}</h2>
         <ol class="standings-list" role="list">
           ${prize.payouts.map((amount, index) => `<li class="standing-row${myPlace === index + 1 ? ' aw-mine' : ''}"${myPlace === index + 1 ? ' tabindex="-1"' : ''}>
             <span class="standing-place">
@@ -155,7 +155,7 @@
                 <span>${localized(roster[index]?.name ?? '匿名')}</span>
                 ${myPlace === index + 1 ? `<span class="aw-you">${localized('我的名次')}</span>` : ''}
               </span>
-            </span><strong>${moneyText(amount)}</strong>
+            </span><strong>${detailValue(amount)}</strong>
           </li>`).join('')}
         </ol>
       </section>` : ''}`;
@@ -180,5 +180,5 @@
     </section>`;
   }
 
-  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, players, standings, format, upcomingExchange, prizeData, formatPrize };
+  window.RIVER_EVENT_PANELS = { entryWindow, playerCounts, players, standings, format, upcomingExchange, prizeData, formatPoints };
 })();

@@ -1,5 +1,5 @@
 (() => {
-  const records = {club: 'clubs', tournament: 'tournaments', cash: 'cash', player: 'players', content: 'contents'};
+  const records = {club: 'clubs', tournament: 'tournaments', player: 'players', content: 'contents'};
   const maxImageMB = 2;
   const maxImageBytes = maxImageMB * 1024 * 1024;
   const tri = (tc, sc, en) => ({'zh-Hant': tc, 'zh-Hans': sc, en});
@@ -25,7 +25,6 @@
     return {
       club: t('俱樂部', '俱乐部', 'Club'),
       tournament: t('賽事', '赛事', 'Tournament'),
-      cash: t('現金桌場次', '现金桌场次', 'Cash session'),
       player: t('玩家', '玩家', 'Player'),
       news: t('新聞', '新闻', 'News'),
       notification: t('通知', '通知', 'Notification'),
@@ -35,8 +34,6 @@
       general: t('基本資料', '基本资料', 'General information'),
       copy: t('玩家端內容', '玩家端内容', 'Player-facing content'),
       date: t('日期', '日期', 'Date'),
-      openingDate: t('開桌日期', '开桌日期', 'Opening date'),
-      time: t('開桌時間', '开桌时间', 'Opening time'),
       startDate: t('開賽日期', '开赛日期', 'Start date'),
       startTime: t('開賽時間', '开赛时间', 'Start time'),
       endDate: t('結束日期', '结束日期', 'End date'),
@@ -44,31 +41,30 @@
       venue: t('場地', '场地', 'Venue'),
       lateDate: t('延遲入場截止日期', '延迟入场截止日期', 'Late entry cutoff date'),
       lateTime: t('延遲入場截止時間', '延迟入场截止时间', 'Late entry cutoff time'),
-      pool: t('獎池', '奖池', 'Prize pool'),
-      guarantee: t('保證獎池', '保证奖池', 'Guaranteed prize pool'),
-      overlay: t('保證差額', '保证差额', 'Overlay'),
+      pool: t('獎池積分', '奖池积分', 'Prize pool (pts)'),
+      guarantee: t('保證獎池積分', '保证奖池积分', 'Guaranteed pool (pts)'),
+      overlay: t('補足積分', '补足积分', 'Additional pool points'),
       averageStack: t('平均籌碼', '平均筹码', 'Average stack'),
       totalChips: t('籌碼總量', '筹码总量', 'Total chip count'),
       preRegistration: t('開放預先登記', '开放预先登记', 'Open pre-registration'),
       playerDetails: t('玩家端活動資料', '玩家端活动资料', 'Player event details'),
-      status: t('營運狀態', '运营状态', 'Operations status'),
       publication: t('發布狀態', '发布状态', 'Publication status'),
       info: t('活動資訊', '活动信息', 'Event information'),
       rules: t('活動規則', '活动规则', 'Event rules'),
       reentries: t('重新入場上限', '重新入场上限', 'Re-entry limit'),
-      chips: t('籌碼', '筹码', 'Starting stack'),
-      cost: t('費用', '费用', 'Cost'),
-      contribution: t('計入獎池', '计入奖池', 'Prize pool contribution'),
-      fee: t('手續費', '手续费', 'Fee'),
+      chips: t('起始籌碼', '起始筹码', 'Starting stack'),
+      cost: t('參賽積分', '参赛积分', 'Entry points'),
+      contribution: t('計入獎池的積分', '计入奖池的积分', 'Pool contribution (pts)'),
+      fee: t('服務積分', '服务积分', 'Service points'),
       openingBlinds: t('開放盲注', '开放盲注', 'Opening blinds'),
       closingLevel: t('截止級別', '截止级别', 'Closing level'),
       closingBlinds: t('截止盲注', '截止盲注', 'Closing blinds'),
-      totalBuyins: t('總買入次數', '总买入次数', 'Total buyins'),
+      totalBuyins: t('總參賽次數', '总参赛次数', 'Total entries'),
       closingAfterBreak: t('休息後停止延遲入場', '休息后停止延迟入场', 'Late entry closes after the break'),
-      buyins: t('買入', '买入', 'Buyins'),
+      buyins: t('參賽設定', '参赛设置', 'Entry'),
       prizes: t('獎項', '奖项', 'Prizes'),
       place: t('名次', '名次', 'Place'),
-      amount: t('金額', '金额', 'Amount'),
+      points: t('獎勵積分', '奖励积分', 'Points awarded'),
       structure: t('盲注結構', '盲注结构', 'Blind Structure'),
       level: t('級別', '级别', 'Level'),
       sb: t('小盲', '小盲', 'Small blind'),
@@ -76,9 +72,6 @@
       ante: t('前注', '前注', 'Ante'),
       minutes: t('分鐘', '分钟', 'Minutes'),
       blinds: t('盲注', '盲注', 'Blinds'),
-      range: t('買入範圍', '买入范围', 'Buy-in range'),
-      seated: t('入座人數', '入座人数', 'Occupied seats'),
-      total: t('總座位', '总座位', 'Capacity'),
       note: t('場次備註', '场次备注', 'Session notes'),
       region: t('地區', '地区', 'Region'),
       address: t('地址', '地址', 'Address'),
@@ -108,7 +101,7 @@
       draft: t('儲存草稿', '保存草稿', 'Save draft'),
       send: app.status('send'),
       addRow: t('新增級別', '新增级别', 'Add level'),
-      addPrize: t('新增名次', '新增名次', 'Add payout'),
+      addPrize: t('新增名次', '新增名次', 'Add place'),
       upload: t('上傳圖片', '上传图片', 'Upload image'),
       uploadFormat: t(`PNG、JPEG、WebP 或 AVIF，檔案上限 ${maxImageMB} MB。`, `PNG、JPEG、WebP 或 AVIF，文件上限 ${maxImageMB} MB。`, `PNG, JPEG, WebP, or AVIF, up to ${maxImageMB} MB.`),
       uploadWorking: t('正在讀取圖片…', '正在读取图片…', 'Reading image…'),
@@ -134,7 +127,7 @@
     if (!href.startsWith('#') || href === '#lobby') return true;
     const [route, id] = href.slice(1).split('/');
     if (route === 'club') return id === RiverData.clubId;
-    return route === 'event' && [...data.tournaments, ...data.cash].some(item =>
+    return route === 'event' && data.tournaments.some(item =>
       item.clubId === RiverData.clubId && item.id === id && item.publication === 'published');
   }
 
@@ -143,19 +136,9 @@
       (source.title?.['zh-Hans'] ?? editorText(source.title)) + '（副本）',
       (source.title?.en ?? editorText(source.title)) + ' (copy)');
     const date = source.date < app.today ? app.today : source.date;
-    const basics = {id:'',clubId:source.clubId,currency:source.currency,title,date,time:source.time};
+    const basics = {id:'',clubId:source.clubId,title,date,time:source.time};
     if (source.richText) basics.richText = {...source.richText};
     return basics;
-  }
-
-  function duplicateCash(app, source) {
-    // Occupancy, operating state and publication always start with the new-session defaults.
-    return {
-      ...template(app,'cash'), ...duplicateBasics(app,source),
-      blinds:source.blinds, buyin:source.buyin, total:source.total,
-      preRegistration:source.preRegistration ?? true,
-      venue:source.venue, address:source.address, note:source.note
-    };
   }
 
   function duplicateTournament(app, source) {
@@ -197,10 +180,6 @@
         preRegistration: false, guarantee: '', overlay: '', averageStack: '', totalChips: '',
         blinds: [{level: 1, sb: '', bb: '', ante: 0, minutes: 15}]
       };
-    }
-    if (type === 'cash') {
-      return {...common, title: emptyText(), time: '', blinds: '', buyin: '', seated: 0, total: 9,
-        venue: emptyText(), note: emptyText(), status: 'scheduled', publication: 'draft', preRegistration:true};
     }
     if (type === 'content') {
       const notification = mode === 'notification';
@@ -251,8 +230,6 @@
       ${sections.map(([key, label]) => `<button type="button" class="editor-section-link" data-editor-jump="${e(key)}">${e(label)}</button>`).join('')}
     </nav>`;
     const grid = (contents) => `<div class="form-grid editor-grid">${contents}</div>`;
-    const statuses = (keys) => keys.map((key) => [key, app.status(key)]);
-    const statusField = (value, keys, disabled = false) => select('status', l.status, value, statuses(keys), {required: !disabled, disabled});
     const dateField = (name, caption, value) => input(name, caption, value, {type:'date',required:true});
     const timeField = (name, caption, value) => input(name, caption, value, {type:'time',required:true,attr:'step="60"'});
     const copyFields = (initial, definitions) => grid(definitions.map(([property, label, options]) =>
@@ -298,9 +275,9 @@
       const destinations = [
         ['', t('不連結','不链接','No link')],
         ['#lobby', t('首頁','首页','Home')],
-        ...['news','cash','events','history','info'].map((panel,i) =>
-          [`#club/${RiverData.clubId}/${panel}`, [l.news,l.cash,l.tournament,t('歷史賽事','历史赛事','Tournament history'),l.club][i]]),
-        ...[...app.data.tournaments, ...app.data.cash].filter(item =>
+        ...['news','events','history','info'].map((panel,i) =>
+          [`#club/${RiverData.clubId}/${panel}`, [l.news,l.tournament,t('歷史賽事','历史赛事','Tournament history'),l.club][i]]),
+        ...app.data.tournaments.filter(item =>
           item.clubId === RiverData.clubId && item.publication === 'published')
           .map(item => [`#event/${item.id}`, `${item.date} ${item.time} · ${app.l(item.title)}`]),
       ];
@@ -362,44 +339,14 @@
       </section>`;
     }
 
-    const money = window.RiverMoney;
-    const currencyLabel = t('幣別','币种','Currency');
-    const numericAttrs = 'inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-money';
-    const numericError = t('金額只能輸入數字 0–9。','金额只能输入数字 0–9。','Use digits 0–9 only.');
-    const currencyOptions = (current) => (money.codes.includes(current) ? money.codes : [current,...money.codes])
-      .map(code => [code,code]);
-
-    function currencyField(initial) {
-      // Older records embed the unit in each amount. Prefer the pool or cash blinds.
-      const sources = Array.isArray(initial.blinds)
-        ? [initial.pool,initial.buyins?.cost,initial.guarantee,initial.prizeGuarantee,initial.overlay]
-        : [initial.blinds,initial.buyin];
-      const currency = initial.currency || sources.map(value => money.parse(value,'').currency).find(Boolean) || 'HKD';
-      return select('currency',currencyLabel,currency,currencyOptions(currency),{required:true});
-    }
-
-    function syncUnits(form) {
-      const currency = form.elements.currency?.value;
-      if (!currency) return;
-      for (const unit of form.querySelectorAll('[data-money-unit]')) unit.textContent = currency;
-    }
-
-    function amountField(name, caption, source, {required=false} = {}) {
-      const {amount,currency} = money.parse(source);
-      return `<div class="field editor-field" data-field="${e(name)}">
-        <label class="field-label" for="money-${e(name)}">${e(caption)}${mark(required)}</label>
-        <div class="money-control">
-          <span id="unit-${e(name)}" data-money-unit>${e(currency)}</span>
-          <input type="text" id="money-${e(name)}" name="${e(name)}" value="${e(amount)}" ${numericAttrs}
-            aria-describedby="unit-${e(name)} error-${e(name)}" ${required ? 'required' : ''}>
-        </div>
-        <small class="field-error editor-error" id="error-${e(name)}" aria-live="polite" hidden></small>
-      </div>`;
-    }
+    const numericError = t('積分只能輸入數字 0–9。','积分只能输入数字 0–9。','Use digits 0–9 only for points.');
+    const pointsField = (name, caption, source, options = {}) =>
+      input(name, caption, String(source ?? '').replaceAll(',', ''), {
+        ...options, attr: 'inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-points'
+      });
 
     const contentType = (notification) => notification ? l.notification : l.news;
-    const eventFor = (id) => [...app.data.tournaments, ...app.data.cash].find((event) => event.id === id);
-    const cashQuick = (mode) => mode === 'seats' || mode === 'operate';
+    const eventFor = (id) => app.data.tournaments.find((event) => event.id === id);
     const capability = (name, item) => app.can(name, item?.clubId);
     const historicalRecord = (type, item) => Boolean(item && (type === 'tournament'
       ? app.isHistory(item) || app.eventStatus(item) === 'cancelled'
@@ -408,13 +355,11 @@
       '已结束或已取消的赛事及其签到记录，仅供查阅。',
       'Completed and cancelled tournaments and their check-in records are read-only.');
     const roleNotice = t('目前角色只能查看這筆資料。', '当前角色只能查看这条数据。', 'Your current role has view-only access.');
-    const liveNotice = t('賽事進行中。時間、金額及賽制設定僅主管可修改。',
-      '赛事进行中。时间、金额及赛制设置仅主管可修改。', 'The tournament is live. Only managers can change timing, amounts, and tournament terms.');
-    const cashConfigureNotice = t('開關桌及入座人數由主管或現場人員更新。',
-      '开关桌及入座人数由主管或现场人员更新。', 'Managers and floor staff update table status and occupied seats.');
-    const tournamentTermKeys = ['date','time','lateEntry','endDate','endTime','currency','pool','guarantee','prizeGuarantee',
+    const liveNotice = t('賽事進行中。時間、積分及賽制設定僅主管可修改。',
+      '赛事进行中。时间、积分及赛制设置仅主管可修改。', 'The tournament is live. Only managers can change timing, points, and tournament terms.');
+    const tournamentTermKeys = ['date','time','lateEntry','endDate','endTime','pool','guarantee','prizeGuarantee',
       'overlay','averageStack','totalChips','preRegistration','buyins','prizes','blinds','rules'];
-    const termFields = new Set(['date','time','lateEntryDate','lateEntry','endDate','endTime','currency','pool','guarantee',
+    const termFields = new Set(['date','time','lateEntryDate','lateEntry','endDate','endTime','pool','guarantee',
       'overlay','averageStack','totalChips','preRegistration','reentries','chips','cost','prizePool',
       'fee','totalBuyins','openingBlinds','closingLevel','closingBlinds','closingAfterBreak','rules']);
     const termField = (name) => Boolean(name && (termFields.has(name) || name.startsWith('blind-') || name.startsWith('prize-')));
@@ -425,7 +370,6 @@
       if (type === 'club') return item?.id === RiverData.clubId && app.can('configure',item.id);
       if (item?.clubId !== RiverData.clubId) return false;
       if (type === 'tournament' || type === 'content') return capability('configure', item);
-      if (type === 'cash') return capability(cashQuick(mode) ? 'operate' : 'configure', item);
       if (type === 'player') return capability('operate', item);
       return false;
     }
@@ -450,11 +394,10 @@
       return type === 'tournament' && previous &&
         (previous.publication === 'published' || app.eventStatus(previous) === 'live') && changedTerms(previous, next);
     }
-    const canNotify = (item, clubId) => Boolean(item && item.clubId === clubId && item.status !== 'cancelled' &&
-      (item.buyins || item.publication === 'published'));
+    const canNotify = (item, clubId) => Boolean(item && item.clubId === clubId && item.status !== 'cancelled');
     const sessionOptions = (clubId) => [
       ['', l.select],
-      ...[...app.data.tournaments, ...app.data.cash].filter(item => canNotify(item,clubId))
+      ...app.data.tournaments.filter(item => canNotify(item,clubId))
         .sort((first, second) => `${first.date} ${first.time}`.localeCompare(`${second.date} ${second.time}`))
         .map((item) => [item.id, `${app.l(item.title)} · ${item.date} ${item.time}`]),
     ];
@@ -471,7 +414,7 @@
         cells = detailFields(value, rowName);
       } else if (kind === 'prize') {
         cells = input(rowName('place'), l.place, value.place, {type: 'number', min: 1, required: true})
-          + amountField(rowName('amount'),l.amount,value.amount,{required:true});
+          + pointsField(rowName('amount'),l.points,value.amount,{required:true});
       } else {
         cells = input(rowName('level'), l.level, value.level, {type: 'number', min: 1, required: true})
           + input(rowName('sb'), l.sb, value.sb, {type: 'number', min: 0, required: true})
@@ -502,9 +445,8 @@
         + timeField('time',l.startTime,initial.time)
         + timeField('lateEntry',l.lateTime,cutoff.time)
         + timeField('endTime',l.endTime,end.time)
-        + currencyField(initial)
-        + amountField('pool',l.pool,initial.pool,{required:true})
-        + amountField('cost',l.cost,buyins.cost,{required:true})
+        + pointsField('pool',l.pool,initial.pool,{required:true})
+        + pointsField('cost',l.cost,buyins.cost,{required:true})
         + input('chips', l.chips, buyins.chips, {required: true, placeholder: t('例 30,000','例 30,000','e.g. 30,000')})
         + input('reentries', l.reentries, buyins.reentries, {type: 'number', min: 0, required: true})
         + (initial.status === 'cancelled' ? '' : toggle('preRegistration', l.preRegistration, initial.preRegistration))
@@ -517,14 +459,14 @@
         ['note', t('活動列表備註', '活动列表备注', 'Activity list note'), {}],
       ]), '', {key: 'copy', collapsible: true});
       const displayDetails = section(l.playerDetails, grid(
-        amountField('guarantee',l.guarantee,initial.guarantee || initial.prizeGuarantee)
-        + amountField('overlay',l.overlay,initial.overlay)
+        pointsField('guarantee',l.guarantee,initial.guarantee || initial.prizeGuarantee)
+        + pointsField('overlay',l.overlay,initial.overlay)
         + input('averageStack', l.averageStack, initial.averageStack, {placeholder: '85,000'})
         + input('totalChips', l.totalChips, initial.totalChips, {placeholder: '1.58M'})
       ), '', {key: 'display', collapsible: true});
       const buyinFields = section(l.buyins, grid(
-        amountField('prizePool',l.contribution,buyins.prizePool)
-        + amountField('fee',l.fee,buyins.fee)
+        pointsField('prizePool',l.contribution,buyins.prizePool)
+        + pointsField('fee',l.fee,buyins.fee)
         + input('totalBuyins', l.totalBuyins, buyins.total, {type: 'number', min: 0})
         + input('openingBlinds', l.openingBlinds, buyins.openingBlinds, {placeholder: '100 / 200'})
         + input('closingLevel', l.closingLevel, buyins.closingLevel, {type: 'number', min: 1})
@@ -539,47 +481,6 @@
         + timing + blindFields + buyinFields
         + repeat('prize', initial.prizes ?? [], l.prizes, l.addPrize, '', {key: 'prizes', collapsible: true})
         + publicCopy + displayDetails;
-    }
-
-    function cashFields(initial, mode) {
-      const operating = capability('operate', initial);
-      const canSetCapacity = capability('configure', initial) && mode !== 'operate';
-      const status = statusField(initial.status, ['scheduled', 'open', 'closed'], !operating);
-      const disabled = operating ? '' : ' disabled';
-      const occupied = `<div class="field editor-field" data-field="seated">
-        <label class="field-label" for="editor-seated">${e(l.seated)}${mark(operating)}</label>
-        <div class="editor-stepper">
-          <button class="btn ghost" type="button" data-editor-step="-1" aria-label="${e(t('減少一個座位', '减少一个座位', 'Decrease occupied seats by one'))}"${disabled}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
-          <input id="editor-seated" type="number" inputmode="numeric" name="seated" min="0" value="${e(initial.seated)}" required aria-describedby="error-seated"${disabled}>
-          <button class="btn ghost" type="button" data-editor-step="1" aria-label="${e(t('增加一個座位', '增加一个座位', 'Increase occupied seats by one'))}"${disabled}>${icon('plus')}</button>
-        </div><small class="field-error editor-error" id="error-seated" aria-live="polite" hidden></small>
-      </div>`;
-      const seats = grid(occupied + input('total', l.total, initial.total,
-        {type: 'number', min: 1, required: canSetCapacity, disabled: !canSetCapacity}));
-      const seatSection = section(t('座位', '座位', 'Seats'), seats);
-      if (cashQuick(mode)) {
-        const record = `<div class="editor-record-info"><strong>${e(app.l(initial.title))}</strong><span>${e(initial.blinds)} · ${e(initial.buyin)}</span></div>`;
-        return record + (mode === 'operate' ? section(l.status, grid(status)) : '') + seatSection;
-      }
-      const blinds = money.pair(initial.blinds, /[／/]/);
-      const buyin = money.pair(initial.buyin, /[–—~～至-]/,blinds.currency);
-      return section(l.general, grid(
-        input('title', l.title, editorText(initial.title), {required:true,wide:true})
-        + dateField('date',l.openingDate,initial.date)
-        + timeField('time',l.time,initial.time)
-        + currencyField(initial)
-        + status
-        + amountField('smallBlind',l.sb,blinds.low,{required:true})
-        + amountField('bigBlind',l.bb,blinds.high,{required:true})
-        + amountField('buyinMin',t('最低買入','最低买入','Minimum buy-in'),buyin.low,{required:true})
-        + amountField('buyinMax',t('最高買入','最高买入','Maximum buy-in'),buyin.high,{required:true})
-        + toggle('preRegistration', l.preRegistration, initial.preRegistration)))
-        + seatSection
-        + section(l.copy, copyFields(initial, [
-          ['venue', l.venue, {placeholder: t('留空則沿用俱樂部名稱', '留空则沿用俱乐部名称', 'Defaults to the club name')}],
-          ['address', l.address, {placeholder: t('留空則沿用俱樂部地址', '留空则沿用俱乐部地址', 'Defaults to the club address')}],
-          ['note', l.note, {multiline: true}],
-        ]), '', {collapsible: true});
     }
 
     function clubFields(initial) {
@@ -620,17 +521,14 @@
       return meta + mainCopy + covers(initial) + extraText + articleDetails;
     }
 
-    function sessionCapacity(player) {
-      const cash = app.data.cash.find((row) => row.id === player.eventId);
-      return {seats: cash?.total ?? 9, tables: cash ? 1 : 12};
-    }
+    const tournamentCapacity = {seats: 9, tables: 12};
 
     const seatOccupants = (player, table) => app.data.players.filter((other) => other.id !== player.id
       && other.clubId === player.clubId && other.eventId === player.eventId
       && Number(other.table) === Number(table) && Number(other.seat) > 0);
 
     function seatOptions(player, table) {
-      const {seats} = sessionCapacity(player);
+      const {seats} = tournamentCapacity;
       const occupied = new Map(seatOccupants(player, table).map((item) => [Number(item.seat), item.name]));
       return [['', l.select], ...Array.from({length: seats}, (_, index) => {
         const seat = index + 1;
@@ -640,7 +538,7 @@
 
     function playerFields(initial) {
       const session = eventFor(initial.eventId);
-      const {tables} = sessionCapacity(initial);
+      const {tables} = tournamentCapacity;
       const tableOptions = [['', l.select], ...Array.from({length: tables}, (_, index) => [index + 1, index + 1])];
       const existingSeat = initial.table && initial.seat
         ? t(`第 ${initial.table} 桌，第 ${initial.seat} 座`, `第 ${initial.table} 桌，第 ${initial.seat} 座`, `Table ${initial.table}, seat ${initial.seat}`)
@@ -890,22 +788,6 @@
       return t(`此座位已由 ${owner.name} 占用。`, `此座位已由 ${owner.name} 占用。`, `This seat is occupied by ${owner.name}.`);
     }
 
-    function checkSeats(form) {
-      const seated = form.elements.seated;
-      const total = form.elements.total;
-      if (!total?.value || !seated?.value) return '';
-      return Number(seated.value) > Number(total.value)
-        ? t(`目前有 ${total.value} 席，請輸入 0 至 ${total.value} 人。`, `当前有 ${total.value} 席，请输入 0 至 ${total.value} 人。`, `Capacity is ${total.value}. Enter 0 to ${total.value} occupants.`) : '';
-    }
-
-    function updateSeatStepper(form) {
-      const seated = form.elements.seated;
-      const current = Number(seated.value);
-      const capacity = Number(form.elements.total.value);
-      form.querySelector('[data-editor-step="-1"]').disabled = seated.matches(':disabled') || current <= 0;
-      form.querySelector('[data-editor-step="1"]').disabled = seated.matches(':disabled') || current >= capacity;
-    }
-
     function focusField(control) {
       for (let parent = control.parentElement; parent; parent = parent.parentElement) {
         if (parent.tagName === 'DETAILS') parent.open = true;
@@ -989,14 +871,7 @@
       const raw = Object.fromEntries(new FormData(form));
       const value = (name) => typeof raw[name] === 'string' ? raw[name].trim() : '';
       const number = (name) => Number(value(name));
-      const currency = value('currency');
-      const amount = (name, original) => {
-        const digits = value(name);
-        if (!digits) return '';
-        const old = money.parse(original);
-        if (old.amount === digits && old.currency === currency && /[^\d,.\s]/.test(String(original))) return original;
-        return money.format(digits,currency);
-      };
+      const points = name => value(name).replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
       const copy = (name, previous = initial[name]) => savedText(previous, value(name));
       const cover = () => value('cover');
       const clubDefault = app.data.clubs.find(club => club.id === RiverData.clubId);
@@ -1008,7 +883,7 @@
         const bad = control.validity.badInput || control.validity.rangeUnderflow || control.validity.rangeOverflow || control.validity.stepMismatch;
         if (control.required && !value(control.name)) {
           fail(control.name, l.required);
-        } else if (control.hasAttribute('data-money') && !/^\d*$/.test(control.value) && control.value !== control.defaultValue) {
+        } else if (control.hasAttribute('data-points') && !/^\d*$/.test(control.value)) {
           fail(control.name,numericError);
         } else if (bad) {
           fail(control.name, control.type === 'number' ? l.integer : l.invalid);
@@ -1029,33 +904,6 @@
         updated = {...updated, slides,
           cover: first?.cover ?? '', coverTitle: first?.coverTitle ?? emptyText(), coverMeta: first?.coverMeta ?? emptyText(),
           imageAlt: first?.imageAlt ?? emptyText()};
-      } else if (type === 'cash') {
-        const canOperate = capability('operate', initial);
-        const canSetCapacity = capability('configure', initial) && mode !== 'operate';
-        const seated = canOperate ? number('seated') : initial.seated;
-        const total = canSetCapacity ? number('total') : initial.total;
-        const status = canOperate && mode !== 'seats' ? value('status') : initial.status;
-        if (Number(seated) > Number(total)) {
-          fail(canOperate ? 'seated' : 'total', t('入座人數不可超過總座位。','入座人数不能超过总座位。','Occupied seats cannot exceed capacity.'));
-        }
-        if (!['scheduled','open','closed'].includes(status)) fail('status', l.invalid);
-        updated = {...updated, seated, total, status};
-        if (!cashQuick(mode)) {
-          if (value('bigBlind') && (number('bigBlind') <= 0 || number('smallBlind') > number('bigBlind'))) {
-            fail('bigBlind',t('大盲須大於 0 且不得小於小盲。','大盲须大于 0 且不得小于小盲。','The big blind must be positive and at least the small blind.'));
-          }
-          if (value('buyinMax') && number('buyinMax') < number('buyinMin')) {
-            fail('buyinMax',t('最高買入不得低於最低買入。','最高买入不得低于最低买入。','Maximum buy-in cannot be below minimum buy-in.'));
-          }
-          const pair = (low,high,separator) =>
-            [money.format(value(low),currency),money.format(value(high),currency)].join(separator);
-          updated = {...updated, currency, date: value('date'), time: value('time'),
-            preRegistration: Boolean(raw.preRegistration),
-            title: copy('title'), venue: venue('venue', 'name'), address: venue('address', 'address'), note: copy('note'),
-            blinds: pair('smallBlind','bigBlind',' / '),
-            buyin: pair('buyinMin','buyinMax','–')};
-        }
-        if (['date', 'time', 'status'].some((property) => updated[property] !== initial[property])) delete updated.sourceStatus;
       } else if (type === 'player') {
         const table = value('table') ? number('table') : '';
         const seat = value('seat') ? number('seat') : '';
@@ -1132,7 +980,7 @@
           const place = number(prefix + 'place');
           if (payoutPlaces.has(place)) fail(prefix + 'place', t('請勿重複名次。', '请勿重复名次。', 'Enter each place once.'));
           payoutPlaces.add(place);
-          return {place, amount: amount(prefix+'amount',initial.prizes?.[row.dataset.editorPrize]?.amount)};
+          return {place, amount: points(prefix+'amount')};
         });
         const closingLevel = number('closingLevel') || blinds.at(-1)?.level || '';
         const cutoffLevel = blinds.find((row) => row.level === closingLevel);
@@ -1149,8 +997,8 @@
         const originalCutoff = initial.blinds?.find((row) => String(row.level) === String(initial.buyins?.closingLevel));
         const buyins = {
           ...initial.buyins,
-          cost: amount('cost',initial.buyins?.cost), prizePool: amount('prizePool',initial.buyins?.prizePool),
-          fee: amount('fee',initial.buyins?.fee), chips: value('chips'),
+          cost: points('cost'), prizePool: points('prizePool'),
+          fee: points('fee'), chips: value('chips'),
           reentries: number('reentries'), closingLevel,
           total: value('totalBuyins') ? number('totalBuyins') : undefined,
           openingBlinds: entryBlinds('openingBlinds', blinds[0], initial.blinds?.[0]),
@@ -1158,25 +1006,23 @@
           closingAfterBreak: Boolean(raw.closingAfterBreak),
         };
         const previousGuarantee = initial.guarantee || initial.prizeGuarantee || '';
-        const guarantee = amount('guarantee',previousGuarantee);
-        const pool = amount('pool',initial.pool);
+        const guarantee = points('guarantee');
+        const pool = points('pool');
         const timingChanged = date !== initial.date || lateEntry !== initial.lateEntry || String(closingLevel) !== String(initial.buyins?.closingLevel ?? '')
           || buyins.closingBlinds !== (initial.buyins?.closingBlinds ?? '') || buyins.closingAfterBreak !== Boolean(initial.buyins?.closingAfterBreak);
         const endChanged = endDate !== previousEnd.date || endTime !== previousEnd.time;
         const scheduleChanged = date !== initial.date || time !== initial.time || lateEntry !== initial.lateEntry;
-        updated = {...updated, currency, date, time, lateEntry, endDate, endTime,
-          pool: pool && /\bGTD\b/i.test(initial.pool) && !/\bGTD\b/i.test(pool) ? pool+' GTD' : pool, title: copy('title'),
+        updated = {...updated, date, time, lateEntry, endDate, endTime,
+          pool, title: copy('title'),
           venue: venue('venue', 'name'), address: venue('address', 'address'), info: copy('info'), rules: copy('rules'), note: copy('note'),
-          status: initial.status, preRegistration: initial.status === 'cancelled' ? initial.preRegistration : Boolean(raw.preRegistration), overlay: amount('overlay',initial.overlay),
+          status: initial.status, preRegistration: initial.status === 'cancelled' ? initial.preRegistration : Boolean(raw.preRegistration), overlay: points('overlay'),
           averageStack: value('averageStack'), totalChips: value('totalChips'), buyins, prizes, blinds};
         if (timingChanged) delete updated.lateEntryLabel;
         if (scheduleChanged || endChanged) delete updated.sourceStatus;
         if (buyins.cost !== initial.buyins?.cost) delete updated.buyinLabel;
         if (guarantee !== previousGuarantee) {
-          updated.guarantee = guarantee ? guarantee+' GTD' : '';
+          updated.guarantee = guarantee;
           updated.prizeGuarantee = guarantee;
-        } else if (initial.prizeGuarantee && money.parse(initial.prizeGuarantee).currency !== currency) {
-          updated.prizeGuarantee = money.format(money.parse(initial.prizeGuarantee).amount,currency);
         }
         if (!blindRows.length && !firstError) firstError = form.querySelector('[data-editor="add-blind"]');
       }
@@ -1194,7 +1040,6 @@
       bindDeadline(form, initial);
       if (type === 'club') bindClubSlides(form, dialog, initial);
       else bindCoverUpload(form, dialog);
-      if (type === 'cash') updateSeatStepper(form);
       const keys = Object.fromEntries(['blind', 'prize', 'detail'].map((kind) => [kind, form.querySelectorAll(`[data-editor-${kind}]`).length]));
       form.addEventListener('click', (event) => {
         const shortcut = event.target.closest('[data-editor-jump]');
@@ -1205,14 +1050,6 @@
           section.style.scrollMarginBlockStart = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 'px' : '0px';
           section.querySelector('h3').focus({preventScroll: true});
           section.scrollIntoView({block: 'start'});
-        }
-        const step = event.target.closest('[data-editor-step]');
-        if (step && !step.disabled && capability('operate', initial)) {
-          const {seated, total} = form.elements;
-          const proposed = Number(seated.value) + Number(step.dataset.editorStep);
-          seated.value = Math.max(0, Math.min(Number(total.value), proposed));
-          errorAt(form, 'seated');
-          updateSeatStepper(form);
         }
         const remove = event.target.closest('[data-editor-remove]');
         if (remove && !remove.disabled) {
@@ -1233,37 +1070,30 @@
           const defaults = {prize: {place: next, amount: ''}, blind: {level: next, sb: '', bb: '', ante: 0, minutes: 15}, detail: {}};
           const value = defaults[kind];
           list.insertAdjacentHTML('beforeend', rowFields(kind, value, keys[kind]++));
-          if (kind === 'prize') syncUnits(form);
           form.querySelector(`[data-editor-repeat-error="${kind}"]`).hidden = true;
           list.lastElementChild?.querySelector('input')?.focus();
         }
       });
       form.addEventListener('beforeinput',event => {
         const field = event.target;
-        if (!field.hasAttribute('data-money')) return;
+        if (!field.hasAttribute('data-points')) return;
         if (event.data && /\D/.test(event.data) && event.cancelable) {
           event.preventDefault();
           errorAt(form,field.name,numericError);
         }
       });
       form.addEventListener('input', ({target}) => {
-        if (target.hasAttribute('data-money')) {
+        if (target.hasAttribute('data-points')) {
           if (/\D/.test(target.value)) {
-            target.value = target.dataset.lastAmount ?? target.defaultValue;
+            target.value = target.dataset.lastPoints ?? target.defaultValue;
             errorAt(form,target.name,numericError);
             return;
           }
-          target.dataset.lastAmount = target.value;
+          target.dataset.lastPoints = target.value;
         }
         if (target.name) errorAt(form, target.name);
-        if (type === 'cash' && ['seated', 'total'].includes(target.name)) {
-          const fieldName = form.elements.seated.disabled ? 'total' : 'seated';
-          errorAt(form, fieldName, checkSeats(form));
-          updateSeatStepper(form);
-        }
       });
       form.addEventListener('change', ({target}) => {
-        if (target.name === 'currency') syncUnits(form);
         if (target.name === 'audience') refreshAudience(form);
         if (type === 'player' && ['table', 'seat'].includes(target.name)) {
           if (target.name === 'table') {
@@ -1279,21 +1109,8 @@
     }
 
 
-    function permitsCashUpdate(previous, record, mode) {
-      if (!Number.isInteger(record.seated) || record.seated < 0 || !Number.isInteger(record.total) ||
-          record.total < 1 || record.seated > record.total || !['scheduled','open','closed'].includes(record.status)) return false;
-      if (!previous) return capability('operate', record) || (record.seated === 0 && record.status === 'scheduled');
-      const canOperate = capability('operate', previous) && capability('operate', record);
-      if (!canOperate && (record.seated !== previous.seated || record.status !== previous.status)) return false;
-      if (!cashQuick(mode)) return true;
-      const allowed = mode === 'operate' ? ['seated','status','sourceStatus'] : ['seated'];
-      if (mode === 'seats' && capability('configure', previous)) allowed.push('total');
-      return Object.keys({...previous,...record}).every((key) => allowed.includes(key) || Object.is(previous[key], record[key]));
-    }
-
     async function persist(type, record, actions, {create = false, mode = '', expected, termsApproved = false} = {}) {
       if (!canUseMode(type, record, mode)) return false;
-      if (type === 'cash' && create && cashQuick(mode)) return false;
       if (type === 'club' && create) return false;
       if (type !== 'club' && !app.data.clubs.some(club => club.id === record.clubId)) return false;
       const key = records[type];
@@ -1307,7 +1124,6 @@
         return false;
       }
       if (previous && !canWrite(type, previous, mode)) return false;
-      if (type === 'cash' && !permitsCashUpdate(previous, record, mode)) return false;
       if (type === 'tournament' && previous) {
         if (record.status !== previous.status) return false;
         if ((liveTermsLocked(previous) || liveTermsLocked(record)) && changedTerms(previous, record)) return false;
@@ -1348,13 +1164,13 @@
       let description;
       let actionLabel;
       let result;
-      if (operation === 'publish' && ['tournament','cash','content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
+      if (operation === 'publish' && ['tournament','content'].includes(type) && record.kind !== 'notification' && record.publication !== 'published') {
         title = t('確認發布', '确认发布', 'Confirm publication');
         description = t(`發布「${itemName}」後，玩家可在俱樂部頁看到這項內容。`, `发布“${itemName}”后，玩家可在俱乐部页面看到这项内容。`, `Publish “${itemName}” to make it visible on the club page.`);
         actionLabel = l.publish;
         result = t('已發布，玩家端列表已更新。', '已发布，玩家端列表已更新。', 'Published. The player listing is up to date.');
         patch = {publication: 'published'};
-      } else if (operation === 'unpublish' && ['tournament','cash','content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
+      } else if (operation === 'unpublish' && ['tournament','content'].includes(type) && record.publication === 'published' && record.status !== 'cancelled') {
         title = t('確認下架', '确认下架', 'Confirm unpublishing');
         description = t(`下架「${itemName}」後，俱樂部的玩家端列表會移除此內容。`, `下架“${itemName}”后，俱乐部的玩家端列表会移除此内容。`, `Unpublish “${itemName}” to remove it from the player listing.`);
         actionLabel = l.unpublish;
@@ -1379,8 +1195,8 @@
         return;
       }
       const termsApproved = needsTermConfirmation(type, current, record);
-      if (termsApproved) description += t(' 此操作也會儲存金額或賽制的變更。',
-        ' 此操作也会保存金额或赛制的变更。', ' This also saves changes to amounts or tournament terms.');
+      if (termsApproved) description += t(' 此操作也會儲存積分或賽制的變更。',
+        ' 此操作也会保存积分或赛制的变更。', ' This also saves changes to points or tournament terms.');
       const confirmation = app.confirm({title, text: description, action: actionLabel, danger: operation === 'unpublish'}, async () => {
         if (!await persist(type, {...record, ...patch}, [operation], {expected: current, termsApproved})) return;
         if (fromDrawer || operation === 'send') open(type, id);
@@ -1418,28 +1234,20 @@
       const venue = facts([[l.venue,app.l(item.venue)], [l.address, app.l(item.address)]]);
       const entry = [t('預先登記','预先登记','Pre-registration'),item.publication === 'published' && app.registrationOpen(item)
         ? t('開放中','开放中','Open') : t('未開放','未开放','Closed')];
-      if (type === 'cash') {
-        return facts([[l.openingDate, `${item.date} ${item.time}`], entry, [l.blinds,item.blinds], [l.range,item.buyin],
-          [l.seated,item.seated], [l.total,item.total]]) + venue + prose(l.note,'note');
-      }
       const cutoff = cutoffFields(item);
       const end = app.endFields(item);
       const buyin = item.buyins || {};
-      const formatted = value => {
-        const {amount,currency} = money.parse(value,item.currency || 'HKD');
-        return amount ? money.format(amount,currency) : value;
-      };
       const schedule = facts([[l.startTime,`${item.date} ${item.time}`], [l.lateTime,`${cutoff.date} ${cutoff.time}`],
-        [l.endTime,`${end.date} ${end.time}`], entry, [l.buyins,formatted(buyin.cost)], [l.pool,formatted(item.pool)], [l.chips,buyin.chips],
+        [l.endTime,`${end.date} ${end.time}`], entry, [l.cost,buyin.cost], [l.pool,item.pool], [l.chips,buyin.chips],
         [l.reentries,buyin.reentries]]);
-      const extra = facts([[l.contribution,formatted(buyin.prizePool)], [l.fee,formatted(buyin.fee)], [l.openingBlinds,buyin.openingBlinds],
+      const extra = facts([[l.contribution,buyin.prizePool], [l.fee,buyin.fee], [l.openingBlinds,buyin.openingBlinds],
         [l.closingLevel,buyin.closingLevel], [l.closingBlinds,buyin.closingBlinds], [l.totalBuyins,buyin.total],
-        [l.closingAfterBreak,buyin.closingAfterBreak ? t('是','是','Yes') : t('否','否','No')], [currencyLabel,item.currency],
-        [l.guarantee,formatted(item.guarantee || item.prizeGuarantee)], [l.overlay,formatted(item.overlay)], [l.averageStack,item.averageStack], [l.totalChips,item.totalChips]]);
+        [l.closingAfterBreak,buyin.closingAfterBreak ? t('是','是','Yes') : t('否','否','No')],
+        [l.guarantee,item.guarantee || item.prizeGuarantee], [l.overlay,item.overlay], [l.averageStack,item.averageStack], [l.totalChips,item.totalChips]]);
       return schedule + table(l.structure,[l.level,l.sb,l.bb,l.ante,l.minutes],item.blinds?.map(row =>
         [row.level,row.sb,row.bb,row.ante,row.minutes])) +
-        table(l.prizes,[l.place,l.amount],item.prizes?.map(row => [row.place,formatted(row.amount)])) +
-        section(t('費用與賽事數據','费用与赛事数据','Fees and statistics'),extra,'',{collapsible:true}) +
+        table(l.prizes,[l.place,l.points],item.prizes?.map(row => [row.place,row.amount])) +
+        section(t('參賽積分與賽事數據','参赛积分与赛事数据','Entry points and statistics'),extra,'',{collapsible:true}) +
         section(l.venue, venue, '', {collapsible:true}) + prose(l.info,'info') + prose(l.rules,'rules') + prose(l.note,'note');
     }
 
@@ -1447,11 +1255,10 @@
       if (!app.canEdit(type) || (type === 'club' && id !== RiverData.clubId)) return;
       const source = app.data[records[type]]?.find((entry) => entry.id === id);
       if (id && !source) return;
-      if (type === 'cash' && !source && cashQuick(mode)) return;
       const historical = historicalRecord(type, source);
-      const duplicating = ['tournament','cash'].includes(type) && mode === 'duplicate';
+      const duplicating = type === 'tournament' && mode === 'duplicate';
       if (duplicating && (!source || !canWrite(type, source, mode))) return;
-      const working = duplicating ? (type === 'cash' ? duplicateCash(app,source) : duplicateTournament(app,source))
+      const working = duplicating ? duplicateTournament(app,source)
         : source ?? template(app,type,mode);
       const readonly = !canWrite(type, working, mode);
       if ((!source || duplicating) && readonly) return;
@@ -1462,7 +1269,6 @@
       const newRecord = !initial.id;
       const headings = {
         tournament: () => tournamentFields(initial),
-        cash: () => cashFields(initial, mode),
         club: () => clubFields(initial),
         player: () => playerFields(initial),
         content: () => contentFields(initial),
@@ -1470,11 +1276,8 @@
       if (!headings[type]) return;
 
       let heading = newRecord ? t(`新增${name}`, `新增${name}`, `New ${name.toLowerCase()}`) : t(`編輯${name}`, `编辑${name}`, `Edit ${name.toLowerCase()}`);
-      if (duplicating) heading = type === 'cash' ? t('複製現金桌場次','复制现金桌场次','Duplicate cash session')
-        : t('複製賽事', '复制赛事', 'Duplicate tournament');
+      if (duplicating) heading = t('複製賽事', '复制赛事', 'Duplicate tournament');
       if (type === 'club' && !app.can('manage',initial.id)) heading = app.status('editClubSlides');
-      if (mode === 'seats') heading = t('更新座位', '更新座位', 'Update seats');
-      if (mode === 'operate') heading = t('現金桌營運', '现金桌运营', 'Cash table operations');
       if (type === 'player') heading = initial.status === 'checkedIn' ? l.changeSeat : l.checkIn;
       if (initial.publication === 'sent') heading = t('通知送出結果', '通知发送结果', 'Notification result');
       if (historical) heading = type === 'player' ? t('報到紀錄', '签到记录', 'Check-in record')
@@ -1484,15 +1287,14 @@
       const subtitle = [
         itemName,
         duplicating ? t(`原場次 ${source.date} ${source.time}`, `原场次 ${source.date} ${source.time}`, `Original session ${source.date} ${source.time}`) : '',
-        !newRecord && !historical && ['tournament','cash'].includes(type) ? app.status(app.eventStatus(initial)) : '',
+        !newRecord && !historical && type === 'tournament' ? app.status(app.eventStatus(initial)) : '',
         !newRecord && initial.publication ? app.status(initial.publication) : '',
       ].filter(Boolean).join('  ·  ');
-      const lifecycle = ['tournament','cash','content'].includes(type) && !cashQuick(mode);
+      const lifecycle = ['tournament','content'].includes(type);
       const lockTerms = type === 'tournament' && !readonly && liveTermsLocked(initial);
       const notice = historical ? historicalNotice
         : readonly && initial.publication !== 'sent' ? roleNotice
-          : lockTerms ? liveNotice
-            : type === 'cash' && !capability('operate', initial) ? cashConfigureNotice : '';
+          : lockTerms ? liveNotice : '';
       if (readonly) {
         const dialog = app.drawer({
           title:heading, subtitle,
@@ -1540,7 +1342,6 @@
         }
       }
       RiverRichText.bind(form,initial,app);
-      syncUnits(form);
       bind(form, dialog, initial, type);
       const snapshot = () => new URLSearchParams(new FormData(form)).toString();
       const baseline = snapshot();
@@ -1590,7 +1391,7 @@
         const logs = [];
         const playerChange = type === 'player' && (String(updated.table) !== String(initial.table) || String(updated.seat) !== String(initial.seat));
         if (type === 'player' && initial.status !== 'checkedIn') logs.push('checkIn');
-        if (playerChange || (type === 'cash' && !newRecord && (updated.seated !== initial.seated || updated.total !== initial.total))) logs.push('seat');
+        if (playerChange) logs.push('seat');
         const expected = newRecord ? undefined : current;
         async function write(termsApproved = false) {
           if (!form.isConnected || !dialog.open || form.dataset.saving) return false;
@@ -1601,7 +1402,7 @@
           if (type === 'player') {
             app.closeDrawer();
           } else {
-            open(type, updated.id, cashQuick(mode) ? mode : '');
+            open(type, updated.id);
           }
           let status = lifecycle && updated.publication === 'draft' ? l.draftSaved : l.saved;
           if (logs.includes('checkIn')) status = t('報到已確認。', '签到已确认。', 'Player checked in.');
@@ -1611,8 +1412,8 @@
         }
         if (!newRecord && needsTermConfirmation(type, current, updated)) {
           app.confirm({
-            title:t('確認更改賽事金額或賽制', '确认更改赛事金额或赛制', 'Confirm tournament terms changes'),
-            text:t('你已修改賽事時間、金額或賽制。請在儲存前確認變更。', '你已修改赛事时间、金额或赛制。请在保存前确认变更。', 'You changed the tournament timing, amounts, or terms. Review these changes before saving.'),
+            title:t('確認更改賽事積分或賽制', '确认更改赛事积分或赛制', 'Confirm tournament terms changes'),
+            text:t('你已修改賽事時間、積分或賽制。請在儲存前確認變更。', '你已修改赛事时间、积分或赛制。请在保存前确认变更。', 'You changed the tournament timing, points, or terms. Review these changes before saving.'),
             action:t('確認儲存', '确认保存', 'Confirm save'),
           }, () => write(true));
           return false;

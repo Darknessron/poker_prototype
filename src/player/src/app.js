@@ -22,11 +22,11 @@
   const showClubShortcuts = false;
   const clubPanels = ['cash', 'events', 'history', 'info'];
   const articleParents = new Map();
-  const scheduleTabs = [['cash', '現金桌'], ['events', '賽事'], ['history', '歷史']];
+  const scheduleTabs = [['cash', '積分桌'], ['events', '賽事'], ['history', '歷史']];
   const eventTabs = [
     ['overview', '資訊'],
     ['players', '玩家'],
-    ['participation', '買入'],
+    ['participation', '參賽設定'],
     ['standings', '獎項'],
     ['format', '盲注'],
   ];
@@ -123,7 +123,14 @@
     }
   }
 
+  // Point values are stored as text in the demo, including blinds, ranges and guarantees.
+  const pointValue = /^([\d,.]+(?: ?[\/–] ?[\d,.]+)?) pts( GTD)?$/;
   function translate(source, locale) {
+    const points = pointValue.exec(source);
+    if (points && locale !== 'en') {
+      const prefix = points[2] ? translate('GTD', locale) + ' ' : '';
+      return prefix + points[1] + ' ' + translate('積分', locale);
+    }
     return uiTranslations[locale]?.[source] ?? contentTranslations[locale]?.[source] ?? String(source);
   }
 
@@ -193,14 +200,15 @@
     })[character]);
   }
 
-  function moneyText(value) {
-    const display = t(value).replace(/([\d,.]+)(K)?\s*HKD\b/gi, (_, digits, unit) => {
-      const amount = Number(digits.replaceAll(',', '')) * (unit ? 1000 : 1);
-      return 'HK$' + amount.toLocaleString('en-HK');
-    }).replace(/\bGTD\b/g, t('GTD'));
-    return display.split(/((?:HK|A)?\$\s*\d[\d,.]*[KMB]?|\d[\d,.]*[KMB]?\s+(?:HKD|AUD)\b)/gi)
-      .map((part, index) => index % 2 ? `<span class="money-value rr-amount">${escapeHtml(part)}</span>` : escapeHtml(part))
-      .join('');
+  function detailValue(value) {
+    const text = localized(value);
+    return pointValue.test(value) ? '<span class="points-value rr-amount">' + text + '</span>' : text;
+  }
+
+  // Only mark amounts in escaped article and event copy, leaving dates and chip counts alone.
+  function copyWithPoints(source) {
+    return localized(source).replace(/\d[\d,]*(?:\s*[/–]\s*\d[\d,]*)?\s*(?:pts(?: GTD)?\b|points?\b|積分|积分)/gi,
+      '<span class="inline-points">$&</span>');
   }
 
   function icon(name, className = 'icon') {
@@ -236,7 +244,6 @@
   function sessionName(item) {
     return escapeHtml(t(item.title)
       .replace(/^(?:Cheung Sha Wan |長沙灣|长沙湾)/i, '')
-      .replace(/\s*(?:[·|｜]\s*|[（(])(?:(?:保證獎池|保证奖池|保底奖池)\s*)?HK\$[\d,.]+(?: GTD)?[）)]?$/i, '')
       .replace(/\s*[（(](?:已取消|Cancelled)[）)]$/i, '').trim());
   }
 
@@ -266,15 +273,15 @@
     const open = state === 'open';
     const link = `#event/${escapeHtml(item.id)}${past && !cancelled ? '/standings' : ''}`;
     const glyph = cancelled ? 'close' : past ? 'trophy' : cash ? 'cash-table' : open ? 'clock' : 'hourglass';
-    const badge = cash ? figure.value : source.buyin;
-    let summary = figure.value ? `${localized(figure.label)} ${moneyText(figure.value)}` : '';
+    const badge = cash ? figure.value?.replace(' / ', '/') : source.buyin;
+    let summary = figure.value ? `${localized(figure.label)} ${detailValue(figure.value)}` : '';
     if (cancelled) {
       summary = '';
     } else if (past) {
       const players = count ? localized('{n} 人參賽', {n: count}) : localized('活動已結束');
       summary = [players, summary].filter(Boolean).join(' · ');
     } else if (cash) {
-      summary = source.buyin ? `${localized('買入範圍')} ${moneyText(source.buyin)}` : '';
+      summary = source.buyin ? `${localized('入桌積分範圍')} ${detailValue(source.buyin)}` : '';
     }
     return `<article class="schedule-entry${past || cancelled ? ' history-entry' : ''}" data-registration-state="${state}">
       <a class="schedule-entry-main" data-route href="${link}">
@@ -284,7 +291,7 @@
           <time>${escapeHtml(eventTime(item))}</time>
           ${cash && state !== 'full' ? `<strong class="available-seats">${escapeHtml(availableSeats(item))}</strong>` : ''}
         </span>
-        ${badge ? `<span class="schedule-badge"><span class="sr-only">${localized(cash ? figure.label : 'Buy-in')} </span>${moneyText(badge)}</span>` : ''}
+        ${badge ? `<span class="schedule-badge"><span class="sr-only">${localized(cash ? figure.label : '參賽積分')} </span>${detailValue(badge)}</span>` : ''}
       </a>
       <div class="schedule-entry-footer">
         <span>${summary}</span>
@@ -306,9 +313,17 @@
   function clubCover(club) {
     const coverClass = 'club-cover club-cover--' + escapeHtml(club.id);
     const featured = eventById.get(club.featuredEventId);
-    const text = value => typeof value === 'object' && value
-      ? value[language === 'zh-Hant-TW' ? 'zh-Hant' : language] || value['zh-Hant'] || value.en || ''
-      : t(value || '');
+    function text(value) {
+      const caption = typeof value === 'object' && value
+        ? value[language === 'zh-Hant-TW' ? 'zh-Hant' : language] || value['zh-Hant'] || value.en || ''
+        : t(value || '');
+      // Older IndexedDB covers may still carry these stock captions. Leave custom text untouched.
+      if (/^HK\$10 \/ HK\$20$/.test(caption)) return t('10 / 20 pts');
+      if (/^(Cheung Sha Wan Cash Tables|長沙灣現金桌|长沙湾现金桌)$/.test(caption)) return t('Cheung Sha Wan Points Tables');
+      if (/^(長沙灣神秘賞金賽|长沙湾神秘赏金赛)$/.test(caption)) return t('Cheung Sha Wan Mystery Bounty');
+      if (/^(週日神秘賞金賽|周日神秘赏金赛)$/.test(caption)) return caption.replace('賞金', '獎勵').replace('赏金', '奖励');
+      return caption;
+    }
     const captions = RiverSlides.items(club).some(slide =>
       text(slide.coverTitle) || text(slide.coverMeta) || (slide.featured && featured?.source?.guarantee));
     return RiverSlides.render(club, slide => {
@@ -319,7 +334,7 @@
       const caption = title || guarantee || meta;
       const builtIn = caption && slide.image && !slide.cover;
       if (builtIn) {
-        const category = slide.href?.endsWith('/cash') ? '現金桌' : slide.href?.startsWith('#event/') ? '賽事' : '';
+        const category = slide.href?.endsWith('/cash') ? '積分桌' : slide.href?.startsWith('#event/') ? '賽事' : '';
         return `<div class="${coverClass} vellum-card home-feature">
           <img class="feature-background" src="${slideImage(slide)}" alt="" draggable="false">
           <div class="feature-header">
@@ -331,7 +346,7 @@
               ${category ? `<small>${localized(category)}</small>` : ''}
               <strong>${headline}</strong>
             </span>
-            ${guarantee ? `<span class="feature-prize">${moneyText(guarantee)}</span>` : ''}
+            ${guarantee ? `<span class="feature-prize">${detailValue(guarantee)}</span>` : ''}
           </div>
         </div>`;
       }
@@ -339,15 +354,15 @@
         <img class="club-cover-art" src="${slideImage(slide)}" width="1200" height="488" draggable="false" alt="${escapeHtml(text(slide.imageAlt) || title || t(club.name))}">
         ${caption ? `<span class="club-cover-copy">
           ${headline ? `<strong class="club-cover-title">${headline}</strong>` : ''}
-          ${guarantee ? `<span class="club-cover-prize">${moneyText(guarantee)}</span>` : ''}
+          ${guarantee ? `<span class="club-cover-prize">${detailValue(guarantee)}</span>` : ''}
           ${meta ? `<span class="club-cover-meta">${escapeHtml(meta)}</span>` : ''}
         </span>` : ''}
       </div>`;
     }, {lang:language, name:t(club.name), scope:'club'});
   }
 
-  const categoryNames = { Announcement: '公告', Cash: '現金桌', Tournaments: '賽事', Event: '活動' };
-  const compactCategories = { Announcement: 'Club', Cash: 'Cash', Tournaments: 'Events', Event: 'Social' };
+  const categoryNames = { Announcement: '公告', Cash: '積分桌', Tournaments: '賽事', Event: '活動' };
+  const compactCategories = { Announcement: 'Club', Cash: 'Tables', Tournaments: 'Events', Event: 'Social' };
   let feedQuery = '';
 
 
@@ -575,9 +590,9 @@
         const size = group('size', '牌桌人數', values('size').map(v => [v, t('{n} 人桌', {n:v})]), true);
         const space = group('space', '可用座位', values('space').map(v => [v, t(v === 'available' ? '尚有空位' : '滿桌')]), true);
         rows.push(`<div class="filter-table-options">${size}${space}</div>`);
-        rows.push(group('blinds', '盲注', values('blinds').map(v => [v, v.replaceAll(' ', '')])));
+        rows.push(group('blinds', '盲注', values('blinds').map(v => [v, t(v).replaceAll(' / ', '/')])));
       } else {
-        rows.push(group('buyin', '買入費用', values('buyin').sort((a,b) => a.localeCompare(b, 'en', {numeric:true})).map(v => [v,v])));
+        rows.push(group('buyin', '參賽積分', values('buyin').sort((a,b) => a.localeCompare(b, 'en', {numeric:true})).map(v => [v,t(v)])));
         rows.push(panel === 'history'
           ? group('status', '場次狀態', [['ended', t('已結束')], ['cancelled', t('已取消')]], true)
           : group('registration', '場次狀態', [['open', t('開放預先登記')]], true));
@@ -667,7 +682,7 @@
       (past ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)) || (a.time ?? '').localeCompare(b.time ?? ''));
     const dateLabel = (item) => formatDate(item.date, { month: language === 'en' ? 'short' : 'numeric', day: 'numeric' });
     const dayHeading = date => formatDate(date, {month:language === 'en' ? 'short' : 'numeric', day:'numeric', weekday:'short'});
-    const searchLabel = cash ? '搜尋現金桌' : past ? '搜尋歷史賽事' : '搜尋賽事';
+    const searchLabel = cash ? '搜尋積分桌' : past ? '搜尋歷史賽事' : '搜尋賽事';
     const search = setupSearchTools(toolbar, searchLabel, route, scheduleQueries.get(route) ?? '');
     const searchText = new Map(orderedItems.map((item) => {
       const location = clubs.find(({ id }) => id === item.clubId)?.location ?? '';
@@ -675,7 +690,7 @@
       const terms = [numericDate(item.date), dateLabel(item), dayHeading(item.date), `${Number(item.month)}/${Number(item.day)}`, ...translations];
       if (cash) {
         const { blinds = '', note = '' } = item.source ?? {};
-        terms.push(blinds, blinds.replace(/(?:HK|A)?\$|\s/g, ''), ...Object.keys(languages).map((locale) => translate(note, locale)));
+        terms.push(blinds, t(blinds), blinds.replace(/\s/g, ''), ...Object.keys(languages).map((locale) => translate(note, locale)));
       }
       return [item.id, normalizeSearch(terms.join(' '))];
     }));
@@ -701,7 +716,7 @@
           </h3>
           ${dayItems.map((entry) => eventCard(entry, past)).join('')}
         </section>`;
-      }).join('') : `<p class="empty-state" role="status">${localized(cash ? '沒有符合條件的現金桌。' : '沒有符合條件的賽事。')}
+      }).join('') : `<p class="empty-state" role="status">${localized(cash ? '沒有符合條件的積分桌。' : '沒有符合條件的賽事。')}
         <button type="button" class="search-reset" data-clear-search>${localized('清除條件')}</button></p>`;
     };
     search.addEventListener('input', () => {
@@ -809,25 +824,25 @@
         <img class="club-article-image" src="${imageUrl(article.image)}" alt="${localized(article.imageAlt)}" width="352" height="264" loading="lazy">
         ${article.poster ? `<div class="news-poster-copy" aria-hidden="true">
           <span>${localized(article.poster[0])}</span>
-          <strong>${localized(article.poster[1])}</strong>
+          <strong${pointValue.test(article.poster[1]) ? ' class="poster-points"' : ''}>${localized(article.poster[1])}</strong>
           <span>${localized(article.poster[2])}</span>
         </div>` : ''}
       </div>` : ''}
       <div class="club-article-copy">
         ${article.bodyHeading ? `<strong>${localized(article.bodyHeading)}</strong>` : ''}
-        ${(article.body ?? []).map((paragraph) => `<p>${localized(paragraph)}</p>`).join('')}
+        ${(article.body ?? []).map((paragraph) => `<p>${copyWithPoints(paragraph)}</p>`).join('')}
         ${article.details?.length ? eventFactList(article.details) : ''}
       </div>
       ${related.map(item => `<a class="story-session" data-route href="#event/${escapeHtml(item.id)}">
         <time>${escapeHtml(eventTime(item))}</time>${sessionName(item)}${icon('chevron')}
       </a>`).join('')}
-      ${article.category === 'Cash' ? `<a class="story-session" data-route href="#club/${escapeHtml(article.clubId)}/cash">${localized('現金桌場次')}${icon('chevron')}</a>` : ''}
+      ${article.category === 'Cash' ? `<a class="story-session" data-route href="#club/${escapeHtml(article.clubId)}/cash">${localized('積分桌場次')}${icon('chevron')}</a>` : ''}
     </article>`;
   }
 
   function eventFactList(facts) {
     return `<dl>
-      ${facts.map(([label, value]) => `<div class="event-detail-row"><dt>${localized(label)}</dt><dd>${moneyText(value)}</dd></div>`).join('')}
+      ${facts.map(([label, value]) => `<div class="event-detail-row"><dt>${localized(label)}</dt><dd>${detailValue(value)}</dd></div>`).join('')}
     </dl>`;
   }
 
@@ -835,7 +850,7 @@
     return `<dl class="${className}">${facts.map(([label, value, symbol, note]) => `
       <div class="buyins-row">
         <dt class="buyins-label">${symbol ? icon(symbol) : ''}<span>${localized(label)}${note ? `<small>${localized(note)}</small>` : ''}</span></dt>
-        <dd class="buyins-value">${moneyText(value)}</dd>
+        <dd class="buyins-value">${detailValue(value)}</dd>
       </div>`).join('')}</dl>`;
   }
 
@@ -846,14 +861,13 @@
     const cost = Number(recordedCost?.[0].replaceAll(',', '') ?? 150);
     const fee = Math.round(cost * 20) / 100;
     const total = past ? source.players?.split('/').at(-1)?.trim() : undefined;
-    const numbers = new Intl.NumberFormat('en-HK');
-    const amount = (value) => `${numbers.format(value)} HKD`;
+    const { formatPoints } = eventPanels;
     return {
       reentries: template?.reentries ?? 1,
       chips: source.chips ?? template?.chips ?? '30K',
-      cost: amount(cost),
-      prizePool: amount(cost - fee),
-      fee: amount(fee),
+      cost: formatPoints(cost),
+      prizePool: formatPoints(cost - fee),
+      fee: formatPoints(fee),
       total,
       ...eventPanels.entryWindow(item),
     };
@@ -861,24 +875,24 @@
 
   function renderBuyins(buyins) {
     return `<section class="buyins-card" aria-labelledby="event-buyins-title">
-      <h2 class="sr-only" id="event-buyins-title">${localized('買入')}</h2>
+      <h2 class="sr-only" id="event-buyins-title">${localized('參賽設定')}</h2>
       ${buyinsFacts('buyins-meta', [
-        ['籌碼', buyins.chips, 'buyin-chip'],
+        ['起始籌碼', buyins.chips, 'buyin-chip'],
         ['重新入場上限', buyins.reentries, 'buyin-reentry'],
       ])}
       <section class="buyins-entry" aria-labelledby="event-buyins-entry">
         <h3 class="sr-only" id="event-buyins-entry">${localized(buyins.reentries ? '入場與重新入場' : '入場')}</h3>
         ${buyins.prizePool && buyins.fee ? `<details class="buyins-cost">
           <summary>
-            <span class="buyins-label">${icon('buyin-payment')}${localized('費用')}</span>
-            <span class="buyins-value">${moneyText(buyins.cost)}${icon('chevron')}</span>
+            <span class="buyins-label">${icon('buyin-chip')}${localized('參賽積分')}</span>
+            <span class="buyins-value">${detailValue(buyins.cost)}${icon('chevron')}</span>
           </summary>
           ${buyinsFacts('buyins-breakdown', [
-            ['計入獎池', buyins.prizePool],
-            ['手續費', buyins.fee, null, '包含工作人員支出'],
+            ['計入獎池的積分', buyins.prizePool],
+            ['服務積分', buyins.fee],
           ])}
-        </details>` : buyinsFacts('buyins-stack', [['費用', buyins.cost, 'buyin-payment']])}
-        ${buyins.total != null ? buyinsFacts('buyins-count', [['總買入次數', buyins.total, 'buyin-payment']]) : ''}
+        </details>` : buyinsFacts('buyins-stack', [['參賽積分', buyins.cost, 'buyin-chip']])}
+        ${buyins.total != null ? buyinsFacts('buyins-count', [['總入場次數', buyins.total, 'buyin-chip']]) : ''}
       </section>
     </section>
     <section class="buyins-card">
@@ -953,7 +967,7 @@
     return `<dl class="event-main-stats">${rows.map(([label, value]) => `
       <div class="event-main-row">
         <dt class="event-main-label">${localized(label)}</dt>
-        <dd class="event-main-value">${moneyText(value)}</dd>
+        <dd class="event-main-value">${detailValue(value)}</dd>
       </div>`).join('')}</dl>`;
   }
 
@@ -965,13 +979,13 @@
   function eventCopy(label, paragraphs) {
     if (!paragraphs?.length) return '';
     const lines = Array.isArray(paragraphs) ? paragraphs : [paragraphs];
-    return moreInfo(label, `<div class="event-main-copy">${lines.map(line => `<p>${localized(line)}</p>`).join('')}</div>`);
+    return moreInfo(label, `<div class="event-main-copy">${lines.map(line => `<p>${copyWithPoints(line)}</p>`).join('')}</div>`);
   }
 
   function eventFeature(item, past, panel) {
     const { label, value } = eventFigure(item, past);
     const cancelled = item.source?.status === 'Event cancelled';
-    const secondary = item.kind === 'cash' ? ['可用座位', availableSeats(item)] : ['Buy-in', item.source?.buyin];
+    const secondary = item.kind === 'cash' ? ['可用座位', availableSeats(item)] : ['參賽積分', item.source?.buyin];
     const trophy = item.kind !== 'cash';
     const amounts = panel === 'overview' && !cancelled
       ? [[label, value?.replace(/\s+GTD$/i, '')], secondary].filter(([, amount]) => amount) : [];
@@ -984,7 +998,7 @@
           </div>
           <h1 class="event-detail-title" id="event-title" tabindex="-1">${sessionName(item)}</h1>
           ${amounts.length ? `<dl class="tournament-amounts">${amounts.map(([name, amount]) =>
-            `<div><dt>${localized(name)}</dt><dd>${moneyText(amount)}</dd></div>`).join('')}</dl>` : ''}
+            `<div><dt>${localized(name)}</dt><dd>${detailValue(amount)}</dd></div>`).join('')}</dl>` : ''}
         </div>
       </div>`;
   }
@@ -992,8 +1006,8 @@
   function eventEntryBar(item) {
     const buyin = item.source?.buyin;
     return `
-      ${buyin ? `<div class="event-entry-cost"><small>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</small>
-        <strong>${moneyText(buyin)}</strong></div>` : ''}
+      ${buyin ? `<div class="event-entry-cost${item.kind === 'cash' ? ' points-range' : ''}"><small>${localized(item.kind === 'cash' ? '入桌積分範圍' : '參賽積分')}</small>
+        <strong>${detailValue(buyin)}</strong></div>` : ''}
       <button type="button" class="dialog-button dialog-button--primary" data-pre-registration${confirmedRegistrations.has(item.id) ? ' hidden' : ''}>${localized('預先登記')}</button>
       <strong class="event-entry-confirmed" tabindex="-1" role="status">${localized('已預先登記')}</strong>`;
   }
@@ -1008,7 +1022,7 @@
     const counts = hasEventResults(item) ? eventPanels.playerCounts(item) : null;
     const stats = cash ? [
       ['遊戲類型', source.note],
-      ...(!registration ? [['買入範圍', source.buyin]] : [])
+      ...(!registration ? [['入桌積分範圍', source.buyin]] : [])
     ] : [
       ['起始籌碼', thousands ? (Number(thousands[1]) * 1000).toLocaleString(language) : chips],
       [level ? '盲注' : '級別', level?.[1] ?? source.level],
@@ -1020,7 +1034,7 @@
     const highlights = useTotals ? [stats[0], ...totals] : stats.slice(0, 3);
     const symbols = useTotals ? ['event-stack', 'buyin-chip', 'buyin-chip'] : ['event-stack', 'buyin-chip', 'clock'];
     const metrics = cash ? '' : highlights.map(([label, value], i) => value ?
-      `<div><dt>${icon(symbols[i])}${localized(label)}</dt><dd>${moneyText(value)}</dd></div>` : '').join('');
+      `<div><dt>${icon(symbols[i])}${localized(label)}</dt><dd>${detailValue(value)}</dd></div>` : '').join('');
     const facts = cash ? stats : [...stats.slice(3), ...(past && !useTotals ? totals : [])];
     const location = moreInfo('場地資訊', `<div class="event-main-address">
       <p class="event-main-address-row">${icon('location')}${localized(item.location || club.name)}</p>
@@ -1059,7 +1073,7 @@
     const path = `#event/${escapeHtml(item.id)}`;
     const myPlace = showResults ? awards.placeFor(item.id) : undefined;
     const myName = profile.visibility === 'private' ? null : profile.displayName || [profile.firstName, profile.lastName].filter(Boolean).join(' ');
-    const panelOptions = { item, past: showResults, t, localized, icon, imageUrl, moneyText, language, myPlace, myName };
+    const panelOptions = { item, past: showResults, t, localized, icon, imageUrl, detailValue, language, myPlace, myName };
     let content;
 
     switch (panel) {
@@ -1204,7 +1218,7 @@
     const available = visibleMainHeight() - tabs;
     const title = eventView.querySelector('#standings-title').getBoundingClientRect();
     const prize = row.getBoundingClientRect();
-    // Keep the payout heading below the sticky tabs when it fits with the player's rank.
+    // Keep the points heading below the sticky tabs when it fits with the player's rank.
     const target = prize.bottom - title.top + 16 <= available
       ? title.top - 8
       : prize.top - (available - prize.height) / 2;
@@ -1226,7 +1240,7 @@
       title = document.getElementById(page.getAttribute('aria-labelledby')).textContent;
     } else if (activeRoute && activeRoute !== 'lobby') {
       const view = resolveRoute('#' + activeRoute);
-      if (view.item) title = t(view.item.kind === 'cash' ? '現金桌詳情' : '賽事詳情');
+      if (view.item) title = t(view.item.kind === 'cash' ? '積分桌詳情' : '賽事詳情');
       else if (view.article) title = t('新聞');
       else if (view.panel === 'info') title = t('俱樂部資訊');
       else if (view.club) title = language === 'en' ? 'Events' : t('賽事');
@@ -1357,10 +1371,10 @@
         <p>${icon('location')}<span>${localized(club.name)}</span></p>
       </div>
       <div class="registration-confirm">
-        ${item.source?.buyin ? `<p class="registration-price"><span>${localized(item.kind === 'cash' ? '買入範圍' : 'Buy-in')}</span><strong>${moneyText(item.source.buyin)}</strong></p>` : ''}
+        ${item.source?.buyin ? `<p class="registration-price"><span>${localized(item.kind === 'cash' ? '入桌積分範圍' : '參賽積分')}</span><strong>${detailValue(item.source.buyin)}</strong></p>` : ''}
         ${item.kind === 'cash' ? `<p class="registration-note">${localized('預先登記不保留座位，請到場後向櫃檯報到。')}</p>` : ''}
         <label class="registration-confirmation">
-          <input type="checkbox" data-registration-check><span>${localized('我已確認場次與買入金額')}</span>
+          <input type="checkbox" data-registration-check><span>${localized('我已確認場次與所需積分')}</span>
         </label>
         <div class="modal-actions">
           <button class="section-link" type="button" data-close-registration>${localized('取消')}</button>
@@ -1739,7 +1753,7 @@
         </button>`;
       }
       const copy = this.querySelector('.player-balance-copy');
-      copy.firstElementChild.textContent = t('籌碼餘額');
+      copy.firstElementChild.textContent = t('可用積分');
       copy.lastElementChild.textContent = Number.isFinite(balance) ? balance.toLocaleString(language) : '—';
       copy.lastElementChild.id = 'player-chip-balance';
     }
